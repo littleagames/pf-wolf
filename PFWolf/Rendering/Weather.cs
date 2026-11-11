@@ -178,7 +178,7 @@ internal sealed class Weather(
             return false;                           // off the map, it falls on the world outside
 
         int x = (int)tx, y = (int)ty;
-        int tile = map.TileMap[x, y];
+        int tile = render.Tiles[x, y];
         if ((tile & GameConstants.BitDoor) != 0)
             return true;
         if (tile != 0)
@@ -338,7 +338,7 @@ internal sealed class Weather(
         // on the top of a block, else the ground: not on a wall at the player's story, nor where
         // it's above the eyes (a roof, never seen from under it)
         double landing = Landing((int)tx, (int)ty);
-        if (map.TileMap[tx, ty] != 0 || landing - render.ZBase > render.ViewEyeZ || WeatherCovered(gx, gy, landing))
+        if (render.Tiles[tx, ty] != 0 || landing - render.ZBase > render.ViewEyeZ || WeatherCovered(gx, gy, landing))
             return;
         if (!ProjectPoint(gx, gy, landing - render.ZBase, out int sx, out int sy, out long nx, out double half) || nx > maxdist || nx < NearWeather)
             return;

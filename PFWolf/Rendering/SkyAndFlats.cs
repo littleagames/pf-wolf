@@ -489,7 +489,7 @@ internal sealed partial class SkyAndFlats(
                         lasttexture = flats[tile];
                         data = lasttexture?.RawData ?? [];
                         square = lasttexture is { Width: GameConstants.TextureSize, Height: GameConstants.TextureSize };
-                        inwall = lasttexture == null && map.TileMap[tilex, tiley] is var wall && wall != 0 && wall != edgewall;
+                        inwall = lasttexture == null && render.Tiles[tilex, tiley] is var wall && wall != 0 && wall != edgewall;
                     }
                     var texture = lasttexture;
 
@@ -664,7 +664,7 @@ internal sealed partial class SkyAndFlats(
     internal double CeilingHalves => EyeHalves(CeilingStories * GameConstants.TextureSize);
 
     // The level's ceiling (the top of its walls), in stories up from the player's floor
-    int CeilingStories => map.LevelWallStories - map.Story + 1;
+    int CeilingStories => map.LevelWallStories - render.ViewStory + 1;
 
     int FlatRowShadeOffset(int y, double halves) =>
         lighting.Shading ? lighting.ShadeOffset((long)(render.HeightNumerator * 32.0 * halves / Math.Abs(y + 0.5 - render.CenterY))) : 0;

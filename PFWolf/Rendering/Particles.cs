@@ -1216,11 +1216,12 @@ internal sealed class Particles(
 
         float f = (float)Math.Clamp(hooks.Fraction(), 0, 1);
         int maxsize = Math.Max(render.ViewHeight / 8, 4);
+        float rise = (map.Story - render.ViewStory) * TexelsPerTile;     // they're up from the level's floor; drawn from the viewer's
         for (int i = 0; i < count; i++)
         {
             ref var p = ref pool[i];
             var type = p.Type;
-            float x = p.PX + (p.X - p.PX) * f, y = p.PY + (p.Y - p.PY) * f, z = p.PZ + (p.Z - p.PZ) * f;
+            float x = p.PX + (p.X - p.PX) * f, y = p.PY + (p.Y - p.PY) * f, z = p.PZ + (p.Z - p.PZ) * f + rise;
             long gx = (long)(x * TexelGlobal), gy = (long)(y * TexelGlobal);
             if (!points.ProjectPoint(gx, gy, z, out int sx, out int sy, out long nx, out double half)
                 || nx < NearParticle || nx > FarParticle)

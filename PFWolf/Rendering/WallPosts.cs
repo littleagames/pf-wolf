@@ -30,7 +30,7 @@ internal sealed class WallPosts(
 
     internal void EnterTileLight(int x, int y)
     {
-        if (map.TileMap[x, y] == 0)
+        if (render.Tiles[x, y] == 0)
             render.HitTile = map.TileIndexOrNone(x, y);
     }
 
@@ -85,7 +85,7 @@ internal sealed class WallPosts(
     /// </summary>
     internal void SetHitBlock(int tilex, int tiley, bool door = false)
     {
-        int story = map.Story;
+        int story = render.ViewStory;
         int i = map.TileIndex(tilex, tiley);
         if (!door && (uint)i < (uint)map.UpperSpanStop.Length && map.UpperSpanStop[i] != 0)
         {
@@ -104,8 +104,8 @@ internal sealed class WallPosts(
     /// <summary>The stories of a moving pushwall the trace has just hit: the part that moves (MovingPushWall.Span)</summary>
     internal void SetHitSpan((int Start, int Stop) span)
     {
-        render.HitFirst = span.Start - map.Story;
-        render.HitStories = span.Stop - map.Story + 1;
+        render.HitFirst = span.Start - render.ViewStory;
+        render.HitStories = span.Stop - render.ViewStory + 1;
     }
 
     /*
@@ -126,7 +126,7 @@ internal sealed class WallPosts(
     /// <summary>Gets the frame's stories ready, from the player's story and the level's walls</summary>
     internal void StartFrame()
     {
-        int story = map.Story;
+        int story = render.ViewStory;
         render.ZBase = (story - 1) * GameConstants.TextureSize;
         render.GroundStory = 1 - story;
         render.CeilingStory = map.LevelWallStories - story + 1;
@@ -232,12 +232,12 @@ internal sealed class WallPosts(
         int i = map.TileIndex(tilex, tiley);
         bool inmap = (uint)i < (uint)map.SpanStop.Length;
         int stop = inmap ? map.SpanStop[i] : 0;
-        var tile = map.TileMap[tilex, tiley];
+        var tile = render.Tiles[tilex, tiley];
         render.CellPlain = tile == 0 && stop == 0 && render.GroundStory == 0;
         if (render.CellPlain)
             return;                     // most of them: see CloseTile
 
-        int story = map.Story;
+        int story = render.ViewStory;
         render.CellX = tilex;
         render.CellY = tiley;
         render.CellEntry = focal ? short.MaxValue : HeightAt(edgex, edgey);
@@ -732,7 +732,7 @@ internal sealed class WallPosts(
     // An open floor tile with blocks of its own (over it or under the player): a run of them takes
     // its sides from the walls at its ends (ArchEndTexture). On story 1 they're all overhead.
     internal bool IsArch(int tilex, int tiley) =>
-        map.TileMap[tilex, tiley] == 0 && map.BlockStops[tilex, tiley] != 0 && !map.IsWallCode(tilex, tiley);
+        render.Tiles[tilex, tiley] == 0 && map.BlockStops[tilex, tiley] != 0 && !map.IsWallCode(tilex, tiley);
 
     /// <summary>
     /// The trace enters a door tile at (TileX, TileY) as OpenArch enters an arch. Above the first
@@ -742,7 +742,7 @@ internal sealed class WallPosts(
     /// </summary>
     internal void OpenDoorArch(int tilex, int tiley, bool doorVertical, int edgex, int edgey, bool vertical)
     {
-        int stories = map.WallStories(tilex, tiley) - map.Story + 1;    // its top, from the player's floor
+        int stories = map.WallStories(tilex, tiley) - render.ViewStory + 1;    // its top, from the player's floor
         if (stories <= 1)
             return;
 
@@ -826,7 +826,7 @@ internal sealed class WallPosts(
     // The view starts in a door's tile, under its lintel (OpenDoorArch)
     internal void OpenFocalDoorArch(bool doorVertical)
     {
-        int stories = map.WallStories(render.FocalTx, render.FocalTy) - map.Story + 1;
+        int stories = map.WallStories(render.FocalTx, render.FocalTy) - render.ViewStory + 1;
         if (stories > 1)
             StartFocalArch(1, stories, DoorArchUndersideTexture(render.FocalTx, render.FocalTy, doorVertical));
     }
@@ -1008,7 +1008,7 @@ internal sealed class WallPosts(
         if (half <= 0) half = 100;
 
         int height = patch.Height;
-        int first = story == 0 ? firststory : story - map.Story;
+        int first = story == 0 ? firststory : story - render.ViewStory;
         int last = story == 0 ? stories : Math.Min(stories, first + (height + GameConstants.TextureSize - 1) / GameConstants.TextureSize);
         if (first >= last || first < firststory)
             return;                     // on a story the wall doesn't reach

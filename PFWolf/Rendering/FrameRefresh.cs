@@ -206,6 +206,11 @@ internal sealed class FrameRefresh(
     {
         var camera = session.Camera;
 
+        // Drawn from the story the camera's on (its target's; else the level's), with what's
+        // solid there (TileMap on the level's story)
+        render.ViewStory = camera.Target is { } viewer ? map.StoryOf(viewer) : map.Story;
+        render.Tiles = map.ViewTiles(render.ViewStory);
+
         // Create a Span<T> from the multidimensional array's data reference
         Span<bool> data = MemoryMarshal.CreateSpan(
             ref map.Spotvis[0, 0], // Reference to the first element
@@ -217,8 +222,8 @@ internal sealed class FrameRefresh(
 
         // Detect all sprites over camera fix. Demos need it too: Wolf4SDL 1.7c, which plays
         // the games' own demos through, always had it (enemies beside the player stay seen)
-        if (map.TileMap[camera.TileX, camera.TileY] == 0 ||
-         (map.TileMap[camera.TileX, camera.TileY] & GameConstants.BitDoor) != 0)
+        if (render.Tiles[camera.TileX, camera.TileY] == 0 ||
+         (render.Tiles[camera.TileX, camera.TileY] & GameConstants.BitDoor) != 0)
             map.Spotvis[camera.TileX, camera.TileY] = true;
 
 

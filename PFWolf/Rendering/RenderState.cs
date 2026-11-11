@@ -158,6 +158,8 @@ internal sealed class RenderState
     // stories: heights in the trace are counted in stories up from the player's floor (story 0,
     // the player's story; below it negative). Set for the frame by WallPosts.StartFrame.
     //
+    internal int ViewStory = 1;         // the story the view's drawn from: the viewer's (FrameRefresh.ThreeDRefresh)
+    internal ushort[,] Tiles = new ushort[0, 0];    // what's solid on it: MapManager.ViewTiles (TileMap on the level's story)
     internal int ZBase;                 // texels from the ground up to the player's floor: textures repeat up from the ground
     internal int GroundStory;           // the ground, in stories from the player's floor (0 or below)
     internal int CeilingStory;          // the level's ceiling (the top of its walls)

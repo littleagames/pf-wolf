@@ -157,6 +157,47 @@ public class PlayerStoriesTests
     }
 
     [Test]
+    public void The_View_From_The_Levels_Story_Is_TileMap()
+    {
+        MakeRooftops();
+        Assert.That(_map.ViewTiles(3), Is.SameAs(_map.TileMap));
+        Assert.That(_map.ViewTiles(0), Is.SameAs(_map.TileMap));
+    }
+
+    [Test]
+    public void The_View_From_The_Street_Has_The_Roofs_As_Walls_And_The_Door_As_Its_Frame()
+    {
+        // Arrange: the door at 16,10 set into a wall at 16,9
+        MakeRooftops();
+        _map.SetMapSpot(16, 9, 0, WallId);
+        _map.ApplyStory();
+
+        // Act
+        var tiles = _map.ViewTiles(1);
+
+        // Assert
+        Assert.That(tiles, Is.Not.SameAs(_map.TileMap));
+        Assert.That((int)tiles[10, 10], Is.EqualTo(WallId), "a roof's wall");
+        Assert.That((int)tiles[13, 10], Is.Zero, "the street");
+        Assert.That((int)tiles[16, 10], Is.EqualTo(WallId), "the door's frame: the wall it's set into");
+        Assert.That(_map.TileMap[10, 10], Is.Zero, "TileMap is the level's story's, walked on");
+    }
+
+    [Test]
+    public void The_View_From_Above_The_Roofs_Has_Them_Open()
+    {
+        // Arrange: the level on the street, the roofs 2 stories tall
+        _map.Story = 1;
+        _map.SetMapSpot(10, 10, 0, WallId);
+        _map.ApplyStory();
+
+        // Act / Assert
+        Assert.That((int)_map.TileMap[10, 10], Is.EqualTo(WallId));
+        Assert.That((int)_map.ViewTiles(2)[10, 10], Is.EqualTo(WallId), "still the wall on story 2");
+        Assert.That((int)_map.ViewTiles(3)[10, 10], Is.Zero, "walked on over its top");
+    }
+
+    [Test]
     public void Moving_The_Levels_Story_Brings_A_Player_On_It_Onto_The_Levels_Story()
     {
         // Arrange: the player on story 1, the level's on 3

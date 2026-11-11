@@ -40,6 +40,7 @@ public class SkyAndFlatsTests
             // No level is loaded: an open one with no walls, which DrawFlats reads where a tile has no flat
             TileMap = new ushort[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
         };
+        _render.Tiles = _map.TileMap;       // the view from the level's story (FrameRefresh.ThreeDRefresh)
         _sky = new SkyAndFlats(null!, null!, video, _map, _lighting, actorLights, _render, new GameSession(), _ => null);
     }
 

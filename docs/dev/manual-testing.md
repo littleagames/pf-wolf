@@ -1096,8 +1096,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       medkit in the street, a thing set inside a wall's block, a story of 12), a thing on a roof no
       longer said not to be placed; in the game, playing the demo through with the guards shooting
       from the street (and not through the bridge's deck from under it).
-- [ ] **(never tried)** A story for each player (player-stories-plan phase 1; the view follows in
-      phase 2): `story 1` on the Rooftops Demo, then walking the street without passing through the
+- [ ] Drawn from the player's story (player-stories-plan phase 2): the Rooftops Demo's street after
+      `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
+      the street, rain on the street (weather-demo with `story 1`), particles seen from another
+      story, a door seen from above or below, spectating a player on another story.
+- [ ] **(never tried)** A story for each player (player-stories-plan phase 1): `story 1` on the
+      Rooftops Demo (stand on the street first: `tp 27 30 90`), then walking the street without passing through the
       roofs' walls or the door's frame, picking up an item in the street and not one on the roofs,
       a guard in the street blocking the way, `where` showing both stories, `levelstory 1` bringing
       the level down to the player, a walk-over trigger set off only on its story, a save and load

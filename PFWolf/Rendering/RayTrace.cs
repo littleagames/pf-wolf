@@ -103,7 +103,7 @@ internal sealed class RayTrace(
             //
             // special treatment when player is in back tile of pushwall
             //
-            render.HitPushwall = map.TileMap[render.FocalTx, render.FocalTy] == GameConstants.BitWall;
+            render.HitPushwall = render.Tiles[render.FocalTx, render.FocalTy] == GameConstants.BitWall;
             if (render.HitPushwall)
             {
                 pushWalls.SelectPushWall(render.FocalTx, render.FocalTy);
@@ -161,16 +161,16 @@ internal sealed class RayTrace(
                     render.ViewX & (MapConstants.TileGlobal - 1), render.ViewY & (MapConstants.TileGlobal - 1),
                     render.XTileStep * MapConstants.TileGlobal, ystep))
                 {
-                    render.TileHit = map.TileMap[render.FocalTx, render.FocalTy];
+                    render.TileHit = render.Tiles[render.FocalTx, render.FocalTy];
                     posts.SetHitBlock(render.FocalTx, render.FocalTy);
                     hits.HitDiagWall(focalshape, render.FocalTx, render.FocalTy);
                     MarkSeen(render.FocalTx, render.FocalTy, SeenFlags.DiagonalFace);
                     focalhit = true;
                 }
             }
-            else if ((map.TileMap[render.FocalTx, render.FocalTy] & GameConstants.BitDoor) != 0)
+            else if ((render.Tiles[render.FocalTx, render.FocalTy] & GameConstants.BitDoor) != 0)
             {
-                posts.OpenFocalDoorArch(doors.DoorObjList[map.TileMap[render.FocalTx, render.FocalTy] & ~GameConstants.BitDoor].Vertical);
+                posts.OpenFocalDoorArch(doors.DoorObjList[render.Tiles[render.FocalTx, render.FocalTy] & ~GameConstants.BitDoor].Vertical);
             }
 
             //
@@ -234,7 +234,7 @@ internal sealed class RayTrace(
         posts.CloseTile(posts.VertEdge, render.YIntercept);
         posts.EnterTileLight(render.XTile - render.XTileStep, render.YIntTile);
         posts.OpenTile(hitx, hity, posts.VertEdge, render.YIntercept, true);
-        render.TileHit = map.TileMap[render.XTile, render.YIntTile];
+        render.TileHit = render.Tiles[render.XTile, render.YIntTile];
         render.HitPushwall = render.TileHit == GameConstants.BitWall;
         if (render.HitPushwall)
         {
@@ -494,7 +494,7 @@ internal sealed class RayTrace(
         posts.CloseTile(render.XIntercept, posts.HorizEdge);
         posts.EnterTileLight(render.XIntTile, render.YTile - render.YTileStep);
         posts.OpenTile(hitx, hity, render.XIntercept, posts.HorizEdge, false);
-        render.TileHit = map.TileMap[render.XIntTile, render.YTile];
+        render.TileHit = render.Tiles[render.XIntTile, render.YTile];
         render.HitPushwall = render.TileHit == GameConstants.BitWall;
         if (render.HitPushwall)
         {
@@ -745,7 +745,7 @@ internal sealed class RayTrace(
     /// </summary>
     void WalkableDiagonal(WallShape shape, int tilex, int tiley, long eu, long ev, long du, long dv)
     {
-        if (map.TileMap[tilex, tiley] != 0 || !map.IsWallCode(tilex, tiley))
+        if (render.Tiles[tilex, tiley] != 0 || !map.IsWallCode(tilex, tiley))
             return;
         int xintercept = render.XIntercept, yintercept = render.YIntercept;
         if (hits.TraceDiagonal(shape, tilex, tiley, eu, ev, du, dv))

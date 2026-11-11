@@ -126,6 +126,7 @@ internal sealed class PlayerView(
     internal bool PlayerTileInView(PlayerPawn pawn) =>
         session.Camera.Target == pawn && session.GameMode == GameMode.Single
             ? map.Spotvis[pawn.TileX, pawn.TileY]
+            : !map.OnLevelStory(pawn) ? !map.StorySolid(pawn.TileX, pawn.TileY, pawn.Story)
             : map.TileMap[pawn.TileX, pawn.TileY] == 0 || (map.TileMap[pawn.TileX, pawn.TileY] & GameConstants.BitDoor) != 0;
 
     /// <summary>

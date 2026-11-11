@@ -301,7 +301,7 @@ internal sealed class SpriteDrawing(
 
                 // A neighbouring tile only counts while it's open floor: a wall the player
                 // sees isn't somewhere the actor could be showing from
-                bool Seen(int x, int y) => map.Spotvis[x, y] && map.TileMap[x, y] == 0;
+                bool Seen(int x, int y) => map.Spotvis[x, y] && render.Tiles[x, y] == 0;
                 if (!(map.Spotvis[atx, aty]
                     || Seen(atx - 1, aty)
                     || Seen(atx + 1, aty)
@@ -430,24 +430,25 @@ internal sealed class SpriteDrawing(
     long[] SortKeys = [];
 
     /// <summary>
-    /// A thing's height on screen: its Z, and on another story than the player's that story's
-    /// height over (or under) the player's floor, hidden pixel by pixel (RenderState.Depth)
+    /// A thing's height on screen: its Z, and on another story than the view's that story's
+    /// height over (or under) the viewer's floor, hidden pixel by pixel (RenderState.Depth)
     /// </summary>
     internal void PlaceOnStory(VisibleObject vis, Entities.Actors.Actor actor)
     {
         vis.Z = actor.Z;
-        if (actor.Story != 0 && actor.Story != map.Story)
+        int story = map.StoryOf(actor);
+        if (story != render.ViewStory)
         {
-            vis.Z += (actor.Story - map.Story) * GameConstants.TextureSize;
+            vis.Z += (story - render.ViewStory) * GameConstants.TextureSize;
             vis.OffStory = true;
         }
     }
 
-    /// <summary>Whether the level has things off the player's story: the frame needs RenderState.Depth</summary>
+    /// <summary>Whether the level has things off the view's story: the frame needs RenderState.Depth</summary>
     internal bool AnyOffStory()
     {
         foreach (var actor in map.GetActors())
-            if (actor.Story != 0 && actor.Story != map.Story && !actor.IsRemoved)
+            if (map.StoryOf(actor) != render.ViewStory && !actor.IsRemoved)
                 return true;
         return false;
     }

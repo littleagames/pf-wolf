@@ -194,8 +194,9 @@ powershell -ExecutionPolicy Bypass -File examples/tools/make-rooftops-demo.ps1
 ```
 
 In game, `where` says what the tile you stand on and the one you face are on your story,
-`story 1` drops you to the street (the roofs become walls), and `height 3-5` (cheats on) gives
-the faced tile a block.
+`story 1` drops you to the street (the roofs become walls: stand over the street first, as
+`tp 27 30 90` does, or you're inside one), `levelstory 1` brings the whole level down with you,
+doors and all, and `height 3-5` (cheats on) gives the faced tile a block.
 
 ## Patch Demo (`mods/patch-demo`)
 

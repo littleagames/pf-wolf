@@ -51,7 +51,7 @@ internal sealed class WallHits(
             //
             // check for adjacent doors
             //
-            var doortile = map.TileMap[render.XTile - render.XTileStep, render.YIntTile];
+            var doortile = render.Tiles[render.XTile - render.XTileStep, render.YIntTile];
             mapDefs?.Walls.TryGetValue((render.TileHit & ~GameConstants.BitWall), out mapTexture);
             if ((doortile & GameConstants.BitDoor) != 0)
             {
@@ -149,7 +149,7 @@ internal sealed class WallHits(
             //
             // check for adjacent doors
             //
-            var doortile = map.TileMap[render.XIntTile, render.YTile - render.YTileStep];
+            var doortile = render.Tiles[render.XIntTile, render.YTile - render.YTileStep];
             mapDefs?.Walls.TryGetValue((render.TileHit & ~GameConstants.BitWall), out mapTexture);
             if ((doortile & GameConstants.BitDoor) != 0)
             {
@@ -332,7 +332,7 @@ internal sealed class WallHits(
     internal TextureAsset? WallTexture(int tilex, int tiley, string face, out bool mirrored)
     {
         mirrored = false;
-        var tile = map.TileMap[tilex, tiley];
+        var tile = render.Tiles[tilex, tiley];
         if ((tile & GameConstants.BitDoor) != 0 || tile == GameConstants.BitWall)
             return null;                // a door or a moving pushwall
 

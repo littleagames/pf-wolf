@@ -24,6 +24,7 @@ public class WallPostsTests
             ViewX = 10 * Tile + Tile / 2, ViewY = 10 * Tile + Tile / 2, ViewCos = 0x10000, ViewSin = 0,
             HeightNumerator = 0x100000, CenterY = 80, ViewEyeZ = 32,
         };
+        _render.Tiles = _map.TileMap;
         _posts = new WallPosts(null!, _map, null!, null!, _render, null!, new GameSession(),
             (int _, int _, string _, out bool mirrored) => { mirrored = false; return null; });
     }
@@ -167,7 +168,7 @@ public class WallPostsTests
     public void A_Walls_Stories_Are_Counted_From_The_Players_Floor()
     {
         _map.LevelWallStories = 8;
-        _map.Story = 3;
+        _render.ViewStory = _map.Story = 3;
         _posts.SetHitBlock(11, 10);
         Assert.That((_render.HitFirst, _render.HitStories), Is.EqualTo((-2, 6)));     // stories 1 to 8, from story 3
 
@@ -179,7 +180,7 @@ public class WallPostsTests
     public void A_Door_Is_A_Story_Tall_When_The_Walls_Dont_Reach_The_Players_Story()
     {
         _map.LevelWallStories = 1;
-        _map.Story = 3;
+        _render.ViewStory = _map.Story = 3;
         _posts.SetHitBlock(11, 10, door: true);
         Assert.That((_render.HitFirst, _render.HitStories), Is.EqualTo((0, 1)));
     }
@@ -210,7 +211,7 @@ public class WallPostsTests
     [Test]
     public void A_Moving_Pushwall_Is_Hit_At_Its_Pieces_Stories()
     {
-        _map.Story = 2;
+        _render.ViewStory = _map.Story = 2;
         _posts.SetHitSpan((2, 3));
         Assert.That((_render.HitFirst, _render.HitStories), Is.EqualTo((0, 2)));
     }
@@ -219,7 +220,7 @@ public class WallPostsTests
     // the tiles' rows are on screen
     private void OnStory3()
     {
-        _map.Story = 3;
+        _render.ViewStory = _map.Story = 3;
         _map.LevelWallStories = 3;
         _render.ViewHeight = 160;
         _render.HeightNumerator = 0x10000;
@@ -329,7 +330,7 @@ public class WallPostsTests
     {
         // Arrange: on story 4, a floor block on story 2 only
         OnStory3();
-        _map.Story = 4;
+        _render.ViewStory = _map.Story = 4;
         _render.GroundStory = -3;
         _render.HeightNumerator = 0x2000;       // smaller, so the gap's rows are on screen
         Blocks(2, 2);
@@ -350,7 +351,7 @@ public class WallPostsTests
     {
         // Arrange: on story 5, blocks on story 1 and stories 3 to 4 (its top the player's floor)
         OnStory3();
-        _map.Story = 5;
+        _render.ViewStory = _map.Story = 5;
         _render.GroundStory = -4;
         _render.HeightNumerator = 0x1000;       // smaller, so the gap's rows are on screen
         Blocks(1, 1, 3, 4);
@@ -371,7 +372,7 @@ public class WallPostsTests
     public void A_Higher_Overhead_Blocks_Underside_Shows_Only_Above_The_Lower_Ones_Top()
     {
         // Arrange: on story 1 with a sky, blocks on story 2 and story 4
-        _map.Story = 1;
+        _render.ViewStory = _map.Story = 1;
         _render.ViewHeight = 160;
         _render.HeightNumerator = 0x10000;
         (_render.GroundStory, _render.CeilingStory, _render.TallestStory, _render.OpaqueCeiling) = (0, 4, 4, false);
@@ -420,7 +421,7 @@ public class WallPostsTests
         Assert.That(_posts.IsArch(4, 3), Is.False);
         Assert.That(_posts.IsArch(5, 3), Is.False);         // no block: open floor
         _map.TileMap[4, 3] = 0;
-        _map.Story = 2;
+        _render.ViewStory = _map.Story = 2;
         Assert.That(_posts.IsArch(4, 3), Is.True);          // a raised floor under the player's story
     }
 }

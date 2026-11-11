@@ -110,6 +110,12 @@ internal sealed class AutomapDrawing(
     /// each frame from ThreeDRefresh after the view is drawn and before the console. The map is
     /// clipped to the view, so the border and status bar are never drawn over.
     /// </summary>
+    // The story the map's drawn for, and what's solid on it, set as it's drawn (else the level's)
+    int story;
+    ushort[,]? tiles;
+    ushort[,] Tiles => tiles is { } t && t.GetLength(0) == map.MapWidth && t.GetLength(1) == map.MapHeight ? t : map.TileMap;
+    int Story => tiles != null ? story : map.Story;
+
     internal void DrawAutomap()
     {
         if (!automap.IsOpen || map.Player == null)
@@ -131,6 +137,10 @@ internal sealed class AutomapDrawing(
             video.BarScaledCoord(view.ClipX, view.ClipY, view.ClipWidth, view.ClipHeight, AutomapColor("AutomapBackground"));
 
         bool reveal = (session.MapReveal != 0);
+
+        // The player's own story's walls (MapManager.ViewTiles: TileMap on the level's story)
+        story = map.StoryOf(map.Player);
+        tiles = map.ViewTiles(story);
 
         if (automap.ShowGrid && automap.Zoom >= AutomapMinGridZoom)
             DrawAutomapGrid(view);
@@ -234,14 +244,14 @@ internal sealed class AutomapDrawing(
         var (firstX, lastX) = AutomapReach(view.CenterX, map.MapWidth, view);
         var (firstY, lastY) = AutomapReach(view.CenterY, map.MapHeight, view);
         string drop = AutomapColor("AutomapDrop"), overhead = AutomapColor("AutomapOverhead");
-        float zbase = (map.Story - 1) * GameConstants.TextureSize;
+        float zbase = (Story - 1) * GameConstants.TextureSize;
         const float Inset = 0.2f;
 
         for (int y = firstY; y <= lastY; y++)
         {
             for (int x = firstX; x <= lastX; x++)
             {
-                if (map.TileMap[x, y] != 0 || !reveal && (map.Seen[x, y] & SeenFlags.Floor) == 0)
+                if (Tiles[x, y] != 0 || !reveal && (map.Seen[x, y] & SeenFlags.Floor) == 0)
                     continue;
                 if (zbase > 0 && map.FloorUnder(x, y, zbase) < zbase)
                 {
@@ -250,7 +260,7 @@ internal sealed class AutomapDrawing(
                     AutomapLine(view, x + Inset, y + Inset, x + Inset, y + 1 - Inset, drop);
                     AutomapLine(view, x + 1 - Inset, y + Inset, x + 1 - Inset, y + 1 - Inset, drop);
                 }
-                if (map.IsOverhead(x, y))
+                if (map.IsOverhead(x, y, Story, Tiles))
                     AutomapLine(view, x, y, x + 1, y + 1, overhead);
             }
         }
@@ -382,7 +392,7 @@ internal sealed class AutomapDrawing(
             var (sx, sy) = view.ToScreen(actor.X / (float)MapConstants.TileGlobal, actor.Y / (float)MapConstants.TileGlobal);
 
             // on another story than the player's (the street under a roof): an outline, apart
-            bool offstory = !map.OnLevelStory(actor);
+            bool offstory = map.StoryOf(actor) != Story;
             if (sprites && !offstory && DrawAutomapSprite(view, actor, sx, sy))
                 continue;
 
@@ -601,7 +611,7 @@ internal sealed class AutomapDrawing(
         if (!map.InMap(x, y))
             return true;
 
-        int tile = map.TileMap[x, y];
+        int tile = Tiles[x, y];
         return tile != 0 && (tile & GameConstants.BitDoor) == 0 && tile != GameConstants.BitWall;
     }
 
@@ -714,7 +724,7 @@ internal sealed class AutomapDrawing(
                 if (!visible)
                     continue;
 
-                int tile = map.TileMap[x, y];
+                int tile = Tiles[x, y];
                 if (!wallTextures.TryGetValue(tile, out var textures))
                     wallTextures[tile] = textures = AutomapWallTextures(mapDefs, tile);
 

@@ -81,12 +81,27 @@ and wait for (a Spectre's return) players on their own story only; a door waits 
 level's story. Pickups (PlayerView.TouchItems) are on the player's story. Things spawned from a
 player (SpawnAtActor) and hit puffs take the player's own story. `story N` moves the console player
 (saying so when that's inside a block), `levelstory N` is the old cheat, and `where` shows both
-stories. The view is still drawn from the level's story until phase 2, so `story` alone doesn't
-change what's seen yet.
+stories.
 
 Approximations: a player off the level's story keeps the area of their last tile with one, as an
 enemy does; a wall sprite's panel check doesn't look at its story; a diagonal wall's tile is solid
 whole off the level's story.
+
+Phase 2 done 2026-11-11 (PlayerStoriesTests). FrameRefresh.ThreeDRefresh sets RenderState.ViewStory
+(the camera target's story, else the level's) and RenderState.Tiles (MapManager.ViewTiles: TileMap
+on the level's story, else a grid built each frame the way ApplyStory builds TileMap, a door's tile
+as the wall it's set into). RayTrace, WallPosts, WallHits, SkyAndFlats, SpriteDrawing and Weather
+read those in place of map.Story and TileMap; things are placed by their StoryOf against the view's
+story (and need the depth buffer when any is off it); particles, kept up from the level's floor,
+are raised by the difference. The automap draws the player's own story (ViewTiles, IsOverhead with
+a story). Lighting, actor lights and particles' collisions stay the level's. Checked headless: 16
+shots on the level's story pixel-identical to phase 1's but for the status bar's face; E1M1 with
+`wallheight 2`: `story 2` matches the old `levelstory 2` but for the door (its frame's wall from
+above) and a thing on story 1 under the floor; the Rooftops Demo's street with `story 1`: the roofs
+as walls, the bridge overhead, both guards at eye height.
+
+Approximations: from another story a door's tile is a solid wall all the way up (the door itself
+isn't drawn below or above); lights and shading are worked out on the level's story.
 
 ## Later
 

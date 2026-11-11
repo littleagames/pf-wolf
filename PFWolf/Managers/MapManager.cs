@@ -1110,12 +1110,15 @@ internal class MapManager
     /// <summary>Whether either of a tile's blocks takes in the player's story: it's solid</summary>
     internal bool BlocksStory(int x, int y) => SolidSpan(x, y) != null;
 
-    /// <summary>The block of a tile that takes in the player's story, null if neither does</summary>
-    internal (int Start, int Stop)? SolidSpan(int x, int y)
+    /// <summary>The block of a tile that takes in the level's story, null if neither does</summary>
+    internal (int Start, int Stop)? SolidSpan(int x, int y) => SolidSpan(x, y, Story);
+
+    /// <summary>The block of a tile that takes in a story, null if neither does</summary>
+    internal (int Start, int Stop)? SolidSpan(int x, int y, int story)
     {
-        if (BlockSpan(x, y) is var (start, stop) && start <= Story && Story <= stop)
+        if (BlockSpan(x, y) is var (start, stop) && start <= story && story <= stop)
             return (start, stop);
-        if (UpperSpan(x, y) is var (s2, e2) && s2 <= Story && Story <= e2)
+        if (UpperSpan(x, y) is var (s2, e2) && s2 <= story && story <= e2)
             return (s2, e2);
         return null;
     }
@@ -1130,9 +1133,12 @@ internal class MapManager
     /// <summary>The story a tile's (first) block starts at: 1 unless the height plane says otherwise</summary>
     internal int BlockStart(int x, int y) => BlockStops[x, y] != 0 ? BlockStarts[x, y] : 1;
 
-    /// <summary>Whether an open tile has a block of its own starting above the player's story: an arch over it</summary>
-    internal bool IsOverhead(int x, int y) => TileMap[x, y] == 0
-        && (BlockStops[x, y] != 0 && BlockStarts[x, y] > Story || UpperStops[x, y] != 0 && UpperStarts[x, y] > Story);
+    /// <summary>Whether an open tile has a block of its own starting above the level's story: an arch over it</summary>
+    internal bool IsOverhead(int x, int y) => IsOverhead(x, y, Story, TileMap);
+
+    /// <summary>Whether a tile open in <paramref name="tiles"/> (ViewTiles of the story) has a block of its own starting above a story</summary>
+    internal bool IsOverhead(int x, int y, int story, ushort[,] tiles) => tiles[x, y] == 0
+        && (BlockStops[x, y] != 0 && BlockStarts[x, y] > story || UpperStops[x, y] != 0 && UpperStarts[x, y] > story);
 
     /// <summary>
     /// Whether any tile has a block of its own (plane 3) that takes in the player's story: a level
@@ -1338,6 +1344,48 @@ internal class MapManager
                 }
             }
         BuildBlockAreas();
+    }
+
+    // TileMap as it would be on another story (ViewTiles): one grid, built afresh for each frame
+    // drawn from a story other than the level's
+    private ushort[,] viewtiles = new ushort[0, 0];
+
+    /// <summary>
+    /// TileMap as it would be with the level on <paramref name="story"/>, for drawing the view of
+    /// someone off the level's story: TileMap itself on the level's, else made the way ApplyStory
+    /// makes TileMap (a map's worth of tiles, each frame while it's needed). Doors work on the
+    /// level's story only, so off it a door's tile is a wall of its frame (the wall beside it);
+    /// moving pushwalls and the map's edge are as they are.
+    /// </summary>
+    internal ushort[,] ViewTiles(int story)
+    {
+        if (story == 0 || story == Story || mapsegs.Length == 0 || mapsegs[0] == null)
+            return TileMap;
+        if (viewtiles.GetLength(0) != MapWidth || viewtiles.GetLength(1) != MapHeight)
+            viewtiles = new ushort[MapWidth, MapHeight];
+        for (int y = 0; y < MapHeight; y++)
+            for (int x = 0; x < MapWidth; x++)
+            {
+                var tile = TileMap[x, y];
+                if (tile == GameConstants.BitWall || (EdgeWall != 0 && tile == EdgeWall) || OnEdge(x, y))
+                    viewtiles[x, y] = tile;
+                else if ((tile & GameConstants.BitDoor) != 0)
+                    viewtiles[x, y] = DoorFrameWall(x, y) is var frame and not 0 ? frame : tile;
+                else if (SolidSpan(x, y, story) == null)
+                    viewtiles[x, y] = 0;
+                else
+                    viewtiles[x, y] = tile != 0 ? tile : IsWallCode(x, y) ? (ushort)MapSpot(x, y, 0) : (ushort)BlockWall;
+            }
+        return viewtiles;
+    }
+
+    // The wall a door's set into, to stand in for it off the level's story: one beside it (0: none)
+    private ushort DoorFrameWall(int x, int y)
+    {
+        foreach (var (nx, ny) in new[] { (x, y - 1), (x, y + 1), (x - 1, y), (x + 1, y) })
+            if (InMap(nx, ny) && IsWallCode(nx, ny))
+                return (ushort)MapSpot(nx, ny, 0);
+        return (ushort)BlockWall;
     }
 
     /// <summary>
