@@ -307,13 +307,12 @@ internal partial record Monster : Actor
 
         // A NOTSOLID actor (Blake Stone's electro-spheres) goes right through the player, and
         // one on another story under or over them
-        if ((AreaNumber >= MapManager.Floors.NumAreas || AreaByPlayer[AreaNumber] != 0) && !HasFlag("NOTSOLID")
-            && MapManager.OnPlayersStory(this))
+        if ((AreaNumber >= MapManager.Floors.NumAreas || AreaByPlayer[AreaNumber] != 0) && !HasFlag("NOTSOLID"))
         {
-            // Any player in the way stops it, not just the one it's after
+            // Any player in the way on its story stops it, not just the one it's after
             foreach (var pawn in MapManager.Players)
             {
-                if (!IsTargetable(pawn))
+                if (!IsTargetable(pawn) || !MapManager.SameStory(this, pawn))
                     continue;
 
                 var deltax = Math.Abs(newx - pawn.X);
@@ -2538,8 +2537,8 @@ internal partial record Monster : Actor
     {
         foreach (var pawn in MapManager.Players)
         {
-            if (!MapManager.OnPlayersStory(this))
-                break;          // the players are on their own story
+            if (!MapManager.SameStory(this, pawn))
+                continue;       // a player on another story isn't in its way
             var deltax = X - pawn.X;
             var deltay = Y - pawn.Y;
             if (deltax >= -MinActorDist && deltax <= MinActorDist && deltay >= -MinActorDist && deltay <= MinActorDist)

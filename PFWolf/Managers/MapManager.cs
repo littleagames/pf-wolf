@@ -1385,14 +1385,29 @@ internal class MapManager
         return TileMap[x, y] != 0 || floor == Story ? Story : floor;
     }
 
-    /// <summary>The story an actor stands on: its own, or the player's (an actor's Story of 0)</summary>
+    /// <summary>The story an actor (a player too) stands on: its own, or the level's (an actor's Story of 0)</summary>
     internal int StoryOf(Entities.Actors.Actor actor) => actor.Story == 0 ? Story : actor.Story;
 
-    /// <summary>Whether an actor is on the player's story (and so a pickup can be taken, a collision felt)</summary>
-    internal bool OnPlayersStory(Entities.Actors.Actor actor) => actor.Story == 0 || actor.Story == Story;
+    /// <summary>
+    /// Whether an actor is on the level's story (<see cref="Story"/>): the one TileMap, ActorAt[],
+    /// doors and pushwalls are on
+    /// </summary>
+    internal bool OnLevelStory(Entities.Actors.Actor actor) => actor.Story == 0 || actor.Story == Story;
+
+    /// <summary>
+    /// The story a tile's player start and triggers belong to: its plane 6 value (1 to 8), else
+    /// the level's. Unlike <see cref="ThingStory(int, int)"/> there's no floor under it, so a
+    /// player starting on open floor above the street stands on the level's story, as ever.
+    /// </summary>
+    internal int PlaneStory(int x, int y) =>
+        InMap(x, y) && mapsegs.Length > StoryPlane && mapsegs[StoryPlane] is { } plane
+        && plane[y * MapWidth + x] is var set and >= 1 and <= GameConstants.MaxWallStories ? set : Story;
+
+    /// <summary>An actor's Story for standing on a story (1 to 8): 0 when that's the level's</summary>
+    internal int OwnStory(int story) => story == Story ? 0 : story;
 
     /// <summary>Whether any enemy stands off the player's story (most levels: none, and nothing needs to work in 3D)</summary>
-    internal bool AnyEnemyOffStory() => _actors.Any(a => !a.IsRemoved && a is Entities.Actors.Monster && !OnPlayersStory(a));
+    internal bool AnyEnemyOffStory() => _actors.Any(a => !a.IsRemoved && a is Entities.Actors.Monster && !OnLevelStory(a));
 
     /// <summary>Whether two actors stand on the same story (a blow, a bite, a knife only reach that far)</summary>
     internal bool SameStory(Entities.Actors.Actor a, Entities.Actors.Actor b) => StoryOf(a) == StoryOf(b);
@@ -1435,7 +1450,7 @@ internal class MapManager
     /// </summary>
     internal void AimAcrossStories(Entities.Actors.Actor projectile, Entities.Actors.Actor shooter, Entities.Actors.Actor? target)
     {
-        if (OnPlayersStory(shooter) && (target == null || OnPlayersStory(target)))
+        if (OnLevelStory(shooter) && (target == null || OnLevelStory(target)))
             return;
         projectile.Story = StoryOf(shooter);
         if (target != null)
@@ -2269,7 +2284,7 @@ internal class MapManager
         builtActor.SetPosition(source.TileX, source.TileY);
         builtActor.X = source.X;
         builtActor.Y = source.Y;
-        builtActor.Story = source is Entities.Actors.PlayerPawn ? 0 : source.Story;     // on its source's story
+        builtActor.Story = source.Story;     // on its source's story (a player's own)
         builtActor.Dir = ObjDir.NoDir;
         builtActor.Active = ActiveType.Yes;
         builtActor.RuntimeFlags = ObjFlags.NeverMark;
@@ -2659,7 +2674,7 @@ internal class MapManager
         if (ob.RuntimeFlags.Has(ObjFlags.NeverMark))
             return;
 
-        bool ours = OnPlayersStory(ob);
+        bool ours = OnLevelStory(ob);
         if (!ours && StorySolid(ob.TileX, ob.TileY, ob.Story))
             return;                 // inside a block on its story
         ref var spot = ref (ours ? ActorAt : StoryGrid(ob.Story))[ob.TileX, ob.TileY];
@@ -2683,7 +2698,7 @@ internal class MapManager
     /// </summary>
     internal void UnmarkActorTile(Entities.Actors.Monster ob)
     {
-        if (OnPlayersStory(ob))
+        if (OnLevelStory(ob))
             UnmarkActorTile(ob.TileX, ob.TileY);
         else if (storygrids.TryGetValue(ob.Story, out var grid) && grid[ob.TileX, ob.TileY] is ActorMark)
             grid[ob.TileX, ob.TileY] = null;
@@ -2722,7 +2737,7 @@ internal class MapManager
     }
 
     /// <summary>The grid an actor's marked on: ActorAt[] on the player's story, else its story's (<see cref="StoryGrid"/>)</summary>
-    internal Actor?[,] GridOf(Entities.Actors.Actor actor) => OnPlayersStory(actor) ? ActorAt : StoryGrid(actor.Story);
+    internal Actor?[,] GridOf(Entities.Actors.Actor actor) => OnLevelStory(actor) ? ActorAt : StoryGrid(actor.Story);
 
     /// <summary>
     /// Whether a tile is solid on a story: on the player's, TileMap; on another, one of its blocks
@@ -2759,7 +2774,7 @@ internal class MapManager
     // A solid thing's (or a blocking wall sprite's) mark on its tile, on its own story
     private void MarkSolidThing(Entities.Actors.Actor thing, int tilex, int tiley)
     {
-        bool ours = OnPlayersStory(thing);
+        bool ours = OnLevelStory(thing);
         var grid = ours ? ActorAt : StoryGrid(thing.Story);
         if (thing.Flags.Any(f => f.Equals("SOLID", StringComparison.OrdinalIgnoreCase)))
         {
@@ -2786,11 +2801,11 @@ internal class MapManager
             int x = actor.TileX, y = actor.TileY;
             if (actor is Entities.Actors.Monster monster)
             {
-                if (ActorAt[x, y] is ActorMark mark && ReferenceEquals(mark.Who, monster) && !OnPlayersStory(monster))
+                if (ActorAt[x, y] is ActorMark mark && ReferenceEquals(mark.Who, monster) && !OnLevelStory(monster))
                     ActorAt[x, y] = null;           // it was on the player's old story
                 MarkActorTile(monster);
             }
-            else if (OnPlayersStory(actor))
+            else if (OnLevelStory(actor))
             {
                 if (ActorAt[x, y] == null)
                     MarkSolidThing(actor, x, y);
@@ -2799,7 +2814,7 @@ internal class MapManager
             {
                 // A solid thing that was on the player's old story: off ActorAt[], unless another's there
                 if (ActorAt[x, y] is BlockingActor and not WallSpriteBlocker && IsSolidThing(actor)
-                    && !_actors.Any(a => !a.IsRemoved && a.TileX == x && a.TileY == y && OnPlayersStory(a) && IsSolidThing(a)))
+                    && !_actors.Any(a => !a.IsRemoved && a.TileX == x && a.TileY == y && OnLevelStory(a) && IsSolidThing(a)))
                     ActorAt[x, y] = null;
                 MarkSolidThing(actor, x, y);
             }
@@ -2818,7 +2833,7 @@ internal class MapManager
         RebuildStoryGrids();
         foreach (var thing in things)
         {
-            if (!OnPlayersStory(thing) || !InMap(thing.TileX, thing.TileY))
+            if (!OnLevelStory(thing) || !InMap(thing.TileX, thing.TileY))
                 continue;
             if (thing is Entities.Actors.Monster monster)
                 MarkActorTile(monster);
@@ -3095,7 +3110,7 @@ internal class MapManager
         foreach (var monster in restored.OfType<Entities.Actors.Monster>())
             MarkActorTile(monster);
         foreach (var thing in restored)
-            if (thing is not Entities.Actors.Monster && !OnPlayersStory(thing) && InMap(thing.TileX, thing.TileY))
+            if (thing is not Entities.Actors.Monster && !OnLevelStory(thing) && InMap(thing.TileX, thing.TileY))
                 MarkSolidThing(thing, thing.TileX, thing.TileY);
 
         // The player has to think first, as it does after a normal level load (with several,

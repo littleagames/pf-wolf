@@ -53,9 +53,10 @@ internal record Actor : Thinker
     public double ZSpeed { get; internal set; }
 
     /// <summary>
-    /// The story it stands on (1 to 8), or 0 for the player's (MapManager.Story), which most
-    /// actors are on: a thing the map stands on the street under the player's roofs, or on a
-    /// beam over them (map plane 6, MapManager.ThingStory). See docs/dev/story-things-plan.md.
+    /// The story it stands on (1 to 8), or 0 for the level's (MapManager.Story), which most
+    /// actors are on: a thing the map stands on the street under the roofs, or on a beam over
+    /// them (map plane 6, MapManager.ThingStory), or a player who's left the level's story. See
+    /// docs/dev/story-things-plan.md and docs/dev/player-stories-plan.md.
     /// </summary>
     public int Story { get; internal set; }
 

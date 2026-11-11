@@ -266,9 +266,12 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
         if (map.ActorAt[tilex, tiley] is Actor)     // an enemy (or its corpse) in the doorway
             return;
 
-        // any player in the doorway, or close enough to reach into it
+        // any player in the doorway, or close enough to reach into it, on the level's story (the
+        // door's: off it, its tile is its frame and lintel)
         foreach (var pawn in map.Players)
         {
+            if (!map.OnLevelStory(pawn))
+                continue;
             if (pawn.TileX == tilex && pawn.TileY == tiley)
                 return;
 

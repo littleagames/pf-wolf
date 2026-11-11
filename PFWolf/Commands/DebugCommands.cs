@@ -72,7 +72,7 @@ internal sealed class DebugCommands(
             console.Print($"diagonal walls beside: {string.Join("  ", diagonals)}");
 
         var (fx, fy) = targets.TileArg([], 0);
-        console.Print($"story {map.Story}  walls up to story {map.LevelWallStories}  tallest {map.MaxWallStories}");
+        console.Print($"story {map.StoryOf(session.Player)}  level's story {map.Story}  walls up to story {map.LevelWallStories}  tallest {map.MaxWallStories}");
         console.Print($"tile {x},{y}: {map.DescribeBlock(x, y)}  faced tile {fx},{fy}: {map.DescribeBlock(fx, fy)} "
             + $"(plane 3: 0x{map.MapSpot(fx, fy, MapManager.HeightPlane):X4})");
         var things = map.GetActors().Where(a => a is not Entities.Actors.PlayerPawn && !a.IsRemoved && a.TileX == fx && a.TileY == fy)
@@ -162,7 +162,7 @@ internal sealed class DebugCommands(
                 line.Append("  active");
             if (actor.Tag != 0)
                 line.Append($"  tag {actor.Tag}");
-            if (!map.OnPlayersStory(actor))
+            if (!map.OnLevelStory(actor))
                 line.Append($"  story {actor.Story}");     // off the player's story
             if (MapManager.IsEnemy(actor) && map.InMonsterKeepOut(actor.TileX, actor.TileY))
                 line.Append("  keep-out");      // on a floor enemies are kept off (Blake Stone's elevators)

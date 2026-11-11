@@ -156,6 +156,18 @@ public class PlayerUseTests
     }
 
     [Test]
+    public void An_Actor_On_Another_Story_Isnt_Used()
+    {
+        // Arrange: a tile ahead, but a story up
+        var prisoner = Prisoner(Tile, 0);
+        prisoner.Story = 2;
+
+        // Act / Assert
+        Assert.That(_use.TryUseActor(), Is.False);
+        Assert.That(prisoner.CurrentState!.StateName, Is.EqualTo("Spawn"));
+    }
+
+    [Test]
     public void The_Nearest_Of_Those_Ahead_Is_Used()
     {
         // Arrange

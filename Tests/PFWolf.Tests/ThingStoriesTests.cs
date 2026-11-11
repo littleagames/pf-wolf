@@ -95,7 +95,7 @@ public class ThingStoriesTests
         var onPlayers = new Monster { Name = "Barrel" };
         var onStreet = new Monster { Name = "Lamp", Story = 1 };
         Assert.That((_map.StoryOf(onPlayers), _map.StoryOf(onStreet)), Is.EqualTo((3, 1)));
-        Assert.That((_map.OnPlayersStory(onPlayers), _map.OnPlayersStory(onStreet)), Is.EqualTo((true, false)));
+        Assert.That((_map.OnLevelStory(onPlayers), _map.OnLevelStory(onStreet)), Is.EqualTo((true, false)));
     }
 
     // A guard standing on a tile, on a story (0: the player's)

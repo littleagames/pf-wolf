@@ -234,7 +234,7 @@ internal sealed class PlayerAttacks(
 
     // What's in the sights within the knife's reach, nearest first: on the player's own story only
     IEnumerable<ShotTarget> InKnifeReach() =>
-        FindShootCandidates().Where(c => c.Depth <= KnifeReach && map.OnPlayersStory(c.Actor));
+        FindShootCandidates().Where(c => c.Depth <= KnifeReach && map.OnLevelStory(c.Actor));
 
     // The nearest enemy in the knife's reach, if it isn't going after anyone (AttackMode)
     Entities.Actors.Monster? UnawareInReach() =>
@@ -308,7 +308,7 @@ internal sealed class PlayerAttacks(
             at = (target.X + (int)(dx * out_ / dist), target.Y + (int)(dy * out_ / dist));
         }
         if (SpawnPuff(puff, at.Value.X, at.Value.Y, z) is { } spawned)
-            spawned.Story = target is Entities.Actors.PlayerPawn ? 0 : target.Story;     // on the target's story
+            spawned.Story = target.Story;     // on the target's story (a player's own)
     }
 
     /// <summary>
@@ -422,7 +422,7 @@ internal sealed class PlayerAttacks(
         var shooter = session.Player;
         foreach (var actor in map.GetActors())
         {
-            if (actor.IsRemoved || actor == shooter || !map.OnPlayersStory(actor) && !ReferenceEquals(actor, aim))
+            if (actor.IsRemoved || actor == shooter || !map.OnLevelStory(actor) && !ReferenceEquals(actor, aim))
                 continue;
             int size;
             if (actor is Entities.Actors.Monster monster)

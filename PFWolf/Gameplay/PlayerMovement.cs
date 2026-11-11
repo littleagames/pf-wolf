@@ -289,22 +289,25 @@ internal sealed class PlayerMovement(
                 session.Areas.ConnectAreas(map.Players.Select(pawn => (int)pawn.AreaNumber), map.Floors.NumAreas);
         }
 
+        // A tile's triggers are on its plane-6 story, else the level's (MapManager.PlaneStory):
+        // walking over it on another story sets none off
+        bool stepped = (player.TileX != oldtilex || player.TileY != oldtiley)
+            && map.StoryOf(player) == map.PlaneStory(player.TileX, player.TileY);
+
         //
         // mapdefs walk-over trigger (the end-of-castle exit) on the tile just stepped onto
         //
-        if ((player.TileX != oldtilex || player.TileY != oldtiley)
-            && map.GetTrigger(player.TileX, player.TileY) is { IsWalkOver: true } trigger)
+        if (stepped && map.GetTrigger(player.TileX, player.TileY) is { IsWalkOver: true } trigger)
             hooks.ActivateTrigger(trigger, player.TileX, player.TileY, FacingDir(player.Angle));
 
         // mapdefs floors trigger: a floor code that does something when stepped onto (Blake Stone's way out)
-        if ((player.TileX != oldtilex || player.TileY != oldtiley)
-            && map.Floors.Triggers.TryGetValue(areatile, out var floorAction))
+        if (stepped && map.Floors.Triggers.TryGetValue(areatile, out var floorAction))
         {
             Entities.MapTriggerRegistry.Invoke(floorAction, new Entities.TriggerActivation(player.TileX, player.TileY,
                 FacingDir(player.Angle), player, map.GetTag(player.TileX, player.TileY)));
         }
         // else a map-info colors code there (Blake Stone's): the level's colors change to it
-        else if (player.TileX != oldtilex || player.TileY != oldtiley)
+        else if (stepped)
             map.StepOntoColorsCode(player.TileX, player.TileY);
     }
 
@@ -322,6 +325,11 @@ internal sealed class PlayerMovement(
 
         const long PUSHWALLMINDIST = PLAYERSIZE;
         bool nearwallsprite = false;
+
+        // Off the level's story, what's solid is that story's (its blocks, doors' frames, moving
+        // pushwalls, the map's edge: MapManager.ActorOn), and its enemies its grid's
+        if (!map.OnLevelStory(ob))
+            return TryMoveOnStory(ob, ob.Story, xl, yl, xh, yh);
 
         //
         // check for solid walls
@@ -391,10 +399,48 @@ internal sealed class PlayerMovement(
         }
 
         //
-        // check for actors: a living actor marked on a tile near the player
-        // (MapManager.MarkActorTile), and within MinActorDist of it, blocks the move -- or, if
-        // its class gives a radius, within that and the player's own size
+        // check for actors near the player
         //
+        return !EnemyInTheWay(ob, 0, xl, yl, xh, yh);
+    }
+
+    /// <summary>
+    /// TryMove for a player off the level's story: blocked by what's solid on their story (a
+    /// diagonal wall's tile as a whole, as a 3D line has it), a solid thing there or a wall
+    /// sprite's panel, and its enemies. The players' blocktiles and docks are the level's
+    /// story's (they mark its floor), so they don't count here.
+    /// </summary>
+    bool TryMoveOnStory(Entities.Actors.Actor ob, int story, uint xl, uint yl, uint xh, uint yh)
+    {
+        const long PLAYERSIZE = GameConstants.PlayerSize;
+        bool nearwallsprite = false;
+        for (uint y = yl; y <= yh; y++)
+            for (uint x = xl; x <= xh; x++)
+            {
+                var check = map.ActorOn((int)x, (int)y, story);
+                if (check is WallSpriteBlocker)
+                    nearwallsprite = true;
+                else if (check != null && check is not ActorMark)
+                    return false;
+            }
+
+        if (nearwallsprite
+            && hooks.WallSpriteHit((int)xl, (int)yl, (int)xh, (int)yh, ob.X, ob.Y, PLAYERSIZE) is { } panel)
+        {
+            wallspriteblock = panel;
+            return false;
+        }
+        return !EnemyInTheWay(ob, story, xl, yl, xh, yh);
+    }
+
+    /// <summary>
+    /// Whether a living actor marked on a tile near the player, on their story (0: the level's;
+    /// MapManager.MarkActorTile), is within MinActorDist of them -- or, if its class gives a
+    /// radius, within that and the player's own size -- and so blocks the move
+    /// </summary>
+    bool EnemyInTheWay(Entities.Actors.Actor ob, int story, uint xl, uint yl, uint xh, uint yh)
+    {
+        const long PLAYERSIZE = GameConstants.PlayerSize;
         if (yl > 0)
             yl--;
         if (yh < map.MapHeight - 1)
@@ -404,11 +450,12 @@ internal sealed class PlayerMovement(
         if (xh < map.MapWidth - 1)
             xh++;
 
-        for (y = yl; y <= yh; y++)
+        for (uint y = yl; y <= yh; y++)
         {
-            for (x = xl; x <= xh; x++)
+            for (uint x = xl; x <= xh; x++)
             {
-                if (map.ActorMarkAt((int)x, (int)y) is not { } actor || !MapManager.IsSolidActor(actor))
+                var marked = story == 0 ? map.ActorMarkAt((int)x, (int)y) : (map.ActorOn((int)x, (int)y, story) as ActorMark)?.Who;
+                if (marked is not { } actor || !MapManager.IsSolidActor(actor))
                     continue;
 
                 long reach = actor.Reach(PLAYERSIZE, GameConstants.MinActorDist);
@@ -422,11 +469,10 @@ internal sealed class PlayerMovement(
                 // An ally following the player gets out of their way
                 if (ob is Entities.Actors.PlayerPawn pawn)
                     actor.ShovedBy(pawn);
-                return false;
+                return true;
             }
         }
-
-        return true;
+        return false;
     }
 
     internal void ClipMove(Entities.Actors.Actor ob, int xmove, int ymove)

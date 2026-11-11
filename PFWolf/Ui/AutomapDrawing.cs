@@ -382,7 +382,7 @@ internal sealed class AutomapDrawing(
             var (sx, sy) = view.ToScreen(actor.X / (float)MapConstants.TileGlobal, actor.Y / (float)MapConstants.TileGlobal);
 
             // on another story than the player's (the street under a roof): an outline, apart
-            bool offstory = !map.OnPlayersStory(actor);
+            bool offstory = !map.OnLevelStory(actor);
             if (sprites && !offstory && DrawAutomapSprite(view, actor, sx, sy))
                 continue;
 

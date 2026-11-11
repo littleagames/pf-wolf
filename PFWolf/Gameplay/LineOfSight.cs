@@ -77,7 +77,7 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
 
     /// <summary>Whether there's a clear line from an actor to another (a player, or any actor)</summary>
     internal bool CheckLine(Entities.Actors.Actor ob, Entities.Actors.Actor to, bool shot = false) =>
-        map.OnPlayersStory(ob) && map.OnPlayersStory(to) ? CheckLine(ob.X, ob.Y, to, shot)
+        map.OnLevelStory(ob) && map.OnLevelStory(to) ? CheckLine(ob.X, ob.Y, to, shot)
         : CheckLine3D(ob.X, ob.Y, map.MiddleHeight(ob), to.X, to.Y, map.MiddleHeight(to), shot);
 
     /// <summary>
@@ -90,7 +90,7 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
     /// </summary>
     internal bool CheckLine(int fromX, int fromY, Entities.Actors.Actor to, bool shot = false, int fromStory = 0)
     {
-        if (fromStory != 0 && fromStory != map.Story || !map.OnPlayersStory(to))
+        if (fromStory != 0 && fromStory != map.Story || !map.OnLevelStory(to))
         {
             double fromZ = ((fromStory == 0 ? map.Story : fromStory) - 1) * GameConstants.TextureSize + GameConstants.TextureSize / 2;
             return CheckLine3D(fromX, fromY, fromZ, to.X, to.Y, map.MiddleHeight(to), shot);

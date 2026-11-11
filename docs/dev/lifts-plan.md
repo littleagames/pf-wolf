@@ -1,0 +1,103 @@
+# Lifts, stairs and A_SetStory: changing story during play
+
+A level's player starts on one story and, until now, stays there: only the `story` cheat moves
+them. This plan adds the ways to change story during play: an instant action, platform lifts and
+stairs, for players and for enemies. It needs a story for each player first
+(docs/dev/player-stories-plan.md), so one player riding a lift in multiplayer doesn't move the rest.
+
+## Decisions (2026-11-11)
+
+- **All four:** an instant `A_SetStory`, platform lifts, stairs (ramps), and enemies using them.
+- **Smooth for the rider.** A rider's view rises or sinks smoothly, and so do the sprites of
+  things riding with them (their `Z`). Seen from anywhere else, the platform's block steps a whole
+  story at a time, so the renderer needs no sub-story blocks for lifts.
+- **Each player has their own story** (the player-stories plan). A lift carries whoever stands on
+  it, and nobody else.
+
+## A_SetStory
+
+`A_SetStory(story, fade, x, y)` for triggers, switches, actordefs states and Lua (`game.setstory`):
+
+- `story` is 1 to 8, or `+N` / `-N` from the activator's story.
+- `fade` is a screen transition name, or empty for none.
+- `x y` is an optional tile to put them on; empty keeps their tile.
+
+It moves the activator: a player, or an enemy from its own states. It's refused when the tile is
+solid on the new story. Things carried (a latched biter, a vehicle's driver) go with it. Ladders and
+hatches are a trigger tile with A_SetStory on it.
+
+## Platform lifts
+
+- **A lift is its tag's tiles** (plane 4). Each one is a floor tile whose block's top is the
+  platform. A tile with no block is a platform at the ground: a lift's top is the stop of its
+  tile's lower block, 0 for the ground.
+- **`A_Lift(tag, mode, stories, speed, wait, start sound, stop sound, monsters)`** on switches and
+  triggers, and `game.lift` in Lua:
+  - `mode` is `up`, `down`, `toggle` or `to`. `up` and `down` go there and back after `wait` tics
+    (a negative `wait` means one way).
+  - `stories` counts for `up` and `down`, or is the story for `to`.
+  - `speed` is in texels a tic.
+  - `monsters` lets enemies set it off by stepping on it.
+- **The top moves, and the bottom stays**, so a lift is a column that grows and shrinks, as a Doom
+  lift is a sector's floor: nothing fits under it. It stops below the tile's upper block (an
+  overhead) or the level's ceiling.
+- **Moving.** Each MovingLift (a list, as MovingPushWall's) adds `speed` to its height each tic.
+  As the top crosses a story, the tiles' blocks change (SetBlocks), ApplyStory runs for those
+  tiles, and the story tiles cache and story grids are rebuilt. Saved with the level (save version
+  bump), along with plane 3 as now.
+- **Riders** are whoever and whatever stands on the lift's tiles on the story over its top:
+  players, enemies, items and decorations. Each rider's `Z` follows the top between stories. At a
+  story it crosses, the rider's `Story` changes and its `Z` goes back by a story. Riders can walk
+  about on the lift's tiles while it moves but not off them, as if a wall stood around it.
+- **The rider's view.** A riding player's eye is their eye height plus their `Z`, so it runs over a
+  story while they ride. The renderer swaps to the next story when the eye passes a story's top,
+  which keeps it within one story (0 to 64). The eye-height clamp (4 to 60) is widened for riders;
+  check what eye 0 and 63 do to flats near the horizon.
+
+## Stairs (ramps)
+
+- **A ramp is a floor tile with a direction** in floors.yaml (or flats.yaml), by its plane-2 floor
+  index: `ramp: north` and the like. Its floor goes up one story across the tile toward that side,
+  starting from its block's top.
+- **Walking it.** The floor's height under a player or enemy follows where they stand on the tile.
+  Their `Z` is that height, and their story changes at the tile's middle. From the low side it's
+  walkable, and from the high side you walk down it. The two sides it doesn't face are walls: the
+  ramp's side faces, drawn with the floor index's `sides:`.
+- **Drawing it** is new renderer work. A ramp's floor is a sloped plane over one tile, cast pixel
+  by pixel where a ray crosses it (the plane's height at each point), with its two side faces as
+  triangles. The editor's 3D view gets the same slope. Ramps are their own phase, and they can be
+  dropped or moved later without holding up lifts.
+
+## Enemies
+
+- **Riding.** An enemy standing on a lift rides it, as every rider does.
+- **Reaching a player on another story.** Chasing and A* (CanPassTile) gain links between stories:
+  a ramp's two ends, a lift's tiles to the story it goes to (only for lifts with `monsters`), and an
+  A_SetStory trigger tile. An enemy heads for the nearest link toward the player's story. On a
+  `monsters` lift it sets it off, rides, and steps off at the top.
+- **A_SetStory** in an enemy's states moves it, so a mod's climber or jumper can take it.
+
+## Phases
+
+0. **Per-player stories first** (docs/dev/player-stories-plan.md, all four phases).
+1. **A_SetStory.** The action, `game.setstory`, its checks and fade, and the `story` cheat built on
+   it. Tests; a trigger in the Rooftops Demo (a ladder up to the terrace).
+2. **Platform lifts.** A_Lift and `game.lift`, MovingLift, blocks changing story by story, riders
+   carried, held on and changing story, sounds, save version bump. Tests; headless checks of a lift
+   going up and back down on E1M1 with `wallheight 3`.
+3. **The smooth ride.** The rider's view and riding sprites following the top, and the widened eye
+   clamp. Headless shots through a ride.
+4. **Enemies on lifts and links.** Links between stories in chasing and A*, `monsters` lifts,
+   A_SetStory for enemies. Tests.
+5. **Ramps.** floors.yaml `ramp:`, the floor's height and story change along it, side faces as walls,
+   the sloped floor in the game's renderer and the editor's 3D view, ramp links for enemies. Tests;
+   headless shots.
+6. **Editor and examples.** Lift tags and ramps shown in the 2D view (arrows for ramps), level checks
+   (a lift tag with no blocks, a ramp whose high side is solid), a Lifts Demo mod (or the Rooftops
+   Demo with a lift, a ramp and a ladder), docs, manual-testing items.
+
+## Later
+
+- Platforms that move without anyone standing on them, or that move sideways.
+- Crushing ceilings, and lifts that reverse when blocked overhead.
+- Doors on lifts' stories (see the player-stories plan's Later).

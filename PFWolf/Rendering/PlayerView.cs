@@ -61,11 +61,11 @@ internal sealed class PlayerView(
 
         foreach (var actor in map.GetActors())
         {
-            // Only the items DrawScaleds would have drawn as statics, on the player's story (one on
-            // the street below a roof, or a beam above it, is out of reach)
+            // Only the items DrawScaleds would have drawn as statics, on the player's own story
+            // (one on the street below a roof, or a beam above it, is out of reach)
             if (actor is not Inventory item || item.IsRemoved || item.CurrentState == null
                 || item.ResolvedStates.ContainsKey("Chase") || item.Active == ActiveType.Yes || hooks.IsWallSprite(item)
-                || !map.OnPlayersStory(item))
+                || !map.SameStory(item, player))
                 continue;
 
             int tx = (int)item.Position.X, ty = (int)item.Position.Y;

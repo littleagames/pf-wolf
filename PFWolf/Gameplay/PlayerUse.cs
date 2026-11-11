@@ -62,6 +62,14 @@ internal sealed class PlayerUse(
     // How long use has been held with nothing to use or talk to
     int useHeldTics;
 
+    // Whether the acting player is on a tile's triggers' story (its plane 6, else the level's:
+    // MapManager.PlaneStory), so they can set one there off
+    bool OnTriggerStory(int x, int y) => map.StoryOf(session.Player) == map.PlaneStory(x, y);
+
+    // Whether a wall the acting player faces is there on their story: on the level's, as ever;
+    // off it, solid on theirs too (its switch and patch are the level's story's, in TileMap)
+    bool WallOnPlayersStory(int x, int y) => map.OnLevelStory(session.Player) || map.StorySolid(x, y, session.Player.Story);
+
     /// <summary>
     /// Runs a mapdefs trigger's action. If it goes off, a secret trigger counts as found, and the
     /// trigger's tile is cleared so it can't go off again (unless it's a `repeat` one).
@@ -374,7 +382,7 @@ internal sealed class PlayerUse(
     internal (string? Text, string? Style) FacingMessage(Entities.Actors.Actor player)
     {
         var (x, y, _) = FacingTile(player);
-        if (map.InMap(x, y) && map.GetTrigger(x, y) is { IsWalkOver: false, FacingMessage.Length: > 0 } trigger)
+        if (map.InMap(x, y) && map.GetTrigger(x, y) is { IsWalkOver: false, FacingMessage.Length: > 0 } trigger && OnTriggerStory(x, y))
             return (FacingText(trigger, hooks.ExitBlock?.Invoke() ?? (false, null)), trigger.FacingStyle);
         if (UsableActor() is { } actor && !OnExceptedState(actor)
             && actor.Properties.TryGetValue("usemessage", out var message) && message?.ToString() is { Length: > 0 } text)
@@ -434,7 +442,7 @@ internal sealed class PlayerUse(
             if (!playerinput.IsHeld(ButtonType.Use))
             {
                 playerinput.SetHeld(ButtonType.Use, true);
-                if (map.InMap(checkx, checky) && map.TileMap[checkx, checky] is var door && (door & BitDoor) != 0)
+                if (map.InMap(checkx, checky) && map.TileMap[checkx, checky] is var door && (door & BitDoor) != 0 && map.OnLevelStory(player))
                     doors.OperateDoor(door & ~BitDoor);
                 else
                     hooks.LeaveVehicle?.Invoke();
@@ -450,8 +458,13 @@ internal sealed class PlayerUse(
             return;
         }
 
+        // Off the level's story a door's tile is its frame (doors work on the level's story
+        // only), and a wall's switch is only there if the wall is solid on theirs
         cmdtile = map.TileMap[checkx, checky];
-        if (map.GetTrigger(checkx, checky) is { IsWalkOver: false } trigger)
+        bool wallHere = WallOnPlayersStory(checkx, checky);
+        if (!map.OnLevelStory(player) && (cmdtile & BitDoor) != 0)
+            cmdtile = 0;
+        if (map.GetTrigger(checkx, checky) is { IsWalkOver: false } trigger && OnTriggerStory(checkx, checky))
         {
             //
             // mapdefs use trigger (a pushable wall): once a press, not every frame use is held,
@@ -464,7 +477,7 @@ internal sealed class PlayerUse(
             ActivateTrigger(trigger, checkx, checky, dir);
             return;
         }
-        if (!playerinput.IsHeld(ButtonType.Use) && PatchSwitchAt(checkx, checky, dir) is { } patchSwitch)
+        if (!playerinput.IsHeld(ButtonType.Use) && wallHere && PatchSwitchAt(checkx, checky, dir) is { } patchSwitch)
         {
             //
             // use a patch that's a switch (patches.yaml), over the wall's own
@@ -473,7 +486,7 @@ internal sealed class PlayerUse(
             UsePatchSwitch(patchSwitch, checkx, checky, dir);
         }
         // A wall beside a door keeps its id under BitWall; a moving pushwall's tiles are bare BitWall
-        else if (!playerinput.IsHeld(ButtonType.Use) && (cmdtile & BitDoor) == 0
+        else if (!playerinput.IsHeld(ButtonType.Use) && (cmdtile & BitDoor) == 0 && wallHere
             && map.GetMapData().Walls.TryGetValue(cmdtile & ~BitWall, out var switchWall)
             && switchWall.Switch is { } wallSwitch && wallSwitch.UsableFrom(dir))
         {
@@ -529,7 +542,8 @@ internal sealed class PlayerUse(
         long best = Reach;
         foreach (var actor in map.GetActors())
         {
-            if (actor.IsRemoved || actor is Entities.Actors.PlayerPawn || !actor.ResolvedStates.ContainsKey("Use"))
+            if (actor.IsRemoved || actor is Entities.Actors.PlayerPawn || !actor.ResolvedStates.ContainsKey("Use")
+                || !map.SameStory(actor, player))
                 continue;
             // The gun the player's manning stands on their tile; use steps them off it instead
             if (actor == session.PlayerState.Mount)
@@ -597,13 +611,14 @@ internal sealed class PlayerUse(
         {
             int tile = map.TileMap[x, y];
             var data = map.GetMapData();
-            if (map.GetTrigger(x, y) is { IsWalkOver: false, Hint.Length: > 0 } trigger)
+            bool wallHere = WallOnPlayersStory(x, y);
+            if (map.GetTrigger(x, y) is { IsWalkOver: false, Hint.Length: > 0 } trigger && OnTriggerStory(x, y))
                 hint = trigger.Hint;
-            else if ((tile & BitDoor) == 0 && (tile & ~BitWall) != 0 && map.GetPatch(x, y) is var id and > 0
+            else if (wallHere && (tile & BitDoor) == 0 && (tile & ~BitWall) != 0 && map.GetPatch(x, y) is var id and > 0
                 && data.Patches.TryGetValue(id, out var patch) && patch.Hint.Length > 0
                 && (patch.Switch == null || PatchSwitchAt(x, y, dir) != null))
                 hint = patch.Hint;
-            else if ((tile & BitDoor) == 0 && data.Walls.TryGetValue(tile & ~BitWall, out var wall) && wall.Hint.Length > 0
+            else if (wallHere && (tile & BitDoor) == 0 && data.Walls.TryGetValue(tile & ~BitWall, out var wall) && wall.Hint.Length > 0
                 && (wall.Switch == null || wall.Switch.UsableFrom(dir)))
                 hint = wall.Hint;
         }

@@ -168,6 +168,7 @@ the player, shot up through its deck before.
 
 ## Later
 
-- Things moving between stories: stairs and lifts (with the player's), enemies that fly up and
-  down (a helicopter), falling.
+- Things moving between stories: stairs and lifts (with the player's) are planned in
+  docs/dev/lifts-plan.md, after docs/dev/player-stories-plan.md; enemies that fly up and down (a
+  helicopter) and falling are still to come.
 - Doors and pushwalls on stories other than the player's.

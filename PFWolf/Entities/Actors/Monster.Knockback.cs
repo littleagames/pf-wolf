@@ -155,7 +155,7 @@ internal partial record Monster
         // A body is on the tile it's slid onto, off the one it left (DoActor marks it there again)
         if (dead && (X >> (int)MapConstants.TileShift != TileX || Y >> (int)MapConstants.TileShift != TileY))
         {
-            if (!MapManager.OnPlayersStory(this) || ReferenceEquals(MapManager.ActorMarkAt(TileX, TileY), this))
+            if (!MapManager.OnLevelStory(this) || ReferenceEquals(MapManager.ActorMarkAt(TileX, TileY), this))
                 MapManager.UnmarkActorTile(this);
             TileX = (byte)(X >> (int)MapConstants.TileShift);
             TileY = (byte)(Y >> (int)MapConstants.TileShift);
@@ -196,12 +196,12 @@ internal partial record Monster
                 return false;
         }
 
-        if (players && MapManager.OnPlayersStory(this) && !HasFlag("NOTSOLID"))
+        if (players && !HasFlag("NOTSOLID"))
         {
             long reach = Reach(PlayerSize, MinActorDist);
             foreach (var pawn in MapManager.Players)
             {
-                if (!IsTargetable(pawn))
+                if (!IsTargetable(pawn) || !MapManager.SameStory(this, pawn))
                     continue;
                 long near = Math.Max(Math.Abs((long)x - pawn.X), Math.Abs((long)y - pawn.Y));
                 if (near <= reach && near < Math.Max(Math.Abs((long)fromX - pawn.X), Math.Abs((long)fromY - pawn.Y)))

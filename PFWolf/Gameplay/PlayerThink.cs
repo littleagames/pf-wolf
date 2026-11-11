@@ -174,6 +174,7 @@ internal sealed class PlayerThink(
         var player = session.Player;
         player.Active = ActiveType.Yes;
         player.SetPosition(tilex, tiley);       // tile, and the tile-centred world x/y
+        player.Story = map.OwnStory(map.PlaneStory(tilex, tiley));     // plane 6 on the start, else the level's
         player.AreaNumber = map.SpawnArea(tilex, tiley);
         player.SetState(PlayerPawn.SpawnState);
         player.Angle = (short)((angle % ANGLES + ANGLES) % ANGLES);

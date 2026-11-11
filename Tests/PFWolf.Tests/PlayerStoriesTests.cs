@@ -1,0 +1,174 @@
+using System.Reflection;
+using PFWolf.Assets;
+using PFWolf.Constants;
+using PFWolf.Entities.Actors;
+using PFWolf.Enums;
+
+namespace PFWolf.Tests;
+
+/// <summary>A story for each player (docs/dev/player-stories-plan.md): their start, their moves, what they bump into</summary>
+public class PlayerStoriesTests
+{
+    private const int Tile = 1 << MapConstants.TileShift;
+    private const int AreaTile = 108;
+    private const int WallId = 12;
+
+    private MapManager _map = null!;
+    private GameSession _session = null!;
+    private PlayerMovement _movement = null!;
+
+    [SetUp]
+    public void MakeLevel()
+    {
+        _session = new GameSession();
+        _map = new MapManager(new Lazy<AssetManager>(() => throw new InvalidOperationException("no assets in this test")), null!, _session, null)
+        {
+            MapWidth = MapConstants.ClassicMapSize, MapHeight = MapConstants.ClassicMapSize,
+            TileMap = new ushort[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+            ActorAt = new Actor?[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+            LevelWallStories = 2,
+        };
+        typeof(MapManager).GetField("mapsegs", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        typeof(MapManager).GetField("_floors", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(_map, new FloorCodes(AreaTile, 45, 106, -1, 162));
+        typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, new MapObjectTranslationAsset
+        {
+            Walls = { [WallId] = new MapTextureTranslation { North = "PLAIN" } },
+        });
+        for (int y = 0; y < MapConstants.ClassicMapSize; y++)
+            for (int x = 0; x < MapConstants.ClassicMapSize; x++)
+                _map.SetMapSpot(x, y, 0, AreaTile + 3);
+
+        _session.PlayerState.Pawn = new PlayerPawn { State = _session.PlayerState };
+        _movement = new PlayerMovement(_map, new AudioManager(new Lazy<AssetManager>(() => null!), _session), new PushWalls(null!, null!, new GameSession()), _session,
+            new PlayerMovementHooks(_ => 1, () => 20, _ => { }, (_, _, _, _, _, _, _) => null, (_, _) => { }, (_, _, _, _) => { }));
+    }
+
+    // Rooftops: the level on story 3, 2-story walls (roofs) at x 10 to 12 on row 10, a street
+    // (open floor) at x 13 to 15 on it, a door at 16,10
+    private void MakeRooftops()
+    {
+        _map.Story = 3;
+        for (int x = 10; x <= 12; x++)
+            _map.SetMapSpot(x, 10, 0, WallId);
+        _map.TileMap[16, 10] = (ushort)(GameConstants.BitDoor | 0);
+        _map.ApplyStory();
+    }
+
+    // The player in the middle of a tile, on a story (0: the level's)
+    private PlayerPawn PlayerAt(int x, int y, int story = 0)
+    {
+        var pawn = _session.Player;
+        pawn.SetPosition(x, y);
+        (pawn.X, pawn.Y) = (x * Tile + Tile / 2, y * Tile + Tile / 2);
+        pawn.Story = story;
+        return pawn;
+    }
+
+    // Whether the player can stand at a point dx, dy tiles from where they are
+    private bool CanStand(PlayerPawn pawn, double dx, double dy)
+    {
+        var (x, y) = (pawn.X, pawn.Y);
+        (pawn.X, pawn.Y) = (x + (int)(dx * Tile), y + (int)(dy * Tile));
+        bool clear = _movement.TryMove(pawn);
+        (pawn.X, pawn.Y) = (x, y);
+        return clear;
+    }
+
+    [Test]
+    public void A_Tiles_Story_Is_Its_Plane_6_Else_The_Levels()
+    {
+        // Arrange: the level on story 3, plane 6 on 10,10 setting story 1
+        MakeRooftops();
+        _map.SetMapSpot(14, 10, MapManager.StoryPlane, 1);
+
+        // Act / Assert: open floor over the street is still the level's story (no floor under it)
+        Assert.That(_map.PlaneStory(14, 10), Is.EqualTo(1));
+        Assert.That(_map.PlaneStory(13, 10), Is.EqualTo(3));
+        Assert.That((_map.OwnStory(3), _map.OwnStory(1)), Is.EqualTo((0, 1)));
+    }
+
+    [Test]
+    public void On_The_Levels_Story_The_Roofs_Are_Walked_On()
+    {
+        MakeRooftops();
+        var pawn = PlayerAt(13, 10);
+        Assert.That(CanStand(pawn, -1, 0), Is.True, "onto the roof at 12,10");
+    }
+
+    [Test]
+    public void On_The_Street_The_Roofs_Are_Walls_And_The_Street_Is_Open()
+    {
+        // Arrange: the player on story 1, in the street
+        MakeRooftops();
+        var pawn = PlayerAt(14, 10, story: 1);
+
+        // Act / Assert
+        Assert.That(CanStand(pawn, -1.5, 0), Is.False, "into the roof's wall at 12,10");
+        Assert.That(CanStand(pawn, 1, 0), Is.True, "along the street");
+        Assert.That(CanStand(pawn, 2, 0), Is.False, "into the door's tile, its frame off the level's story");
+    }
+
+    [Test]
+    public void An_Enemy_Stops_A_Player_On_Its_Own_Story_Only()
+    {
+        // Arrange: a guard on the street at 15,10, the player beside it on the roofs' story and then on the street
+        MakeRooftops();
+        var guard = new Monster { Name = "Guard", Story = 1, RuntimeFlags = ObjFlags.Shootable };
+        guard.SetPosition(15, 10);
+        (guard.X, guard.Y) = (15 * Tile + Tile / 2, 10 * Tile + Tile / 2);
+        _map.GetActors().AddLast(guard);
+        _map.MarkActorTile(guard);
+
+        // Act / Assert
+        var pawn = PlayerAt(14, 10);
+        Assert.That(CanStand(pawn, 0.6, 0), Is.True, "over it, on the roofs' story");
+        pawn.Story = 1;
+        Assert.That(CanStand(pawn, 0.6, 0), Is.False, "into it, in the street");
+    }
+
+    [Test]
+    public void An_Enemy_On_The_Levels_Story_Doesnt_Stop_A_Player_Below_It()
+    {
+        // Arrange: a guard on the roofs' story over the street at 15,10, the player in the street
+        MakeRooftops();
+        var guard = new Monster { Name = "Guard", RuntimeFlags = ObjFlags.Shootable };
+        guard.SetPosition(15, 10);
+        (guard.X, guard.Y) = (15 * Tile + Tile / 2, 10 * Tile + Tile / 2);
+        _map.GetActors().AddLast(guard);
+        _map.MarkActorTile(guard);
+        var pawn = PlayerAt(14, 10, story: 1);
+
+        // Act / Assert
+        Assert.That(CanStand(pawn, 0.6, 0), Is.True);
+    }
+
+    [Test]
+    public void A_Player_And_A_Thing_On_The_Same_Story_Are_On_It_Together()
+    {
+        MakeRooftops();
+        var pawn = PlayerAt(14, 10, story: 1);
+        var lamp = new Monster { Name = "Lamp", Story = 1 };
+        var vase = new Monster { Name = "Vase" };
+        Assert.That((_map.SameStory(pawn, lamp), _map.SameStory(pawn, vase)), Is.EqualTo((true, false)));
+        Assert.That(_map.OnLevelStory(pawn), Is.False);
+        Assert.That(_map.StoryOf(pawn), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Moving_The_Levels_Story_Brings_A_Player_On_It_Onto_The_Levels_Story()
+    {
+        // Arrange: the player on story 1, the level's on 3
+        MakeRooftops();
+        var pawn = PlayerAt(14, 10, story: 1);
+
+        // Act: the level's story moves to theirs (levelstory)
+        _map.Story = 1;
+        _map.ApplyStory();
+
+        // Assert
+        Assert.That(_map.OnLevelStory(pawn), Is.True);
+        Assert.That(CanStand(pawn, -1.5, 0), Is.False, "the roofs' walls are TileMap's now");
+    }
+}

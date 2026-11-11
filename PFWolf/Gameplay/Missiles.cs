@@ -90,7 +90,7 @@ internal sealed class Missiles(
 
         // At an enemy in the sights on another story, one that doesn't fall flies up or down to it
         if (PropertyDouble(missile, "gravity", 0) == 0 && map.AnyEnemyOffStory()
-            && attacks.AimedTarget() is { } aimed && !map.OnPlayersStory(aimed))
+            && attacks.AimedTarget() is { } aimed && !map.OnLevelStory(aimed))
             map.AimAcrossStories(missile, player, aimed);
 
         // Just in front of the player, so one fired point blank at a wall still shows its blast

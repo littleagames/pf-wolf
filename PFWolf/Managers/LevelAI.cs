@@ -357,7 +357,8 @@ internal sealed class LevelAI(MapManager map, LineOfSight lineOfSight, Positiona
         {
             if (ob.IsRemoved || !ob.HasFlag("TALKATIVE")
                 || (ob.RuntimeFlags & (ObjFlags.Friendly | ObjFlags.Visible)) != (ObjFlags.Friendly | ObjFlags.Visible)
-                || Math.Abs(ob.TileX - session.Player.TileX) > 2 || Math.Abs(ob.TileY - session.Player.TileY) > 2)
+                || Math.Abs(ob.TileX - session.Player.TileX) > 2 || Math.Abs(ob.TileY - session.Player.TileY) > 2
+                || !_map.SameStory(ob, session.Player))        // talking only reaches the player's own story
                 continue;
 
             int dist = Math.Min(Math.Abs(session.Player.X - ob.X), Math.Abs(session.Player.Y - ob.Y));

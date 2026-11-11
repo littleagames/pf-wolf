@@ -25,8 +25,10 @@ internal sealed class LevelEditCommands(
     {
         console.Register("wallheight", "How many stories tall the level's walls are, until the level is left or reloaded.",
             $"wallheight [1-{GameConstants.MaxWallStories}]", WallHeightCommand, Cheat | InLevel);
-        console.Register("story", "The player's story, until the level is left or reloaded: a tile's block that takes it in is solid, one below it floor, one above it overhead.",
+        console.Register("story", "Puts you on a story: a tile's block that takes it in is solid, one below it floor, one above it overhead. Doors and pushwalls only work on the level's story (levelstory).",
             $"story [1-{GameConstants.MaxWallStories}]", StoryCommand, Cheat | InLevel);
+        console.Register("levelstory", "The level's story, until the level is left or reloaded: the one doors and pushwalls work on, which every player and thing on it moves to.",
+            $"levelstory [1-{GameConstants.MaxWallStories}]", LevelStoryCommand, Cheat | InLevel);
         console.Register("sky", "Draws a graphic (or wall texture) as the level's sky, until the level is left or reloaded; none for the ceiling color.",
             "sky [name|none]", SkyCommand, InLevel);
         console.Register("weather", "Makes it rain or snow (a game-info weather-types name, or rain, heavy-rain, snow or blizzard) until the level is left or reloaded; none for clear weather.",
@@ -121,13 +123,26 @@ internal sealed class LevelEditCommands(
 
     internal void StoryCommand(string[] args)
     {
+        var player = session.Player;
+        if (args.Length > 0)
+        {
+            int story = ParseInt(args[0], 1, GameConstants.MaxWallStories);
+            player.Story = map.OwnStory(story);
+            if (map.StorySolid(player.TileX, player.TileY, story))
+                console.Print($"Tile {player.TileX},{player.TileY} is solid on story {story}: you're inside a block there");
+        }
+        console.Print($"You're on story {map.StoryOf(player)}, the level's is {map.Story}; walls run up to story {map.LevelWallStories}");
+    }
+
+    internal void LevelStoryCommand(string[] args)
+    {
         if (args.Length > 0)
         {
             map.Story = ParseInt(args[0], 1, GameConstants.MaxWallStories);
             map.ApplyStory();
-            map.RebuildStoryGrids();        // things on other stories: the player's new one's in ActorAt[]
+            map.RebuildStoryGrids();        // things on other stories: the level's new one's in ActorAt[]
         }
-        console.Print($"The player is on story {map.Story}; walls run up to story {map.LevelWallStories}");
+        console.Print($"The level's story is {map.Story}; walls run up to story {map.LevelWallStories}");
     }
 
     internal void TagCommand(string[] args)
