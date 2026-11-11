@@ -157,6 +157,25 @@ public class PlayerStoriesTests
     }
 
     [Test]
+    public void A_Shot_Fired_In_The_Street_Stops_At_The_Roofs_Wall()
+    {
+        // Arrange: shooting west from 14,10 along row 10, on the street and on the roofs' story
+        MakeRooftops();
+        var sight = new Gameplay.LineOfSight(_map, new Gameplay.Doors(null!, null!, _map, null!, null!, new GameSession(), null!), _session, (_, _, _, _) => false);
+        int x = 14 * Tile + Tile / 2, y = 10 * Tile + Tile / 2;
+
+        // Act
+        var street = sight.TraceShot(x, y, 180, story: 1);
+        var roofs = sight.TraceShot(x, y, 180, story: 3);
+        var east = sight.TraceShot(x, y, 0, story: 1);
+
+        // Assert
+        Assert.That((street.End, street.TileX), Is.EqualTo((Gameplay.ShotEnd.Wall, 12)));
+        Assert.That(roofs.TileX, Is.Not.EqualTo(12), "walked on, over the roofs");
+        Assert.That((east.End, east.TileX), Is.EqualTo((Gameplay.ShotEnd.Wall, 16)), "the door's frame off the level's story");
+    }
+
+    [Test]
     public void The_View_From_The_Levels_Story_Is_TileMap()
     {
         MakeRooftops();

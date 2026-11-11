@@ -88,9 +88,10 @@ internal sealed class Missiles(
         missile.Shooter = player;
         missile.TicCount = 1;
 
-        // At an enemy in the sights on another story, one that doesn't fall flies up or down to it
-        if (PropertyDouble(missile, "gravity", 0) == 0 && map.AnyEnemyOffStory()
-            && attacks.AimedTarget() is { } aimed && !map.OnLevelStory(aimed))
+        // At an enemy in the sights on another story than the player's, one that doesn't fall
+        // flies up or down to it
+        if (PropertyDouble(missile, "gravity", 0) == 0 && (map.AnyEnemyOffStory() || !map.OnLevelStory(player))
+            && attacks.AimedTarget() is { } aimed && !map.SameStory(aimed, player))
             map.AimAcrossStories(missile, player, aimed);
 
         // Just in front of the player, so one fired point blank at a wall still shows its blast
@@ -174,7 +175,7 @@ internal sealed class Missiles(
             // the player's side's (factions.yaml) it flies past: no friendly fire
             victim = (Entities.Actors.Actor?)map.ShootableActorsNear(ob.X, ob.Y, GameConstants.ProjectileSize / 2)
                 .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story)
-                ?? (story == map.Story ? RivalHitBy(ob) : null);
+                ?? RivalHitBy(ob, story);
             if (victim == null)
                 return;
         }
@@ -245,9 +246,10 @@ internal sealed class Missiles(
 
     // In deathmatch, another living player a player's missile has flown into (as an enemy's
     // projectile hits a player: within ProjectileSize), else null. Co-op missiles fly through.
-    internal Entities.Actors.PlayerPawn? RivalHitBy(Entities.Actors.Actor ob) =>
+    internal Entities.Actors.PlayerPawn? RivalHitBy(Entities.Actors.Actor ob, int story = 0) =>
         !session.IsVersus || ob.Shooter is not Entities.Actors.PlayerPawn { State: { } shooter } ? null
         : map.Players.FirstOrDefault(pawn => session.AreRivals(shooter, pawn.State) && pawn.State.Health > 0
+            && (story == 0 || map.StoryOf(pawn) == story)       // only one on the story it's flying in
             && Math.Abs((long)pawn.X - ob.X) < GameConstants.ProjectileSize && Math.Abs((long)pawn.Y - ob.Y) < GameConstants.ProjectileSize);
 
     /// <summary>
@@ -345,7 +347,7 @@ internal sealed class Missiles(
                     && DamageTo(target) is > 0 and var hit)
                     BlastHit(target, hit);
 
-            foreach (var pawn in blasted.Where(p => p.TileX == x && p.TileY == y && band == map.Story))
+            foreach (var pawn in blasted.Where(p => p.TileX == x && p.TileY == y && map.StoryOf(p) == band))
                 if (Math.Min(DamageTo(pawn), playerMax) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
 
@@ -374,7 +376,7 @@ internal sealed class Missiles(
         }
 
         // Things on the other stories (the players too, off the blast's), along a clear line
-        if (band != map.Story || map.AnyEnemyOffStory())
+        if (band != map.Story || map.AnyEnemyOffStory() || blasted.Any(p => map.StoryOf(p) != band))
         {
             double height = map.MiddleHeight(ob);
             bool Reaches(Entities.Actors.Actor target) =>

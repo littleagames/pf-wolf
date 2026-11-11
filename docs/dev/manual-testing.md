@@ -1100,6 +1100,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] Fighting from the player's story (player-stories-plan phase 3): on the Rooftops Demo's street
+      (`tp 27 30 0; story 1`) a guard closes in and shoots (headless, 2026-11-11). **(never tried)**
+      shooting and knifing a street guard from the street, a guard on the roofs (`thingstory 3`)
+      shooting down at the player in the street, a rocket or grenade (arsenal-demo) fired in the
+      street, an officer's rocket climbing to the player, deathmatch players on two stories
+      shooting each other (`story` on one of them).
 - [ ] **(never tried)** A story for each player (player-stories-plan phase 1): `story 1` on the
       Rooftops Demo (stand on the street first: `tp 27 30 90`), then walking the street without passing through the
       roofs' walls or the door's frame, picking up an item in the street and not one on the roofs,

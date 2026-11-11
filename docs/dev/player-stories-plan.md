@@ -103,6 +103,22 @@ as walls, the bridge overhead, both guards at eye height.
 Approximations: from another story a door's tile is a solid wall all the way up (the door itself
 isn't drawn below or above); lights and shading are worked out on the level's story.
 
+Phase 3 done 2026-11-11 (PlayerStoriesTests, MissilesTests). Most of the fighting already went by
+each actor's story (CheckLine, TileDistance, SameStory, AimAcrossStories), so a player's own Story
+carried it: enemies see, aim and shoot at a player on their story or another along a 3D line. What
+assumed players were on the level's story now goes by theirs: an enemy's projectile hits a player on
+the story it's flying in (Projectiles.Projectile), and a player's missile a rival likewise
+(Missiles.RivalHitBy's story); a blast spreads over the floor to players on its story and reaches
+the rest along a clear 3D line (Explode); the knife and pellets reach the player's own story; a
+missile fired at something on another story than the player's climbs to it. LineOfSight.TraceShot
+takes the shooter's story (StorySolid there: puffs on the roofs' walls from the street, a door's
+frame). Checked headless: on the Rooftops Demo's street (`story 1`) a guard closes in and shoots
+the player (100 → 72); floating over the street on the level's story, nothing in the same time.
+
+Approximations: a player's shot off the level's story doesn't break destructible walls (walls break
+on the level's story only); floor damage goes by the tile's floor texture whatever the story (the
+floor's drawn under whoever stands there).
+
 ## Later
 
 - Doors and pushwalls on stories other than the level's (plane 6 on a door's tile).

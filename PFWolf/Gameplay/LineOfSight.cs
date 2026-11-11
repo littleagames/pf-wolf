@@ -44,10 +44,13 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
     /// time, until a wall, a door that isn't open, the map's edge or its reach (global units);
     /// <paramref name="stopAt"/> can stop it sooner, at a point (something in its way). Where it
     /// stopped (a step short of a wall) and why: <see cref="ShotEnd.NoPuffs"/> for a wall with
-    /// walls.yaml `puffs: false`. It goes on through a shoot-through door.
+    /// walls.yaml `puffs: false`. It goes on through a shoot-through door. From another story
+    /// than the level's (<paramref name="story"/>; 0, the level's), what's solid is that story's
+    /// (MapManager.StorySolid: a door's tile is its frame there).
     /// </summary>
-    internal ShotTrace TraceShot(int x, int y, double angle, int reach = ShotReach, Func<int, int, bool>? stopAt = null)
+    internal ShotTrace TraceShot(int x, int y, double angle, int reach = ShotReach, Func<int, int, bool>? stopAt = null, int story = 0)
     {
+        bool elsewhere = story != 0 && story != map.Story;
         double rad = angle * Math.PI / 180;
         int stepx = (int)Math.Round(Math.Cos(rad) * ShotStep), stepy = -(int)Math.Round(Math.Sin(rad) * ShotStep);
         int px = x, py = y;
@@ -58,6 +61,13 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
             if (tx < 0 || ty < 0 || tx >= map.MapWidth || ty >= map.MapHeight)
                 return new ShotTrace(ShotEnd.Edge, px, py);
             int tile = map.TileMap[tx, ty];
+            if (elsewhere)
+            {
+                // its wall's id for its puffs: what TileMap holds, else a wall's own (plane 0)
+                tile = !map.StorySolid(tx, ty, story) ? 0
+                    : tile != 0 && (tile & GameConstants.BitDoor) == 0 ? tile
+                    : map.IsWallCode(tx, ty) ? map.MapSpot(tx, ty, 0) : GameConstants.BitWall;
+            }
             if ((tile & GameConstants.BitDoor) != 0)
             {
                 if (DoorPosition(tile & ~GameConstants.BitDoor) < 0x8000 && !DoorLetsThrough((uint)(tile & ~GameConstants.BitDoor), shot: true))

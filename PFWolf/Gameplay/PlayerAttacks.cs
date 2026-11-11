@@ -178,7 +178,7 @@ internal sealed class PlayerAttacks(
             if (hooks.HitWall != null)
             {
                 var player = session.Player;
-                HitWall(lineOfSight.TraceShot(player.X, player.Y, player.Angle, (int)KnifeReach), DestructibleWalls.MeleeType,
+                HitWall(lineOfSight.TraceShot(player.X, player.Y, player.Angle, (int)KnifeReach, story: player.Story), DestructibleWalls.MeleeType,
                     () => session.Random.RndT() >> 4);
             }
             return;
@@ -234,7 +234,7 @@ internal sealed class PlayerAttacks(
 
     // What's in the sights within the knife's reach, nearest first: on the player's own story only
     IEnumerable<ShotTarget> InKnifeReach() =>
-        FindShootCandidates().Where(c => c.Depth <= KnifeReach && map.OnLevelStory(c.Actor));
+        FindShootCandidates().Where(c => c.Depth <= KnifeReach && map.SameStory(c.Actor, session.Player));
 
     // The nearest enemy in the knife's reach, if it isn't going after anyone (AttackMode)
     Entities.Actors.Monster? UnawareInReach() =>
@@ -322,7 +322,7 @@ internal sealed class PlayerAttacks(
         if (puff == null && (wallDamage == null || hooks.HitWall == null))
             return;
         var player = session.Player;
-        var trace = lineOfSight.TraceShot(player.X, player.Y, angle ?? player.Angle, reach);
+        var trace = lineOfSight.TraceShot(player.X, player.Y, angle ?? player.Angle, reach, story: player.Story);
         if (trace.End == ShotEnd.Wall && puff != null)
             SpawnPuff(puff, trace.X, trace.Y, z);
         if (wallDamage != null)
@@ -340,8 +340,9 @@ internal sealed class PlayerAttacks(
     /// </summary>
     void HitWall(ShotTrace trace, string defaultType, Func<int> damage)
     {
-        if (hooks.HitWall == null || trace.End is not (ShotEnd.Wall or ShotEnd.NoPuffs) || trace.TileX < 0)
-            return;
+        if (hooks.HitWall == null || trace.End is not (ShotEnd.Wall or ShotEnd.NoPuffs) || trace.TileX < 0
+            || !map.OnLevelStory(session.Player))
+            return;                 // walls break on the level's story only
         var type = session.PlayerState.Weapon is { } weapon && inventory.GetStringProperty(weapon, "weapon.damagetype") is { Length: > 0 } own
             ? own : defaultType;
         hooks.HitWall(trace.TileX, trace.TileY, type, () => (int)PlayerDamage(damage()));
@@ -399,7 +400,7 @@ internal sealed class PlayerAttacks(
             double z = height > 0 ? (session.Random.RndT() / 255.0 * 2 - 1) * height : 0;
 
             Entities.Actors.Actor? hit = null;
-            var trace = lineOfSight.TraceShot(player.X, player.Y, angle, reach, (x, y) => (hit = PelletTarget(x, y, aim)) != null);
+            var trace = lineOfSight.TraceShot(player.X, player.Y, angle, reach, (x, y) => (hit = PelletTarget(x, y, aim)) != null, player.Story);
             if (hit != null)
             {
                 HitShotTarget(hit, PlayerDamage(damage));
@@ -415,14 +416,14 @@ internal sealed class PlayerAttacks(
     }
 
     // What a pellet at the point hits: a living enemy it passes close to (not on the player's
-    // side), or with others playing a rival player; null for none. Off the player's story, only
-    // the one the shot's aimed at (it flies up or down to it).
+    // side), or with others playing a rival player; null for none. Off the shooter's own story,
+    // only the one the shot's aimed at (it flies up or down to it).
     Entities.Actors.Actor? PelletTarget(int x, int y, Entities.Actors.Actor? aim)
     {
         var shooter = session.Player;
         foreach (var actor in map.GetActors())
         {
-            if (actor.IsRemoved || actor == shooter || !map.OnLevelStory(actor) && !ReferenceEquals(actor, aim))
+            if (actor.IsRemoved || actor == shooter || !map.SameStory(actor, shooter) && !ReferenceEquals(actor, aim))
                 continue;
             int size;
             if (actor is Entities.Actors.Monster monster)

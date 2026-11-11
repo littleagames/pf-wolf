@@ -53,11 +53,45 @@ public class MissilesTests
         var stats = new PlayerStats(null!, null!, null!, inventory, bar, classes, weapons, _session,
             new Configuration.GameSettings(), new PlayerStatsHooks(() => 1, () => { }, _ => { }));
         _missiles = new Missiles(_map, null!, _doors, weapons, null!, stats, _session,
-            new MissileHooks(_ => true, (sound, at) => _sounds.Add((sound, at)), (_, damage, _) => _playerHurts.Add(damage)));
+            new MissileHooks(_ => true, (sound, at) => _sounds.Add((sound, at)), (_, damage, _) => _playerHurts.Add(damage),
+                ClearLine3D: (_, _, _, _, _, _) => _clearLine));
         _playerHurts = [];
+        _clearLine = false;
     }
 
     private List<int> _playerHurts = null!;
+    private bool _clearLine;        // what a 3D line between stories finds (LineOfSight.CheckLine3D)
+
+    [Test]
+    public void A_Blast_Reaches_A_Player_On_Another_Story_Only_Along_A_Clear_Line()
+    {
+        // Arrange: a player a story up, two tiles off a blast on the level's story
+        var pawn = _session.PlayerState.Pawn!;
+        (pawn.X, pawn.TileX, pawn.TileY, pawn.Story) = (12 * Tile + Tile / 2, 12, 10, 2);
+        Monster Blast() => new() { Name = "Rocket", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+
+        // Act / Assert: not across the floor (it isn't on it), and only with a clear line
+        _missiles.Explode(Blast(), ["100", "100", "2", "hurtplayer"]);
+        Assert.That(_playerHurts, Is.Empty);
+        _clearLine = true;
+        _missiles.Explode(Blast(), ["100", "100", "2", "hurtplayer"]);
+        Assert.That(_playerHurts, Is.EqualTo(new[] { 100 }));
+    }
+
+    [Test]
+    public void A_Blast_On_A_Players_Own_Story_Spreads_To_Them_Across_It()
+    {
+        // Arrange: the player and the blast both on story 2 (the level's is 1)
+        var pawn = _session.PlayerState.Pawn!;
+        (pawn.X, pawn.TileX, pawn.TileY, pawn.Story) = (12 * Tile + Tile / 2, 12, 10, 2);
+        var blast = new Monster { Name = "Rocket", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10, Story = 2 };
+
+        // Act
+        _missiles.Explode(blast, ["100", "100", "2", "hurtplayer"]);
+
+        // Assert
+        Assert.That(_playerHurts, Is.EqualTo(new[] { 100 }));
+    }
 
     private static Monster Thing(params (string Key, object Value)[] properties)
     {

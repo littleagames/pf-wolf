@@ -65,9 +65,9 @@ internal sealed class Projectiles(
     /*
     A projectile fired on (or at) another story than the player's carries an explicit Story (its
     shooter's) and climbs or drops (ZSpeed, MapManager.ClimbToward) toward what it was fired at.
-    Whatever story its middle is in (FlightStory) is what it meets: on the player's, ActorAt[] and
-    the players as ever; on another, that story's solid tiles and things (MapManager.StorySolid,
-    ActorOn) and the enemies standing on it. Below the ground it's struck the floor.
+    Whatever story its middle is in (FlightStory) is what it meets: on the level's, ActorAt[] as
+    ever; on another, that story's solid tiles and things (MapManager.StorySolid, ActorOn); and
+    the enemies and players standing on it. Below the ground it's struck the floor.
     */
 
     /// <summary>The story a projectile's flying in: its middle's (the player's for one with no story of its own)</summary>
@@ -169,8 +169,8 @@ internal sealed class Projectiles(
         int story = FlightStory(ob);
 
         // the first player (in player order) it's on, if any, unless they're on its side (it's
-        // on its thrower's: Actor.Faction); only flying on the players' story
-        var hit = story != map.Story ? null : map.Players.FirstOrDefault(pawn => session.IsTargetable(pawn)
+        // on its thrower's: Actor.Faction); only one on the story it's flying in
+        var hit = map.Players.FirstOrDefault(pawn => session.IsTargetable(pawn) && map.StoryOf(pawn) == story
             && Math.Abs(ob.X - pawn.X) < PROJECTILESIZE && Math.Abs(ob.Y - pawn.Y) < PROJECTILESIZE
             && !factions.IsAlly(ob, pawn));
 
