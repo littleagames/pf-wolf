@@ -138,6 +138,25 @@ tics, 3 at 80, still 3 while it waits, back on story 1 after.
 Approximations until phase 3: riders change story a whole story at a time (the view jumps), and
 enemies riding it can walk off it.
 
+Phase 3 done 2026-11-11 (PlayerStoriesTests). MovingLift keeps its platform's height in texels
+(Level, replacing phase 2's Offset; save v47 wasn't released between) and moves it Speed texels a
+tic; its blocks and its riders' story follow the nearest whole story (Top), changing half way
+between two, so a rider's never more than half a story off their story's floor. Lifts.RideRise
+(MovingLift.Rise: Level - Top × 64, -32 to 32) is how far: FrameRefresh.Setup3DView adds it to the
+camera's eye height (clamped to 1-63 while riding, in place of 4-60), and SpriteDrawing.PlaceOnStory
+to a riding thing's Z, so the ride looks smooth to the rider and riders look smooth to others;
+weather and particles, placed from the view's floor and eye, follow. The plan's swap of the view's
+story at the eye's story top comes to the same: the rider's own story changes half way. Checked
+headless: E1M1 with `wallheight 3` and a lift at a texel a tic, shots through the ride, the walls
+and the door sinking smoothly.
+
+Approximations: the platform's tiles step a story at a time seen from elsewhere (the decision);
+open floor with no block under it is drawn at the viewer's story, so a lift up a shaft of it shows a
+floor appearing under the eye half way (a level built for lifts has real floors to rise to); a door
+off the rider's story is its frame's wall (the player-stories plan's door approximation), so one
+seen while riding turns into a wall half way; the eye's rise isn't smoothed between tics (it moves
+per tic: 2 texels at the default speed).
+
 ## Later
 
 - Platforms that move without anyone standing on them, or that move sideways.

@@ -254,7 +254,7 @@ internal sealed class NetPlay(
         {
             Add(lift.Tag);
             Add(lift.Top);
-            Add(lift.Offset);
+            Add(lift.Level);
         }
         return hash;
     }

@@ -167,7 +167,12 @@ internal sealed class FrameRefresh(
         var pose = Interpolation?.CameraPose() ?? new ViewPose(camera.X, camera.Y, camera.Angle, camera.Pitch, camera.EyeZ);
 
         render.ViewPitch = pose.Pitch;
-        render.ViewEyeZ = Math.Clamp(pose.EyeZ, GameConstants.MinEye, GameConstants.MaxEye);
+        // riding a lift between stories, the eyes go with the platform: up to half a story over or
+        // under their story's floor (Gameplay/Lifts.cs RideRise), still within the story the view's
+        // drawn from, which changes half way
+        int rise = camera.Target is { } rider ? map.Lifts.RideRise(rider) : 0;
+        render.ViewEyeZ = rise == 0 ? Math.Clamp(pose.EyeZ, GameConstants.MinEye, GameConstants.MaxEye)
+            : Math.Clamp(pose.EyeZ + rise, 1, GameConstants.TextureSize - 1);
         SetupPitch();
 
         if (pose.Angle == Math.Floor(pose.Angle))

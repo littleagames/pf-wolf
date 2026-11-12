@@ -435,7 +435,7 @@ internal sealed class SpriteDrawing(
     /// </summary>
     internal void PlaceOnStory(VisibleObject vis, Entities.Actors.Actor actor)
     {
-        vis.Z = actor.Z;
+        vis.Z = actor.Z + map.Lifts.RideRise(actor);       // riding a lift between stories, with the platform
         int story = map.StoryOf(actor);
         if (story != render.ViewStory)
         {

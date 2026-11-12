@@ -6,8 +6,8 @@ namespace PFWolf.Gameplay;
 /// <summary>
 /// A platform lift on the move (docs/dev/lifts-plan.md): the tiles with its tag, each a column
 /// whose top (its lower block's stop; 0 for the ground) is the platform, riders standing on the
-/// story over it. It goes from Top to Target a story at a time, Offset texels into the story it's
-/// crossing, then (with a wait) back to Home.
+/// story over it. Its platform rises or sinks smoothly (Level, in texels), its tiles' blocks and its
+/// riders' story following the whole story nearest it (Top), then (with a wait) it goes back to Home.
 /// </summary>
 internal sealed class MovingLift
 {
@@ -15,14 +15,15 @@ internal sealed class MovingLift
     public byte Top;                    // the platform's top now, in stories up from the ground (0: the ground)
     public byte Target;                 // where it's going
     public byte Home;                   // where it goes back to after the wait (Target, for one way)
-    public short Offset;                // texels into the next story it's crossing (0-63)
+    public short Level;                 // the platform's height now, in texels up from the ground (Top is the whole story nearest it)
     public byte Speed;                  // texels a tic
     public short Wait;                  // tics it waits at Target before going back to Home
     public short Waiting;               // tics left of that wait; -1 while it moves
     public bool Monsters;               // enemies set it off by stepping on (lifts-plan phase 4)
     public string StartSound = "", StopSound = "";
 
-    public bool Rising => Target > Top;
+    /// <summary>How far the platform is over (or under) Top, in texels: what its riders are raised by (-32 to 32)</summary>
+    public int Rise => Level - Top * GameConstants.TextureSize;
 
     public void Write(BinaryWriter bw)
     {
@@ -30,7 +31,7 @@ internal sealed class MovingLift
         bw.Write(Top);
         bw.Write(Target);
         bw.Write(Home);
-        bw.Write(Offset);
+        bw.Write(Level);
         bw.Write(Speed);
         bw.Write(Wait);
         bw.Write(Waiting);
@@ -47,7 +48,7 @@ internal sealed class MovingLift
             Top = br.ReadByte(),
             Target = br.ReadByte(),
             Home = br.ReadByte(),
-            Offset = br.ReadInt16(),
+            Level = br.ReadInt16(),
             Speed = br.ReadByte(),
             Wait = br.ReadInt16(),
             Waiting = br.ReadInt16(),
@@ -56,7 +57,7 @@ internal sealed class MovingLift
             StopSound = br.ReadString(),
         };
         int max = GameConstants.MaxWallStories - 1;
-        if (lift.Top > max || lift.Target > max || lift.Home > max || lift.Offset is < 0 or >= GameConstants.TextureSize || lift.Speed == 0)
+        if (lift.Top > max || lift.Target > max || lift.Home > max || lift.Level < 0 || lift.Level > max * GameConstants.TextureSize || lift.Speed == 0)
             throw new InvalidDataException($"Bad moving lift (tag {lift.Tag}).");
         return lift;
     }
@@ -77,9 +78,11 @@ internal sealed record LiftHooks(Action<string, int, int>? PlaySoundAt = null, A
 A_Lift(mode, stories[, speed[, wait[, "start sound"[, "stop sound"[, "monsters"]]]]]) on a switch
 or trigger works the tiles with its tag; game.lift(tag, ...) and an actor's A_Lift(tag, ...)
 name the tag. mode is up or down (by stories) or to (the story the riders end up on). A lift's
-top moves a story at a time: each tile's lower block (none at the ground) grows or shrinks, the
-level's solid tiles are worked out again, and whoever and whatever stands on the platform's story
-goes up or down with it. It stops below a tile's upper block, a story under it (room for the
+platform moves smoothly, Speed texels a tic; half way between two stories each tile's block from
+the ground (none at the ground) grows or shrinks a story, the level's solid tiles are worked out
+again, and whoever and whatever stands on the platform's story goes up or down a story with it.
+In between, its riders' views and sprites are raised or lowered by how far the platform is from
+that story (RideRise), so the ride looks smooth; seen from elsewhere the blocks step. It stops below a tile's upper block, a story under it (room for the
 riders), and below story 8; it won't go below the ground. With a wait (tics, 105 when left out) it
 goes back after it; a negative wait leaves it there. A player riding it can't step off a moving
 lift's tiles.
@@ -176,7 +179,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
         int wait = int.TryParse(args.ElementAtOrDefault(3), out var w) ? w : DefaultWait;
         var lift = new MovingLift
         {
-            Tag = tag, Top = (byte)top, Target = (byte)target, Home = (byte)(wait < 0 ? target : top),
+            Tag = tag, Top = (byte)top, Level = (short)(top * GameConstants.TextureSize), Target = (byte)target, Home = (byte)(wait < 0 ? target : top),
             Speed = (byte)speed, Wait = (short)Math.Clamp(wait, -1, short.MaxValue), Waiting = -1,
             StartSound = (args.ElementAtOrDefault(4) ?? "").Trim(), StopSound = (args.ElementAtOrDefault(5) ?? "").Trim(),
             Monsters = args.Skip(6).Any(a => a.Trim().Equals("monsters", StringComparison.OrdinalIgnoreCase)),
@@ -222,16 +225,16 @@ internal sealed class Lifts(MapManager map, GameSession session)
             return true;
         }
 
-        lift.Offset += (short)(lift.Speed * (int)session.Tics);
-        while (lift.Offset >= GameConstants.TextureSize && lift.Top != lift.Target)
-        {
-            lift.Offset -= GameConstants.TextureSize;
-            Step(lift, lift.Rising ? 1 : -1);
-        }
-        if (lift.Top != lift.Target)
+        // smoothly toward its target; its blocks and riders change story half way between two
+        int goal = lift.Target * GameConstants.TextureSize, step = lift.Speed * (int)session.Tics;
+        bool up = goal > lift.Level;
+        lift.Level = (short)(up ? Math.Min(lift.Level + step, goal) : Math.Max(lift.Level - step, goal));
+        int nearest = (lift.Level + (up ? GameConstants.TextureSize / 2 : GameConstants.TextureSize / 2 - 1)) / GameConstants.TextureSize;
+        while (lift.Top != nearest)
+            Step(lift, nearest > lift.Top ? 1 : -1);
+        if (lift.Level != goal)
             return true;
 
-        lift.Offset = 0;
         PlayAtLift(lift, lift.StopSound);
         if (lift.Target != lift.Home)
         {
@@ -282,6 +285,21 @@ internal sealed class Lifts(MapManager map, GameSession session)
                 return lift;
         }
         return null;
+    }
+
+    /// <summary>
+    /// How far a lift's riding an actor over (or under) its story's floor, in texels (-32 to 32):
+    /// the platform between whole stories, which the rider's view and sprite follow. 0 for one not
+    /// on a moving lift's platform.
+    /// </summary>
+    internal int RideRise(Entities.Actors.Actor who)
+    {
+        if (Moving.Count == 0)
+            return 0;
+        foreach (var lift in Moving)
+            if (lift.Rise != 0 && map.StoryOf(who) == lift.Top + 1 && map.GetTag(who.TileX, who.TileY) == lift.Tag)
+                return lift.Rise;
+        return 0;
     }
 
     void PlayAtLift(MovingLift lift, string sound)

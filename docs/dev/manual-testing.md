@@ -1100,6 +1100,10 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] The smooth ride (lifts-plan phase 3): headless shots through a slow ride on E1M1 (2026-11-11).
+      **(never tried)** riding one in play at the default speed (smooth, no hitch half way),
+      watching a guard ride one, rain while riding (weather-demo), uncapped frame rate while riding,
+      a player class with another eye height riding.
 - [ ] Platform lifts (lifts-plan phase 2): E1M1 with `wallheight 3`, the player's tile tagged and
       `lua game.lift(9, 'up', 2, 2, 140)`: up two stories, a wait, back down (headless, 2026-11-11).
       **(never tried)** a lift switch in a mod (A_Lift on a walls.yaml switch), a guard or a barrel

@@ -337,6 +337,44 @@ public class PlayerStoriesTests
     }
 
     [Test]
+    public void A_Lift_Rises_Smoothly_And_Its_Riders_Change_Story_Half_Way()
+    {
+        // Arrange: the player on a lift going up a story at 8 texels a tic
+        MakeLift();
+        var pawn = PlayerAt(13, 10);
+        _map.GetActors().AddFirst(pawn);
+        _map.Lifts.Start(LiftTag, ["up", "1", "8"]);
+
+        // Act / Assert: a quarter of the way, still on story 1, raised 16; three quarters, on story
+        // 2 and lowered 16 under it; there, on story 2 and level with it
+        Ticks(2);
+        Assert.That((_map.StoryOf(pawn), _map.Lifts.RideRise(pawn), _map.BlockStops[13, 10]), Is.EqualTo((1, 16, (byte)0)));
+        Ticks(4);
+        Assert.That((_map.StoryOf(pawn), _map.Lifts.RideRise(pawn), _map.BlockStops[13, 10]), Is.EqualTo((2, -16, (byte)1)));
+        Ticks(2);
+        Assert.That((_map.StoryOf(pawn), _map.Lifts.RideRise(pawn)), Is.EqualTo((2, 0)));
+        Assert.That(_map.Lifts.RideRise(PlayerAt(14, 10)), Is.Zero, "not on it");
+    }
+
+    [Test]
+    public void A_Lift_Sinks_Smoothly_Changing_Story_Half_Way_Down_Too()
+    {
+        // Arrange: a lift a story up with the player on it, going down at 8 texels a tic
+        MakeLift();
+        _map.SetBlock(13, 10, 1, 1);
+        _map.ApplyStory();
+        var pawn = PlayerAt(13, 10, story: 2);
+        _map.GetActors().AddFirst(pawn);
+        _map.Lifts.Start(LiftTag, ["down", "1", "8"]);
+
+        // Act / Assert
+        Ticks(3);
+        Assert.That((_map.StoryOf(pawn), _map.Lifts.RideRise(pawn)), Is.EqualTo((2, -24)));
+        Ticks(2);
+        Assert.That((_map.StoryOf(pawn), _map.Lifts.RideRise(pawn), _map.BlockStops[13, 10]), Is.EqualTo((1, 24, (byte)0)));
+    }
+
+    [Test]
     public void A_Lift_Waits_At_The_Top_Then_Comes_Back_Down()
     {
         // Arrange: up one story, a story a tic, a two-tic wait
@@ -393,13 +431,13 @@ public class PlayerStoriesTests
     [Test]
     public void A_Moving_Lift_Is_Saved()
     {
-        var lift = new Gameplay.MovingLift { Tag = 7, Top = 1, Target = 3, Home = 0, Offset = 40, Speed = 2, Wait = 105, Waiting = -1, Monsters = true, StartSound = "lift/start" };
+        var lift = new Gameplay.MovingLift { Tag = 7, Top = 1, Target = 3, Home = 0, Level = 104, Speed = 2, Wait = 105, Waiting = -1, Monsters = true, StartSound = "lift/start" };
         using var stream = new MemoryStream();
         lift.Write(new BinaryWriter(stream));
         stream.Position = 0;
         var read = Gameplay.MovingLift.Read(new BinaryReader(stream));
-        Assert.That((read.Tag, read.Top, read.Target, read.Offset, read.Wait, read.Waiting, read.Monsters, read.StartSound),
-            Is.EqualTo(((ushort)7, (byte)1, (byte)3, (short)40, (short)105, (short)-1, true, "lift/start")));
+        Assert.That((read.Tag, read.Top, read.Target, read.Level, read.Wait, read.Waiting, read.Monsters, read.StartSound),
+            Is.EqualTo(((ushort)7, (byte)1, (byte)3, (short)104, (short)105, (short)-1, true, "lift/start")));
     }
 
     [Test]
