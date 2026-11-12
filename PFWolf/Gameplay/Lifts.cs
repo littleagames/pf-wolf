@@ -118,10 +118,22 @@ internal sealed class Lifts(MapManager map, GameSession session)
     /// <summary>The lift with a tag on the move, if it is</summary>
     internal MovingLift? MovingWithTag(ushort tag) => Moving.FirstOrDefault(l => l.Tag == tag);
 
+    /// <summary>
+    /// A lift's tiles: those with its tag that are floor (not a wall, door or trigger tile: the
+    /// switch that sets it off has its tag too)
+    /// </summary>
+    internal IEnumerable<(int X, int Y)> Tiles(ushort tag) => map.TaggedTiles(tag).Where(t => IsLiftTile(t.X, t.Y));
+
+    /// <summary>Whether a tile's one of the lift with a tag's</summary>
+    internal bool OnLift(int x, int y, ushort tag) => map.InMap(x, y) && map.GetTag(x, y) == tag && IsLiftTile(x, y);
+
+    bool IsLiftTile(int x, int y) =>
+        !map.IsWallCode(x, y) && (map.TileMap[x, y] & GameConstants.BitDoor) == 0 && map.GetTrigger(x, y) == null;
+
     /// <summary>A lift's top now: its first tile's (<see cref="Column"/>); null with no tiles</summary>
     internal int? TopOf(ushort tag)
     {
-        foreach (var (x, y) in map.TaggedTiles(tag))
+        foreach (var (x, y) in Tiles(tag))
             return Column(x, y).Top;
         return null;
     }
@@ -193,7 +205,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
     internal int Highest(ushort tag)
     {
         int highest = GameConstants.MaxWallStories - 1;
-        foreach (var (x, y) in map.TaggedTiles(tag))
+        foreach (var (x, y) in Tiles(tag))
             if (Column(x, y).Over is var (start, _))
                 highest = Math.Min(highest, start - 2);
         return Math.Max(highest, 0);
@@ -248,7 +260,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
     void Step(MovingLift lift, int dir)
     {
         int from = lift.Top, to = from + dir;
-        var tiles = map.TaggedTiles(lift.Tag).ToHashSet();
+        var tiles = Tiles(lift.Tag).ToHashSet();
 
         // who and what's on the platform now (its story, from + 1), before the blocks change
         var riders = map.GetActors()
@@ -281,7 +293,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
         {
             if (lift.Waiting >= 0 || map.StoryOf(who) != lift.Top + 1)
                 continue;
-            if (map.GetTag(who.TileX, who.TileY) == lift.Tag)
+            if (OnLift(who.TileX, who.TileY, lift.Tag))
                 return lift;
         }
         return null;
@@ -297,7 +309,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
         if (Moving.Count == 0)
             return 0;
         foreach (var lift in Moving)
-            if (lift.Rise != 0 && map.StoryOf(who) == lift.Top + 1 && map.GetTag(who.TileX, who.TileY) == lift.Tag)
+            if (lift.Rise != 0 && map.StoryOf(who) == lift.Top + 1 && OnLift(who.TileX, who.TileY, lift.Tag))
                 return lift.Rise;
         return 0;
     }
@@ -306,7 +318,7 @@ internal sealed class Lifts(MapManager map, GameSession session)
     {
         if (sound.Length == 0 || Hooks.PlaySoundAt == null)
             return;
-        foreach (var (x, y) in map.TaggedTiles(lift.Tag))
+        foreach (var (x, y) in Tiles(lift.Tag))
         {
             Hooks.PlaySoundAt(sound, x, y);
             return;

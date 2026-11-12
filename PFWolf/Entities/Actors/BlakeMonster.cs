@@ -525,8 +525,7 @@ internal partial record BlakeMonster : Monster
             }
         }
 
-        deltax = Target.TileX - TileX;
-        deltay = Target.TileY - TileY;
+        base.SeekDelta(out deltax, out deltay);     // the target, or a way to its story
     }
 
     // A running actor with nowhere better to go heads for one of these: the middle of the top

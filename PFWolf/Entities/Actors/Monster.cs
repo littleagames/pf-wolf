@@ -353,7 +353,9 @@ internal partial record Monster : Actor
 
     // A monster blocker on the tile keeps it off: any (blocktile: monsters), or a BOSS (bosses)
     // (Midnight Assault's BLOCK_ENEMIES and BLOCK_BOSSES, CHECKSIDE/CHECKDIAG)
-    protected bool Blocked(int x, int y) => MapManager.BlocksMonster(x, y, HasFlag("BOSS"));
+    // Riding a moving lift, nor off its tiles (Gameplay/Lifts.cs)
+    protected bool Blocked(int x, int y) => MapManager.BlocksMonster(x, y, HasFlag("BOSS"))
+        || MapManager.Lifts.Moving.Count > 0 && MapManager.Lifts.Riding(this) is { } lift && !MapManager.Lifts.OnLift(x, y, lift.Tag);
 
     internal bool TryWalk()
     {
@@ -1898,6 +1900,15 @@ internal partial record Monster : Actor
     /// <summary>Which way (in tiles) it heads closing in (SelectDodgeDir, SelectChaseDir): at the player</summary>
     protected virtual void SeekDelta(out int deltax, out int deltay)
     {
+        // After something on another story: toward a way there (a lift for enemies, a ladder),
+        // taking it once it's there (Gameplay/StoryLinks.cs)
+        if (MapManager.Links.Any && Target is { } target && !MapManager.SameStory(this, target)
+            && MapManager.Links.StepToward(this, MapManager.StoryOf(target)) is var (goalx, goaly))
+        {
+            deltax = goalx - TileX;
+            deltay = goaly - TileY;
+            return;
+        }
         deltax = Target.TileX - TileX;
         deltay = Target.TileY - TileY;
     }

@@ -181,6 +181,7 @@ internal sealed class LevelSetup(
         lighting.InitLevelShading(mapInfo);
         map.Scrollers.InitLevel(mapInfo);       // scrolling walls and flats (Rendering/Scrollers.cs)
         map.Lifts.Clear();                      // no lift on the move (Gameplay/Lifts.cs); a loaded game's come back with its body
+        map.Links.Build();                      // the ways between stories enemies take (Gameplay/StoryLinks.cs)
         levelAI.OnLevelStart();      // wall outlets, Goldfire's spawn sites, once-a-level drops (Managers.LevelAI)
 
         // the level's starting loadout, as it starts afresh (game-info map loadout)

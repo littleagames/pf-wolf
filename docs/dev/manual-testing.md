@@ -1100,6 +1100,10 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] Enemies on lifts and ladders (lifts-plan phase 4): the Rooftops Demo's street guards climbing
+      the ladder to a player on the roof (headless, 2026-11-11). **(never tried)** by hand, a mod
+      with a "monsters" lift (A_Lift on a switch): a guard walking onto it, riding it up and
+      stepping off; a guard not walking off a moving lift; a dog or a Blake Stone enemy taking one.
 - [ ] The smooth ride (lifts-plan phase 3): headless shots through a slow ride on E1M1 (2026-11-11).
       **(never tried)** riding one in play at the default speed (smooth, no hitch half way),
       watching a guard ride one, rain while riding (weather-demo), uncapped frame rate while riding,

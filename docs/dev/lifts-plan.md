@@ -157,6 +157,25 @@ off the rider's story is its frame's wall (the player-stories plan's door approx
 seen while riding turns into a wall half way; the eye's rise isn't smoothed between tics (it moves
 per tic: 2 texels at the default speed).
 
+Phase 4 done 2026-11-11 (PlayerStoriesTests). Gameplay/StoryLinks.cs (`map.Links`, made with the
+lifts, built as a level's set up): the level's lifts for enemies (a trigger's or switch wall's
+A_Lift with "monsters", by the tag of its tile, with its arguments) and its ladders (A_SetStory
+triggers that name a tile: from their tile's PlaneStory to their story). Monster.SeekDelta (and
+BlakeMonster's, falling back to it): after something on another story, an enemy heads for the
+nearest link from its own story going the target's way (LiftGoesTo works out where a lift would
+take it from where it is), instead of the target's tile; on a lift's tile, with the lift at rest
+on its story, it sets the lift off with its arguments and stays on; on a walk-over ladder's tile,
+or beside a use one's, it takes it (as A_SetStory, through the StoryActions hook). Monster.Blocked
+keeps an enemy riding a moving lift on its tiles. A lift's tiles are now only its tag's floor tiles
+(Lifts.Tiles, OnLift: not a wall, door or trigger tile): the switch that sets a lift off shares
+its tag, and phase 2 would have moved the switch's wall too. Checked headless: on the Rooftops
+Demo, the player on the roof (`tp 24 31 0`) and an alarm raised, both street guards walk to the
+ladder at 26,29, climb it and come at the player on the roof.
+
+Approximations: links are straight-line nearest (not by path); a ladder's use side is any tile
+beside it; an enemy only takes a link that goes the target's way directly (no lift to a middle
+story and a ladder on); A_SetStory in enemies' states is phase 1's, unchanged.
+
 ## Later
 
 - Platforms that move without anyone standing on them, or that move sideways.

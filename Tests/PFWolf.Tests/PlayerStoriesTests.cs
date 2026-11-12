@@ -13,6 +13,7 @@ public class PlayerStoriesTests
     private const int AreaTile = 108;
     private const int WallId = 12;
     private const int Ladder = 451;     // a use trigger: A_SetStory up onto the roof at 12,10
+    private const int EnemyLift = 452;  // a lift switch enemies use: up 2, a story a tic, one way
 
     private MapManager _map = null!;
     private GameSession _session = null!;
@@ -36,7 +37,11 @@ public class PlayerStoriesTests
         typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, new MapObjectTranslationAsset
         {
             Walls = { [WallId] = new MapTextureTranslation { North = "PLAIN" } },
-            Triggers = { [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 12, 10)", Repeat = true } },
+            Triggers =
+            {
+                [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 12, 10)", Repeat = true },
+                [EnemyLift] = new MapTriggerTranslation { Action = "A_Lift(\"up\", 2, 64, -1, \"\", \"\", \"monsters\")", Repeat = true },
+            },
         });
         for (int y = 0; y < MapConstants.ClassicMapSize; y++)
             for (int x = 0; x < MapConstants.ClassicMapSize; x++)
@@ -453,6 +458,94 @@ public class PlayerStoriesTests
         Assert.That(CanStand(pawn, -1, 0), Is.False);
         _map.Lifts.Clear();
         Assert.That(CanStand(pawn, -1, 0), Is.True);
+    }
+
+    // Lifts phase 4: enemies on lifts and ladders (Gameplay/StoryLinks.cs)
+
+    private Monster Guard(int x, int y, int story = 0)
+    {
+        var guard = new Monster { Name = "Guard", Story = story, RuntimeFlags = ObjFlags.Shootable };
+        guard.SetPosition(x, y);
+        _map.GetActors().AddLast(guard);
+        return guard;
+    }
+
+    // An enemies' lift at 13,10 (tag 7), its switch the trigger on the wall tile at 13,9 (tagged too)
+    private void MakeEnemyLift()
+    {
+        MakeLift();
+        _map.SetMapSpot(13, 9, 1, EnemyLift);
+        _map.SetMapSpot(13, 9, MapManager.TagPlane, LiftTag);
+        _map.Links.Build();
+    }
+
+    [Test]
+    public void The_Levels_Ways_Between_Stories_Are_Found_From_Its_Triggers()
+    {
+        // Arrange: the enemies' lift and a ladder up at 15,10 (story 1, the level's)
+        MakeEnemyLift();
+        _map.SetMapSpot(15, 10, 1, Ladder);
+
+        // Act
+        _map.Links.Build();
+
+        // Assert
+        Assert.That(_map.Links.MonsterLifts.Keys, Is.EquivalentTo(new[] { LiftTag }));
+        Assert.That(_map.Links.Ladders, Has.Count.EqualTo(1));
+        Assert.That(_map.Links.Ladders[0], Is.EqualTo(new Gameplay.StoryLink(15, 10, 1, 3, false, 12, 10)));
+        Assert.That(_map.Links.LiftGoesTo(LiftTag, _map.Links.MonsterLifts[LiftTag]), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void An_Enemy_After_Someone_Upstairs_Heads_For_The_Lift_And_Rides_It()
+    {
+        // Arrange: a guard on story 1 three tiles from the lift, after someone on story 3
+        MakeEnemyLift();
+        var guard = Guard(16, 10);
+
+        // Act / Assert: the lift's tile is where it heads
+        Assert.That(_map.Links.StepToward(guard, 3), Is.EqualTo((13, 10)));
+        Assert.That(_map.Links.StepToward(guard, 1), Is.Null, "on its own story: the target as ever");
+
+        // on it, it sets it off, and stays put on it
+        guard.SetPosition(13, 10);
+        Assert.That(_map.Links.StepToward(guard, 3), Is.EqualTo((13, 10)));
+        Assert.That(_map.Lifts.MovingWithTag(LiftTag), Is.Not.Null);
+        Ticks(2);
+        Assert.That(_map.StoryOf(guard), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void An_Enemy_Doesnt_Head_For_A_Lift_Going_The_Wrong_Way_Or_Elsewhere()
+    {
+        // Arrange: the lift's platform a story up (riders on 2), the guard on the ground
+        MakeEnemyLift();
+        _map.SetBlock(13, 10, 1, 1);
+        _map.ApplyStory();
+        var guard = Guard(16, 10);
+
+        // Act / Assert: it isn't on the guard's story; and nothing goes down from 1
+        Assert.That(_map.Links.StepToward(guard, 3), Is.Null);
+        Assert.That(_map.Links.StepToward(Guard(14, 10, story: 2), 1), Is.Null, "it only goes up");
+    }
+
+    [Test]
+    public void An_Enemy_Beside_A_Ladder_Climbs_It()
+    {
+        // Arrange: the ladder on the wall tile at 15,10 (a use trigger: up to story 3 at 12,10)
+        MakeEnemyLift();
+        _map.SetMapSpot(15, 10, 1, Ladder);
+        _map.Links.Build();
+        var climbed = new List<(Entities.Actors.Actor, int, (int, int))>();
+        _map.Links.SetStory = (actor, story, tile) => { climbed.Add((actor, story, tile)); return true; };
+        var guard = Guard(16, 10);
+
+        // Act
+        var step = _map.Links.StepToward(guard, 3);
+
+        // Assert: beside it, it climbs (rather than going to the farther lift)
+        Assert.That(climbed, Is.EqualTo(new[] { ((Entities.Actors.Actor)guard, 3, (12, 10)) }));
+        Assert.That(step, Is.EqualTo((16, 10)));
     }
 
     [Test]

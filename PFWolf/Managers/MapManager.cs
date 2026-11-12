@@ -203,7 +203,11 @@ internal class MapManager
         this.actorWorld = actorWorld;
         Scrollers = new Rendering.Scrollers(this);
         Lifts = new Gameplay.Lifts(this, session);
+        Links = new Gameplay.StoryLinks(this, Lifts);
     }
+
+    /// <summary>The level's ways between stories for enemies: lifts and ladders (Gameplay/StoryLinks.cs)</summary>
+    internal Gameplay.StoryLinks Links { get; }
 
     /// <summary>The level's scrolling walls and flats, by tag (Rendering/Scrollers.cs)</summary>
     internal Rendering.Scrollers Scrollers { get; }
