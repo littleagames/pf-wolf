@@ -296,6 +296,9 @@ internal static partial class GameHost
         // A_Lift: platform lifts, their tagged tiles' tops moving story by story (Gameplay/Lifts.cs)
         MapManager.Lifts.Hooks = new Gameplay.LiftHooks(PlaySoundLocTile);
         MapManager.Lifts.Register();
+        // falls off roofs and bridges, and the hurt of landing (Gameplay/Falling.cs, game-info fall-damage)
+        MapManager.Falling.Hooks = new Gameplay.FallHooks(() => gameInfoSettings.FallDamage,
+            (pawn, damage) => playersManager.TakeDamage(pawn, damage, pawn), (monster, damage) => monster.Damage((uint)damage));
         // enemies taking ladders (Gameplay/StoryLinks.cs), as A_SetStory
         MapManager.Links.SetStory = (actor, story, tile) => storyActions.SetStory(actor, story, tile);
         RegisterSwitchActions();    // tag-targeted door and wall actions (Gameplay/SwitchActions.cs)

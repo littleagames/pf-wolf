@@ -49,6 +49,9 @@ internal sealed record ActorSnapshot
     public int PushY { get; init; }
     public int DispX { get; init; }
     public int DispY { get; init; }
+    public double FallZ { get; init; }
+    public double FallSpeed { get; init; }
+    public int FallFrom { get; init; }
 
     public static ActorSnapshot Capture(Actor actor)
     {
@@ -98,6 +101,10 @@ internal sealed record ActorSnapshot
             PushY = (actor as Monster)?.PushY ?? 0,
             DispX = (actor as Monster)?.DispX ?? 0,
             DispY = (actor as Monster)?.DispY ?? 0,
+            // falling (Gameplay/Falling.cs)
+            FallZ = actor.FallZ,
+            FallSpeed = actor.FallSpeed,
+            FallFrom = actor.FallFrom,
         };
     }
 
@@ -146,6 +153,7 @@ internal sealed record ActorSnapshot
         if (Particles != null)
             (actor.ParticleState ??= new ActorParticleState()).Override = Particles;
         actor.Story = Story;
+        (actor.FallZ, actor.FallSpeed, actor.FallFrom) = (FallZ, FallSpeed, FallFrom);
         actor.SyncPosition();
     }
 
@@ -196,6 +204,9 @@ internal sealed record ActorSnapshot
         bw.Write(PushY);
         bw.Write(DispX);
         bw.Write(DispY);
+        bw.Write(FallZ);
+        bw.Write(FallSpeed);
+        bw.Write((byte)FallFrom);
     }
 
     public static ActorSnapshot Read(BinaryReader br)
@@ -246,6 +257,9 @@ internal sealed record ActorSnapshot
             PushY = br.ReadInt32(),
             DispX = br.ReadInt32(),
             DispY = br.ReadInt32(),
+            FallZ = br.ReadDouble(),
+            FallSpeed = br.ReadDouble(),
+            FallFrom = br.ReadByte(),
         };
     }
 

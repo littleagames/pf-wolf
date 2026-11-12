@@ -1062,8 +1062,18 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       brush listing floor-sky and sky indices with no texture.
 - [ ] Rooftops Demo (`--file rooftops-demo`): the roofs, the street below from the bridge, the
       building's upper story, the automap's drop and overhead marks (headless screenshots,
-      2026-11-08). **(never tried)** walking the whole level, off the bridge's south side (on air),
-      through the window, the door, pushing the crate (story mode), the exit.
+      2026-11-08). **(never tried)** walking the whole level, through the window, the door,
+      pushing the crate (story mode), the exit.
+- [ ] Falling (game-info `fall-damage`): a `tp` from the Rooftops Demo's roofs onto the street
+      lands on story 1 with 10 hit points gone (headless, 2026-11-11). **(never tried)** walking
+      off the bridge's south side and how the drop looks, a guard knocked or chasing off a roof,
+      the lift leaving while you step off it, a save and load mid-fall, falling in multiplayer.
+- [ ] Ramps on blocks (2026-11-11): a ramp on a 2-story block seen from stories 1 and 2 shows its
+      wedge's side over the block and its high end from behind (headless, scratch mod on E1M1);
+      the Rooftops stairs from the street. **(never tried)** walking round one by hand.
+- [ ] Rooftops Demo fixes (2026-11-11): **(never tried)** the stairs' ramps no longer drawn as a
+      floating tile; the elevator panel by the lift (use it standing on the lift) taking you up to
+      the bridge smoothly, no fade; the ladders' "Press Use" messages.
 - [ ] **(never tried)** Converted arches: tall-walls-demo's colonnade and gate, weather-demo's
       colonnade, DM02's alcoves and Midnight Assault's CAMP02 look as they did; the editor's Level →
       Convert old arches on a level with some, and its warning in Check level.

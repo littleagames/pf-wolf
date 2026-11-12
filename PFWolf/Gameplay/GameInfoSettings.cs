@@ -21,6 +21,7 @@ internal sealed class GameInfoSettings
     // The dead view's drop toward the floor: the eye height it ends at (null: no drop) and texels a tic
     internal int? DeathDropHeight;
     internal int DeathDropSpeed = 1;
+    internal int FallDamage;          // game-info fall-damage: hit points a story fallen past the first (Gameplay/Falling.cs)
     internal double WeaponScale = 1;    // game-info weapon-scale
     internal bool MenuGun = true;       // game-info menu-cursor (none: no gun)
 
@@ -38,6 +39,7 @@ internal sealed class GameInfoSettings
         settings.DeathHoldTics = Math.Max(gameInfo.DeathHoldTics ?? 100, 0);
         settings.DeathDropHeight = gameInfo.DeathDropHeight is { } drop ? Math.Clamp(drop, GameConstants.MinEye, GameConstants.MaxEye) : null;
         settings.DeathDropSpeed = Math.Max(gameInfo.DeathDropSpeed ?? 1, 1);    // 0 would never finish dropping
+        settings.FallDamage = Math.Max(gameInfo.FallDamage ?? 0, 0);
         settings.WeaponScale = Math.Clamp(gameInfo.WeaponScale ?? 1, 0.1, 2);
         settings.LevelFadeStyle = ParseFadeStyle(gameInfo.LevelFadeStyle, "level-fade-style", FadeStyle.Fizzle);
         settings.LevelFadeTics = ParseFadeTics(gameInfo.LevelFadeTics, "level-fade-tics") ?? 20;

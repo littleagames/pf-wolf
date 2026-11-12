@@ -204,6 +204,28 @@ internal class MapManager
         Scrollers = new Rendering.Scrollers(this);
         Lifts = new Gameplay.Lifts(this, session);
         Links = new Gameplay.StoryLinks(this, Lifts);
+        Falling = new Gameplay.Falling(this);
+    }
+
+    /// <summary>Players and enemies falling to the floor under them (Gameplay/Falling.cs)</summary>
+    internal Gameplay.Falling Falling { get; }
+
+    /// <summary>
+    /// The story something on a tile on a story would stand on (Gameplay/Falling.cs): its own, if
+    /// the story under it's solid there (a block's top, a walked-on wall), it's inside a block or
+    /// a door's tile (as things in walls stand), or a ramp's on it; else the story just over the
+    /// highest solid story under it, or the ground's
+    /// </summary>
+    internal int FloorStoryUnder(int x, int y, int story)
+    {
+        if (story <= 1 || !InMap(x, y) || StorySolid(x, y, story))
+            return Math.Max(story, 1);
+        if (RampAt(x, y) is var (_, _, b) && story >= b + 1)
+            return Math.Min(story, b + 2);      // onto the ramp (it sorts out which half)
+        for (int s = story - 1; s >= 1; s--)
+            if (StorySolid(x, y, s))
+                return s + 1;
+        return 1;
     }
 
     /// <summary>The level's ways between stories for enemies: lifts and ladders (Gameplay/StoryLinks.cs)</summary>
@@ -1545,7 +1567,7 @@ internal class MapManager
     /// lift between stories, a ramp. What its view and sprite are drawn with.
     /// </summary>
     internal int FloorRise(Entities.Actors.Actor actor) =>
-        Lifts.RideRise(actor) + (HasRamps ? RampRise(actor) : 0);
+        Lifts.RideRise(actor) + (HasRamps ? RampRise(actor) : 0) + (int)Math.Round(actor.FallZ);
 
     /// <summary>
     /// Whether a step from one tile to another (the one beside it, or the same) is allowed by
@@ -2830,6 +2852,10 @@ internal class MapManager
         // An ally following the players walks after them in place of its think
         if (ob is not Entities.Actors.Monster follower || !follower.ThinkInstead(tics))
             Entities.Actors.ActorActionRegistry.Invoke(state.Think, ob);
+
+        // nothing under it on its story: down it falls (Gameplay/Falling.cs)
+        if (ob is Entities.Actors.PlayerPawn or Entities.Actors.Monster)
+            Falling.Tick(ob, tics);
 
         if (ob is Entities.Actors.Monster monster && !ob.IsRemoved)
             MarkActorTile(monster);

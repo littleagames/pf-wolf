@@ -164,8 +164,8 @@ is the tile's ceiling flat). You start on a brick roof:
   buildings' faces run down to it.
 - **The bridge** across it is a block on story 2 alone (`0x0202`), its top the floor. Its north
   side has a **rail** (a block on story 3 alone, `0x0303`, hanging over the street). Its south
-  side hasn't: step off it and you walk on air. **There's no falling**: a level blocks an edge
-  like that, or makes it a trap.
+  side hasn't: step off it and you **fall** to the street, two stories down. A story down is
+  free; each story past it costs game-info `fall-damage` (10 here). Guards fall too.
 - **The blue building** is 5 stories, entered through a **window**: a wall with two blocks, 1
   to 2 and 4 to 5 (`0x4052`), open on story 3. Its upper story is open floor with a block
   under it and one over it (`0x4152`), with wooden flats for both. A **door** leads out onto the
@@ -175,25 +175,28 @@ is the tile's ceiling flat). You start on a brick roof:
 - **A sign** hangs over the brick roofs on story 4: a tile with blocks 1 to 2 and 4 to 4.
 - **Ladders** on the roofs' parapet over the street: from the street, use the parapet's face
   just south of the bridge to climb onto the roof behind it; from the roof, use the parapet a
-  tile further south to climb down. Each is a use trigger running `A_SetStory` (a story, a fade,
-  where you land); the one up has plane 6 set to story 1, so only someone in the street uses it.
-- **A lift** at the street's end of the ladders, under the bridge's west end: stand on it and use
-  the street tile south of it (the lift's switch, its tag the lift's, 9) and it rises two stories
-  to the bridge's deck (`A_Lift("up", 2, 2, 140, ...)`), waits two seconds and comes back down.
-  With `"monsters"`, guards after you on the bridge take it too.
-- **Stairs** up to the bridge farther east: two ramps rising north (floor index 4, `ramps:` in
+  tile further south to climb down. Face one and the screen says so. Each is a use trigger
+  running `A_SetStory` (a story, a fade, where you land), so it fades and puts you on the other
+  story; the one up has plane 6 set to story 1, so only someone in the street uses it.
+- **A lift** under the bridge's east end, against the blue building: stand on it, face the
+  **elevator panel** on the building's wall beside it and press use. It rises two stories to the
+  bridge's deck (`A_Lift("up", 2, 2, 140, ...)`), carrying you smoothly, waits two seconds and
+  comes back down. With `"monsters"`, guards after you on the bridge take it too.
+- **Stairs** up to the bridge just west of the lift: two ramps rising north (floor index 4, `ramps:` in
   `mapdefs/flats.yaml`), the first from the street, the second from a block a story high, coming
   out on the bridge's deck. Their sides are wood (`sides:`); guards walk up them after you.
 
 ### What's in it
 
-- `game-info.yaml`: the level's `story` (3), `wall-height` (2), `sky` and street color.
+- `game-info.yaml`: `fall-damage` (10), the level's `story` (3), `wall-height` (2), `sky` and
+  street color.
 - `mapdefs/flats.yaml`: `sides:` for floor index 3, the wood on the sides of the bridge, its
   rail and the building's upper story (a floor tile's block has no wall texture of its own).
 - `mapdefs/triggers.yaml`: object 450, the crate's pushwall: `A_PushWall` with `"story"` as its
   fifth argument (`all`, `above` or `story`; game-info `pushwall-stories` sets it for a level);
-  451 and 452, the ladders: `A_SetStory(story, "fade", x, y)`; 453, the lift's switch: `A_Lift`
-  on its tile's tag.
+  451 and 452, the ladders: `A_SetStory(story, "fade", x, y)`, with a `facing-message`.
+- `mapdefs/patches.yaml`: patch 1, the elevator panel on the building's wall by the lift: a
+  switch running `A_Lift` on the tag the wall and the lift's tile share, 9.
 - `mapdefs/flats.yaml`: also floor index 4, the stairs: `ramps: 4: north`.
 - `graphics/RTSKY.png`: the dusk sky over a far skyline.
 - `maps/MAP01.wad`: the level. Plane 3 holds each tile's blocks: the start story in bits 8-11

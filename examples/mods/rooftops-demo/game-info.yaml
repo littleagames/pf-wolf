@@ -1,4 +1,7 @@
 # Merged into the game pack's game-info.yaml: the demo level's story, walls, sky and street.
+# Off a roof or the bridge, players and enemies fall to what's under them: a story down is
+# free, each story past it costs this many hit points (the street, two down, costs 10)
+fall-damage: 10
 maps:
   MAP01:
     name: Rooftops

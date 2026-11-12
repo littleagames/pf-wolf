@@ -477,6 +477,9 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
         if (KindAt(x, y) == TileKind.Wall && Wall(x, y)?.Switch is { } sw)
             foreach (var action in sw.Actions)
                 yield return action;
+        if (KindAt(x, y) == TileKind.Wall && PatchDef(x, y)?.Switch is { } patchSwitch)
+            foreach (var action in patchSwitch.Actions)
+                yield return action;
     }
 
     // An action call's name and its arguments, as the game parses them (ActorActionRegistry.Parse)

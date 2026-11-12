@@ -199,6 +199,12 @@ public record GameInfoAsset : Asset
     public int? DeathDropHeight { get; init; }
 
     /// <summary>
+    /// What a fall does to whoever lands (players and enemies alike): this many hit points for
+    /// each story fallen past the first (a story down is free). Left out, falls don't hurt.
+    /// </summary>
+    public int? FallDamage { get; init; }
+
+    /// <summary>
     /// How fast the dead player's view drops, in texels a tic (default 1)
     /// </summary>
     public int? DeathDropSpeed { get; init; }

@@ -237,12 +237,15 @@ internal sealed class WallPosts(
         render.CellPlain = tile == 0 && stop == 0 && render.GroundStory == 0;
 
         // a ramp's tile: its sloped floor in place of its column's top, and a side of its wedge
-        // if the trace came in across one (CloseTile)
+        // if the trace came in across one, or its high end if it came in across that (CloseTile).
+        // Its block can be solid on the player's story (a ramp on a block seen from beside it):
+        // the block is a wall hit, and the wedge and slope over it are still the tile's
         render.CellRamp = false;
-        if (render.AnyRamps && tile == 0 && map.RampAt(tilex, tiley) is var (rdx, rdy, rbase))
+        if (render.AnyRamps && (tile == 0 || map.BlockWall != 0 && (tile & ~GameConstants.BitWall) == map.BlockWall)
+            && map.RampAt(tilex, tiley) is var (rdx, rdy, rbase))
         {
             (render.CellRamp, render.CellRampDx, render.CellRampDy, render.CellRampBase) = (true, rdx, rdy, rbase);
-            render.CellRampSide = !focal && (vertical ? rdx == 0 : rdy == 0);
+            render.CellRampSide = !focal && (vertical ? rdx == 0 || render.XTileStep == -rdx : rdy == 0 || render.YTileStep == -rdy);
             render.CellPlain = false;
         }
         render.CellVertical = vertical;
@@ -277,8 +280,8 @@ internal sealed class WallPosts(
         bool open = tile == 0 || tile == GameConstants.BitWall;
         if (stop == 0)
         {
-            if (open && !render.CellRamp)
-                render.CellFloor = render.GroundStory;   // open all the way down (a ramp's slope rises from the ground)
+            if (open)   // open all the way down: the ground, or a ramp's slope rising from it
+                render.CellFloor = render.CellRamp ? int.MinValue : render.GroundStory;
             return;
         }
 

@@ -36,6 +36,7 @@ signon:
   text-area: { x: 16, y: 79, width: 290, height: 101 }
 
 # pushwall-distance: 2
+# fall-damage: 10   # off a floor above story 1: hit points for each story fallen past the first
 
 intro-music: NAZI_NOR
 high-scores-music: ROSTER

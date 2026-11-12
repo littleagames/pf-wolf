@@ -60,6 +60,18 @@ internal record Actor : Thinker
     /// </summary>
     public int Story { get; internal set; }
 
+    /// <summary>
+    /// Falling (Gameplay/Falling.cs): how far over (or under) its story's floor it is on the way
+    /// down, in texels (-32 to 32; 0 standing), how fast it's falling (texels a tic), and the
+    /// story it fell from (for the damage when it lands)
+    /// </summary>
+    public double FallZ { get; internal set; }
+    public double FallSpeed { get; internal set; }
+    public int FallFrom { get; internal set; }
+
+    /// <summary>Whether it's falling</summary>
+    public bool Falling => FallSpeed > 0 || FallZ != 0;
+
     public byte AreaNumber { get; internal set; }
 
     // The tag on the tile it spawned on (MapManager.TagPlane), 0 for none; a switch with the

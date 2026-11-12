@@ -70,6 +70,11 @@ internal sealed class StoryLinks(MapManager map, Lifts lifts)
                 if (map.IsWallCode(x, y) && data.Walls.TryGetValue(map.MapSpot(x, y, 0), out var wall) && wall.Switch is { } sw)
                     foreach (var action in sw.Actions)
                         Consider(action, x, y, walk: false);
+                // a patch's switch on a wall (patches.yaml), as a wall's
+                if (x < map.PatchMap.GetLength(0) && y < map.PatchMap.GetLength(1) && map.GetPatch(x, y) is var patch and not 0
+                    && data.Patches.TryGetValue(patch, out var patchDef) && patchDef.Switch is { } patchSwitch)
+                    foreach (var action in patchSwitch.Actions)
+                        Consider(action, x, y, walk: false);
             }
         foreach (var tag in monsterLifts.Keys)
             liftTiles[tag] = [.. lifts.Tiles(tag)];

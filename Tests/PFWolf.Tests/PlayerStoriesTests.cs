@@ -15,6 +15,7 @@ public class PlayerStoriesTests
     private const int Ladder = 451;     // a use trigger: A_SetStory up onto the roof at 12,10
     private const int EnemyLift = 452;  // a lift switch enemies use: up 2, a story a tic, one way
     private const int RampIndex = 9;    // a floor index that's a ramp rising east
+    private const byte LiftPanel = 1;   // a patch that's a lift's switch: up a story, one way
 
     private MapManager _map = null!;
     private GameSession _session = null!;
@@ -39,6 +40,14 @@ public class PlayerStoriesTests
         {
             Walls = { [WallId] = new MapTextureTranslation { North = "PLAIN" } },
             Flats = new MapFlatsTranslation { Ramps = { [RampIndex] = "east" } },
+            Patches =
+            {
+                [LiftPanel] = new MapPatchTranslation
+                {
+                    Texture = "PANEL", Sides = ["west"],
+                    Switch = new MapSwitchTranslation { Actions = ["A_Lift(\"up\", 1, 64, -1)"] },
+                },
+            },
             Triggers =
             {
                 [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 12, 10)", Repeat = true },
@@ -428,6 +437,34 @@ public class PlayerStoriesTests
     }
 
     [Test]
+    public void A_Lifts_Panel_On_The_Wall_Beside_It_Sets_It_Off_From_The_Lift()
+    {
+        // Arrange: the lift at 13,10, a wall east of it with the panel on its west face, both tagged
+        MakeLift();
+        _map.SetMapSpot(14, 10, 0, WallId);
+        _map.SetMapSpot(14, 10, MapManager.TagPlane, LiftTag);
+        _map.PatchMap[14, 10] = LiftPanel;
+        _map.ApplyStory();
+        _map.Lifts.Register();
+        var inventory = new InventoryManager(ActorDefs.Metadata("Inventory:\n  properties:\n    \"inventory.amount\": 1\n"));
+        inventory.SetHolder(_session.PlayerState.Items);
+        var use = new Gameplay.PlayerUse(_map, null!, inventory, null!, new LevelAI(_map, null!, null!, _session),
+            new Gameplay.TimedSwitches(_map, _session), _session, new Gameplay.PlayerUseHooks(_ => { }, () => false));
+        var pawn = PlayerAt(13, 10);
+        pawn.Angle = 0;     // facing east, at the panel
+        _map.GetActors().AddFirst(pawn);
+
+        // Act
+        _session.PlayerInput.Begin(new Entities.TicCmd());
+        use.PressUse();
+        Ticks(1);
+
+        // Assert: the wall isn't a lift tile; the lift's carried them up
+        Assert.That(_map.Lifts.Tiles(LiftTag), Is.EqualTo(new[] { (13, 10) }));
+        Assert.That(_map.StoryOf(pawn), Is.EqualTo(2));
+    }
+
+    [Test]
     public void A_Moving_Lift_Isnt_Set_Off_Again()
     {
         MakeLift();
@@ -635,6 +672,78 @@ public class PlayerStoriesTests
         guard.Story = 2;
         Assert.That(_map.Links.StepToward(guard, 3), Is.EqualTo((14, 10)));
         Assert.That(_map.Links.StepToward(guard, 1), Is.EqualTo((12, 10)), "or down it");
+    }
+
+    // Falling (Gameplay/Falling.cs)
+
+    // Ticks of a fall until it lands (or 200 tics)
+    private int FallUntilLanded(Entities.Actors.Actor actor)
+    {
+        int tics = 0;
+        do
+        {
+            _map.Falling.Tick(actor, 1);
+            tics++;
+        }
+        while (actor.Falling && tics < 200);
+        return tics;
+    }
+
+    [Test]
+    public void Off_The_Roofs_The_Player_Falls_To_The_Street_And_Is_Hurt_Past_The_First_Story()
+    {
+        // Arrange: the player on story 3 over the street at 14,10; falls hurt 10 a story past the first
+        MakeRooftops();
+        var hurt = new List<int>();
+        _map.Falling.Hooks = new Gameplay.FallHooks(() => 10, (_, damage) => hurt.Add(damage));
+        var pawn = PlayerAt(14, 10);
+
+        // Act
+        _map.Falling.Tick(pawn, 1);
+        Assert.That(pawn.Falling, Is.True);
+        int tics = FallUntilLanded(pawn);
+
+        // Assert: two stories down, smoothly, then standing
+        Assert.That((_map.StoryOf(pawn), pawn.FallZ, pawn.Falling), Is.EqualTo((1, 0.0, false)));
+        Assert.That(tics, Is.InRange(15, 40));
+        Assert.That(hurt, Is.EqualTo(new[] { 10 }));
+    }
+
+    [Test]
+    public void On_A_Roof_A_Bridge_Or_The_Ground_No_One_Falls()
+    {
+        MakeRooftops();
+        _map.SetBlock(14, 10, 2, 2);     // a bridge's deck over the street
+        _map.ApplyStory();
+        foreach (var (x, story) in new[] { (12, 0), (14, 0), (15, 1) })
+        {
+            var pawn = PlayerAt(x, 10, story);
+            _map.Falling.Tick(pawn, 1);
+            Assert.That(pawn.Falling, Is.False, $"at {x},10 on story {_map.StoryOf(pawn)}");
+        }
+    }
+
+    [Test]
+    public void Falling_Its_Drop_Is_What_The_View_And_Sprite_Are_Lowered_By()
+    {
+        MakeRooftops();
+        var pawn = PlayerAt(14, 10);
+        for (int i = 0; i < 6; i++)
+            _map.Falling.Tick(pawn, 1);
+        Assert.That(pawn.FallZ, Is.LessThan(0));
+        Assert.That(_map.FloorRise(pawn), Is.EqualTo((int)Math.Round(pawn.FallZ)));
+        Assert.That(pawn.FallZ, Is.InRange(-32.0, 32.0), "within half a story of its story's floor");
+    }
+
+    [Test]
+    public void A_Fall_Is_Saved_With_The_Actor()
+    {
+        var snapshot = ActorSnapshot.Capture(new Monster { Name = "Guard", FallZ = -12.5, FallSpeed = 3, FallFrom = 3 });
+        using var stream = new MemoryStream();
+        snapshot.Write(new BinaryWriter(stream));
+        stream.Position = 0;
+        var read = ActorSnapshot.Read(new BinaryReader(stream));
+        Assert.That((read.FallZ, read.FallSpeed, read.FallFrom), Is.EqualTo((-12.5, 3.0, 3)));
     }
 
     [Test]

@@ -52,9 +52,9 @@ Save-Picture "$modDir\graphics\RTSKY.png" 512 128 {
 # open south side the player and the guards see (and shoot) each other; the parapets hide the
 # roofs from the street.
 #
-# The bridge's south side has no rail, so the street shows below it. The engine has no falling:
-# step off and you walk on air at the player's story. A level blocks such an edge (the north
-# rail, the parapets round the roofs: blocks solid on story 3), or makes it a trap.
+# The bridge's south side has no rail, so the street shows below it. Step off and you fall to the
+# street, two stories down (game-info fall-damage: 10 for the second story); the north rail and
+# the parapets round the roofs (blocks solid on story 3) keep you on where there's no need to fall.
 
 $Level = @(
     '##########################'   # y=24
@@ -62,8 +62,8 @@ $Level = @(
     '#rrrrrrrp.g....WiiiiiiWTT#'   #      a guard on watch in the street, facing west
     '#rPrrrrrphhhhhhWiiiiiiDRR#'   #      the player start, facing east; the terrace door
     '#rrrrrrrrbbbbbbwiiiiiiWRE#'   # y=28 the bridge, into the window; the exit switch
-    '#rrrrrrrLU...2.WiiiiiiWRR#'   #      no rail on the bridge's south side: see below; a ladder up; the lift; stairs (2)
-    '#rrrrOrrlK..G1.WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate; a ladder down; the lift's switch; stairs (1)
+    '#rrrrrrrL....2USiiiiiiWRR#'   #      no rail on the bridge's south side: see below; a ladder up; stairs (2); the lift and its switch
+    '#rrrrOrrl...G1.WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate; a ladder down; stairs (1)
     '#rrrrrrrp......WWWwWWWWRR#'
     '#pppppppp...^..ppppppppRR#'   #      the patrol turns north
     '##########################'   # y=33
@@ -77,10 +77,11 @@ $Tiles['p'] = @{ Plane0 = 17; Height = 3; Flat = $Roof }           # a parapet: 
 $Tiles['r'] = @{ Plane0 = 17; Flat = $Roof }                       # a brick roof (the level's 2 stories)
 $Tiles['L'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 451; Story = 1 }   # a parapet with a ladder up it from the street (trigger 451, only on story 1)
 $Tiles['l'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 452 }   # a parapet with a ladder down from the roof (trigger 452)
-# A lift from the street up to the bridge: its tile tagged 9; its switch the street tile south of it
-# (use trigger 453, A_Lift on tag 9, its plane 6 the street's story), which guards use too
+# A lift from the street up to the bridge's east end: its tile tagged 9; its switch an elevator
+# panel on the blue building's wall beside it, at street level (patch 1, patches.yaml: A_Lift on its
+# tile's tag, 9), which guards use too
 $Tiles['U'] = @{ Plane0 = 108; Tag = 9 }
-$Tiles['K'] = @{ Plane0 = 108; Plane1 = 453; Tag = 9; Story = 1 }
+$Tiles['S'] = @{ Plane0 = 8 + 1 * 256; Height = 5; Tag = 9 }
 # Stairs up to the bridge: two ramps rising north (floor index 4, flats ramps:), the first from the
 # street, the second from a block a story high, coming out on the bridge's deck
 $Tiles['1'] = @{ Plane0 = 108; Flat = 4 }

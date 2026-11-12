@@ -126,9 +126,11 @@ Left for later by the stories plan (docs/dev/story-level-plan.md, 2026-11-08):
   aimed at it, flying over drops and between stories.
 - Lifts and stairs: done 2026-11-11 (docs/dev/lifts-plan.md, after docs/dev/player-stories-plan.md).
   Left from it: doors and pushwalls on stories other than the level's, switches on walls not solid
-  on the level's story, a ramp's high end in the game's renderer, platforms moving sideways or on
+  on the level's story, platforms moving sideways or on
   their own, crushing ceilings.
-- Falling and death pits as engine features, if mods want more than blocking tiles and triggers.
+- Falling: done 2026-11-11 (Gameplay/Falling.cs, game-info `fall-damage`; players and enemies off
+  a floor drop to the one under them). Left: death pits (a drop that kills, or a floor-code
+  trigger on landing), a landing sound or Lua hook (FallHooks.Landed isn't wired), jumping.
 
 ## Huge enemy counts (found by the Swarm Demo)
 

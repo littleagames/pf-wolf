@@ -198,8 +198,8 @@ its high end; MapTiles.Ramp. Checked headless with a scratch mod (floor indices 
 east and north) on E1M1 with `wallheight 3`: a run of three rising to the east wall, one from the
 side (its wedge a triangle, the corpse behind it hidden), standing on one, and from a story up.
 
-Approximations: the game's renderer doesn't draw a ramp's high end (a level puts a block or a
-walked-on wall there; the editor draws it); a wedge's side shows only where the trace came in
+Approximations: the game's renderer didn't draw a ramp's high end (drawn since the play-test
+fixes below); a wedge's side shows only where the trace came in
 across it, so a side seen through the tile's far edge doesn't; the side walls of a ramp go by the
 tile under the player's middle (the box can lean over them); an enemy changes story as its step
 onto or off a ramp starts.
@@ -219,6 +219,29 @@ the stairs from the street (their slopes and wooden sides), and with an alarm a 
 taking the lift up to the player on the bridge.
 
 All six phases (and phase 0, the player-stories plan) are done.
+
+Fixes after play-testing the Rooftops Demo (2026-11-11):
+
+- The stairs' first ramp drew as a floating tile: a tile open all the way down took the ground
+  as its floor, but a ramp with no block left CellFloor at 0. WallPosts.OpenTile now gives such
+  a ramp `int.MinValue`, so its slope draws from the ground.
+- The lift was hard to find (its switch an invisible street tile beside the ladder, so using the
+  ladder faded you to the roof instead). It's moved to the bridge's east end (32,29, tag 9), with
+  an elevator panel on the blue building's wall beside it (patch 1, `mapdefs/patches.yaml`, a
+  switch running A_Lift; the wall shares the tag). StoryLinks.Build and the editor's
+  MapTiles.ActionsAt now read patch switches' actions too. The ladders have facing messages.
+- Walking on open air: **falling** (Gameplay/Falling.cs). After its think, a player or an enemy
+  above story 1 with nothing under it (MapManager.FloorStoryUnder: the top of the highest solid
+  block under it, a ramp, or the ground) falls, at 0.5 texels a tic faster each tic up to 16. The
+  drop is Actor.FallZ, added into FloorRise for the view and the sprite; the story goes down a
+  story half way through one. Landing does game-info `fall-damage` × (stories fallen − 1).
+  Someone a lift carries doesn't fall. Saved with the actor (save v48, net v20).
+- A ramp on a block disappeared from below: seen from a story its block takes in, the tile is
+  BlockWall in the view's tiles, a wall hit, and OpenTile only took a ramp on an open tile, so its
+  wedge and slope over the block were never queued (the stairs' second ramp from the street; any
+  ramp 2 stories up from the ground). OpenTile now takes a ramp on a BlockWall tile too, and draws
+  its **high end** (a full story's face, RampT 1) when the trace comes in across it, so the game's
+  renderer has it now as the editor does.
 
 ## Later
 

@@ -409,6 +409,41 @@ public class WallPostsTests
         Assert.That(_render.CellFloor, Is.EqualTo(-1));
     }
 
+    // A ramp at 11,10 rising the way given, on a block from story 1 to 2: solid on story 1, where
+    // the view is (MapManager.BlockWall in the tile map)
+    private void RampOnABlock(string rises)
+    {
+        var bindings = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        typeof(MapManager).GetField("mapsegs", bindings)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        typeof(MapManager).GetField("_levelMapData", bindings)!
+            .SetValue(_map, new MapObjectTranslationAsset { Flats = new MapFlatsTranslation { Ramps = { [9] = rises } } });
+        _map.SetMapSpot(11, 10, 0, 108);                    // a floor tile
+        _map.SetMapSpot(11, 10, MapManager.FlatPlane, 9);
+        _map.SetBlock(11, 10, 1, 2);
+        _map.BlockWall = 250;
+        _map.TileMap[11, 10] = 250;
+        _render.ViewStory = _map.Story = 1;
+        _render.AnyRamps = true;
+        _render.XTileStep = 1;                              // the trace heading east, into its west edge
+    }
+
+    [TestCase("north", true, TestName = "A_Ramp_On_A_Block_Solid_On_The_Views_Story_Shows_Its_Wedges_Side")]
+    [TestCase("west", true, TestName = "A_Ramp_On_A_Block_Solid_On_The_Views_Story_Shows_Its_High_End")]
+    [TestCase("east", false, TestName = "A_Ramp_On_A_Block_Solid_On_The_Views_Story_Has_No_Face_At_Its_Low_End")]
+    public void A_Ramp_On_A_Block_Solid_On_The_Views_Story_Is_Still_A_Ramp(string rises, bool face)
+    {
+        // Arrange
+        RampOnABlock(rises);
+
+        // Act
+        _posts.OpenTile(11, 10, 11 * Tile, 10 * Tile + Tile / 2, vertical: true);
+
+        // Assert: the block's a wall hit; the ramp over it (from story 2's top) is drawn on closing the tile
+        Assert.That((_render.CellRamp, _render.CellRampBase, _render.CellRampSide), Is.EqualTo((true, 2, face)));
+        Assert.That(_render.CellBlocks, Is.EqualTo(0));
+    }
+
     [Test]
     public void An_Arch_Is_An_Open_Floor_Tile_With_A_Block_Of_Its_Own()
     {

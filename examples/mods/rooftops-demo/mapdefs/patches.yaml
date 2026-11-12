@@ -1,0 +1,13 @@
+# The lift's switch: an elevator panel on the blue building's west face at street level (a patch on
+# a wall's first story; the wall tile is 8 + 1 * 256 on plane 0). Use it standing on the lift (the
+# street tile west of it, tagged 9 as the wall is) and the lift rises two stories to the bridge's
+# east end (A_Lift: 2 texels a tic), waits two seconds and comes back down; from the street beside
+# it, it sends the lift up empty. "monsters": guards after you on the bridge take the lift too.
+patches:
+  1:
+    texture: ELEV1_2
+    sides: [west]
+    switch:
+      sound: switches/elevbutn
+      actions:
+        - A_Lift("up", 2, 2, 140, "world/pushwall", "", "monsters")
