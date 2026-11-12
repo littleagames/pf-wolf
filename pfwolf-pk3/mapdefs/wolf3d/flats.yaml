@@ -17,6 +17,11 @@
 # sides: (by floor index) is the texture on the sides of a floor tile's block (plane 3: a start
 # and stop story), which has no wall texture of its own. With none, its sides take a wall beside it.
 #
+# ramps: (by floor index) makes a floor tile a ramp (stairs): north, east, south or west, the side
+# it rises toward. It goes up a story across the tile from the top of its block from the ground (or
+# the ground), walked up from the low side and down from the high side; its other two sides are
+# walls (its sides: texture). See examples/mods/rooftops-demo.
+#
 # Keep the whole table in this one file: a mod's flats.yaml merges over it entry by entry.
 flats:
   floor:

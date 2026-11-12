@@ -40,8 +40,13 @@ internal sealed class StoryLinks(MapManager map, Lifts lifts)
     // The A_SetStory triggers that name a tile
     readonly List<StoryLink> ladders = [];
 
+    // The ramps (MapManager RAMPS): their tile, the way they rise and the top of their column
+    readonly List<(int X, int Y, int Dx, int Dy, int Base)> ramps = [];
+
     /// <summary>The level has links for enemies (most have none: nothing changes)</summary>
-    internal bool Any => monsterLifts.Count > 0 || ladders.Count > 0;
+    internal bool Any => monsterLifts.Count > 0 || ladders.Count > 0 || ramps.Count > 0;
+
+    internal IReadOnlyList<(int X, int Y, int Dx, int Dy, int Base)> Ramps => ramps;
 
     internal IReadOnlyDictionary<ushort, string[]> MonsterLifts => monsterLifts;
     internal IReadOnlyList<StoryLink> Ladders => ladders;
@@ -52,12 +57,16 @@ internal sealed class StoryLinks(MapManager map, Lifts lifts)
         monsterLifts.Clear();
         liftTiles.Clear();
         ladders.Clear();
+        ramps.Clear();
+        bool anyRamps = map.HasRamps;
         var data = map.GetMapData();
         for (int y = 0; y < map.MapHeight; y++)
             for (int x = 0; x < map.MapWidth; x++)
             {
                 if (map.GetTrigger(x, y) is { } trigger)
                     Consider(trigger.Action, x, y, trigger.IsWalkOver);
+                if (anyRamps && map.RampAt(x, y) is var (dx, dy, b))
+                    ramps.Add((x, y, dx, dy, b));
                 if (map.IsWallCode(x, y) && data.Walls.TryGetValue(map.MapSpot(x, y, 0), out var wall) && wall.Switch is { } sw)
                     foreach (var action in sw.Actions)
                         Consider(action, x, y, walk: false);
@@ -103,6 +112,32 @@ internal sealed class StoryLinks(MapManager map, Lifts lifts)
             int distance = Math.Max(Math.Abs(x - monster.TileX), Math.Abs(y - monster.TileY));
             if (distance < bestDistance)
                 (best, bestDistance) = ((x, y), distance);
+        }
+
+        // ramps: onto one from its low side (going up) or its high side (going down); on one, off
+        // the side the target's way
+        foreach (var r in ramps)
+        {
+            int low = r.Base + 1, high = r.Base + 2;
+            var (lx, ly, hx, hy) = (r.X - r.Dx, r.Y - r.Dy, r.X + r.Dx, r.Y + r.Dy);
+            if (monster.TileX == r.X && monster.TileY == r.Y)
+            {
+                if (from == high || from == low)
+                    return way > 0 ? (hx, hy) : (lx, ly);
+                continue;
+            }
+            if (from == low && way > 0)
+            {
+                if (monster.TileX == lx && monster.TileY == ly)
+                    return (r.X, r.Y);
+                Consider(lx, ly);
+            }
+            else if (from == high && way < 0)
+            {
+                if (monster.TileX == hx && monster.TileY == hy)
+                    return (r.X, r.Y);
+                Consider(hx, hy);
+            }
         }
 
         foreach (var (tag, args) in monsterLifts)

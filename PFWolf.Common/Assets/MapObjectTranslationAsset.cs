@@ -92,7 +92,7 @@ public record MapObjectTranslationAsset : Asset
             {
                 Floor = Merged(Flats.Floor, local.Flats.Floor), Ceiling = Merged(Flats.Ceiling, local.Flats.Ceiling),
                 Skies = Merged(Flats.Skies, local.Flats.Skies), FloorSkies = Merged(Flats.FloorSkies, local.Flats.FloorSkies),
-                Sides = Merged(Flats.Sides, local.Flats.Sides),
+                Sides = Merged(Flats.Sides, local.Flats.Sides), Ramps = Merged(Flats.Ramps, local.Flats.Ramps),
             },
             Floors = local.Floors.AreaCount is { } count ? Floors with { AreaCount = count } : Floors,
         };
@@ -274,6 +274,15 @@ public record MapFlatsTranslation
     /// of its run of blocks, as arches always have.
     /// </summary>
     public Dictionary<int, string> Sides { get; set; } = new();
+
+    /// <summary>
+    /// Floor indices that are ramps (stairs), by index: the side they rise toward (north, east,
+    /// south or west). A floor tile with one rises a story across the tile, from the top of its
+    /// block from the ground (the ground with none) on the low side to a story higher on that side:
+    /// walked up from the low side, down from the high side, its other two sides walls drawn with
+    /// <see cref="Sides"/> (docs/dev/lifts-plan.md).
+    /// </summary>
+    public Dictionary<int, string> Ramps { get; set; } = new();
 
     /// <summary>
     /// Floors that hurt whoever stands on them (Midnight Assault's electrified water), by the

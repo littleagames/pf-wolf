@@ -40,6 +40,33 @@ public class EditorThingStoriesTests
         LevelChecks.Run(Tiles(document), inGameInfo: true).Select(p => p.Message).ToList();
 
     [Test]
+    public void A_Ramp_Floor_Index_Makes_A_Sloped_Floor_In_The_3D_View()
+    {
+        // Arrange: floor index 9 a ramp rising north, on the street at 10,20
+        var content = GameContent.FromDefinitions(new MapObjectTranslationAsset
+        {
+            Walls = new() { [Wall] = new() { North = "GSTONEA1", East = "GSTONEA2", South = "GSTONEA1", West = "GSTONEA2" } },
+            Floors = new MapFloorsTranslation { AreaStart = Floor, AreaCount = 37, Ambush = 106, SecretExit = -1 },
+            PlayerStarts = new() { [Start] = new MapPlayerStartTranslation { Angles = 90 } },
+            Flats = new MapFlatsTranslation { Floor = { [9] = "WOOD1" }, Sides = { [9] = "WOOD1" }, Ramps = { [9] = "north" } },
+        });
+        var document = Rooftops();
+        EditorMaps.Set(document, MapConstants.FlatPlane, 10, 20, 9);
+        var tiles = new MapTiles(content, document.Map, () => document.Properties);
+
+        // Act
+        var mesh = Editor.Rendering.LevelMesh.Build(tiles);
+
+        // Assert: from the ground at its south edge to a story up at its north one, with sides
+        Assert.That(tiles.Ramp(10, 20), Is.EqualTo((0, -1, 0)));
+        var slope = mesh.Surfaces.Single(s => s.Ref is { Kind: Editor.Rendering.SurfaceKind.Floor, X: 10, Y: 20 } && s.Points.Any(p => p.Y > 0.5f));
+        Assert.That(slope.Points.Where(p => p.Z == 20).Select(p => p.Y), Has.All.EqualTo(1f));
+        Assert.That(slope.Points.Where(p => p.Z == 21).Select(p => p.Y), Has.All.EqualTo(0f));
+        Assert.That(mesh.Surfaces.Count(s => s.Ref is { Kind: Editor.Rendering.SurfaceKind.Arch, X: 10, Y: 20 } && s.Texture.Name == "WOOD1"), Is.EqualTo(3),
+            "its two sides and its high end");
+    }
+
+    [Test]
     public void A_Thing_Stands_On_The_Floor_Under_It_Or_Its_Plane_6_Story()
     {
         // Arrange

@@ -176,6 +176,34 @@ Approximations: links are straight-line nearest (not by path); a ladder's use si
 beside it; an enemy only takes a link that goes the target's way directly (no lift to a middle
 story and a ladder on); A_SetStory in enemies' states is phase 1's, unchanged.
 
+Phase 5 done 2026-11-11 (PlayerStoriesTests, EditorThingStoriesTests). mapdefs flats `ramps:`
+(MapFlatsTranslation.Ramps, by floor index: north, east, south or west, the side it rises toward;
+merged like sides:). MapManager RAMPS: RampAt (a floor tile's way and the top of its column from
+the ground), RampFraction, RampAllows (onto a ramp from its low side on its low story or its high
+side on its high one, off it across those edges, as any tile over or under it), StoryAfterRamp
+(its low story on its low half, its high one on its high half), RampRise and FloorRise (a lift's
+rise plus a ramp's: the view's eye and sprites' Z, as phase 3's). Players: PlayerMovement.TryMove
+checks RampAllows by the tile their middle's going to, FollowRamp sets their story as they move
+(and each tic). Enemies: Monster.TryWalk's RampStep (onto one: its high story, its middle's; off its
+low edge: its low story), and StoryLinks takes ramps as ways up or down (to the low side's tile,
+onto it, off the side the target's way). The renderer: WallPosts.OpenTile marks a ramp's tile
+(never a plain one) and drops its column's top floor; CloseTile's QueueRamp queues the side of its
+wedge the trace came in across (a face from its column's top up to the slope there, DrawWedge) and,
+seen from over its plane, its slope (DrawSlope: the floor's height along the ray is A + B ×
+distance, so each row's distance comes straight from it; the ramp tile's floor flat, its light and
+depth per row). On a level with ramps every sprite's hidden pixel by pixel (the depth buffer), as
+a wedge or slope can be in front of part of it. WallHits gives a ramp's tile its floor index's
+sides: texture. The editor's 3D view (LevelMesh.AddRamp) has the sloped floor, its two sides and
+its high end; MapTiles.Ramp. Checked headless with a scratch mod (floor indices 9 and 10 ramps
+east and north) on E1M1 with `wallheight 3`: a run of three rising to the east wall, one from the
+side (its wedge a triangle, the corpse behind it hidden), standing on one, and from a story up.
+
+Approximations: the game's renderer doesn't draw a ramp's high end (a level puts a block or a
+walked-on wall there; the editor draws it); a wedge's side shows only where the trace came in
+across it, so a side seen through the tile's far edge doesn't; the side walls of a ramp go by the
+tile under the player's middle (the box can lean over them); an enemy changes story as its step
+onto or off a ramp starts.
+
 ## Later
 
 - Platforms that move without anyone standing on them, or that move sideways.

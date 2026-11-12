@@ -50,8 +50,16 @@ internal sealed class PlayerMovement(
         : angle < 5 * GameConstants.Angles / 8 ? ControlDir.West
         : ControlDir.South;
 
+    /// <summary>On a ramp, the low story on its low half and the high one on its high half (MapManager RAMPS)</summary>
+    internal void FollowRamp(Entities.Actors.Actor player)
+    {
+        if (map.HasRamps && map.StoryAfterRamp(player, player.X, player.Y) is var onRamp && onRamp != map.StoryOf(player))
+            player.Story = map.OwnStory(onRamp);
+    }
+
     internal void ControlMovement(Entities.Actors.Actor ob)
     {
+        FollowRamp(ob);         // put there some other way (a teleport, a lift)
         const int ANGLES = GameConstants.Angles;
         var playerinput = session.PlayerInput;
         var playerstate = session.PlayerState;
@@ -273,6 +281,8 @@ internal sealed class PlayerMovement(
         player.TileX = (byte)(player.X >> (int)MapConstants.TileShift);                // scale to tile values
         player.TileY = (byte)(player.Y >> (int)MapConstants.TileShift);
 
+        FollowRamp(player);
+
         // A diagonal wall tile's open half has no area number (plane 0 holds the wall), so keep
         // the one the player walked in from.
         var areatile = map.FloorCode(player.TileX, player.TileY);
@@ -325,6 +335,11 @@ internal sealed class PlayerMovement(
 
         const long PUSHWALLMINDIST = PLAYERSIZE;
         bool nearwallsprite = false;
+
+        // Onto a ramp only from its low side on its low story or its high side on its high one,
+        // off one only across those edges (MapManager RAMPS)
+        if (map.HasRamps && !map.RampAllows(ob.TileX, ob.TileY, ob.X >> MapConstants.TileShift, ob.Y >> MapConstants.TileShift, map.StoryOf(ob)))
+            return false;
 
         // Riding a moving lift, they can't step off it: where they'd stand stays one of its tiles
         // (Gameplay/Lifts.cs)

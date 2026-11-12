@@ -1462,6 +1462,124 @@ internal class MapManager
     /// <summary>An actor's Story for standing on a story (1 to 8): 0 when that's the level's</summary>
     internal int OwnStory(int story) => story == Story ? 0 : story;
 
+    /*
+    =============================================================================
+
+                                    RAMPS
+
+    A floor tile whose floor index is a ramp (flats ramps:) rises a story across the tile toward
+    its high side, from the top of its block from the ground (Base; 0, the ground) to a story
+    higher (docs/dev/lifts-plan.md phase 5). Base + 1 is its low story, Base + 2 its high one:
+    it's stepped onto from the low side on the low story and from the high side on the high one,
+    its other sides are walls, and on it something's on the low story on its low half and on the
+    high story on its high half, raised (or lowered) by how far its floor there is from that
+    story's (RampRise), as a lift's rider is.
+
+    =============================================================================
+    */
+
+    /// <summary>Whether the level has any ramps (most have none: nothing changes); looked up once a level</summary>
+    internal bool HasRamps
+    {
+        get
+        {
+            if (mapsegs.Length == 0 || mapsegs[0] == null)
+                return false;           // no level
+            if (rampsLevel != LevelSerial || !ReferenceEquals(rampsData, _levelMapData))
+            {
+                (rampsLevel, rampsData) = (LevelSerial, _levelMapData);
+                rampsTable = GetMapData().Flats.Ramps;
+            }
+            return rampsTable.Count > 0;
+        }
+    }
+
+    private int rampsLevel = -1;
+    private MapObjectTranslationAsset? rampsData;
+    private Dictionary<int, string> rampsTable = [];
+
+    /// <summary>A ramp tile: the way it rises (toward its high side) and the top of its block from the ground; null for any other tile</summary>
+    internal (int Dx, int Dy, int Base)? RampAt(int x, int y)
+    {
+        if (!HasRamps || !InMap(x, y) || mapsegs.Length <= FlatPlane || mapsegs[FlatPlane] == null || IsWallCode(x, y) || (TileMap[x, y] & GameConstants.BitDoor) != 0
+            || !rampsTable.TryGetValue(MapSpot(x, y, FlatPlane) & 0xff, out var side))
+            return null;
+        (int dx, int dy) = (side ?? "").Trim().ToLowerInvariant() switch
+        {
+            "north" => (0, -1),
+            "east" => (1, 0),
+            "south" => (0, 1),
+            "west" => (-1, 0),
+            _ => (0, 0),
+        };
+        if (dx == 0 && dy == 0)
+            return null;
+        return (dx, dy, BlockSpan(x, y) is (1, var stop) ? stop : 0);
+    }
+
+    /// <summary>How far up a ramp (dx, dy) a point is (global units): 0 on its low edge, 1 on its high one</summary>
+    internal static double RampFraction(int dx, int dy, int x, int y)
+    {
+        double fx = (x & (MapConstants.TileGlobal - 1)) / (double)MapConstants.TileGlobal;
+        double fy = (y & (MapConstants.TileGlobal - 1)) / (double)MapConstants.TileGlobal;
+        return dx > 0 ? fx : dx < 0 ? 1 - fx : dy > 0 ? fy : 1 - fy;
+    }
+
+    /// <summary>
+    /// How far something on a ramp is over (or under) its story's floor, in texels: the ramp's
+    /// floor where it stands; 0 off a ramp, or on a story the ramp isn't on (over or under it)
+    /// </summary>
+    internal int RampRise(Entities.Actors.Actor actor)
+    {
+        if (RampAt(actor.TileX, actor.TileY) is not var (dx, dy, b))
+            return 0;
+        int story = StoryOf(actor);
+        if (story != b + 1 && story != b + 2)
+            return 0;
+        double z = (b + RampFraction(dx, dy, actor.X, actor.Y)) * GameConstants.TextureSize;
+        return (int)Math.Round(z - (story - 1) * GameConstants.TextureSize);
+    }
+
+    /// <summary>
+    /// How far something's raised (or lowered) off its story's floor by what it stands on: a
+    /// lift between stories, a ramp. What its view and sprite are drawn with.
+    /// </summary>
+    internal int FloorRise(Entities.Actors.Actor actor) =>
+        Lifts.RideRise(actor) + (HasRamps ? RampRise(actor) : 0);
+
+    /// <summary>
+    /// Whether a step from one tile to another (the one beside it, or the same) is allowed by
+    /// ramps on a story: onto a ramp only from its low side on its low story or its high side on
+    /// its high one, off one only across its low or high edge
+    /// </summary>
+    internal bool RampAllows(int fromx, int fromy, int tox, int toy, int story)
+    {
+        if (fromx == tox && fromy == toy)
+            return true;
+        int dx = tox - fromx, dy = toy - fromy;
+        if (RampAt(tox, toy) is var (rx, ry, b))
+        {
+            bool up = (dx, dy) == (rx, ry), down = (dx, dy) == (-rx, -ry);
+            if (!(up && story == b + 1 || down && story == b + 2))
+                return story != b + 1 && story != b + 2;     // over or under it: as any tile
+        }
+        if (RampAt(fromx, fromy) is var (fx, fy, fb) && (story == fb + 1 || story == fb + 2))
+            return (dx, dy) == (fx, fy) || (dx, dy) == (-fx, -fy);
+        return true;
+    }
+
+    /// <summary>
+    /// The story something on a ramp's tile is on after a step: the ramp's low story on its low
+    /// half, its high story on its high half; as it was off a ramp (or over or under one)
+    /// </summary>
+    internal int StoryAfterRamp(Entities.Actors.Actor actor, int x, int y)
+    {
+        int story = StoryOf(actor);
+        if (RampAt(actor.TileX, actor.TileY) is not var (dx, dy, b) || story != b + 1 && story != b + 2)
+            return story;
+        return RampFraction(dx, dy, x, y) < 0.5 ? b + 1 : b + 2;
+    }
+
     /// <summary>Whether any enemy stands off the player's story (most levels: none, and nothing needs to work in 3D)</summary>
     internal bool AnyEnemyOffStory() => _actors.Any(a => !a.IsRemoved && a is Entities.Actors.Monster && !OnLevelStory(a));
 

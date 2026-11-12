@@ -170,7 +170,7 @@ internal sealed class FrameRefresh(
         // riding a lift between stories, the eyes go with the platform: up to half a story over or
         // under their story's floor (Gameplay/Lifts.cs RideRise), still within the story the view's
         // drawn from, which changes half way
-        int rise = camera.Target is { } rider ? map.Lifts.RideRise(rider) : 0;
+        int rise = camera.Target is { } rider ? map.FloorRise(rider) : 0;
         render.ViewEyeZ = rise == 0 ? Math.Clamp(pose.EyeZ, GameConstants.MinEye, GameConstants.MaxEye)
             : Math.Clamp(pose.EyeZ + rise, 1, GameConstants.TextureSize - 1);
         SetupPitch();

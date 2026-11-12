@@ -133,6 +133,7 @@ internal sealed class WallPosts(
         render.TallestStory = Math.Max(map.MaxWallStories - story + 1, 1);    // a door's at least a story up from the player's floor
         render.OpaqueCeiling = !skyAndFlats.SkyShows && !map.HasCeilingSkies
             && render.CeilingStory * GameConstants.TextureSize > render.ViewEyeZ;
+        render.AnyRamps = map.HasRamps;
 
         // floors at other heights (caps) show tiles' floor skies as the trace goes: loaded first
         if (map.HasFloorSkies && story > 1)
@@ -234,6 +235,17 @@ internal sealed class WallPosts(
         int stop = inmap ? map.SpanStop[i] : 0;
         var tile = render.Tiles[tilex, tiley];
         render.CellPlain = tile == 0 && stop == 0 && render.GroundStory == 0;
+
+        // a ramp's tile: its sloped floor in place of its column's top, and a side of its wedge
+        // if the trace came in across one (CloseTile)
+        render.CellRamp = false;
+        if (render.AnyRamps && tile == 0 && map.RampAt(tilex, tiley) is var (rdx, rdy, rbase))
+        {
+            (render.CellRamp, render.CellRampDx, render.CellRampDy, render.CellRampBase) = (true, rdx, rdy, rbase);
+            render.CellRampSide = !focal && (vertical ? rdx == 0 : rdy == 0);
+            render.CellPlain = false;
+        }
+        render.CellVertical = vertical;
         if (render.CellPlain)
             return;                     // most of them: see CloseTile
 
@@ -265,8 +277,8 @@ internal sealed class WallPosts(
         bool open = tile == 0 || tile == GameConstants.BitWall;
         if (stop == 0)
         {
-            if (open)
-                render.CellFloor = render.GroundStory;   // open all the way down
+            if (open && !render.CellRamp)
+                render.CellFloor = render.GroundStory;   // open all the way down (a ramp's slope rises from the ground)
             return;
         }
 
@@ -358,6 +370,10 @@ internal sealed class WallPosts(
                 AddCellFloor(tops[k], k + 1 < blocks ? firsts[k + 1] : int.MinValue);
         if (firsts[0] > render.GroundStory)
             AddCellFloor(render.GroundStory, firsts[0]);
+
+        // a ramp's slope takes the place of its column's top (CloseTile)
+        if (render.CellRamp && render.CellFloor == render.CellRampBase - story + 1)
+            render.CellFloor = int.MinValue;
     }
 
     // Whether a block's face from story first up to story top (from the player's floor), height entry
@@ -450,6 +466,10 @@ internal sealed class WallPosts(
             if (under)
                 Occlude(RowAt(entry, first), Math.Min(RowAt(exit, first) - 1, clipbottom));
         }
+
+        // a ramp's slope and the side of its wedge the trace came in across
+        if (render.CellRamp)
+            QueueRamp(entry, edgex, edgey);
 
         // its floor: the player's (drawn with the level's flats), else a cap at its height. The
         // level's flats only fill rows nothing else painted, so the player's floor is a cap too
@@ -597,7 +617,194 @@ internal sealed class WallPosts(
         render.PostLowerOfs[render.PostCount] = lowerofs;
         render.PostUpper[render.PostCount] = upper;
         render.PostUpperOfs[render.PostCount] = upperofs;
+        render.PostKind[render.PostCount] = RenderState.PostPlain;
         render.PostCount++;
+    }
+
+    /*
+    ====================
+    =
+    = Ramps
+    =
+    = A ramp's tile (MapManager RAMPS) has its column from the ground drawn as any tile's, but in
+    = place of the column's top a sloped floor rises a story across the tile toward its high side.
+    = Along the column's ray its height is a straight line in the distance (A + B × distance, in
+    = texels over the view's floor), so each row's distance comes straight from it: the row's
+    = height over the eye at that distance is the slope's (DrawSlope). It shows from over its plane;
+    = from under it (beside its high end) the side of its wedge does: a face from the column's top
+    = up to the slope where the trace came in across one of the tile's sides (DrawWedge).
+    =
+    ====================
+    */
+
+    // The row (fractional) something z texels over the view's floor shows on at a distance (along the view)
+    double RowFor(double distance, double z) =>
+        render.CenterY - 0.5 + render.HeightNumerator * (render.ViewEyeZ - z) / distance;
+
+    // How far along the view a point is (global units)
+    double DistanceTo(long x, long y) =>
+        ((x - render.ViewX) * (double)render.ViewCos - (y - render.ViewY) * (double)render.ViewSin) / MapConstants.TileGlobal;
+
+    // Where the column's ray goes, per unit of distance along the view (global units)
+    (double X, double Y) RayStep(int x)
+    {
+        const double TORADIANS = 2 * Math.PI / GameConstants.FineAngles;
+        double angle = (render.MidAngle + render.PixelAngle[x]) * TORADIANS;
+        double perview = 1 / Math.Cos(render.PixelAngle[x] * TORADIANS);
+        return (Math.Cos(angle) * perview, -Math.Sin(angle) * perview);
+    }
+
+    // How far up the ramp being crossed a point is: 0 at its low edge, 1 at its high one (unclamped)
+    double RampT(double px, double py)
+    {
+        double low = render.CellRampDx > 0 ? (double)render.CellX * MapConstants.TileGlobal
+            : render.CellRampDx < 0 ? (render.CellX + 1.0) * MapConstants.TileGlobal
+            : render.CellRampDy > 0 ? (double)render.CellY * MapConstants.TileGlobal
+            : (render.CellY + 1.0) * MapConstants.TileGlobal;
+        double along = render.CellRampDx != 0 ? px : py;
+        int sign = render.CellRampDx + render.CellRampDy;
+        return sign * (along - low) / MapConstants.TileGlobal;
+    }
+
+    // Queues the ramp tile's posts as the trace leaves it at (exitx, exity): the side of its wedge
+    // it came in across (nearer, so first), then its slope
+    void QueueRamp(short entry, int exitx, int exity)
+    {
+        double zbase = (render.CellRampBase - render.ViewStory + 1) * (double)GameConstants.TextureSize;
+        double near = render.CellFocal ? GameConstants.MinDist : Math.Max(DistanceTo(render.CellEdgeX, render.CellEdgeY), GameConstants.MinDist);
+        double far = Math.Max(DistanceTo(exitx, exity), near + 1);
+
+        if (render.CellRampSide && BlockFaceTexture(render.CellX, render.CellY, render.CellVertical, out bool mirrored) is { } side)
+        {
+            double ztop = zbase + GameConstants.TextureSize * Math.Clamp(RampT(render.CellEdgeX, render.CellEdgeY), 0, 1);
+            int ofs = render.CellVertical
+                ? LintelColumn(render.CellEdgeY, (render.XTileStep == -1) != mirrored)
+                : LintelColumn(render.CellEdgeX, (render.YTileStep == 1) != mirrored);
+            int before = render.PostCount;
+            QueuePost(entry, 0, 0, side, ofs, side, ofs, light: WallLight(render.CellEdgeX, render.CellEdgeY));
+            if (render.PostCount > before)
+            {
+                int i = render.PostCount - 1;
+                render.PostKind[i] = RenderState.PostWedgeKind;
+                (render.PostZLow[i], render.PostZTop[i], render.PostNear[i]) = (zbase, ztop, near);
+                Occlude((int)Math.Ceiling(RowFor(near, ztop)), (int)Math.Floor(RowFor(near, zbase)));
+            }
+        }
+
+        // its slope, from over its plane
+        var (stepx, stepy) = RayStep(render.PixX);
+        double t0 = RampT(render.ViewX, render.ViewY);
+        double tstep = (render.CellRampDx != 0 ? stepx * render.CellRampDx : stepy * render.CellRampDy) / MapConstants.TileGlobal;
+        double a = zbase + GameConstants.TextureSize * t0, b = GameConstants.TextureSize * tstep;
+        if (render.ViewEyeZ <= a)
+            return;
+        int count = render.PostCount;
+        QueuePost(entry, 0, 0, render.NoTexture, 0, render.NoTexture, 0, light: render.CellLight);
+        if (render.PostCount == count)
+            return;
+        int k = render.PostCount - 1;
+        render.PostKind[k] = RenderState.PostSlopeKind;
+        (render.PostSlopeA[k], render.PostSlopeB[k], render.PostNear[k], render.PostFar[k]) = (a, b, near, far);
+        render.PostRampTile[k] = map.TileIndex(render.CellX, render.CellY);
+        double r0 = RowFor(near, a + b * near), r1 = RowFor(far, a + b * far);
+        Occlude((int)Math.Ceiling(Math.Min(r0, r1)), (int)Math.Floor(Math.Max(r0, r1)));
+    }
+
+    // Draws post i of the column, a ramp's: its slope or a side of its wedge
+    void DrawRampPost(int i, int cliptop, int clipbottom)
+    {
+        if (render.PostKind[i] == RenderState.PostSlopeKind)
+            DrawSlope(render.PixX, render.PostSlopeA[i], render.PostSlopeB[i], render.PostNear[i], render.PostFar[i], render.PostRampTile[i], cliptop, clipbottom);
+        else
+            DrawWedge(render.PixX, render.PostNear[i], render.PostZLow[i], render.PostZTop[i], render.PostLower[i], render.PostLowerOfs[i],
+                render.PostLight[i], lighting.ShadeOffsetForHeight(render.PostHeights[i]), cliptop, clipbottom);
+    }
+
+    /// <summary>
+    /// Draws a ramp's sloped floor in column x: its height along the ray A + B × distance (texels
+    /// over the view's floor), between distances near and far, in rows cliptop to clipbottom, each
+    /// row textured from where the ray meets it with the ramp tile's floor flat
+    /// </summary>
+    internal void DrawSlope(int x, double a, double b, double near, double far, int tile, int cliptop, int clipbottom)
+    {
+        double r0 = RowFor(near, a + b * near), r1 = RowFor(far, a + b * far);
+        int from = Math.Max((int)Math.Ceiling(Math.Min(r0, r1)), Math.Max(cliptop, 0));
+        int to = Math.Min((int)Math.Floor(Math.Max(r0, r1)), Math.Min(clipbottom, render.ViewHeight - 1));
+        if (from > to)
+            return;
+        render.Cover(x, from, to);
+
+        var (stepx, stepy) = RayStep(x);
+        var flat = tile >= 0 && tile < map.FloorFlat.Length ? map.FloorFlat[tile] : null;
+        byte[]? data = flat?.RawData;
+        int width = flat?.Width ?? 0, height = flat?.Height ?? 0;
+        byte color = skyAndFlats.FloorColorNow;
+        int pitch = (int)video.BufferPitch;
+        double eye = render.ViewEyeZ, numerator = render.HeightNumerator * (eye - a);
+        unsafe
+        {
+            byte* dest = (byte*)render.VbufPtr + render.ScreenOfs + x;
+            for (int y = from; y <= to; y++)
+            {
+                // the row's height over the eye at a distance meets the slope's: (y + 0.5 - CenterY) × d = HN × (eye - A - B × d)
+                double denom = y + 0.5 - render.CenterY + render.HeightNumerator * b;
+                if (denom <= 0)
+                    continue;
+                double nx = Math.Clamp(numerator / denom, near, far);
+                long px = (long)(render.ViewX + nx * stepx), py = (long)(render.ViewY + nx * stepy);
+                if (render.DepthOn)
+                    render.Depth[x * render.ViewHeight + y] = (short)Math.Min(render.HeightNumerator / Math.Max((long)nx >> 8, 1), short.MaxValue);
+                var light = lighting.LightAt(tile, px, py);
+                int shadeofs = lighting.ShadeOffset((long)nx);
+                if (data == null)
+                {
+                    dest[y * pitch] = light[shadeofs + color];
+                    continue;
+                }
+                int u = (int)(px >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
+                int v = (int)(py >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
+                byte pixel = data[u * width / GameConstants.TextureSize * height + v * height / GameConstants.TextureSize];
+                if (pixel == SkyAndFlats.FlatMask)
+                    pixel = color;
+                dest[y * pitch] = light[shadeofs + pixel];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Draws a side of a ramp's wedge in column x: a face at a distance (along the view) from zlow
+    /// up to ztop (texels over the view's floor), the texture's column ofs laid on as a wall's is
+    /// (its bottom story, repeating up from the ground)
+    /// </summary>
+    internal void DrawWedge(int x, double distance, double zlow, double ztop, TextureAsset texture, int ofs, byte[] light, int shadeofs,
+        int cliptop, int clipbottom)
+    {
+        if (ztop <= zlow)
+            return;
+        int from = Math.Max((int)Math.Ceiling(RowFor(distance, ztop)), Math.Max(cliptop, 0));
+        int to = Math.Min((int)Math.Floor(RowFor(distance, zlow)), Math.Min(clipbottom, render.ViewHeight - 1));
+        if (from > to || texture.RawData is not { } data)
+            return;
+        render.Cover(x, from, to);
+        int width = texture.Width, height = texture.Height;
+        int column = Math.Clamp(ofs * width / GameConstants.TextureSize, 0, Math.Max(width - 1, 0)) * height;
+        int bottom = Math.Max(height - GameConstants.TextureSize, 0), rows = Math.Min(height, GameConstants.TextureSize);
+        double floorAbs = (render.ViewStory - 1) * (double)GameConstants.TextureSize;
+        int pitch = (int)video.BufferPitch;
+        short depth = (short)Math.Min(render.HeightNumerator / Math.Max((long)distance >> 8, 1), short.MaxValue);
+        unsafe
+        {
+            byte* dest = (byte*)render.VbufPtr + render.ScreenOfs + x;
+            for (int y = from; y <= to; y++)
+            {
+                double z = render.ViewEyeZ - (y + 0.5 - render.CenterY) * distance / render.HeightNumerator + floorAbs;
+                int up = (int)Math.Floor(z) & (GameConstants.TextureSize - 1);      // texels up its story
+                int row = bottom + (rows - 1) - up * rows / GameConstants.TextureSize;
+                if (render.DepthOn)
+                    render.Depth[x * render.ViewHeight + y] = depth;
+                dest[y * pitch] = light[shadeofs + data[column + Math.Clamp(row, 0, height - 1)]];
+            }
+        }
     }
 
     // Draws the column's queued posts, farthest first
@@ -613,6 +820,11 @@ internal sealed class WallPosts(
         {
             render.PostCount--;
             int cliptop = render.PostClipTop[render.PostCount], clipbottom = render.PostClipBottom[render.PostCount];
+            if (render.PostKind[render.PostCount] != RenderState.PostPlain)
+            {
+                DrawRampPost(render.PostCount, cliptop, clipbottom);     // a ramp's slope or wedge
+                continue;
+            }
             DrawPost(render.PixX, render.PostHeights[render.PostCount] >> 3, render.PostFirstStory[render.PostCount], render.PostStories[render.PostCount],
                 render.PostLower[render.PostCount], render.PostLowerOfs[render.PostCount], render.PostUpper[render.PostCount], render.PostUpperOfs[render.PostCount],
                 render.PostLight[render.PostCount], lighting.ShadeOffsetForHeight(render.PostHeights[render.PostCount]), render.PostScrollRow[render.PostCount],

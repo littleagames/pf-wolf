@@ -343,7 +343,8 @@ internal sealed class WallHits(
             // block with flats sides; else nothing
             if (map.IsWallCode(tilex, tiley))
                 id = map.MapSpot(tilex, tiley, 0);
-            else if (map.BlockStops[tilex, tiley] != 0 && map.BlockSideTexture(tilex, tiley, neighbours: false) is { } side)
+            else if ((map.BlockStops[tilex, tiley] != 0 || render.AnyRamps && map.RampAt(tilex, tiley) != null)
+                && map.BlockSideTexture(tilex, tiley, neighbours: false) is { } side)    // a ramp's wedge too
                 return WorldTexture(side, tilex, tiley);
             else
                 return null;

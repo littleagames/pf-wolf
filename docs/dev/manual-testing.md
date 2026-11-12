@@ -1100,6 +1100,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] Ramps (lifts-plan phase 5): headless shots of ramps in E1M1 from a scratch mod (flats
+      `ramps:`), from below, the side and above (2026-11-11). **(never tried)** walking up and down
+      one by hand (smooth, no hitch half way), being stopped at its sides and high end, a guard
+      walking up one after you, a ramp up to a roof (a column under it), shooting a guard on one,
+      the editor's 3D view of one.
 - [ ] Enemies on lifts and ladders (lifts-plan phase 4): the Rooftops Demo's street guards climbing
       the ladder to a player on the roof (headless, 2026-11-11). **(never tried)** by hand, a mod
       with a "monsters" lift (A_Lift on a switch): a guard walking onto it, riding it up and

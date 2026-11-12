@@ -233,6 +233,29 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
     public string? FlatSides(int x, int y)
         => Defs.Flats.Sides.TryGetValue(FlatValue(x, y) & 0xff, out var sides) && !string.IsNullOrEmpty(sides) ? sides : null;
 
+    /// <summary>
+    /// A floor tile that's a ramp (mapdefs flats ramps:, by its floor index; MapManager RAMPS): the
+    /// way it rises (toward its high side) and the top of its block from the ground (0: the
+    /// ground); null for any other
+    /// </summary>
+    public (int Dx, int Dy, int Base)? Ramp(int x, int y)
+    {
+        if (!Defs.Flats.Ramps.TryGetValue(FlatValue(x, y) & 0xff, out var side))
+            return null;
+        (int dx, int dy) = (side ?? "").Trim().ToLowerInvariant() switch
+        {
+            "north" => (0, -1),
+            "east" => (1, 0),
+            "south" => (0, 1),
+            "west" => (-1, 0),
+            _ => (0, 0),
+        };
+        if (dx == 0 && dy == 0)
+            return null;
+        var blocks = Blocks(x, y);
+        return (dx, dy, blocks.Count > 0 && blocks[0].Bottom == 0 ? blocks[0].Top : 0);
+    }
+
     /// <summary>The level's sky picture name (game-info sky), or null for its ceiling color</summary>
     public string? Sky => (Properties.Sky ?? map.Defaults.Sky ?? content.DefaultMapInfo.Sky) is { Length: > 0 } sky ? sky : null;
 

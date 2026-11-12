@@ -357,6 +357,21 @@ internal partial record Monster : Actor
     protected bool Blocked(int x, int y) => MapManager.BlocksMonster(x, y, HasFlag("BOSS"))
         || MapManager.Lifts.Moving.Count > 0 && MapManager.Lifts.Riding(this) is { } lift && !MapManager.Lifts.OnLift(x, y, lift.Tag);
 
+    // The story it'll be on after a step to a tile beside it, by the ramps there (MapManager
+    // RAMPS): onto one, its high story (its middle's); off one's low edge, its low story; else its own.
+    // Null if the ramps don't let it step that way (onto one from the side, or off one's side).
+    int? RampStep(int tox, int toy)
+    {
+        int story = MapManager.StoryOf(this);
+        if (!MapManager.RampAllows(TileX, TileY, tox, toy, story))
+            return null;
+        if (MapManager.RampAt(tox, toy) is var (_, _, b) && (story == b + 1 || story == b + 2))
+            return b + 2;
+        if (MapManager.RampAt(TileX, TileY) is var (rx, ry, fb) && (story == fb + 1 || story == fb + 2))
+            return (tox - TileX, toy - TileY) == (-rx, -ry) ? fb + 1 : fb + 2;
+        return story;
+    }
+
     internal bool TryWalk()
     {
         int doornumtile = -1;
@@ -365,6 +380,20 @@ internal partial record Monster : Actor
         // On a floor enemies are kept out of (Blake Stone's elevator), it stays put, as bstone's TryWalk
         if (MapManager.InMonsterKeepOut(TileX, TileY))
             return false;
+
+        // Ramps say which ways it can step, and what story that leaves it on
+        int? rampStory = null;
+        if (MapManager.HasRamps && Dir != ObjDir.NoDir)
+        {
+            var (sx, sy) = Dir switch
+            {
+                ObjDir.North => (0, -1), ObjDir.NorthEast => (1, -1), ObjDir.East => (1, 0), ObjDir.SouthEast => (1, 1),
+                ObjDir.South => (0, 1), ObjDir.SouthWest => (-1, 1), ObjDir.West => (-1, 0), _ => (-1, -1),
+            };
+            rampStory = RampStep(TileX + sx, TileY + sy);
+            if (rampStory == null)
+                return false;
+        }
 
         // Straight moves can open a door on the way (CheckSide; NODOORS actors such as
         // Wolf3D's dogs and fake Hitlers can't), diagonal ones need all three tiles clear
@@ -454,6 +483,8 @@ internal partial record Monster : Actor
         // keeps the area it came from, and so does one crossing a floor code that isn't an area
         if (TileEntry(TileX, TileY) is not Door && MapManager.ValidArea(MapManager.FloorCode(TileX, TileY)))
             AreaNumber = (byte)(MapManager.FloorCode(TileX, TileY) - MapManager.Floors.AreaTile);
+        if (rampStory is { } onto && onto != MapManager.StoryOf(this))
+            Story = MapManager.OwnStory(onto);         // up or down a ramp (marked there after its think)
         Distance = (int)MapConstants.TileGlobal;
         SyncPosition();
         return true;

@@ -14,6 +14,7 @@ public class PlayerStoriesTests
     private const int WallId = 12;
     private const int Ladder = 451;     // a use trigger: A_SetStory up onto the roof at 12,10
     private const int EnemyLift = 452;  // a lift switch enemies use: up 2, a story a tic, one way
+    private const int RampIndex = 9;    // a floor index that's a ramp rising east
 
     private MapManager _map = null!;
     private GameSession _session = null!;
@@ -37,6 +38,7 @@ public class PlayerStoriesTests
         typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, new MapObjectTranslationAsset
         {
             Walls = { [WallId] = new MapTextureTranslation { North = "PLAIN" } },
+            Flats = new MapFlatsTranslation { Ramps = { [RampIndex] = "east" } },
             Triggers =
             {
                 [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 12, 10)", Repeat = true },
@@ -546,6 +548,93 @@ public class PlayerStoriesTests
         // Assert: beside it, it climbs (rather than going to the farther lift)
         Assert.That(climbed, Is.EqualTo(new[] { ((Entities.Actors.Actor)guard, 3, (12, 10)) }));
         Assert.That(step, Is.EqualTo((16, 10)));
+    }
+
+    // Lifts phase 5: ramps (MapManager RAMPS)
+
+    // A ramp at 13,10 rising east, from the top of its column (none: the ground)
+    private void MakeRamp(int columnTop = 0)
+    {
+        _map.SetMapSpot(13, 10, MapManager.FlatPlane, RampIndex);
+        if (columnTop > 0)
+            _map.SetBlock(13, 10, 1, columnTop);
+        _map.ApplyStory();
+    }
+
+    [Test]
+    public void A_Ramp_Is_A_Floor_Tile_With_A_Ramp_Floor_Index()
+    {
+        MakeRamp();
+        Assert.That(_map.HasRamps, Is.True);
+        Assert.That(_map.RampAt(13, 10), Is.EqualTo((1, 0, 0)));
+        _map.SetBlock(13, 10, 1, 2);
+        Assert.That(_map.RampAt(13, 10), Is.EqualTo((1, 0, 2)), "rising from its column's top");
+        Assert.That(_map.RampAt(12, 10), Is.Null);
+        _map.SetMapSpot(14, 10, 0, WallId);
+        _map.SetMapSpot(14, 10, MapManager.FlatPlane, RampIndex);
+        Assert.That(_map.RampAt(14, 10), Is.Null, "a wall isn't a ramp");
+    }
+
+    [Test]
+    public void A_Ramp_Is_Stepped_Onto_From_Its_Low_Side_Low_And_Its_High_Side_High()
+    {
+        MakeRamp();
+        Assert.That(_map.RampAllows(12, 10, 13, 10, 1), Is.True, "up from the west, on story 1");
+        Assert.That(_map.RampAllows(12, 10, 13, 10, 2), Is.False, "from the west a story up: its low end's below");
+        Assert.That(_map.RampAllows(14, 10, 13, 10, 2), Is.True, "down from the east, on story 2");
+        Assert.That(_map.RampAllows(14, 10, 13, 10, 1), Is.False, "into its high end");
+        Assert.That(_map.RampAllows(13, 9, 13, 10, 1), Is.False, "its side");
+        Assert.That(_map.RampAllows(13, 10, 13, 11, 2), Is.False, "off its side");
+        Assert.That(_map.RampAllows(13, 10, 14, 10, 2), Is.True, "off its high end");
+        Assert.That(_map.RampAllows(13, 9, 13, 10, 3), Is.True, "over it");
+    }
+
+    [Test]
+    public void On_A_Ramp_The_Story_And_Rise_Follow_Where_You_Stand()
+    {
+        // Arrange: a player a quarter and three quarters of the way up
+        MakeRamp();
+        var pawn = PlayerAt(13, 10);
+        pawn.X = 13 * Tile + Tile / 4;
+
+        // Act / Assert
+        Assert.That((_map.StoryAfterRamp(pawn, pawn.X, pawn.Y), _map.RampRise(pawn)), Is.EqualTo((1, 16)));
+        pawn.X = 13 * Tile + 3 * Tile / 4;
+        Assert.That(_map.StoryAfterRamp(pawn, pawn.X, pawn.Y), Is.EqualTo(2));
+        pawn.Story = 2;
+        Assert.That((_map.RampRise(pawn), _map.FloorRise(pawn)), Is.EqualTo((-16, -16)));
+        pawn.Story = 4;
+        Assert.That(_map.RampRise(pawn), Is.Zero, "over it: not on it");
+    }
+
+    [Test]
+    public void A_Player_Walks_Up_A_Ramp_From_Its_Low_Side_Only()
+    {
+        MakeRamp();
+        var pawn = PlayerAt(12, 10);
+        Assert.That(CanStand(pawn, 1, 0), Is.True, "up it from the west");
+        PlayerAt(13, 9);
+        Assert.That(CanStand(pawn, 0, 1), Is.False, "onto it from its side");
+        PlayerAt(13, 10);
+        Assert.That(CanStand(pawn, 0, 1), Is.False, "off its side");
+    }
+
+    [Test]
+    public void An_Enemy_Heads_Up_A_Ramp_From_Its_Low_Side()
+    {
+        // Arrange: a guard on the ground west of the ramp, after someone a story up
+        MakeRamp();
+        _map.Links.Build();
+        var guard = Guard(10, 10);
+
+        // Act / Assert: to its low side, then onto it, then off its high side
+        Assert.That(_map.Links.StepToward(guard, 2), Is.EqualTo((12, 10)));
+        guard.SetPosition(12, 10);
+        Assert.That(_map.Links.StepToward(guard, 2), Is.EqualTo((13, 10)));
+        guard.SetPosition(13, 10);
+        guard.Story = 2;
+        Assert.That(_map.Links.StepToward(guard, 3), Is.EqualTo((14, 10)));
+        Assert.That(_map.Links.StepToward(guard, 1), Is.EqualTo((12, 10)), "or down it");
     }
 
     [Test]

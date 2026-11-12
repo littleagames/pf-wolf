@@ -449,6 +449,8 @@ public sealed class LevelMesh
                     default:
                         var blocks = _tiles.Blocks(x, y);
                         AddFloorBlocks(x, y, blocks, ceilingColor);
+                        if (_tiles.Ramp(x, y) is var (rdx, rdy, rbase))
+                            AddRamp(x, y, rdx, rdy, rbase);
                         AddFloorAndCeiling(x, y, floorColor, ceilingColor, CeilingOver(blocks, ceiling), null, Ground(blocks));
                         AddThing(x, y);
                         break;
@@ -765,6 +767,54 @@ public sealed class LevelMesh
             AddBlockTop(new SurfaceRef(SurfaceKind.Arch, x, y, Face.Top), x, y, Corners(x, y), top, underside, light);
             if (bottom > 0)
                 AddUnderside(new SurfaceRef(SurfaceKind.Arch, x, y, Face.Bottom), x, y, Corners(x, y), bottom, underside, ceilingColor, light);
+        }
+    }
+
+    /// <summary>
+    /// A ramp (mapdefs flats ramps:, MapManager RAMPS): over its column's top a sloped floor rising
+    /// a story across the tile toward (dx, dy), with its floor flat; its two sides (triangles) and
+    /// its high end, faced as its block's are
+    /// </summary>
+    private void AddRamp(int x, int y, int dx, int dy, int rampBase)
+    {
+        float Up(Vector2 p) => dx > 0 ? p.X - x : dx < 0 ? x + 1 - p.X : dy > 0 ? p.Y - y : y + 1 - p.Y;
+        float Height(Vector2 p) => rampBase + Up(p);
+        var light = Light(x, y);
+        var slopeRef = new SurfaceRef(SurfaceKind.Floor, x, y);
+
+        // its floor, sloped
+        var corners = Corners(x, y);
+        var points = corners.Select(p => new Vector3(p.X, Height(p), p.Y)).ToArray();
+        var floor = _tiles.FloorFlat(x, y);
+        Surfaces.Add(new Surface
+        {
+            Points = points,
+            Uvs = points.Select(p => new Vector2(p.X - x, p.Z - y)).ToArray(),
+            Texture = floor != null ? Flat(floor, _floorColor) : TextureRef.Solid,
+            Color = floor != null ? Vector4.One : _floorColor,
+            Light = light,
+            Ref = slopeRef,
+        });
+
+        // its sides and high end: from its column's top up to the slope
+        var texture = _tiles.FlatSides(x, y) ?? SquareFaces.Select(face => _tiles.ArchFaceTexture(x, y, FaceName(face))).FirstOrDefault(t => t != null);
+        if (texture == null)
+            return;
+        float stories = TextureStories(texture);
+        foreach (var face in SquareFaces)
+        {
+            var (a, b) = Edge(x, y, face);
+            float ha = Height(a), hb = Height(b);
+            if (ha <= rampBase && hb <= rampBase)
+                continue;                       // its low end: nothing to show
+            Surfaces.Add(new Surface
+            {
+                Points = [new(a.X, rampBase, a.Y), new(b.X, rampBase, b.Y), new(b.X, hb, b.Y), new(a.X, ha, a.Y)],
+                Uvs = [new(0, 1 - rampBase / stories), new(1, 1 - rampBase / stories), new(1, 1 - hb / stories), new(0, 1 - ha / stories)],
+                Texture = Texture(texture),
+                Light = Light(Step(x, y, face).Item1, Step(x, y, face).Item2),
+                Ref = new SurfaceRef(SurfaceKind.Arch, x, y, face),
+            });
         }
     }
 

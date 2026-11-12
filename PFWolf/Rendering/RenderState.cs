@@ -94,6 +94,14 @@ internal sealed class RenderState
     internal readonly int[] PostPatchOfs = new int[MaxPosts];
     internal readonly byte[] PostPatchStory = new byte[MaxPosts];
 
+    // a ramp's (MapManager RAMPS) posts: its sloped floor or a side of its wedge (WallPosts.QueueSlope, QueueWedge)
+    internal const byte PostPlain = 0, PostSlopeKind = 1, PostWedgeKind = 2;
+    internal readonly byte[] PostKind = new byte[MaxPosts];
+    internal readonly double[] PostSlopeA = new double[MaxPosts], PostSlopeB = new double[MaxPosts];   // its floor's height along the ray: A + B × distance (texels over the view's floor)
+    internal readonly double[] PostNear = new double[MaxPosts], PostFar = new double[MaxPosts];        // the distances (along the view) it's between
+    internal readonly int[] PostRampTile = new int[MaxPosts];                                          // its tile (TileIndex), for its floor flat
+    internal readonly double[] PostZLow = new double[MaxPosts], PostZTop = new double[MaxPosts];       // a wedge side's bottom and top (texels over the view's floor)
+
     //
     // the rows each column's walls painted (DrawPost, DrawUnderside), as top and bottom row pairs:
     // the flats are cast after the walls, only into the rows left (SkyAndFlats.DrawFlats)
@@ -187,6 +195,13 @@ internal sealed class RenderState
     internal bool CellFocal;
     internal int CellEdgeX, CellEdgeY;  // where the trace entered it
     internal int CellX, CellY;
+    internal bool CellVertical;         // it was entered across an edge along x = constant
+
+    // a ramp's tile (MapManager RAMPS): the way it rises, the top of its block from the ground, and
+    // whether the trace entered it across one of its sides (a side of its wedge shows)
+    internal bool AnyRamps;             // the level has ramps (set for the frame)
+    internal bool CellRamp, CellRampSide;
+    internal int CellRampDx, CellRampDy, CellRampBase;
 
     // a run of plain tiles, what they cover worked out once it ends (the edges it starts and ends at)
     internal bool PlainOpen, PlainFocal;

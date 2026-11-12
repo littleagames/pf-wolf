@@ -435,18 +435,22 @@ internal sealed class SpriteDrawing(
     /// </summary>
     internal void PlaceOnStory(VisibleObject vis, Entities.Actors.Actor actor)
     {
-        vis.Z = actor.Z + map.Lifts.RideRise(actor);       // riding a lift between stories, with the platform
+        vis.Z = actor.Z + map.FloorRise(actor);       // on a lift between stories or a ramp, with its floor
         int story = map.StoryOf(actor);
         if (story != render.ViewStory)
         {
             vis.Z += (story - render.ViewStory) * GameConstants.TextureSize;
             vis.OffStory = true;
         }
+        else if (render.AnyRamps)
+            vis.OffStory = true;        // a ramp's slope or wedge can be in front of it in part
     }
 
-    /// <summary>Whether the level has things off the view's story: the frame needs RenderState.Depth</summary>
+    /// <summary>Whether the level has things off the view's story, or ramps: the frame needs RenderState.Depth</summary>
     internal bool AnyOffStory()
     {
+        if (map.HasRamps)
+            return true;
         foreach (var actor in map.GetActors())
             if (map.StoryOf(actor) != render.ViewStory && !actor.IsRemoved)
                 return true;
