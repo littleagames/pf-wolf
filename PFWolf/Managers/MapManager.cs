@@ -202,10 +202,14 @@ internal class MapManager
         this.session = session;
         this.actorWorld = actorWorld;
         Scrollers = new Rendering.Scrollers(this);
+        Lifts = new Gameplay.Lifts(this, session);
     }
 
     /// <summary>The level's scrolling walls and flats, by tag (Rendering/Scrollers.cs)</summary>
     internal Rendering.Scrollers Scrollers { get; }
+
+    /// <summary>The level's platform lifts on the move (Gameplay/Lifts.cs)</summary>
+    internal Gameplay.Lifts Lifts { get; }
 
     // What the actors use of the game, taken when the first actor is made: it's built after the
     // map (it needs the map). Null in tests that make maps with no world

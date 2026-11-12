@@ -291,6 +291,132 @@ public class PlayerStoriesTests
         Assert.That((_map.ActorOn(14, 10, 1) as ActorMark)?.Who, Is.SameAs(guard));
     }
 
+    // Lifts phase 2: platform lifts (Gameplay/Lifts.cs)
+
+    private const ushort LiftTag = 7;
+
+    // A one-tile lift at 13,10 at the ground, on a level on story 1
+    private void MakeLift(params (int X, int Y)[] tiles)
+    {
+        foreach (var (x, y) in tiles.Length > 0 ? tiles : [(13, 10)])
+            _map.SetMapSpot(x, y, MapManager.TagPlane, LiftTag);
+        _map.ApplyStory();
+    }
+
+    // n tics of the lifts, a tic at a time
+    private void Ticks(int n)
+    {
+        _session.Tics = 1;
+        for (int i = 0; i < n; i++)
+            _map.Lifts.Tick();
+    }
+
+    [Test]
+    public void A_Lift_Going_Up_Carries_Its_Riders_A_Story_At_A_Time()
+    {
+        // Arrange: the player and a guard on the lift, a story a tic, one way
+        MakeLift();
+        var pawn = PlayerAt(13, 10);
+        var guard = new Monster { Name = "Guard", RuntimeFlags = ObjFlags.Shootable };
+        guard.SetPosition(13, 10);
+        _map.GetActors().AddLast(guard);
+        _map.GetActors().AddFirst(pawn);
+        _map.MarkActorTile(guard);
+
+        // Act / Assert
+        Assert.That(_map.Lifts.Start(LiftTag, ["up", "2", "64", "-1"]), Is.True);
+        Ticks(1);
+        Assert.That((_map.BlockStarts[13, 10], _map.BlockStops[13, 10]), Is.EqualTo(((byte)1, (byte)1)));
+        Assert.That((_map.StoryOf(pawn), _map.StoryOf(guard)), Is.EqualTo((2, 2)));
+        Ticks(1);
+        Assert.That(_map.BlockStops[13, 10], Is.EqualTo(2));
+        Assert.That((_map.StoryOf(pawn), _map.StoryOf(guard)), Is.EqualTo((3, 3)));
+        Assert.That(_map.SolidSpan(13, 10, 1), Is.Not.Null, "a column under them now");
+        Assert.That((_map.ActorOn(13, 10, 3) as ActorMark)?.Who, Is.SameAs(guard));
+        Assert.That(_map.Lifts.Moving, Is.Empty, "one way: done");
+    }
+
+    [Test]
+    public void A_Lift_Waits_At_The_Top_Then_Comes_Back_Down()
+    {
+        // Arrange: up one story, a story a tic, a two-tic wait
+        MakeLift();
+        var pawn = PlayerAt(13, 10);
+        _map.GetActors().AddFirst(pawn);
+        _map.Lifts.Start(LiftTag, ["up", "1", "64", "2"]);
+
+        // Act / Assert
+        Ticks(1);
+        Assert.That(_map.StoryOf(pawn), Is.EqualTo(2));
+        Ticks(3);
+        Assert.That(_map.Lifts.Moving, Has.Count.EqualTo(1), "waited, and on its way back");
+        Ticks(1);
+        Assert.That((_map.BlockStops[13, 10], _map.StoryOf(pawn), pawn.Story), Is.EqualTo(((byte)0, 1, 0)));
+        Assert.That(_map.Lifts.Moving, Is.Empty);
+    }
+
+    [Test]
+    public void A_Lift_Stops_A_Story_Under_A_Block_Over_It()
+    {
+        MakeLift();
+        _map.SetBlock(13, 10, 4, 5);            // an overhead block from story 4: the platform's at the ground
+        Assert.That(_map.Lifts.Highest(LiftTag), Is.EqualTo(2), "its top at 2: riders on story 3");
+        Assert.That(_map.Lifts.Start(LiftTag, ["to", "6"]), Is.True);
+        Assert.That(_map.Lifts.Moving[0].Target, Is.EqualTo(2));
+
+        // a story up, the overhead block's kept over the column
+        _session.Tics = 1;
+        _map.Lifts.Moving[0].Speed = 64;
+        _map.Lifts.Tick();
+        Assert.That((_map.BlockSpan(13, 10), _map.UpperSpan(13, 10)), Is.EqualTo(((1, 1), (4, 5))));
+    }
+
+    [TestCase(0, "up", "1")]           // no tag
+    [TestCase(8, "up", "1")]           // no tiles with it
+    [TestCase(7, "sideways", "1")]
+    [TestCase(7, "down", "1")]         // it's at the ground
+    public void A_Lift_With_Nowhere_To_Go_Isnt_Set_Off(int tag, string mode, string stories)
+    {
+        MakeLift();
+        Assert.That(_map.Lifts.Start((ushort)tag, [mode, stories]), Is.False);
+        Assert.That(_map.Lifts.Moving, Is.Empty);
+    }
+
+    [Test]
+    public void A_Moving_Lift_Isnt_Set_Off_Again()
+    {
+        MakeLift();
+        Assert.That(_map.Lifts.Start(LiftTag, ["up", "1"]), Is.True);
+        Assert.That(_map.Lifts.Start(LiftTag, ["up", "1"]), Is.False);
+    }
+
+    [Test]
+    public void A_Moving_Lift_Is_Saved()
+    {
+        var lift = new Gameplay.MovingLift { Tag = 7, Top = 1, Target = 3, Home = 0, Offset = 40, Speed = 2, Wait = 105, Waiting = -1, Monsters = true, StartSound = "lift/start" };
+        using var stream = new MemoryStream();
+        lift.Write(new BinaryWriter(stream));
+        stream.Position = 0;
+        var read = Gameplay.MovingLift.Read(new BinaryReader(stream));
+        Assert.That((read.Tag, read.Top, read.Target, read.Offset, read.Wait, read.Waiting, read.Monsters, read.StartSound),
+            Is.EqualTo(((ushort)7, (byte)1, (byte)3, (short)40, (short)105, (short)-1, true, "lift/start")));
+    }
+
+    [Test]
+    public void A_Player_Riding_A_Moving_Lift_Cant_Step_Off_It()
+    {
+        // Arrange: a two-tile lift at 13 and 14,10, moving
+        MakeLift((13, 10), (14, 10));
+        var pawn = PlayerAt(13, 10);
+        _map.Lifts.Start(LiftTag, ["up", "1"]);
+
+        // Act / Assert: along it, yes; off it, no; once it's stopped, yes
+        Assert.That(CanStand(pawn, 1, 0), Is.True);
+        Assert.That(CanStand(pawn, -1, 0), Is.False);
+        _map.Lifts.Clear();
+        Assert.That(CanStand(pawn, -1, 0), Is.True);
+    }
+
     [Test]
     public void The_View_From_The_Levels_Story_Is_TileMap()
     {

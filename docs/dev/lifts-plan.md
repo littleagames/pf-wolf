@@ -116,6 +116,28 @@ fades, refused onto a roof's wall from the street and for story 9.
 The `story` cheat stays as it was (it puts you on a story even inside a block, saying so) rather
 than going through SetStory, which would refuse that.
 
+Phase 2 done 2026-11-11 (PlayerStoriesTests). Gameplay/Lifts.cs, made by MapManager as its
+Scrollers are (`map.Lifts`): A_Lift(mode, stories[, speed[, wait[, start sound[, stop sound[,
+"monsters"]]]]]) on switches and triggers works the switch's tag (an actor's A_Lift names the tag
+first), and game.lift(tag, ...) for scripts. Modes up, down (by stories) and to (the riders'
+story); `toggle` was left out (a wait brings it back; two switches do the rest). A lift tile's
+column (Lifts.Column) is its block from the ground (a wall's default block too), a tile whose
+only block starts higher keeping it over the column. MovingLift (Tag, Top, Target, Home, Offset,
+Speed, Wait, Waiting, Monsters, sounds) moves Speed texels a tic (2: 32 tics a story); each story
+it crosses sets the tiles' blocks (SetColumn), runs ApplyStory, and moves whoever's on the
+platform's story with it (players' Story; things and enemies by MoveToStory). It stops a story
+under the lowest block over its tiles and under story 8, waits (105 tics, or none for a negative
+wait, one way) and goes back to Home. A player riding a moving lift (PlayerMovement.TryMove) can't
+put their middle off its tiles. Saved at the end of the level body (save v47), sent with a
+mid-game join (net protocol 19), in the game checksum. Ticked after pushwalls (LevelLoop), cleared
+as a level's set up. Fixed on the way: a loaded game's moving pushwall lost its stories
+(LevelBodies.ApplyLevelBody copied only its position). Checked headless: E1M1 with `wallheight 3`,
+the player's tile and the next tagged 9 and `game.lift(9, 'up', 2, 2, 140, ...)`: story 2 at 40
+tics, 3 at 80, still 3 while it waits, back on story 1 after.
+
+Approximations until phase 3: riders change story a whole story at a time (the view jumps), and
+enemies riding it can walk off it.
+
 ## Later
 
 - Platforms that move without anyone standing on them, or that move sideways.

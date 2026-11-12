@@ -159,6 +159,7 @@ internal sealed class LevelLoop(
                 session.AlarmPending = false;
                 doors.MoveDoors();
                 pushWalls.MovePWalls();
+                map.Lifts.Tick();                       // platform lifts (Gameplay/Lifts.cs)
                 timedSwitches.Tick(session.Tics);       // switches turning back by themselves (Gameplay/TimedSwitches.cs)
                 hooks.TickWalls?.Invoke();              // walls done crumbling break (Gameplay/DestructibleWalls.cs)
 

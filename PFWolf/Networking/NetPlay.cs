@@ -250,6 +250,12 @@ internal sealed class NetPlay(
             Add(wall.X);
             Add(wall.Y);
         }
+        foreach (var lift in map.Lifts.Moving)
+        {
+            Add(lift.Tag);
+            Add(lift.Top);
+            Add(lift.Offset);
+        }
         return hash;
     }
 

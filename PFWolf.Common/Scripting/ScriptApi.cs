@@ -150,6 +150,8 @@ public static class ScriptApi
             "Fades the screen out to a color (black; a name, #RRGGBB or palette index) in a fade style at once, and back in the same way once the tic is done, so what the script does meanwhile (a teleport) happens out of sight. Styles: palette, fizzle, melt, mosaic, crossfade, dither, burn, iris, doors, crt, clock, spiral, wipe-left, wipe-right, wipe-up, wipe-down, blinds. tics (1-700) is each half's length, the game's screen fade's when left out. Not in game.onhud"),
         Fn("setstory", "game.setstory(story[, fade[, x, y]])",
             "Puts the acting player on another story, as A_SetStory: 1 to 8, or \"+1\" / \"-1\" (strings) from theirs; on tile x, y if given; with a fade style's name, their view fades out and back in. false, and nothing changed, if it's solid there on that story"),
+        Fn("lift", "game.lift(tag, mode, stories[, speed[, wait[, startsound[, stopsound[, \"monsters\"]]]]])",
+            "Sets the platform lift with a tag off, as A_Lift: mode up or down (by stories) or to (the story its riders end up on); speed in texels a tic (2); wait in tics before it goes back (105; negative: it stays). false if it's moving already or has nowhere to go"),
         Fn("transition", "game.transition(style[, tics])",
             "The frame drawn after this tic comes in over the one on screen in a fade style (as game.fade lists), with no color between: a teleport crossfaded or wiped. tics (1-700) is its length, the level fade's when left out. Not in game.onhud"),
     ];

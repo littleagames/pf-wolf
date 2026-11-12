@@ -79,7 +79,9 @@ internal static class SaveFile
     // 45: a seventh map plane (things' stories); each actor's story (a byte, 0 for the player's),
     //     after its emitters.
     // 46: each actor's shove (knockback: still to come, and off its walk, x and y of each), after its story.
-    internal const int SaveVersion = 46;
+    // 47: the platform lifts on the move (a count, then each one's Gameplay/Lifts.cs Write), at the
+    //     end of the level body.
+    internal const int SaveVersion = 47;
     private const int OldestLoadableSaveVersion = SaveVersion;
 
     // Anything claiming more than this is garbage

@@ -508,6 +508,11 @@ internal sealed partial class GameScripts(
         // "+1" / "-1" from theirs), on a tile if given, as A_SetStory; false if it's solid there
         game["setstory"] = new LuaFunction("game.setstory", (c, _) =>
             new(ChangesTheGame(c, "game.setstory") + c.Return(SetStory(session.Player, StoryArgs(c, 0)))));
+        // game.lift(tag, mode, stories[, speed[, wait[, start sound[, stop sound[, "monsters"]]]]]): sets
+        // the lift with that tag off, as A_Lift; false if it's moving already or has nowhere to go
+        game["lift"] = new LuaFunction("game.lift", (c, _) =>
+            new(ChangesTheGame(c, "game.lift")
+                + c.Return(map.Lifts.Start(TagArg(c, 0), [.. Enumerable.Range(1, 7).Select(i => OptionalString(c, i) ?? "")]))));
         game["transition"] = new LuaFunction("game.transition", (c, _) =>
         {
             NotWhileDrawing(c, "game.transition");

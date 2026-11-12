@@ -293,6 +293,9 @@ internal static partial class GameHost
         (hubActions ??= MakeHubActions()).Register();
         // A_SetStory: onto another story during play, a ladder or a hatch (Gameplay/StoryActions.cs)
         (storyActions ??= MakeStoryActions()).Register();
+        // A_Lift: platform lifts, their tagged tiles' tops moving story by story (Gameplay/Lifts.cs)
+        MapManager.Lifts.Hooks = new Gameplay.LiftHooks(PlaySoundLocTile);
+        MapManager.Lifts.Register();
         RegisterSwitchActions();    // tag-targeted door and wall actions (Gameplay/SwitchActions.cs)
         RegisterSmartSwitchActions();   // A_SmartSwitch (Gameplay/SmartSwitches.cs)
         RegisterDestructibleWallActions();  // A_RemoveWall, for switches and actors (Gameplay/DestructibleWalls.cs)

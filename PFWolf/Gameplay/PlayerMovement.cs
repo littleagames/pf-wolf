@@ -326,6 +326,12 @@ internal sealed class PlayerMovement(
         const long PUSHWALLMINDIST = PLAYERSIZE;
         bool nearwallsprite = false;
 
+        // Riding a moving lift, they can't step off it: where they'd stand stays one of its tiles
+        // (Gameplay/Lifts.cs)
+        if (map.Lifts.Moving.Count > 0 && map.Lifts.Riding(ob) is { } lift
+            && map.GetTag(ob.X >> MapConstants.TileShift, ob.Y >> MapConstants.TileShift) != lift.Tag)
+            return false;
+
         // Off the level's story, what's solid is that story's (its blocks, doors' frames, moving
         // pushwalls, the map's edge: MapManager.ActorOn), and its enemies its grid's
         if (!map.OnLevelStory(ob))

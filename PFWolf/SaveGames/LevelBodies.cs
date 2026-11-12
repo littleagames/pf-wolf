@@ -18,7 +18,8 @@ internal sealed record LevelBody(
     byte? FloorColor,
     bool AltFlatColors,
     LevelAIState AI,
-    bool NoShots);
+    bool NoShots,
+    List<MovingLift> Lifts);
 
 /// <summary>
 /// The level as it stands: written into a save, kept for a hub level that's been left, and sent
@@ -39,7 +40,7 @@ internal sealed class LevelBodies(
     /// moving MovingWalls, the player's last attacker, the automap's seen tiles, the light zones,
     /// the scrollers, the level's own colors (map-info, as stepped onto, and A_Warp's swap), the
     /// wall outlets' and warp sites' waits (Managers/LevelAI.cs) and whether the player's weapon
-    /// can fire (A_PlayerFire: off while Goldfire morphs).
+    /// can fire (A_PlayerFire: off while Goldfire morphs), and the platform lifts on the move.
     /// </summary>
     internal void WriteLevelBody(BinaryWriter bw)
     {
@@ -72,6 +73,7 @@ internal sealed class LevelBodies(
         bw.Write(map.AltFlatColors);
         levelAI.WriteState(bw);
         bw.Write(session.NoShots);
+        map.Lifts.Write(bw);         // the platform lifts on the move (save v47)
     }
 
     internal LevelBody ReadLevelBody(BinaryReader br)
@@ -101,9 +103,10 @@ internal sealed class LevelBodies(
         bool alt = br.ReadBoolean();
         var ai = LevelAI.ReadState(br);
         bool noShots = br.ReadBoolean();
+        var lifts = Lifts.Read(br);
 
         return new LevelBody(level, doors, areaConnect, areaByPlayer, pushWallList, lastAttacker, seen, zones, scrollers,
-            hasColors ? ceiling : null, hasColors ? floor : null, alt, ai, noShots);
+            hasColors ? ceiling : null, hasColors ? floor : null, alt, ai, noShots, lifts);
     }
 
     /// <summary>
@@ -140,6 +143,7 @@ internal sealed class LevelBodies(
             pushWalls.MovingWalls.Add(new MovingPushWall
             {
                 State = wall.State, Pos = wall.Pos, X = wall.X, Y = wall.Y, Dir = wall.Dir, Tile = wall.Tile,
+                Start = wall.Start, Stop = wall.Stop, Start2 = wall.Start2, Stop2 = wall.Stop2,
             });
         }
 
@@ -147,6 +151,7 @@ internal sealed class LevelBodies(
         lighting.RestoreZoneLights(body.Zones);
         // copies, as the pushwalls, so a hub level's kept body doesn't scroll along with the live level
         map.Scrollers.Restore(body.Scrollers.ToDictionary(s => s.Key, s => s.Value.Clone()));
+        map.Lifts.Restore(body.Lifts);      // copies too
 
         levelAI.ApplyState(body.AI);     // its warp sites found again among the restored actors
         session.NoShots = body.NoShots;  // a load mid-morph keeps firing off until Goldfire's done
