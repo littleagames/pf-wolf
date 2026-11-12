@@ -176,6 +176,26 @@ public class PlayerStoriesTests
     }
 
     [Test]
+    public void Players_Beside_A_Start_In_The_Street_Start_In_The_Street_Too()
+    {
+        // Arrange: plane 6 puts 12 to 14,10 on the street (story 1); the start at 14,10 is taken
+        MakeRooftops();
+        for (int x = 12; x <= 14; x++)
+            _map.SetMapSpot(x, 10, MapManager.StoryPlane, 1);
+        var players = new Gameplay.Players(_map, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, _session, null!);
+
+        // Act
+        var spot = players.FreeTileNear(14, 10, [(14, 10)]);
+
+        // Assert: the street beside it, not the open floor at the level's story round it; the
+        // roof's wall at 12,10 is solid on the street
+        Assert.That(spot, Is.EqualTo((13, 10)));
+        Assert.That(players.IsOpenFloor(12, 10), Is.False);
+        _map.SetMapSpot(12, 10, MapManager.StoryPlane, 0);
+        Assert.That(players.IsOpenFloor(13, 11), Is.True, "open floor on the level's story");
+    }
+
+    [Test]
     public void The_View_From_The_Levels_Story_Is_TileMap()
     {
         MakeRooftops();

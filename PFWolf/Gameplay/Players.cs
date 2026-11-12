@@ -129,12 +129,14 @@ internal sealed class Players(
 
     /// <summary>
     /// The nearest open floor tile to a spot (by steps across open floor, so never through a
-    /// wall), that isn't one of <paramref name="taken"/> and has nothing standing on it; null
-    /// if there's none within reach.
+    /// wall), on the spot's story (MapManager.PlaneStory: players beside a start on the street
+    /// start on the street too), that isn't one of <paramref name="taken"/> and has nothing
+    /// standing on it; null if there's none within reach.
     /// </summary>
     internal (int x, int y)? FreeTileNear(int tilex, int tiley, List<(int x, int y)> taken)
     {
         const int Reach = 6;     // steps from the start
+        int story = map.PlaneStory(tilex, tiley);
         var seen = new HashSet<(int, int)> { (tilex, tiley) };
         var frontier = new Queue<(int x, int y, int steps)>();
         frontier.Enqueue((tilex, tiley, 0));
@@ -151,7 +153,7 @@ internal sealed class Players(
             {
                 int nx = x + dx, ny = y + dy;
                 if (nx <= 0 || ny <= 0 || nx >= map.MapWidth - 1 || ny >= map.MapHeight - 1
-                    || !seen.Add((nx, ny)) || !IsOpenFloor(nx, ny))
+                    || !seen.Add((nx, ny)) || map.PlaneStory(nx, ny) != story || !IsOpenFloor(nx, ny))
                     continue;
                 frontier.Enqueue((nx, ny, steps + 1));
             }
@@ -159,9 +161,12 @@ internal sealed class Players(
         return null;
     }
 
-    // Floor a player can walk on: no wall, door or solid thing, and in an area
+    // Floor a player can walk on, on the story they'd stand on there (MapManager.PlaneStory): no
+    // wall, door or solid thing (that story's: MapManager.ActorOn), and in an area
     internal bool IsOpenFloor(int x, int y) =>
-        map.TileMap[x, y] == 0 && map.ActorAt[x, y] == null
+        (map.PlaneStory(x, y) is var story && story == map.Story
+            ? map.TileMap[x, y] == 0 && map.ActorAt[x, y] == null
+            : map.ActorOn(x, y, story) == null)
         && map.ValidArea(map.FloorCode(x, y));
 
     // Open floor nobody stands on: no enemy, and no player already put there
@@ -274,6 +279,7 @@ internal sealed class Players(
         }
 
         player.SetPosition(x, y);
+        player.Story = map.OwnStory(map.PlaneStory(x, y));     // the spot's story, as SpawnPlayer
         player.AreaNumber = map.SpawnArea(x, y);
         player.SetState(Entities.Actors.PlayerPawn.SpawnState);
         player.Angle = (short)((angle % Angles + Angles) % Angles);

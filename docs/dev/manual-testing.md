@@ -1100,6 +1100,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] Players' stories with others (player-stories-plan phase 4): two local players (`addplayer`)
+      on two stories of the Rooftops Demo, the one in the street shot, spectating a guard on the
+      street (headless, 2026-11-11). **(never tried)** a two-machine game (loopback) on a level
+      with plane 6 on a start or deathmatch spots, checksums matching after players change story;
+      a co-op respawn back on the start's story; joining mid-game while a player's off the level's
+      story; a version-17 build refused.
 - [ ] Fighting from the player's story (player-stories-plan phase 3): on the Rooftops Demo's street
       (`tp 27 30 0; story 1`) a guard closes in and shoots (headless, 2026-11-11). **(never tried)**
       shooting and knifing a street guard from the street, a guard on the roofs (`thingstory 3`)

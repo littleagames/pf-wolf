@@ -119,6 +119,17 @@ Approximations: a player's shot off the level's story doesn't break destructible
 on the level's story only); floor damage goes by the tile's floor texture whatever the story (the
 floor's drawn under whoever stands there).
 
+Phase 4 done 2026-11-11 (PlayerStoriesTests). The mid-game join already carried each pawn's Story
+(ActorSnapshot); NetProtocol.Version is 18 so a build without player stories can't play with one.
+Co-op respawns (Players.Respawn) take their spot's PlaneStory as SpawnPlayer does (deathmatch
+spawns and joins go through SpawnPlayer); Players.FreeTileNear keeps to the start's story (players
+beside a start on the street start on the street too), and IsOpenFloor reads the floor's story
+(MapManager.ActorOn off the level's). Cheats don't run with others, so the `story` cheat can't put
+machines out of step; the per-story view tiles are drawing only. Checked headless with a second
+local player (`addplayer`) on the Rooftops Demo: the first in the street (`story 1`) is shot (100 →
+67), the second over it on the level's story isn't; spectating draws from the watched one's story.
+A real two-machine loopback game hasn't been played: hosting and joining are menu-only.
+
 ## Later
 
 - Doors and pushwalls on stories other than the level's (plane 6 on a door's tile).
