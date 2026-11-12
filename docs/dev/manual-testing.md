@@ -1100,6 +1100,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] A_SetStory (lifts-plan phase 1): game.setstory down to the Rooftops Demo's street and back up
+      with fades, refused onto a roof's wall (headless, 2026-11-11). **(never tried)** the demo's
+      ladders by hand (use the parapet just south of the bridge from the street to climb up, the
+      next one south from the roof to climb down; the one up does nothing from the roof), the
+      palette fade, A_SetStory in an enemy's states, a latched dog going along, a save straight
+      after a climb.
 - [ ] Players' stories with others (player-stories-plan phase 4): two local players (`addplayer`)
       on two stories of the Rooftops Demo, the one in the street shot, spectating a guard on the
       street (headless, 2026-11-11). **(never tried)** a two-machine game (loopback) on a level

@@ -4,3 +4,14 @@ triggers:
   450:
     action: A_PushWall("world/pushwall", "player/usefail", "", "", "story")
     secret: true
+  # A ladder up the roofs' parapet from the street: use the parapet's face from the street and you
+  # climb onto the roof behind it (A_SetStory: story 3 at 25,29, fading out and in). The tile's
+  # plane 6 says story 1, so only someone in the street can use it.
+  451:
+    action: A_SetStory(3, "palette", 25, 29)
+    repeat: true
+  # And down again: use the parapet from the roof (the level's story, its tile's plane 6 left at 0)
+  # and you're in the street below it.
+  452:
+    action: A_SetStory(1, "palette", 27, 30)
+    repeat: true

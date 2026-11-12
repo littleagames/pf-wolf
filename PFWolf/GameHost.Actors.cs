@@ -291,6 +291,8 @@ internal static partial class GameHost
         Entities.MapTriggerRegistry.Register("A_SecretExit", (_, _) => ExitAction(secret: true));
         // Hub clusters' ways between levels, the teleporter's floors and the victory run (Gameplay/HubActions.cs)
         (hubActions ??= MakeHubActions()).Register();
+        // A_SetStory: onto another story during play, a ladder or a hatch (Gameplay/StoryActions.cs)
+        (storyActions ??= MakeStoryActions()).Register();
         RegisterSwitchActions();    // tag-targeted door and wall actions (Gameplay/SwitchActions.cs)
         RegisterSmartSwitchActions();   // A_SmartSwitch (Gameplay/SmartSwitches.cs)
         RegisterDestructibleWallActions();  // A_RemoveWall, for switches and actors (Gameplay/DestructibleWalls.cs)

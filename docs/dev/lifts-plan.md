@@ -80,8 +80,8 @@ hatches are a trigger tile with A_SetStory on it.
 ## Phases
 
 0. **Per-player stories first** (docs/dev/player-stories-plan.md, all four phases).
-1. **A_SetStory.** The action, `game.setstory`, its checks and fade, and the `story` cheat built on
-   it. Tests; a trigger in the Rooftops Demo (a ladder up to the terrace).
+1. **A_SetStory.** The action, `game.setstory`, its checks and fade. Tests; a trigger in the
+   Rooftops Demo (a ladder from the street to the roofs and back).
 2. **Platform lifts.** A_Lift and `game.lift`, MovingLift, blocks changing story by story, riders
    carried, held on and changing story, sounds, save version bump. Tests; headless checks of a lift
    going up and back down on E1M1 with `wallheight 3`.
@@ -95,6 +95,26 @@ hatches are a trigger tile with A_SetStory on it.
 6. **Editor and examples.** Lift tags and ramps shown in the 2D view (arrows for ramps), level checks
    (a lift tag with no blocks, a ramp whose high side is solid), a Lifts Demo mod (or the Rooftops
    Demo with a lift, a ramp and a ladder), docs, manual-testing items.
+
+## Status
+
+Phase 0 done 2026-11-11: docs/dev/player-stories-plan.md, all four phases (08f385ae..64c55920).
+
+Phase 1 done 2026-11-11 (PlayerStoriesTests). Gameplay/StoryActions.cs: A_SetStory(story[, fade[,
+x, y]]) for triggers and switches (the activator) and actordefs states (the actor), ParseStory
+(1 to 8, or +N / -N from the actor's own), SetStory (refused where the tile's solid on that story,
+by StorySolid or a solid thing on its grid; a player is put in the middle of their tile, a latched
+biter goes along, and PlayerMovement.Thrust(0, 0) catches their tile and area up; an enemy's
+unmarked and goes to its new story's grid by MoveToStory). A fade style fades the local player's
+view out and back in, as game.fade. Lua: game.setstory(story[, fade[, x, y]]) for the acting
+player, actor:setstory(...), and the actor field `story`; ScriptApi and GameActions list them.
+The Rooftops Demo has a ladder: use the parapet at 26,29 from the street (trigger 451, its plane 6
+on story 1) to climb onto the roof at 25,29, and the one at 26,30 from the roof (trigger 452) to
+climb down to 27,30. Checked headless: game.setstory down to the street and back up by "+2" with
+fades, refused onto a roof's wall from the street and for story 9.
+
+The `story` cheat stays as it was (it puts you on a story even inside a block, saying so) rather
+than going through SetStory, which would refuse that.
 
 ## Later
 

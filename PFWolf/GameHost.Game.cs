@@ -444,6 +444,16 @@ internal static partial class GameHost
 
     internal static bool VictoryRunning { get => hubActions.VictoryRunning; set => hubActions.VictoryRunning = value; }
 
+    // A_SetStory, game.setstory and actor:setstory (Gameplay/StoryActions.cs)
+    static StoryActions storyActions = null!;   // made by RegisterActorActions
+
+    static StoryActions MakeStoryActions() => new(MapManager, Session,
+        new StoryActionsHooks(ScriptFade, pawn =>
+        {
+            using var _ = Session.ActAs(pawn.State);
+            playerMovement?.Thrust(0, 0);       // their tile and area, where they now are
+        }));
+
     // ==== Scripting ==============================================================================
 
     // The Lua scripts and the API they get (Scripting/GameScripts.cs)
@@ -462,6 +472,7 @@ internal static partial class GameHost
             CompleteObjective = (name, amount) => Objectives.Complete(name, amount),
             ShowText = ShowTextInLevel,
             Fade = ScriptFade,
+            SetStory = (actor, args) => storyActions?.SetStoryAction(actor, args) == true,
             Transition = (style, tics) =>
             {
                 Session.FizzleIn = true;

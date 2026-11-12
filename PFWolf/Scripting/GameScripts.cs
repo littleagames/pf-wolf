@@ -64,6 +64,9 @@ internal sealed partial class GameScripts(
     /// <summary>game.fade: the screen fades out to a color (style, tics or null, color) now, and back in after the tic</summary>
     internal Action<FadeStyle, int?, string> Fade { get; init; } = (_, _, _) => { };
 
+    /// <summary>game.setstory and actor:setstory: A_SetStory's arguments (story, fade, x, y) for an actor; whether it moved (Gameplay/StoryActions.cs)</summary>
+    internal Func<Entities.Actors.Actor, string[], bool> SetStory { get; init; } = (_, _) => false;
+
     /// <summary>game.transition: the next frame comes in over this one (style, tics or null)</summary>
     internal Action<FadeStyle, int?> Transition { get; init; } = (_, _) => { };
 
@@ -190,6 +193,9 @@ internal sealed partial class GameScripts(
                     : pathfinder.FirstStep(map.MapWidth, map.MapHeight, self.TileX, self.TileY, x, y, OpenTile, OpenDiagonally);
                 return c.Return(way is { } dir ? Gameplay.Pathfinder.DirName(dir) : LuaValue.Nil);
             }),
+            // actor:setstory(story[, fade[, x, y]]): onto another story (1 to 8, or "+1" / "-1"
+            // from its own), on a tile if given, as A_SetStory; false if it's solid there
+            ["setstory"] = Method("setstory", (c, self) => ChangesTheGame(c, "actor:setstory") + c.Return(SetStory(self, StoryArgs(c, 1)))),
             ["remove"] = Method("remove", (c, self) =>
             {
                 ChangesTheGame(c, "actor:remove");
@@ -215,6 +221,7 @@ internal sealed partial class GameScripts(
                 "health" => c.Return(self is Entities.Actors.PlayerPawn pawn ? pawn.State.Health : self.Hitpoints),
                 "speed" => c.Return(self.Speed),
                 "z" => c.Return(self.Z),
+                "story" => c.Return(map.StoryOf(self)),
                 "state" => c.Return(self.CurrentState?.StateName is { } state ? state : LuaValue.Nil),
                 "tag" => c.Return(self.Tag),
                 "inwall" => c.Return(projectileActions.IsInWall(self)),
@@ -497,6 +504,10 @@ internal sealed partial class GameScripts(
             Fade(style, TicsArg(c), color);
             return new(c.Return());
         });
+        // game.setstory(story[, fade[, x, y]]): the acting player onto another story (1 to 8, or
+        // "+1" / "-1" from theirs), on a tile if given, as A_SetStory; false if it's solid there
+        game["setstory"] = new LuaFunction("game.setstory", (c, _) =>
+            new(ChangesTheGame(c, "game.setstory") + c.Return(SetStory(session.Player, StoryArgs(c, 0)))));
         game["transition"] = new LuaFunction("game.transition", (c, _) =>
         {
             NotWhileDrawing(c, "game.transition");
@@ -522,6 +533,10 @@ internal sealed partial class GameScripts(
     static FadeStyle StyleArg(LuaFunctionExecutionContext c, string what) =>
         FadeStyles.TryParse(StringArg(c, 0), out var style) ? style
             : throw new LuaRuntimeException(c.State, (LuaValue)$"{what}: \"{StringArg(c, 0)}\" isn't a fade style ({string.Join(", ", FadeStyles.Names)})", 1);
+
+    // A_SetStory's arguments from a script's (story, fade, x, y), from the first given: text, as an action's
+    static string[] StoryArgs(LuaFunctionExecutionContext c, int first) =>
+        Enumerable.Range(first, 4).Select(i => OptionalString(c, i) ?? "").ToArray();
 
     // A fade's length in tics, 1 to 700; nil (or none) for the usual
     static int? TicsArg(LuaFunctionExecutionContext c) =>

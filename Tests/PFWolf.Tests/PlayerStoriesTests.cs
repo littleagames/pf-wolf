@@ -12,6 +12,7 @@ public class PlayerStoriesTests
     private const int Tile = 1 << MapConstants.TileShift;
     private const int AreaTile = 108;
     private const int WallId = 12;
+    private const int Ladder = 451;     // a use trigger: A_SetStory up onto the roof at 12,10
 
     private MapManager _map = null!;
     private GameSession _session = null!;
@@ -35,6 +36,7 @@ public class PlayerStoriesTests
         typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, new MapObjectTranslationAsset
         {
             Walls = { [WallId] = new MapTextureTranslation { North = "PLAIN" } },
+            Triggers = { [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 12, 10)", Repeat = true } },
         });
         for (int y = 0; y < MapConstants.ClassicMapSize; y++)
             for (int x = 0; x < MapConstants.ClassicMapSize; x++)
@@ -193,6 +195,100 @@ public class PlayerStoriesTests
         Assert.That(players.IsOpenFloor(12, 10), Is.False);
         _map.SetMapSpot(12, 10, MapManager.StoryPlane, 0);
         Assert.That(players.IsOpenFloor(13, 11), Is.True, "open floor on the level's story");
+    }
+
+    // Lifts phase 1: A_SetStory (Gameplay/StoryActions.cs)
+
+    [TestCase("3", 1, 3)]
+    [TestCase("+2", 1, 3)]
+    [TestCase("-1", 3, 2)]
+    [TestCase("-1", 1, null)]
+    [TestCase("9", 1, null)]
+    [TestCase("up", 1, null)]
+    [TestCase("", 1, null)]
+    public void A_Story_Is_A_Number_Or_A_Step_From_Where_They_Are(string text, int from, int? story)
+    {
+        Assert.That(Gameplay.StoryActions.ParseStory(text, from), Is.EqualTo(story));
+    }
+
+    private Gameplay.StoryActions Stories(List<PlayerPawn>? moved = null) =>
+        new(_map, _session, new Gameplay.StoryActionsHooks(PlayerMoved: pawn => moved?.Add(pawn)));
+
+    [Test]
+    public void A_Ladder_Puts_The_Player_On_The_Roof_And_Back_Down()
+    {
+        // Arrange: the player in the street beside the roofs
+        MakeRooftops();
+        var pawn = PlayerAt(13, 10, story: 1);
+        var moved = new List<PlayerPawn>();
+        var stories = Stories(moved);
+
+        // Act / Assert: up onto the roof at 12,10, then down to the street at 14,10 (by +/-)
+        Assert.That(stories.SetStoryAction(pawn, ["3", "", "12", "10"]), Is.True);
+        Assert.That((pawn.TileX, pawn.TileY, _map.StoryOf(pawn), pawn.Story), Is.EqualTo(((byte)12, (byte)10, 3, 0)));
+        Assert.That(stories.SetStoryAction(pawn, ["-2", "", "14", "10"]), Is.True);
+        Assert.That((pawn.TileX, pawn.TileY, _map.StoryOf(pawn)), Is.EqualTo(((byte)14, (byte)10, 1)));
+        Assert.That(moved, Has.Count.EqualTo(2), "their tile and area caught up each time");
+    }
+
+    [Test]
+    public void A_Ladders_Use_Trigger_Only_Works_From_Its_Own_Story()
+    {
+        // Arrange: the ladder on the roof's wall at 12,10, its plane 6 on the street; the player
+        // facing it from 13,10, on the roofs' story first
+        MakeRooftops();
+        _map.SetMapSpot(12, 10, 1, Ladder);
+        _map.SetMapSpot(12, 10, MapManager.StoryPlane, 1);
+        Stories().Register();
+        var inventory = new InventoryManager(ActorDefs.Metadata("Inventory:\n  properties:\n    \"inventory.amount\": 1\n"));
+        inventory.SetHolder(_session.PlayerState.Items);
+        var use = new Gameplay.PlayerUse(_map, null!, inventory, null!, new LevelAI(_map, null!, null!, _session),
+            new Gameplay.TimedSwitches(_map, _session), _session, new Gameplay.PlayerUseHooks(_ => { }, () => false));
+        var pawn = PlayerAt(13, 10);
+        pawn.Angle = 180;
+
+        // Act / Assert: nothing from the roofs' story; from the street, up onto the roof
+        _session.PlayerInput.Begin(new Entities.TicCmd());
+        use.PressUse();
+        Assert.That((pawn.TileX, _map.StoryOf(pawn)), Is.EqualTo(((byte)13, 3)));
+
+        pawn.Story = 1;
+        _session.PlayerInput.Begin(new Entities.TicCmd());
+        use.PressUse();
+        Assert.That((pawn.TileX, pawn.TileY, _map.StoryOf(pawn)), Is.EqualTo(((byte)12, (byte)10, 3)));
+    }
+
+    [Test]
+    public void Its_Refused_Where_Its_Solid_On_That_Story()
+    {
+        // Arrange: the player on the roof at 12,10 (the level's story)
+        MakeRooftops();
+        var pawn = PlayerAt(12, 10);
+
+        // Act / Assert: the roof's wall is solid on the street; nothing changes
+        Assert.That(Stories().SetStoryAction(pawn, ["1"]), Is.False);
+        Assert.That((pawn.TileX, pawn.Story), Is.EqualTo(((byte)12, 0)));
+        Assert.That(Stories().SetStoryAction(pawn, ["1", "", "16", "10"]), Is.False, "the door's tile, its frame off the level's story");
+    }
+
+    [Test]
+    public void An_Enemy_Moves_To_Its_New_Storys_Grid()
+    {
+        // Arrange: a guard on the roofs' story over the street at 14,10
+        MakeRooftops();
+        var guard = new Monster { Name = "Guard", RuntimeFlags = ObjFlags.Shootable };
+        guard.SetPosition(14, 10);
+        _map.GetActors().AddLast(guard);
+        _map.MarkActorTile(guard);
+
+        // Act: down to the street (an actordefs state's A_SetStory)
+        bool moved = Stories().SetStoryAction(guard, ["1"]);
+
+        // Assert
+        Assert.That(moved, Is.True);
+        Assert.That(guard.Story, Is.EqualTo(1));
+        Assert.That(_map.ActorAt[14, 10], Is.Null, "off the level's story");
+        Assert.That((_map.ActorOn(14, 10, 1) as ActorMark)?.Who, Is.SameAs(guard));
     }
 
     [Test]

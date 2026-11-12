@@ -62,8 +62,8 @@ $Level = @(
     '#rrrrrrrp.g....WiiiiiiWTT#'   #      a guard on watch in the street, facing west
     '#rPrrrrrphhhhhhWiiiiiiDRR#'   #      the player start, facing east; the terrace door
     '#rrrrrrrrbbbbbbwiiiiiiWRE#'   # y=28 the bridge, into the window; the exit switch
-    '#rrrrrrrp......WiiiiiiWRR#'   #      no rail on the bridge's south side: see below
-    '#rrrrOrrp...G..WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate
+    '#rrrrrrrL......WiiiiiiWRR#'   #      no rail on the bridge's south side: see below; a ladder up
+    '#rrrrOrrl...G..WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate; a ladder down
     '#rrrrrrrp......WWWwWWWWRR#'
     '#pppppppp...^..ppppppppRR#'   #      the patrol turns north
     '##########################'   # y=33
@@ -75,6 +75,8 @@ $Tiles = [Collections.Hashtable]::new([StringComparer]::Ordinal)
 $Tiles['#'] = @{ Plane0 = 17; Height = 5 }                         # brick, up to story 5, round the level
 $Tiles['p'] = @{ Plane0 = 17; Height = 3; Flat = $Roof }           # a parapet: a story over the roof
 $Tiles['r'] = @{ Plane0 = 17; Flat = $Roof }                       # a brick roof (the level's 2 stories)
+$Tiles['L'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 451; Story = 1 }   # a parapet with a ladder up it from the street (trigger 451, only on story 1)
+$Tiles['l'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 452 }   # a parapet with a ladder down from the roof (trigger 452)
 $Tiles['P'] = @{ Plane0 = 17; Flat = $Roof; Plane1 = 20 }          # the player start, facing east
 $Tiles['o'] = @{ Plane0 = 28; Flat = $Roof; Height = 0x4042 }      # a roof, and a sign over it on story 4
 $Tiles['.'] = @{ Plane0 = 108 }                                    # the street, two stories down

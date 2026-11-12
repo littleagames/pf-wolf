@@ -173,6 +173,10 @@ is the tile's ceiling flat). You start on a brick roof:
 - **The terrace** (a grey roof) has the exit switch, and a **crate** that's a pushwall moving
   only its own story: push it and it slides off the roof it stood on, which stays.
 - **A sign** hangs over the brick roofs on story 4: a tile with blocks 1 to 2 and 4 to 4.
+- **Ladders** on the roofs' parapet over the street: from the street, use the parapet's face
+  just south of the bridge to climb onto the roof behind it; from the roof, use the parapet a
+  tile further south to climb down. Each is a use trigger running `A_SetStory` (a story, a fade,
+  where you land); the one up has plane 6 set to story 1, so only someone in the street uses it.
 
 ### What's in it
 
@@ -180,7 +184,8 @@ is the tile's ceiling flat). You start on a brick roof:
 - `mapdefs/flats.yaml`: `sides:` for floor index 3, the wood on the sides of the bridge, its
   rail and the building's upper story (a floor tile's block has no wall texture of its own).
 - `mapdefs/triggers.yaml`: object 450, the crate's pushwall: `A_PushWall` with `"story"` as its
-  fifth argument (`all`, `above` or `story`; game-info `pushwall-stories` sets it for a level).
+  fifth argument (`all`, `above` or `story`; game-info `pushwall-stories` sets it for a level);
+  451 and 452, the ladders: `A_SetStory(story, "fade", x, y)`.
 - `graphics/RTSKY.png`: the dusk sky over a far skyline.
 - `maps/MAP01.wad`: the level. Plane 3 holds each tile's blocks: the start story in bits 8-11
   and the stop in bits 0-3 (a plain number is a block from story 1), a second block's start in
