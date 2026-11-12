@@ -1,5 +1,11 @@
 # Merged over the game's flats: a floor tile's block (the bridge, its rails, the building's upper
-# story) takes its sides from its floor index's sides:
+# story) takes its sides from its floor index's sides:. Floor index 4 is the stairs up to the
+# bridge: ramps: makes it rise a story across its tile, north.
 flats:
+  floor:
+    4: WOOD1
   sides:
     3: WOOD1
+    4: WOOD1
+  ramps:
+    4: north

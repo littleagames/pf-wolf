@@ -177,6 +177,13 @@ is the tile's ceiling flat). You start on a brick roof:
   just south of the bridge to climb onto the roof behind it; from the roof, use the parapet a
   tile further south to climb down. Each is a use trigger running `A_SetStory` (a story, a fade,
   where you land); the one up has plane 6 set to story 1, so only someone in the street uses it.
+- **A lift** at the street's end of the ladders, under the bridge's west end: stand on it and use
+  the street tile south of it (the lift's switch, its tag the lift's, 9) and it rises two stories
+  to the bridge's deck (`A_Lift("up", 2, 2, 140, ...)`), waits two seconds and comes back down.
+  With `"monsters"`, guards after you on the bridge take it too.
+- **Stairs** up to the bridge farther east: two ramps rising north (floor index 4, `ramps:` in
+  `mapdefs/flats.yaml`), the first from the street, the second from a block a story high, coming
+  out on the bridge's deck. Their sides are wood (`sides:`); guards walk up them after you.
 
 ### What's in it
 
@@ -185,7 +192,9 @@ is the tile's ceiling flat). You start on a brick roof:
   rail and the building's upper story (a floor tile's block has no wall texture of its own).
 - `mapdefs/triggers.yaml`: object 450, the crate's pushwall: `A_PushWall` with `"story"` as its
   fifth argument (`all`, `above` or `story`; game-info `pushwall-stories` sets it for a level);
-  451 and 452, the ladders: `A_SetStory(story, "fade", x, y)`.
+  451 and 452, the ladders: `A_SetStory(story, "fade", x, y)`; 453, the lift's switch: `A_Lift`
+  on its tile's tag.
+- `mapdefs/flats.yaml`: also floor index 4, the stairs: `ramps: 4: north`.
 - `graphics/RTSKY.png`: the dusk sky over a far skyline.
 - `maps/MAP01.wad`: the level. Plane 3 holds each tile's blocks: the start story in bits 8-11
   and the stop in bits 0-3 (a plain number is a block from story 1), a second block's start in

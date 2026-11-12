@@ -62,8 +62,8 @@ $Level = @(
     '#rrrrrrrp.g....WiiiiiiWTT#'   #      a guard on watch in the street, facing west
     '#rPrrrrrphhhhhhWiiiiiiDRR#'   #      the player start, facing east; the terrace door
     '#rrrrrrrrbbbbbbwiiiiiiWRE#'   # y=28 the bridge, into the window; the exit switch
-    '#rrrrrrrL......WiiiiiiWRR#'   #      no rail on the bridge's south side: see below; a ladder up
-    '#rrrrOrrl...G..WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate; a ladder down
+    '#rrrrrrrLU...2.WiiiiiiWRR#'   #      no rail on the bridge's south side: see below; a ladder up; the lift; stairs (2)
+    '#rrrrOrrlK..G1.WiiiiiiWRC#'   #      the sign and its vase; a patrolling guard; the crate; a ladder down; the lift's switch; stairs (1)
     '#rrrrrrrp......WWWwWWWWRR#'
     '#pppppppp...^..ppppppppRR#'   #      the patrol turns north
     '##########################'   # y=33
@@ -77,6 +77,14 @@ $Tiles['p'] = @{ Plane0 = 17; Height = 3; Flat = $Roof }           # a parapet: 
 $Tiles['r'] = @{ Plane0 = 17; Flat = $Roof }                       # a brick roof (the level's 2 stories)
 $Tiles['L'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 451; Story = 1 }   # a parapet with a ladder up it from the street (trigger 451, only on story 1)
 $Tiles['l'] = @{ Plane0 = 17; Height = 3; Flat = $Roof; Plane1 = 452 }   # a parapet with a ladder down from the roof (trigger 452)
+# A lift from the street up to the bridge: its tile tagged 9; its switch the street tile south of it
+# (use trigger 453, A_Lift on tag 9, its plane 6 the street's story), which guards use too
+$Tiles['U'] = @{ Plane0 = 108; Tag = 9 }
+$Tiles['K'] = @{ Plane0 = 108; Plane1 = 453; Tag = 9; Story = 1 }
+# Stairs up to the bridge: two ramps rising north (floor index 4, flats ramps:), the first from the
+# street, the second from a block a story high, coming out on the bridge's deck
+$Tiles['1'] = @{ Plane0 = 108; Flat = 4 }
+$Tiles['2'] = @{ Plane0 = 108; Flat = 4; Height = 1 }
 $Tiles['P'] = @{ Plane0 = 17; Flat = $Roof; Plane1 = 20 }          # the player start, facing east
 $Tiles['o'] = @{ Plane0 = 28; Flat = $Roof; Height = 0x4042 }      # a roof, and a sign over it on story 4
 $Tiles['.'] = @{ Plane0 = 108 }                                    # the street, two stories down

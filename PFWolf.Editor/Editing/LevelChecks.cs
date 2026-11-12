@@ -81,6 +81,61 @@ public static class LevelChecks
             problems.Add(new(CheckSeverity.Warning, $"an item on story {value} can't be picked up: items are only picked up on the player's story ({story}) ({count} {Tiles(count)})", x, y));
     }
 
+    /// <summary>
+    /// The ways between stories (docs/dev/lifts-plan.md): a lift switch whose tag has no floor
+    /// tiles to lift, a ramp floor index off a floor tile, a ramp whose low side can't be walked
+    /// onto it from or whose high side can't be walked off it to (solid on that story), and a
+    /// ladder (A_SetStory naming a tile) that lands somewhere solid
+    /// </summary>
+    public static void CheckStoryWays(MapTiles tiles, List<LevelProblem> problems)
+    {
+        int playerStory = tiles.PlayerStory;
+        bool SolidOn(int x, int y, int story) =>
+            x <= 0 || y <= 0 || x >= tiles.Width - 1 || y >= tiles.Height - 1
+            || tiles.KindAt(x, y) == TileKind.Door && story != playerStory
+            || tiles.Blocks(x, y).Any(block => block.Bottom < story && story <= block.Top);
+
+        foreach (var (tag, (sx, sy)) in tiles.LiftTags())
+        {
+            bool any = false;
+            for (int y = 0; y < tiles.Height && !any; y++)
+                for (int x = 0; x < tiles.Width && !any; x++)
+                    any = tiles[MapConstants.TagPlane, x, y] == tag && tiles.IsLiftTile(x, y);
+            if (!any)
+                problems.Add(new(CheckSeverity.Warning, $"A_Lift works tag {tag}, which has no floor tiles to lift (a lift's tiles are its tag's floor tiles: not walls, doors or triggers)", sx, sy));
+        }
+
+        for (int y = 0; y < tiles.Height; y++)
+            for (int x = 0; x < tiles.Width; x++)
+            {
+                if (tiles.Ramp(x, y) is not var (dx, dy, b))
+                    continue;
+                if (tiles.KindAt(x, y) != TileKind.Floor)
+                {
+                    problems.Add(new(CheckSeverity.Warning, "a ramp floor index (flats ramps:) on a wall or door does nothing: ramps are floor tiles", x, y));
+                    continue;
+                }
+                if (SolidOn(x - dx, y - dy, b + 1))
+                    problems.Add(new(CheckSeverity.Warning, $"a ramp's low side ({x - dx}, {y - dy}) is solid on story {b + 1}: no one can walk onto it from there", x, y));
+                if (SolidOn(x + dx, y + dy, b + 2))
+                    problems.Add(new(CheckSeverity.Warning, $"a ramp's high side ({x + dx}, {y + dy}) is solid on story {b + 2}: no one can walk off its top", x, y));
+            }
+
+        foreach (var (x, y, tx, ty) in tiles.Ladders())
+        {
+            var action = tiles.ActionsAt(x, y).First(a => a.TrimStart().StartsWith("A_SetStory", StringComparison.Ordinal));
+            var first = action[(action.IndexOf('(') + 1)..].Split(',')[0].Trim().Trim('"');
+            int from = tiles[MapConstants.StoryPlane, x, y] is var set and >= 1 and <= MapTiles.MaxStories ? set : playerStory;
+            if (!int.TryParse(first, out var n))
+                continue;
+            int story = first.StartsWith('+') || first.StartsWith('-') ? from + n : n;
+            if (tx < 0 || ty < 0 || tx >= tiles.Width || ty >= tiles.Height || story is < 1 or > MapTiles.MaxStories)
+                problems.Add(new(CheckSeverity.Warning, $"A_SetStory lands off the map or story {story} isn't a story (1 to {MapTiles.MaxStories})", x, y));
+            else if (SolidOn(tx, ty, story))
+                problems.Add(new(CheckSeverity.Warning, $"A_SetStory lands on ({tx}, {ty}), solid on story {story}: it never goes", x, y));
+        }
+    }
+
     public static List<LevelProblem> Run(MapTiles tiles, bool inGameInfo, string? mapName = null)
     {
         var problems = new List<LevelProblem>();
@@ -176,6 +231,7 @@ public static class LevelChecks
             problems.Add(new(CheckSeverity.Error, $"the player starts in a block that's solid on their story ({story})", starts[^1].X, starts[^1].Y));
 
         CheckThingStories(tiles, problems);
+        CheckStoryWays(tiles, problems);
 
         if (doors > MapConstants.MaxDoors)
             problems.Add(new(CheckSeverity.Error, $"{doors} doors: the game takes {MapConstants.MaxDoors} at most, and stops on this one",

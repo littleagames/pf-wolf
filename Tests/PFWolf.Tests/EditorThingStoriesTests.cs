@@ -66,6 +66,85 @@ public class EditorThingStoriesTests
             "its two sides and its high end");
     }
 
+    // Lifts phase 6: lifts, ramps and ladders in the editor
+    private const ushort LiftSwitch = 500, Ladder = 501, BadLadder = 502;
+
+    private static GameContent WaysContent() => GameContent.FromDefinitions(new MapObjectTranslationAsset
+    {
+        Walls = new() { [Wall] = new() { North = "GSTONEA1", East = "GSTONEA2", South = "GSTONEA1", West = "GSTONEA2" } },
+        Floors = new MapFloorsTranslation { AreaStart = Floor, AreaCount = 37, Ambush = 106, SecretExit = -1 },
+        PlayerStarts = new() { [Start] = new MapPlayerStartTranslation { Angles = 90 } },
+        Triggers = new()
+        {
+            [LiftSwitch] = new MapTriggerTranslation { Action = "A_Lift(\"up\", 2)" },
+            [Ladder] = new MapTriggerTranslation { Action = "A_SetStory(3, \"\", 9, 20)" },
+            [BadLadder] = new MapTriggerTranslation { Action = "A_SetStory(1, \"\", 9, 20)" },
+        },
+        Flats = new MapFlatsTranslation { Floor = { [9] = "WOOD1" }, Ramps = { [9] = "north" } },
+    });
+
+    private static List<string> WaysProblems(MapDocument document)
+    {
+        var problems = new List<LevelProblem>();
+        LevelChecks.CheckStoryWays(new MapTiles(WaysContent(), document.Map, () => document.Properties), problems);
+        return problems.Select(p => p.Message).ToList();
+    }
+
+    [Test]
+    public void A_Lifts_Tiles_Are_Its_Tags_Floor_Tiles_And_A_Tag_With_None_Is_Pointed_Out()
+    {
+        // Arrange: the lift switch on a roof wall at 9,20 (tag 7), nothing else tagged
+        var document = Rooftops();
+        EditorMaps.Set(document, 1, 9, 20, LiftSwitch);
+        EditorMaps.Set(document, MapConstants.TagPlane, 9, 20, 7);
+
+        // Act / Assert
+        Assert.That(WaysProblems(document), Has.One.Contains("A_Lift works tag 7, which has no floor tiles"));
+        EditorMaps.Set(document, MapConstants.TagPlane, 10, 20, 7);       // the street beside it
+        var tiles = new MapTiles(WaysContent(), document.Map, () => document.Properties);
+        Assert.That(tiles.LiftTags().Keys, Is.EquivalentTo(new ushort[] { 7 }));
+        Assert.That((tiles.IsLiftTile(10, 20), tiles.IsLiftTile(9, 20)), Is.EqualTo((true, false)));
+        Assert.That(tiles.Describe(10, 20), Has.Some.Contains("a lift's tile"));
+        Assert.That(WaysProblems(document), Is.Empty);
+    }
+
+    [Test]
+    public void A_Ramp_Whose_Sides_Cant_Be_Walked_Is_Pointed_Out()
+    {
+        // Arrange: the street (x 10) on the ground; ramps rising north at 10,20 (clear: street both
+        // ends) and 10,30 with a wall to its north (a roof's wall, 2 stories), and a ramp index on a wall
+        var document = Rooftops();
+        EditorMaps.Set(document, MapConstants.FlatPlane, 10, 20, 9);
+        EditorMaps.Set(document, MapConstants.FlatPlane, 10, 30, 9);
+        EditorMaps.Set(document, 0, 10, 29, Wall);
+        EditorMaps.Set(document, MapConstants.FlatPlane, 5, 5, 9);
+
+        // Act
+        var problems = WaysProblems(document);
+
+        // Assert
+        Assert.That(problems, Has.One.Contains("high side (10, 29) is solid on story 2"));
+        Assert.That(problems, Has.One.Contains("on a wall or door does nothing"));
+        Assert.That(problems, Has.Count.EqualTo(2));
+        Assert.That(new MapTiles(WaysContent(), document.Map, () => document.Properties).Describe(10, 20), Has.Some.Contains("Ramp: rises north from story 1 to 2"));
+    }
+
+    [Test]
+    public void A_Ladder_That_Lands_Somewhere_Solid_Is_Pointed_Out()
+    {
+        // Arrange: two ladders in the street onto 9,20 (a roof's wall, 2 stories): onto story 3, fine; story 1, in the wall
+        var document = Rooftops();
+        EditorMaps.Set(document, 1, 10, 20, Ladder);
+        EditorMaps.Set(document, 1, 10, 22, BadLadder);
+
+        // Act
+        var problems = WaysProblems(document);
+
+        // Assert
+        Assert.That(problems, Has.One.Contains("A_SetStory lands on (9, 20), solid on story 1"));
+        Assert.That(problems, Has.Count.EqualTo(1));
+    }
+
     [Test]
     public void A_Thing_Stands_On_The_Floor_Under_It_Or_Its_Plane_6_Story()
     {

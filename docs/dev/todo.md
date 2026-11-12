@@ -124,8 +124,10 @@ Left for later by the stories plan (docs/dev/story-level-plan.md, 2026-11-08):
 
 - Enemies that move up and down, a helicopter say: actors with a height of their own, drawn and
   aimed at it, flying over drops and between stories.
-- Lifts and stairs: planned 2026-11-11 in docs/dev/lifts-plan.md (A_SetStory, platform lifts,
-  ramps, enemies using them), after docs/dev/player-stories-plan.md (a story for each player).
+- Lifts and stairs: done 2026-11-11 (docs/dev/lifts-plan.md, after docs/dev/player-stories-plan.md).
+  Left from it: doors and pushwalls on stories other than the level's, switches on walls not solid
+  on the level's story, a ramp's high end in the game's renderer, platforms moving sideways or on
+  their own, crushing ceilings.
 - Falling and death pits as engine features, if mods want more than blocking tiles and triggers.
 
 ## Huge enemy counts (found by the Swarm Demo)

@@ -1100,6 +1100,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       `story 1` (headless, 2026-11-11). **(never tried)** walking about down there, the automap on
       the street, rain on the street (weather-demo with `story 1`), particles seen from another
       story, a door seen from above or below, spectating a player on another story.
+- [ ] **(never tried)** The Rooftops Demo's lift and stairs by hand (lifts-plan phase 6): riding the
+      lift from the street to the bridge (use the street tile south of it while on it), stepping
+      off onto the bridge before it comes down, walking up the stairs east of it; in the editor,
+      the ramp arrows and the lift's "L" badge, the tile info's ramp and lift lines, Check level's
+      warnings (a lift tag with no floor, a ramp into a wall, a ladder into a wall).
 - [ ] Ramps (lifts-plan phase 5): headless shots of ramps in E1M1 from a scratch mod (flats
       `ramps:`), from below, the side and above (2026-11-11). **(never tried)** walking up and down
       one by hand (smooth, no hitch half way), being stopped at its sides and high end, a guard

@@ -469,6 +469,55 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
     public MapTriggerTranslation? Trigger(int x, int y)
         => Defs.Triggers.GetValueOrDefault(this[1, x, y]);
 
+    /// <summary>The action calls a tile runs: its trigger's, and its switch wall's</summary>
+    public IEnumerable<string> ActionsAt(int x, int y)
+    {
+        if (Trigger(x, y) is { Action.Length: > 0 } trigger)
+            yield return trigger.Action;
+        if (KindAt(x, y) == TileKind.Wall && Wall(x, y)?.Switch is { } sw)
+            foreach (var action in sw.Actions)
+                yield return action;
+    }
+
+    // An action call's name and its arguments, as the game parses them (ActorActionRegistry.Parse)
+    private static (string Name, string[] Args) ParseCall(string call)
+    {
+        int open = call.IndexOf('(');
+        if (open < 0)
+            return (call.Trim(), []);
+        int close = call.LastIndexOf(')');
+        string inner = close > open ? call[(open + 1)..close] : call[(open + 1)..];
+        return (call[..open].Trim(), inner.Trim().Length == 0 ? [] : [.. inner.Split(',').Select(a => a.Trim().Trim('"'))]);
+    }
+
+    /// <summary>
+    /// The tags a switch's or trigger's A_Lift works (Gameplay/Lifts.cs), with the tile that sets
+    /// each off: a lift's tiles are its tag's floor tiles (<see cref="IsLiftTile"/>)
+    /// </summary>
+    public Dictionary<ushort, (int X, int Y)> LiftTags()
+    {
+        var tags = new Dictionary<ushort, (int X, int Y)>();
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+                if (this[MapConstants.TagPlane, x, y] is var tag and not 0 && ActionsAt(x, y).Any(a => ParseCall(a).Name == "A_Lift"))
+                    tags.TryAdd(tag, (x, y));
+        return tags;
+    }
+
+    /// <summary>Whether a tile with a lift's tag is one of its platform tiles: floor, not a door or a trigger (Lifts.IsLiftTile)</summary>
+    public bool IsLiftTile(int x, int y) => KindAt(x, y) == TileKind.Floor && Trigger(x, y) == null;
+
+    /// <summary>The A_SetStory calls on the level that name a tile (ladders): the trigger's tile and where it lands</summary>
+    public IEnumerable<(int X, int Y, int ToX, int ToY)> Ladders()
+    {
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+                foreach (var action in ActionsAt(x, y))
+                    if (ParseCall(action) is ("A_SetStory", var args) && args.Length >= 4
+                        && int.TryParse(args[2], out var tx) && int.TryParse(args[3], out var ty))
+                        yield return (x, y, tx, ty);
+    }
+
     /// <summary>
     /// Whether the mapdefs know the tile's object-plane value (0 is nothing, so known): a thing,
     /// diagonal, player start, trigger, door lock or map-info code, or data something reads (the
@@ -612,6 +661,8 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
         int flat = this[MapConstants.FlatPlane, x, y];
         if (flat != 0)
             yield return $"Flats: floor {FlatText(Defs.Flats.Floor, flat & 0xff)}, ceiling {FlatText(Defs.Flats.Ceiling, flat >> 8)}";
+        if (KindAt(x, y) == TileKind.Floor && Ramp(x, y) is var (rdx, rdy, rbase))
+            yield return $"Ramp: rises {(rdx > 0 ? "east" : rdx < 0 ? "west" : rdy < 0 ? "north" : "south")} from story {rbase + 1} to {rbase + 2} (flats ramps:)";
 
         int height = this[MapConstants.HeightPlane, x, y];
         if (height != 0)
@@ -619,7 +670,9 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
 
         int tag = this[MapConstants.TagPlane, x, y];
         if (tag != 0)
-            yield return $"Tag: {tag}";
+            yield return LiftTags().TryGetValue((ushort)tag, out var liftSwitch) && IsLiftTile(x, y)
+                ? $"Tag: {tag} (a lift's tile: A_Lift at {liftSwitch.X},{liftSwitch.Y})"
+                : $"Tag: {tag}";
 
         int zone = this[MapConstants.ZonePlane, x, y];
         if (zone != 0)

@@ -140,6 +140,11 @@ public sealed class MapCanvas : Control
     private static readonly IBrush BreakableBadgeBrush = new SolidColorBrush(Color.FromArgb(220, 190, 110, 30));
     private static readonly IBrush ParticlesBadgeBrush = new SolidColorBrush(Color.FromArgb(220, 200, 60, 170));
     private static readonly IBrush StoryBadgeBrush = new SolidColorBrush(Color.FromArgb(220, 40, 130, 70));
+    private static readonly IBrush LiftBadgeBrush = new SolidColorBrush(Color.FromArgb(220, 60, 90, 200));
+    private static readonly IBrush RampBrush = new SolidColorBrush(Color.FromArgb(170, 255, 230, 120));
+
+    // The tags lifts work this frame (MapTiles.LiftTags)
+    private Dictionary<ushort, (int X, int Y)> _liftTags = [];
     private static readonly IPen WallSpritePen = new Pen(new SolidColorBrush(Color.FromRgb(196, 150, 90)), 3);
     private static readonly IPen WallSpriteTickPen = new Pen(new SolidColorBrush(Color.FromRgb(196, 150, 90)), 2);
     private static readonly IPen SwitchLinkPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 255, 220, 60)), 2);
@@ -251,6 +256,7 @@ public sealed class MapCanvas : Control
 
         using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.None }))
         {
+            _liftTags = ShowWalls && _zoom >= 12 ? tiles.LiftTags() : [];      // the lifts' tiles get a badge
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                     DrawTile(context, tiles, x, y);
@@ -395,6 +401,15 @@ public sealed class MapCanvas : Control
             context.FillRectangle(FloorBrush, rect);
             if (ShowFlats && kind == TileKind.Floor && tiles.FloorFlat(x, y) is { } flat && Art?.Flat(flat) is { } flatTexture)
                 context.DrawImage(flatTexture, new Rect(flatTexture.Size), rect);
+        }
+
+        // A ramp (flats ramps:): an arrow the way it rises; a lift's tile: a badge
+        if (ShowWalls && kind == TileKind.Floor)
+        {
+            if (tiles.Ramp(x, y) is var (rdx, rdy, _))
+                context.DrawGeometry(RampBrush, null, Arrow(rect.Deflate(rect.Width * 0.1), rdx > 0 ? 0 : rdy < 0 ? 90 : rdx < 0 ? 180 : 270));
+            if (_liftTags.Count > 0 && _liftTags.ContainsKey(tiles[MapConstants.TagPlane, x, y]) && tiles.IsLiftTile(x, y))
+                DrawBadge(context, rect, "L", LiftBadgeBrush, bottom: false);
         }
 
         if (ShowWalls)

@@ -15,3 +15,9 @@ triggers:
   452:
     action: A_SetStory(1, "palette", 27, 30)
     repeat: true
+  # The lift's switch (its tile tagged 9, as the lift's is): use it in the street, standing on the lift
+  # or beside it, and the lift goes up two stories to the bridge (A_Lift: 2 texels a tic), waits two
+  # seconds and comes down. "monsters": guards after you on the bridge take it too.
+  453:
+    action: A_Lift("up", 2, 2, 140, "world/pushwall", "", "monsters")
+    repeat: true

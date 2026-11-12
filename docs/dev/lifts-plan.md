@@ -204,6 +204,22 @@ across it, so a side seen through the tile's far edge doesn't; the side walls of
 tile under the player's middle (the box can lean over them); an enemy changes story as its step
 onto or off a ramp starts.
 
+Phase 6 done 2026-11-11 (EditorThingStoriesTests). The editor's 2D view draws a ramp's arrow the
+way it rises (with walls showing) and an "L" badge on a lift's tiles (MapTiles.LiftTags: the tags
+a trigger's or switch wall's A_Lift works; IsLiftTile: its tag's floor tiles that aren't
+triggers); the switch's line to its lift is the tags view's switch links. The tile info says
+"Ramp: rises north from story 1 to 2" and that a tile's tag is a lift's. Level checks
+(LevelChecks.CheckStoryWays): a lift switch whose tag has no floor tiles, a ramp floor index on a
+wall or door, a ramp whose low side is solid on its low story or whose high side is solid on its
+high story, and a ladder (MapTiles.Ladders: A_SetStory naming a tile) landing somewhere solid or
+on a story that isn't one. The Rooftops Demo has a lift from the street to the bridge (tile
+27,29, tag 9; its switch the street tile south of it, trigger 453 with "monsters") and stairs of
+two ramps at 31,30 and 31,29 (floor index 4, `ramps: 4: north`) up to the bridge. Checked headless:
+the stairs from the street (their slopes and wooden sides), and with an alarm a street guard
+taking the lift up to the player on the bridge.
+
+All six phases (and phase 0, the player-stories plan) are done.
+
 ## Later
 
 - Platforms that move without anyone standing on them, or that move sideways.
