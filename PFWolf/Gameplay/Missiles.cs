@@ -171,9 +171,12 @@ internal sealed class Missiles(
         }
         if (!blocked)
         {
-            // the player's side's (factions.yaml) it flies past: no friendly fire
+            // the player's side's (factions.yaml) it flies past: no friendly fire. So it does a
+            // NOTSOLID thing (Blake Stone's hanging turrets, electro-spheres, an armed detonator:
+            // bstone's projectiles stopped only on FL_SOLID actors), which its blast can still catch
             victim = (Entities.Actors.Actor?)map.ShootableActorsNear(ob.X, ob.Y, GameConstants.ProjectileSize / 2)
-                .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story)
+                .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story
+                    && !a.HasFlag("NOTSOLID"))
                 ?? (story == map.Story ? RivalHitBy(ob) : null);
             if (victim == null)
                 return;
@@ -299,7 +302,8 @@ internal sealed class Missiles(
     /// <summary>
     /// A_Explode(min, max[, radius[, "hurtplayer"][, "falloff"][, "playermax:N"]]): a blast
     /// spreading from the actor's tile through open floor (not walls or shut doors) up to radius
-    /// tiles away (default 2): each shootable thing in it takes min..max, rolled once. With
+    /// tiles away (default 2): each shootable thing in it takes min..max, rolled once (not one
+    /// with `blast.immune`). With
     /// hurtplayer the players take it too, if standing in it: from a player's missile, the one
     /// who fired it (and in deathmatch everyone else; co-op has no friendly fire). A thing whose
     /// `monster.blastedby` names the actor's class breaks (goes to its Death state), and a thing
@@ -413,6 +417,10 @@ internal sealed class Missiles(
         // moment later)
         void BlastHit(Entities.Actors.Monster target, int hit)
         {
+            // `blast.immune`: blasts don't hurt it at all (bstone's hanging turrets, "not effected
+            // by concussion weapons")
+            if (target.PropertyBool("blast.immune"))
+                return;
             bool typed = target.BlowType == null && !ob.Properties.ContainsKey("damagetype");
             if (typed)
                 target.BlowType = BlastDamageType;

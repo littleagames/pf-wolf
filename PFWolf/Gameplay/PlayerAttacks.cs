@@ -68,6 +68,7 @@ internal sealed class PlayerAttacks(
             if (actor == null || !actor.ResolvedStates.ContainsKey("Chase")) continue;
             if (factions.IsAlly(session.Player, actor)) continue;     // the player's side: shots pass them by
             if (!actor.RuntimeFlags.Has(ObjFlags.Shootable) || !actor.RuntimeFlags.Has(ObjFlags.Visible)) continue;
+            if (actor.ProofAgainst(session.PlayerState.Weapon)) continue;     // monster.minweapon: the shot goes past it
 
             // near the middle of the view; one whose class gives a radius, only if the shot
             // passes within it
@@ -108,7 +109,8 @@ internal sealed class PlayerAttacks(
         foreach (var actor in map.GetActors())
         {
             bool enemy = actor is Entities.Actors.Monster && !actor.IsRemoved && actor.ResolvedStates.ContainsKey("Chase")
-                && actor.RuntimeFlags.Has(ObjFlags.Shootable) && !factions.IsAlly(shooter, actor);
+                && actor.RuntimeFlags.Has(ObjFlags.Shootable) && !factions.IsAlly(shooter, actor)
+                && !((Entities.Actors.Monster)actor).ProofAgainst(shooter.State.Weapon);   // monster.minweapon: the shot goes past it
             bool rival = actor is Entities.Actors.PlayerPawn pawn && pawn.State.Health > 0
                 && session.AreRivals(shooter.State, pawn.State);     // no friendly fire in a team game
             if (!enemy && !rival && hooks.IsDecoy?.Invoke(actor) != true)
@@ -427,7 +429,8 @@ internal sealed class PlayerAttacks(
             int size;
             if (actor is Entities.Actors.Monster monster)
             {
-                if (!monster.RuntimeFlags.Has(ObjFlags.Shootable) || monster.Hitpoints <= 0 || factions.IsAlly(shooter, monster))
+                if (!monster.RuntimeFlags.Has(ObjFlags.Shootable) || monster.Hitpoints <= 0 || factions.IsAlly(shooter, monster)
+                    || monster.ProofAgainst(session.PlayerState.Weapon))
                     continue;
                 size = EnemyColSize;
             }

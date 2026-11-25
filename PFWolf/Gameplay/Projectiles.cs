@@ -204,12 +204,15 @@ internal sealed class Projectiles(
         // A HURTMONSTERS projectile (a trap's fireball) hurts the enemies it flies into too, not
         // only the players: the nearest one within half a projectile's reach, never its shooter.
         // Any other hits an enemy of another side (factions.yaml) it flies into, as it would a
-        // player; its own side's it passes by.
+        // player; its own side's it passes by. A NOTSOLID one (Blake Stone's hanging turrets,
+        // electro-spheres) it flies through, as bstone's stopped only on FL_SOLID actors.
         var monster = hit != null ? null
             : ob.HasFlag("HURTMONSTERS")
-                ? map.ShootableActorsNear(ob.X, ob.Y, PROJECTILESIZE / 2).FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && map.StoryOf(a) == story)
+                ? map.ShootableActorsNear(ob.X, ob.Y, PROJECTILESIZE / 2).FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && map.StoryOf(a) == story
+                    && !a.HasFlag("NOTSOLID"))
                 : map.ShootableActorsNear(ob.X, ob.Y, PROJECTILESIZE - 1)
-                    .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story);
+                    .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story
+                        && !a.HasFlag("NOTSOLID"));
 
         if (hit != null || monster != null)
         {       // hit the player (or an enemy)

@@ -170,13 +170,15 @@ LiquidShot:
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 # -----------------------------------------------------------------------
-# Hanging turret: turns round (unless STATIONARY) until it faces Blake, then fires. Only the
-# rapid assault weapon or better hurts it, and it hangs overhead, out of the way.
+# Hanging turret: turns round (unless STATIONARY) until it faces Blake, then fires. It hangs
+# overhead, out of the way: grenades fly under it (NOTSOLID) and blasts don't reach it, so only
+# the rapid assault weapon and the dual neutron disruptor hurt it; pistol shots go past it.
 # -----------------------------------------------------------------------
 HangingTurret:
   parent: BlakeMonster
   flags: [NOTSOLID]
   properties:
+    "blast.immune": true
     "attackinfo": "$BS_ATTACK_TURRET"
     "tag": "$BS_TURRET"
     "health.baby": 6

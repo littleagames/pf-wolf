@@ -38,7 +38,7 @@ public static class ActorFlags
         new("NOREVIVE", "A reviver can't bring it back (the bosses)"),
         new("NOTCOUNTED", "Not a kill: left out of the level's kill total and ratio (crates, Goldfire, who keeps coming back)"),
         new("NOTICEWHENSEEN", "Notices the player as soon as the player can see it (Blake Stone's aliens)"),
-        new("NOTSOLID", "Doesn't block while it lives: the player and actors pass under or through it (hanging turrets, electro-spheres)"),
+        new("NOTSOLID", "Doesn't block while it lives: the player, actors and missiles pass under or through it (hanging turrets, electro-spheres); blasts and hitscan shots still hit it"),
         new("PATROLPOINT", "A patrol point (the arrows): a patroller reaching its tile turns the way it points"),
         new("PATROLTURNS", "A patroller that's blocked turns aside rather than stopping", BlakeMonster),
         new("PHASEDOORS", "Drifts straight through doors without opening them (ghosts, Spectres)"),

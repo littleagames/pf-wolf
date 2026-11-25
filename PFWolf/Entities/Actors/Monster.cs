@@ -1946,6 +1946,16 @@ internal partial record Monster : Actor
         return drop;
     }
 
+    /// <summary>
+    /// `monster.minweapon`: whether a player holding this weapon (null for none) can't hurt it,
+    /// it being worse (by weapon.selectionorder) than the one named. A player's shot from such a
+    /// weapon goes past it to whatever's behind (PlayerAttacks.FindShootCandidates), as bstone's
+    /// GunAttack skipped hanging turrets for the auto-charge pistol and slow fire protector.
+    /// </summary>
+    internal bool ProofAgainst(string? weapon) =>
+        Properties.TryGetValue("monster.minweapon", out var minWeapon) && minWeapon is string minWeaponName
+        && (weapon == null || WeaponSelectionOrder(weapon) > WeaponSelectionOrder(minWeaponName));
+
     internal virtual void Damage(uint damage, Entities.Actors.Actor? attacker = null)
     {
         // `monster.minweapon` (the hanging turret's rapid assault weapon): only that weapon, or a
@@ -1953,8 +1963,7 @@ internal partial record Monster : Actor
         // something he fired) that hurts it, not another actor
         var source = attacker?.Shooter ?? attacker;
         bool byPlayer = source is null or PlayerPawn;
-        if (byPlayer && Properties.TryGetValue("monster.minweapon", out var minWeapon) && minWeapon is string minWeaponName
-            && (PlayerState.Weapon == null || WeaponSelectionOrder(PlayerState.Weapon) > WeaponSelectionOrder(minWeaponName)))
+        if (byPlayer && ProofAgainst(PlayerState.Weapon))
             return;
 
         // It turns on whoever hurt it (or fired what did), unless they're on its side: a neutral
