@@ -119,6 +119,15 @@ public record GameInfoAsset : Asset
     public int? PushwallSpeed { get; init; }
 
     /// <summary>
+    /// A pushwall starting to move joins the areas (floor codes) in front of and behind it for good,
+    /// and the players' areas are worked out again at once, so enemies in the room it opens onto see
+    /// and hear them straight away -- Blake Stone's way (bstone's PushWall calls TransformAreas).
+    /// Off (Wolf3D's way, which its demos play back by), the room beyond joins only when a player
+    /// steps into it or a door opens or closes.
+    /// </summary>
+    public bool PushwallJoinsAreas { get; init; }
+
+    /// <summary>
     /// A teleporter wall to another floor (A_Teleport, 0xF4nn) puts the player at that floor's own
     /// start, or where they were left on a floor they've been to -- Planet Strike's way, whose
     /// teleporters don't line up from floor to floor. Off (Aliens of Gold's, bstone's

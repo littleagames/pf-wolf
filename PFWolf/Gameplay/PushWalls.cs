@@ -103,6 +103,38 @@ internal sealed class PushWalls(MapManager map, AudioManager audio, GameSession 
     /// <summary>Whether a wall stopping on a tile is a door's side (Doors.IsDoorSide), so it's drawn with the door-side texture</summary>
     internal Func<int, int, bool>? IsDoorSide { get; init; }
 
+    /// <summary>Whether a pushwall starting to move joins the areas either side of it (game-info pushwall-joins-areas)</summary>
+    internal Func<bool>? JoinsAreas { get; init; }
+
+    /// <summary>A tile's area as bstone's GetAreaNumber finds it (Doors.AreaNumberAt): -1 for a wall</summary>
+    internal Func<int, int, int>? AreaNumberAt { get; init; }
+
+    /// <summary>Works out the areas by the players afresh (Doors.ConnectAreas)</summary>
+    internal Action? ConnectAreas { get; init; }
+
+    // bstone's PushWall → TransformAreas(+1): the areas behind and in front of the wall (the
+    // pusher's side, the side it slides into) are joined for good, as a door that never shuts
+    // joins them, and the players' areas are worked out again, so the room it opens onto is
+    // awake at once. bstone picks the two sides by the walls beside it; the way it's pushed
+    // gives the same two for a wall in a passage, and never a wall.
+    void JoinAreasAcross(int x, int y, int dx, int dy)
+    {
+        if (AreaNumberAt is null)
+            return;
+        int behind = AreaNumberAt(x - dx, y - dy), ahead = AreaNumberAt(x + dx, y + dy);
+        var connect = session.Areas.AreaConnect;
+        if (behind < 0 || ahead < 0 || behind >= connect.GetLength(0) || ahead >= connect.GetLength(0))
+            return;
+        if (behind != ahead)
+        {
+            if (connect[behind, ahead] < byte.MaxValue)
+                connect[behind, ahead]++;
+            if (connect[ahead, behind] < byte.MaxValue)
+                connect[ahead, behind]++;
+        }
+        ConnectAreas?.Invoke();
+    }
+
     // The wall id a stopped pushwall leaves on (x, y): with the door-side mark (BitWall) beside a doorway, without it elsewhere
     int LandedTile(int x, int y, int tile) =>
         IsDoorSide?.Invoke(x, y) == true ? tile | GameConstants.BitWall : tile & ~GameConstants.BitWall;
@@ -295,6 +327,9 @@ internal sealed class PushWalls(MapManager map, AudioManager audio, GameSession 
         }
         if (MayPush?.Invoke(checkx, checky, dir) == false)
             return false;           // a script keeps it where it is
+
+        if (JoinsAreas?.Invoke() == true)
+            JoinAreasAcross(checkx, checky, dx, dy);
 
         map.TileMap[checkx + dx, checky + dy] = (ushort)oldtile;
         map.ActorAt[checkx + dx, checky + dy] = new Wall(oldtile);

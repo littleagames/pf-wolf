@@ -268,6 +268,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] **(never tried)** Electro-aliens fire a burst of five bolts, not a stream of about 14.
 - [ ] **(never tried)** Pushwalls slide at the original's speed, a tile every 32 tics (about half
       a second; game-info pushwall-speed 4); Wolf3D's still take 128. Unit-tested only.
+- [ ] **(never tried)** Enemies behind a secret wall wake as it starts to move (game-info
+      pushwall-joins-areas, bstone's TransformAreas). Planet Strike floor 1 (MAP02): push the
+      wall at 10,58 from 9,58 and stay there; the cyborg warrior at 17,55 comes out within a
+      second. Before, it stood still until Blake stepped off the area 0 floor. Checked headless
+      only (BlakePushwallAreasGameTests, with the new `use` console command).
 - [ ] **(never tried)** Planet Strike's teleporter walls to another floor come out at that
       floor's start (game-info teleport-to-floor-start): floor 1 (MAP02) teleporter 11,42 →
       secret floor 1 at 49,4, beside its own teleporter; that one back → floor 1 where Blake left

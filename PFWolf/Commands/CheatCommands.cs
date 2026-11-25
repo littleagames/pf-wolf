@@ -9,14 +9,16 @@ namespace PFWolf.Commands;
 /// <param name="NewGamePlayerClass">The class new games are played as, if one was picked</param>
 /// <param name="SetNewGamePlayerClass">Picks it</param>
 /// <param name="SetEyeHeight">How high the view is above the floor</param>
+/// <param name="PressUse">The player presses Use once (PlayerUse.PressUse)</param>
 internal sealed record CheatCommandsHooks(
     Func<string?> NewGamePlayerClass,
     Action<string?> SetNewGamePlayerClass,
-    Action<int> SetEyeHeight);
+    Action<int> SetEyeHeight,
+    Action? PressUse = null);
 
 /// <summary>
 /// The cheats (the old Tab debug keys, plus a few new ones): god, NoClip, give, map, exitlevel,
-/// tp, killall, diag, summon, pitch, eyeheight, hurt and PlayerClass
+/// tp, killall, use, diag, summon, pitch, eyeheight, hurt and PlayerClass
 /// </summary>
 internal sealed class CheatCommands(
     ConsoleManager console,
@@ -49,6 +51,8 @@ internal sealed class CheatCommands(
             _ => session.PlayState = PlayState.Completed, Cheat | InLevel);
         console.Register("tp", "Teleports to a tile.", "tp <tilex> <tiley> [angle]", TeleportCommand, Cheat | InLevel);
         console.Register("killall", "Kills every enemy on the level.", "killall", KillAllCommand, Cheat | InLevel);
+        console.Register("use", "Presses Use once: opens, pushes, talks to or throws what you face (for scripted tests).", "use",
+            _ => hooks.PressUse?.Invoke(), Cheat | InLevel | Solo);
         console.Register("diag", "Makes a wall tile (default: the one you face) a 45 degree wall, named by its solid corner.",
             "diag <square|solidnw|solidne|solidsw|solidse> [tilex tiley]", DiagCommand, Cheat | InLevel,
             complete: (_, i) => i == 0 ? Enum.GetNames<WallShape>().Select(n => n.ToLowerInvariant()) : []);

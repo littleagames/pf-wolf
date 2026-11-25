@@ -197,6 +197,9 @@ internal static partial class GameHost
         {
             MayPush = (x, y, dir) => gameScripts?.RunPushWallHooks(Session.Player, x, y, dir) != false,
             IsDoorSide = doors.IsDoorSide,
+            JoinsAreas = () => GameEngineManager.GetGameInfo().PushwallJoinsAreas,
+            AreaNumberAt = doors.AreaNumberAt,
+            ConnectAreas = doors.ConnectAreas,
         };
         wallSpriteBlocking = new WallSpriteBlocking(MapManager);
         lineOfSight = new LineOfSight(MapManager, doors, Session, WallSpriteBlocksLine);
@@ -251,7 +254,8 @@ internal static partial class GameHost
         playerActions = MakePlayerActions();
         cheatCommands = new CheatCommands(_consoleManager, GameEngineManager, AssetManager, InventoryManager, MapManager, doors, statusBarDrawing,
             playerWeapons, playerClassRules, playerStats, frameRefresh, consoleTargets, Session,
-            new CheatCommandsHooks(() => NewGamePlayerClass, playerClass => NewGamePlayerClass = playerClass, SetEyeHeight));
+            new CheatCommandsHooks(() => NewGamePlayerClass, playerClass => NewGamePlayerClass = playerClass, SetEyeHeight,
+                () => playerUse.PressUse()));
         playerUse = MakePlayerUse();
         playerMovement = MakePlayerMovement();
         playerAttacks = MakePlayerAttacks();
