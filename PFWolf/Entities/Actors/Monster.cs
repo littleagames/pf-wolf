@@ -322,9 +322,12 @@ internal partial record Monster : Actor
 
                 if (deltax <= reach && deltay <= reach)
                 {
-                    // An ally walking after a player (or out of their way) is only stopped
-                    // getting nearer them, not moving off past or away from them
-                    if (RuntimeFlags.Has(ObjFlags.Following)
+                    // An ally walking after a player (or out of their way), and a STEPBACK actor
+                    // (Blake Stone's), is only stopped getting nearer them, not moving off past or
+                    // away from them. Stopped every way (as the original), a STEPBACK one that
+                    // ended up that close (snapped onto its tile's middle a tile from the player,
+                    // or walked into) turned round every tic, on the spot, until the player left.
+                    if ((RuntimeFlags.Has(ObjFlags.Following) || HasFlag("STEPBACK"))
                         && Math.Max(deltax, deltay) >= Math.Max(Math.Abs(X - pawn.X), Math.Abs(Y - pawn.Y)))
                         continue;
 
