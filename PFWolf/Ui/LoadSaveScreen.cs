@@ -26,9 +26,14 @@ namespace PFWolf.Ui;
 /// <param name="Save">Saves the game to a path with a name, the disk animating at (x, y); false if it couldn't</param>
 /// <param name="Loaded">After a game is loaded from the screen: the menu starts it</param>
 /// <param name="SaveFailed">Says a save couldn't be written</param>
+/// <param name="ShowProgress">
+/// A load or save in progress shown Blake Stone's way: a presenter message box script over a
+/// black screen, with text on the top bar (PlayScreen.ShowProgressScreen)
+/// </param>
 internal sealed record LoadSaveHooks(Func<SaveInfo> CurrentSave, Func<SaveThumbnail?> CurrentThumbnail, Func<List<SaveInfo>> ListSaves,
     Func<string> NewSavePath, Func<string> NewSaveName, Func<SaveInfo, bool> HasOtherMods,
-    Func<string, int, int, bool> Load, Func<string, string, int, int, bool> Save, Action Loaded, Action SaveFailed);
+    Func<string, int, int, bool> Load, Func<string, string, int, int, bool> Save, Action Loaded, Action SaveFailed,
+    Action<string, string?>? ShowProgress = null);
 
 internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     GraphicManager graphics, MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, UiText ui, LineInput lineInput, LoadSaveHooks hooks)
@@ -283,9 +288,9 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
             return false;
 
         loop.ShootSnd();
-        DrawLSAction(0);
+        var (diskX, diskY) = DrawLSAction(0);
 
-        if (!hooks.Load(save.Path, LsaX + 8, LsaY + 5))
+        if (!hooks.Load(save.Path, diskX, diskY))
             return false;
 
         LastSaveGame = save;
@@ -322,8 +327,8 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
         }
 
         var path = existing?.Path ?? hooks.NewSavePath();
-        DrawLSAction(1);
-        if (!hooks.Save(path, name, LsaX + 8, LsaY + 5))
+        var (diskX, diskY) = DrawLSAction(1);
+        if (!hooks.Save(path, name, diskX, diskY))
         {
             hooks.SaveFailed();
             return false;
@@ -339,8 +344,23 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     internal const int LsaW = 130;
     internal const int LsaH = 42;
 
-    /// <summary>The "Loading..." or "Saving..." box, with the disk the save code animates.</summary>
-    internal void DrawLSAction(int which)
+    /// <summary>
+    /// The "Loading..." or "Saving..." box, with the disk the save code animates; where the disk
+    /// goes, or (0, 0) for none. With the layout's progress-message, Blake Stone's screen instead.
+    /// </summary>
+    internal (int DiskX, int DiskY) DrawLSAction(int which)
+    {
+        if (layout.ProgressMessage is { Length: > 0 } message && hooks.ShowProgress != null)
+        {
+            hooks.ShowProgress(message, layout.ProgressTopText);
+            return (0, 0);
+        }
+
+        DrawLSActionBox(which);
+        return (LsaX + 8, LsaY + 5);
+    }
+
+    private void DrawLSActionBox(int which)
     {
         var language = assets.GetText("en-us");
         draw.DrawWindow(LsaX, LsaY, LsaW, LsaH, "TEXTCOLOR");

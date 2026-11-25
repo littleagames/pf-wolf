@@ -205,6 +205,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       instruction line; typing a save name shows the block cursor. **(never tried)** Planet
       Strike, scrolling past 13 rows, the empty list, a save with no picture, a long name typed
       to the edge of the box, a save from another pack (skill with its note).
+- [ ] Blake Stone loading and saving from the menu show bstone's screen (load-save
+      `progress-message`): "-- SAVING --" / "-- LOADING --" on the top bar, the view black and
+      "Saving Game" / "Loading Game" in the message box over the status bar. Wolf3D keeps its
+      "Saving..." box with the disk. **(never tried)** Planet Strike, a save that fails.
 - [ ] **(never tried)** Left/Right filter "All games" shows saves from another pack.
 - [ ] F8 quicksave (no prompt), F9 quickload (confirm), F9 with no quicksave opens the list.
 - [ ] Autosave on level entry has a picture; not written after a load, a death restart or a demo;

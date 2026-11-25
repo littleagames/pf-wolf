@@ -313,6 +313,16 @@ public record MenuLoadSave
 
     /// <summary>A shadow one pixel right and down under the help line in this color (bstone's instructions); none when unset</summary>
     public string? HelpShadow { get; init; }
+
+    /// <summary>
+    /// While the game loads or saves: a presenter.yaml message box script (^ codes, \r between
+    /// lines) over a black screen with the status bar's top bar, as Blake Stone shows "Saving
+    /// Game"; left out, Wolf3D's "Loading..." / "Saving..." box with its disk over the menu
+    /// </summary>
+    public string? ProgressMessage { get; init; }
+
+    /// <summary>With progress-message: text in the top bar where the level's name goes (bstone's "-- SAVING --"), or a $language key</summary>
+    public string? ProgressTopText { get; init; }
 }
 
 /// <summary>

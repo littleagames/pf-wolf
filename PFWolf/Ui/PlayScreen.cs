@@ -352,6 +352,24 @@ internal sealed class PlayScreen(
     }
 
     /// <summary>
+    /// A load or save in progress as Blake Stone shows it (bstone's DrawLSAction): faded out to a
+    /// black screen with the top bar saying <paramref name="topText"/> in the level name's place,
+    /// and <paramref name="script"/> in presenter.yaml's message box, then faded in
+    /// </summary>
+    internal void ShowProgressScreen(string script, string? topText)
+    {
+        video.FadeOut();
+        video.BarScaledCoord(0, 0, video.ScreenWidth, video.ScreenHeight, "0");
+        statusBar.DrawTopBar();
+        if (!string.IsNullOrEmpty(topText))
+            statusBar.DrawLocationText(topText.ToLanguageText(assets.GetText("en-us")));
+        using (video.UseUiOriginAboveBottom(playArea.StatusLines))
+            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"));
+        video.Update();
+        video.FadeIn();
+    }
+
+    /// <summary>
     /// game-info's quick-instructions over a new game's first view (bstone's
     /// ShowQuickInstructions): its text in the menus' message box (bstone's CacheMessage), in the
     /// middle of the screen between the bars; with no key pressed in its tics, its then text in its

@@ -422,7 +422,8 @@ internal sealed class GameSaves(
         },
         Save: SaveTheGame,
         Loaded: hooks.MenuLoaded,
-        SaveFailed: ShowSaveFailed);
+        SaveFailed: ShowSaveFailed,
+        ShowProgress: playScreen.ShowProgressScreen);
     internal void ShowSaveFailed()
     {
         draw.Message("The game couldn't\nbe saved.");

@@ -49,3 +49,6 @@ load-save:
   help-width: 236
   help-color: "DEACTIVE"
   help-shadow: "4"
+  # While it saves: bstone's DrawLSAction screen, the top bar and its message box
+  progress-message: "^ST1^CESaving Game\r^XX"
+  progress-top-text: "-- SAVING --"

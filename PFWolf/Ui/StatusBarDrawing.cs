@@ -746,6 +746,20 @@ internal sealed class StatusBarDrawing(
             DrawStatusText(element, hooks.MapDisplayName(session.GameState.MapOn), font, element.Color ?? "White");
     }
 
+    /// <summary>
+    /// Text where the level's name goes (statusbar.yaml location) in its place, with nothing
+    /// else on the bar: bstone's "-- SAVING --" over the top bar
+    /// </summary>
+    internal void DrawLocationText(string text)
+    {
+        if (StatusBarHidden) return;
+        if (StatusBar.Get("location") is not { } element)
+            return;
+        var font = element.Font ?? StatusBar.Get("numbers")?.Font;
+        if (!string.IsNullOrEmpty(font))
+            DrawStatusText(element, text, font, element.Color ?? "White");
+    }
+
     /// <summary>The radar's power gauge (statusbar.yaml radar-gauge): its item's count out of its max</summary>
     internal void DrawRadarGauge()
     {
