@@ -1,8 +1,51 @@
 # Blake Stone's look (bstone's 3d_menu.cpp), in place of menudefs/load-game.yaml
-# The list, preview and help line are drawn by code (Ui/LoadSaveScreen.cs) inside the window, which stays where it is in every pack
+# The list, preview and help line are drawn by code (Ui/LoadSaveScreen.cs), laid out by load-save:
+# inside the LINC screen, in bstone's six point print (TinyFont, fonts.yaml BlakeLoadSave), the
+# saves in stacked boxes as bstone's PrintLSEntry draws them and its instructions at the bottom
 music: "MEETINGA"
 type: "blake-menu"
 components:
   - { type: "Background", params: [ { color: "MENUBACK" } ] }
   - { type: "Label", params: [ { text: "LOAD MISSION" }, { font: "BlakeTitle" }, { horizontal-orientation: "center" }, { y: 20 }, { color: "86" }, { shadow-color: "1" } ] }
-  - { type: "Window", params: [ { x: 5 }, { y: 46 }, { width: 310 }, { height: 142 }, { color: "MENUBACK" } ] }
+  - { type: "Window", params: [ { x: 34 }, { y: 42 }, { width: 254 }, { height: 130 }, { color: "MENUBACK" } ] }
+load-save:
+  font: "BlakeLoadSave"
+  background: "MENUBACK"
+  status-y: 44
+  list-x: 38
+  list-width: 140
+  row-y: 52
+  row-height: 8
+  rows: 13
+  text-x: 2
+  text-y: 2
+  row-box: "TEXTCOLOR"
+  selected-color: "HIGHLIGHT"
+  selected-fill: "DEACTIVE"
+  selected-outline: "HIGHLIGHT"
+  selected-outline-bottom: "HIGHLIGHT"
+  edit-width: 248
+  edit-fill: "DEACTIVE"
+  arrow-x: 181
+  rules: false
+  preview-x: 185
+  preview-width: 102
+  thumb-y: 53
+  thumb-width: 100
+  thumb-height: 44
+  thumb-outline: "TEXTCOLOR"
+  details-y: 102
+  detail-height: 7
+  details:
+    - { text: "{when}", color: "READHCOLOR" }
+    - { text: "{map}", color: "HIGHLIGHT", wrap: true }
+    - { text: "{skill}" }
+    - { text: "TIME {time} ({total})" }
+    - { text: "KILLS {kills}  POINTS {treasure}" }
+    - { text: "SCORE {score}" }
+  help: "ENTER LOADS - DEL REMOVES - ESC EXITS"
+  help-y: 164
+  help-x: 48
+  help-width: 236
+  help-color: "DEACTIVE"
+  help-shadow: "4"

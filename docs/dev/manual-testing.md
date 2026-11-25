@@ -200,6 +200,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] Save screen: new save row, name entry, overwrite same name, list sorted newest / by name
       (Tab), Del deletes, thumbnail preview + six info lines.
 - [ ] **(never tried)** Load/save screen with the mouse and with a controller.
+- [ ] Blake Stone / Planet Strike load and save screens (menudefs `load-save:` layout, TinyFont):
+      13 boxed rows inside the LINC screen, preview with the level name wrapped, bstone's
+      instruction line; typing a save name shows the block cursor. **(never tried)** Planet
+      Strike, scrolling past 13 rows, the empty list, a save with no picture, a long name typed
+      to the edge of the box, a save from another pack (skill with its note).
 - [ ] **(never tried)** Left/Right filter "All games" shows saves from another pack.
 - [ ] F8 quicksave (no prompt), F9 quickload (confirm), F9 with no quicksave opens the list.
 - [ ] Autosave on level entry has a picture; not written after a load, a death restart or a demo;

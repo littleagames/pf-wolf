@@ -162,6 +162,175 @@ public record MenuAsset : Asset
     /// the number the game has: its window grows or shrinks and the items stay centered
     /// </summary>
     public MenuFitItems? FitItems { get; init; }
+
+    /// <summary>
+    /// load-game and save-game: where the screen's list, preview and help line go and what they're
+    /// drawn in (Ui/LoadSaveScreen.cs); left out, Wolf3D's layout
+    /// </summary>
+    public MenuLoadSave? LoadSave { get; init; }
+}
+
+/// <summary>
+/// "load-save": the load and save screens' layout, in 320x200 pixels. The status line (how the
+/// list is sorted, whose saves it shows) runs across the top; the list of saves is on the left,
+/// a row each; the highlighted save's picture and details are on the right; the help line is at
+/// the bottom. Colors are color names, #RRGGBB or palette indices. Every field defaults to
+/// Wolf3D's layout.
+/// </summary>
+public record MenuLoadSave
+{
+    /// <summary>The font everything on the screen is printed in</summary>
+    public string Font { get; init; } = "SmallFont";
+
+    /// <summary>The color behind the text: the window's</summary>
+    public string Background { get; init; } = "BKGDCOLOR";
+
+    /// <summary>The status line's top; it starts at the rows' text and ends at the preview's right edge</summary>
+    public int StatusY { get; init; } = 49;
+
+    /// <summary>The status line's color</summary>
+    public string StatusColor { get; init; } = "READHCOLOR";
+
+    /// <summary>The rows' left edge</summary>
+    public int ListX { get; init; } = 8;
+
+    /// <summary>The rows' width</summary>
+    public int ListWidth { get; init; } = 128;
+
+    /// <summary>The first row's top</summary>
+    public int RowY { get; init; } = 60;
+
+    /// <summary>Pixels from one row's top to the next</summary>
+    public int RowHeight { get; init; } = 11;
+
+    /// <summary>How many rows show at once; the rest scroll</summary>
+    public int Rows { get; init; } = 10;
+
+    /// <summary>Where a row's text starts, from the row's left edge (it ends as far in from the right)</summary>
+    public int TextX { get; init; } = 3;
+
+    /// <summary>Where a row's text starts, from the row's top</summary>
+    public int TextY { get; init; } = 1;
+
+    /// <summary>The saves' color</summary>
+    public string RowColor { get; init; } = "TEXTCOLOR";
+
+    /// <summary>The save screen's new save row's color</summary>
+    public string NewRowColor { get; init; } = "READCOLOR";
+
+    /// <summary>
+    /// An outline round every row in this color, each row's touching the next (Blake Stone's);
+    /// left out, only the cursor's row has a box
+    /// </summary>
+    public string? RowBox { get; init; }
+
+    /// <summary>The cursor's row: its text's color</summary>
+    public string SelectedColor { get; init; } = "Black";
+
+    /// <summary>The cursor's row: its box's color</summary>
+    public string SelectedFill { get; init; } = "TEXTCOLOR";
+
+    /// <summary>The cursor's row: its box's top and left edges</summary>
+    public string SelectedOutline { get; init; } = "Black";
+
+    /// <summary>The cursor's row: its box's bottom and right edges</summary>
+    public string SelectedOutlineBottom { get; init; } = "HIGHLIGHT";
+
+    /// <summary>The name being typed: its box's width, from the rows' left edge (over the preview)</summary>
+    public int EditWidth { get; init; } = 304;
+
+    /// <summary>The name being typed: its box's color, behind the text</summary>
+    public string EditFill { get; init; } = "BKGDCOLOR";
+
+    /// <summary>The name being typed: its text's and box outline's color</summary>
+    public string EditColor { get; init; } = "HIGHLIGHT";
+
+    /// <summary>The middle of the arrows that show there are rows above or below</summary>
+    public int ArrowX { get; init; } = 140;
+
+    /// <summary>
+    /// Lines between the status line, the list, the preview and the help line, in rule-color
+    /// (the one between the list and the preview at divider-x)
+    /// </summary>
+    public bool Rules { get; init; } = true;
+
+    /// <summary>The rules' color</summary>
+    public string RuleColor { get; init; } = "DEACTIVE";
+
+    /// <summary>The rules' left and right ends</summary>
+    public int RuleX { get; init; } = 8;
+
+    /// <summary>The rules' width</summary>
+    public int RuleWidth { get; init; } = 305;
+
+    /// <summary>The rule between the list and the preview</summary>
+    public int DividerX { get; init; } = 145;
+
+    /// <summary>The preview's left edge; the picture and details are centered in it</summary>
+    public int PreviewX { get; init; } = 148;
+
+    /// <summary>The preview's width</summary>
+    public int PreviewWidth { get; init; } = 163;
+
+    /// <summary>The picture's top</summary>
+    public int ThumbY { get; init; } = 61;
+
+    /// <summary>The picture's width; it's fitted inside, keeping its shape</summary>
+    public int ThumbWidth { get; init; } = 112;
+
+    /// <summary>The picture's height</summary>
+    public int ThumbHeight { get; init; } = 56;
+
+    /// <summary>The outline round the picture</summary>
+    public string ThumbOutline { get; init; } = "DEACTIVE";
+
+    /// <summary>The first detail line's top; left out, 3 pixels below the picture</summary>
+    public int? DetailsY { get; init; }
+
+    /// <summary>Pixels from one detail line to the next</summary>
+    public int DetailHeight { get; init; } = 9;
+
+    /// <summary>
+    /// The detail lines under the picture, top first; left out, the date, level, skill, times,
+    /// kills and secrets, and treasure and score, in the language's words
+    /// </summary>
+    public List<MenuLoadSaveDetail>? Details { get; init; }
+
+    /// <summary>The help line's top</summary>
+    public int HelpY { get; init; } = 177;
+
+    /// <summary>The help line's left edge; it's centered across help-width</summary>
+    public int HelpX { get; init; }
+
+    /// <summary>The help line's width</summary>
+    public int HelpWidth { get; init; } = 320;
+
+    /// <summary>The help line, text or a $language key; left out, $STR_LS_HELPLOAD or $STR_LS_HELPSAVE</summary>
+    public string? Help { get; init; }
+
+    /// <summary>The help line's color</summary>
+    public string HelpColor { get; init; } = "TEXTCOLOR";
+
+    /// <summary>A shadow one pixel right and down under the help line in this color (bstone's instructions); none when unset</summary>
+    public string? HelpShadow { get; init; }
+}
+
+/// <summary>
+/// A load-save detail line: text or a $language key, with the highlighted save's {when} (the
+/// date, or new save, quicksave or autosave), {map}, {skill} (with a note when it's another
+/// game's or was saved with other mods), {time} and {total} (the level's and the game's),
+/// {kills}, {secrets} and {treasure} (percentages) and {score} put in
+/// </summary>
+public record MenuLoadSaveDetail
+{
+    /// <summary>The line, text or a $language key, with {placeholders}</summary>
+    public string Text { get; init; } = "";
+
+    /// <summary>Its color</summary>
+    public string Color { get; init; } = "TEXTCOLOR";
+
+    /// <summary>A line too long to fit carries on, cut short if need be, on the next line (a long level name)</summary>
+    public bool Wrap { get; init; }
 }
 
 /// <summary>

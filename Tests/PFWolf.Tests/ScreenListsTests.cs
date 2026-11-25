@@ -102,4 +102,53 @@ public class LoadSaveListTests
         Assert.That(rows[0], Is.Null);
         Assert.That(rows[1]!.Name, Is.EqualTo("a"));
     }
+
+    [Test]
+    public void A_Two_Line_Skill_Name_Goes_On_One_Line()
+    {
+        // Act / Assert: Blake Stone's skills are "Level n:" over the name
+        Assert.That(LoadSaveScreen.SkillOnOneLine("Level 3:\nExpert Agent"), Is.EqualTo("Level 3: Expert Agent"));
+        Assert.That(LoadSaveScreen.SkillLastLine("Level 3:\nExpert Agent"), Is.EqualTo("Expert Agent"));
+        Assert.That(LoadSaveScreen.SkillOnOneLine("Bring 'em on!"), Is.EqualTo("Bring 'em on!"));
+        Assert.That(LoadSaveScreen.SkillLastLine("Bring 'em on!"), Is.EqualTo("Bring 'em on!"));
+    }
+
+    [Test]
+    public void Detail_Lines_Fill_In_Their_Placeholders()
+    {
+        // Arrange
+        var values = new Dictionary<string, string> { ["time"] = "3:12", ["total"] = "41:05", ["score"] = "100" };
+
+        // Act / Assert: an unknown one is left as it is
+        Assert.That(LoadSaveScreen.DetailText("TIME {time} ({total}) {nope}", values), Is.EqualTo("TIME 3:12 (41:05) {nope}"));
+    }
+}
+
+/// <summary>The menudefs' load-save layouts: Wolf3D has none (the code's defaults), Blake Stone's fits inside the LINC screen</summary>
+public class LoadSaveLayoutTests
+{
+    [TestCase("load-game")]
+    [TestCase("save-game")]
+    public void Blakes_Layout_Fits_Inside_The_Linc_Screen(string menu)
+    {
+        // Arrange
+        var root = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (root != null && !Directory.Exists(Path.Combine(root.FullName, "pfwolf-pk3")))
+            root = root.Parent;
+        Assert.That(root, Is.Not.Null, "no pfwolf-pk3 folder above the tests");
+        var yaml = File.ReadAllText(Path.Combine(root!.FullName, "pfwolf-pk3", "menudefs", "blake", menu + ".yaml"));
+        var asset = PFWolf.Loaders.YamlDataEntryLoader.DeserializeQuietly<PFWolf.Assets.MenuAsset>(yaml);
+
+        // Act
+        var layout = asset!.LoadSave!;
+
+        // Assert: the LINC screen's inside is x 34 to 287, y 28 to 171
+        Assert.That(layout.Font, Is.EqualTo("BlakeLoadSave"));
+        Assert.That(layout.ListX, Is.GreaterThanOrEqualTo(34));
+        Assert.That(layout.PreviewX + layout.PreviewWidth, Is.LessThanOrEqualTo(288));
+        Assert.That(layout.ListX + layout.EditWidth, Is.LessThanOrEqualTo(288));
+        Assert.That(layout.RowY + layout.Rows * layout.RowHeight + 1, Is.LessThan(layout.HelpY));
+        Assert.That(layout.HelpY + 7, Is.LessThanOrEqualTo(171));
+        Assert.That(layout.Details, Has.Count.EqualTo(6));
+    }
 }

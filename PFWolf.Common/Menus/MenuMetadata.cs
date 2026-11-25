@@ -75,6 +75,9 @@ public class MenuMetadata
     /// <summary>A layout for a set number of items that fits the number the game has (Ui/MenuDefs.cs Fit)</summary>
     public Assets.MenuFitItems? FitItems { get; set; }
 
+    /// <summary>load-game and save-game: the screen's layout (Ui/LoadSaveScreen.cs); null for Wolf3D's</summary>
+    public Assets.MenuLoadSave? LoadSave { get; set; }
+
     /// <param name="warn">Told what's wrong as it's built (an unknown component or item type, a param it hasn't); the console by default</param>
     public static MenuMetadata? BuildFromAsset(MenuAsset asset, Action<string>? warn = null)
     {

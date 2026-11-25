@@ -92,3 +92,12 @@ BlakeSmall:
   source: Font3
   upper-case: true      # Font3 has only capitals
   cursor: "@"           # typing a name (high scores, saves): bstone's custom cursor, Font3's "@"
+
+# The load and save screens (menudefs/blake/load-game, save-game): pfwolf.pk3's TinyFont, Font3's
+# size with lower case and descenders, printed in capitals as bstone prints its saves in Font3,
+# with a block for a cursor as Font3's "@" is
+BlakeLoadSave:
+  type: vga
+  source: TinyFont
+  upper-case: true
+  cursor: "\x81"        # TinyFont's 3x5 block

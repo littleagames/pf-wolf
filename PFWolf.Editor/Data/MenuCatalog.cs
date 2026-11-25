@@ -343,7 +343,7 @@ public static class MenuCatalog
 
         var fonts = FontNames(content);
         foreach (var font in new[] { menu.Font }.Concat(drawn.OfType<Label>().Select(label => label.Font))
-                     .Concat([menu.StatsPanel?.Font]).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+                     .Concat([menu.StatsPanel?.Font, menu.LoadSave?.Font]).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
             if (font.Length > 0 && !fonts.Contains(font))
                 problems.Add($"There's no font {font}");
 

@@ -1,5 +1,7 @@
+using PFWolf.Assets;
 using PFWolf.Extensions;
 using PFWolf.Fonts;
+using PFWolf.Managers;
 
 namespace PFWolf.Ui;
 
@@ -31,26 +33,9 @@ internal sealed record LoadSaveHooks(Func<SaveInfo> CurrentSave, Func<SaveThumbn
 internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     GraphicManager graphics, MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, UiText ui, LineInput lineInput, LoadSaveHooks hooks)
 {
-    // Layout, inside the window in menudefs/load-game and save-game
-    private const int LsStatusY = 49;          // how it's sorted and filtered, across the window
-    private const int LsListX = 11;            // the list column
-    private const int LsListW = 124;
-    private const int LsRowY = 61;             // the first row
-    private const int LsRowH = 11;
-    private const int LsRows = 10;             // rows showing at once
-    private const int LsEditW = 312 - (LsListX - 3);  // the name being typed
-    private const int LsArrowX = 140;
-    private const int LsDividerX = 145;
-    private const int LsPrevX = 148;           // the preview column
-    private const int LsPrevW = 163;
-    private const int LsThumbX = LsPrevX + (LsPrevW - LsThumbW) / 2;
-    private const int LsThumbY = 61;
-    private const int LsThumbW = 112;
-    private const int LsThumbH = 56;
-    private const int LsInfoY = LsThumbY + LsThumbH + 3;
-    private const int LsInfoH = 9;
-    private const int LsSepY = LsRowY + LsRows * LsRowH + 3;
-    private const int LsHelpY = LsSepY + 3;
+    // The layout, from menudefs/load-game or save-game's load-save (Wolf3D's when it has none),
+    // inside the window there
+    private MenuLoadSave layout = new();
 
     // The save last saved or loaded on these screens, which the load screen starts on
     internal SaveInfo? LastSaveGame;
@@ -80,6 +65,7 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     {
         var language = assets.GetText("en-us");
         var state = new LoadSaveState { Saving = saving };
+        layout = assets.GetMenu(MenuName(saving))?.LoadSave ?? new MenuLoadSave();
         if (saving)
         {
             state.Current = hooks.CurrentSave();
@@ -104,9 +90,9 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
             //
             int moved = state.Row, last = state.Rows.Count - 1;
             if (input.IsKeyDown(ScanCodes.PgUp))
-                moved = Math.Max(state.Row - (LsRows - 1), 0);
+                moved = Math.Max(state.Row - (layout.Rows - 1), 0);
             else if (input.IsKeyDown(ScanCodes.PgDn))
-                moved = Math.Min(state.Row + (LsRows - 1), last);
+                moved = Math.Min(state.Row + (layout.Rows - 1), last);
             else if (input.IsKeyDown(ScanCodes.Home))
                 moved = 0;
             else if (input.IsKeyDown(ScanCodes.End))
@@ -219,8 +205,10 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
         return exit;
     }
 
-    /// <summary>The screen's text is in the small font</summary>
-    private static TextStyle LoadSaveStyle(string color, string background = "BKGDCOLOR") => new(UiFonts.SmallFont, color, background);
+    private static string MenuName(bool saving) => saving ? "save-game" : "load-game";
+
+    /// <summary>The screen's text is in the layout's font (the small font), on the window's color</summary>
+    private TextStyle LoadSaveStyle(string color, string? background = null) => new(layout.Font, color, background ?? layout.Background);
 
     /// <summary>Lists the saves as the screen is set to show them, keeping the cursor on <paramref name="select"/> if it's there.</summary>
     private void FillSaveRows(LoadSaveState state, string? select)
@@ -326,7 +314,8 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
 
         DrawLoadSaveScreen(state, editing: true);
         int y = LoadSaveRowY(state.Row, state.Top);
-        if (!lineInput.Run(LsListX, y, ref name, name, true, GameConstants.MaxGameName - 1, LsEditW - 8, LoadSaveStyle("HIGHLIGHT")))
+        if (!lineInput.Run(layout.ListX + layout.TextX, y + layout.TextY, ref name, name, true, GameConstants.MaxGameName - 1,
+                layout.EditWidth - 2 * layout.TextX - 2, LoadSaveStyle(layout.EditColor, layout.EditFill)))
         {
             audio.Play("menu/escape");
             return false;
@@ -369,33 +358,41 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     // DRAW THE SCREEN
     //
 
-    internal static int LoadSaveRowY(int row, int top) => LsRowY + (row - top) * LsRowH;
+    /// <summary>A row's top</summary>
+    private int LoadSaveRowY(int row, int top) => layout.RowY + (row - top) * layout.RowHeight;
+
+    // The bottom of the list: where the rule above the help line goes
+    private int ListBottom => layout.RowY + layout.Rows * layout.RowHeight + 4;
+
+    private void HorizontalRule(int y) => video.HorizontalLine(layout.RuleX, layout.RuleX + layout.RuleWidth - 1, y, layout.RuleColor);
 
     private void DrawLoadSaveScreen(LoadSaveState state, bool editing = false)
     {
         var language = assets.GetText("en-us");
 
-        defs.DrawMenuComponents(state.Saving ? "save-game" : "load-game");
+        defs.DrawMenuComponents(MenuName(state.Saving));
 
         //
         // HOW THE LIST IS SORTED, AND WHOSE SAVES IT SHOWS
         //
-        var status = LoadSaveStyle("READHCOLOR");
-        ui.TextAt(LsListX, LsStatusY, status).Print((saveListByName ? "$STR_LS_SORTNAME" : "$STR_LS_SORTDATE").ToLanguageText(language));
+        var status = LoadSaveStyle(layout.StatusColor);
+        ui.TextAt(layout.ListX + layout.TextX, layout.StatusY, status).Print((saveListByName ? "$STR_LS_SORTNAME" : "$STR_LS_SORTDATE").ToLanguageText(language));
         var filter = $"< {(saveListAllGames ? "$STR_LS_FILTERALL" : "$STR_LS_FILTERGAME").ToLanguageText(language)} >";
-        ui.TextAt(LsPrevX + LsPrevW - 2 - ui.TextWidth(filter, status.Font), LsStatusY, status).Print(filter);
-        video.HorizontalLine(8, 312, LsRowY - 3, "DEACTIVE");
+        ui.TextAt(layout.PreviewX + layout.PreviewWidth - 2 - ui.TextWidth(filter, status.Font), layout.StatusY, status).Print(filter);
+        if (layout.Rules)
+            HorizontalRule(layout.RowY - 2);
 
         //
         // THE LIST, SCROLLED SO THE CURSOR SHOWS
         //
+        int rows = Math.Max(layout.Rows, 1);
         if (state.Row < state.Top)
             state.Top = state.Row;
-        if (state.Row >= state.Top + LsRows)
-            state.Top = state.Row - LsRows + 1;
-        state.Top = Math.Clamp(state.Top, 0, Math.Max(0, state.Rows.Count - LsRows));
+        if (state.Row >= state.Top + rows)
+            state.Top = state.Row - rows + 1;
+        state.Top = Math.Clamp(state.Top, 0, Math.Max(0, state.Rows.Count - rows));
 
-        for (int i = 0; i < LsRows && state.Top + i < state.Rows.Count; i++)
+        for (int i = 0; i < rows && state.Top + i < state.Rows.Count; i++)
         {
             int r = state.Top + i;
             DrawLoadSaveRow(state.Rows[r], LoadSaveRowY(r, state.Top), r == state.Row, editing: false);
@@ -404,19 +401,20 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
         // With nothing to list there's nothing to preview either, so it says so across the window
         if (state.Rows.Count == 0)
         {
-            var empty = ui.CenteredText(8, 304, LsRowY + 4 * LsRowH, LoadSaveStyle("TEXTCOLOR"));
-            empty.CPrint(ui.FitText("$STR_LS_NOSAVES".ToLanguageText(language), empty.Width, UiFonts.SmallFont));
+            var empty = ui.CenteredText(layout.ListX, layout.PreviewX + layout.PreviewWidth - layout.ListX + 1,
+                layout.RowY + 1 + 4 * layout.RowHeight, LoadSaveStyle(layout.RowColor));
+            empty.CPrint(ui.FitText("$STR_LS_NOSAVES".ToLanguageText(language), empty.Width, layout.Font));
             if (!saveListAllGames)
-                empty.CPrint(ui.FitText("$STR_LS_TRYALL".ToLanguageText(language), empty.Width, UiFonts.SmallFont), LoadSaveStyle("READCOLOR"));
+                empty.CPrint(ui.FitText("$STR_LS_TRYALL".ToLanguageText(language), empty.Width, layout.Font), LoadSaveStyle(layout.NewRowColor));
         }
 
         if (state.Top > 0)
-            draw.DrawCustomArrow(LsArrowX, LsRowY, up: true);
-        if (state.Top + LsRows < state.Rows.Count)
-            draw.DrawCustomArrow(LsArrowX, LsSepY - 7, up: false);
+            draw.DrawCustomArrow(layout.ArrowX, layout.RowY + 1, up: true);
+        if (state.Top + rows < state.Rows.Count)
+            draw.DrawCustomArrow(layout.ArrowX, ListBottom - 7, up: false);
 
-        if (state.Rows.Count > 0)
-            video.Bar(LsDividerX, LsRowY - 2, 1, LsSepY - LsRowY + 1, "DEACTIVE");
+        if (layout.Rules && state.Rows.Count > 0)
+            video.Bar(layout.DividerX, layout.RowY - 1, 1, ListBottom - layout.RowY, layout.RuleColor);
 
         //
         // THE HIGHLIGHTED SAVE: ITS PICTURE AND PROGRESS
@@ -444,9 +442,13 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
         //
         // WHICH KEYS DO WHAT
         //
-        video.HorizontalLine(8, 312, LsSepY, "DEACTIVE");
-        ui.CenteredText(0, 320, LsHelpY, LoadSaveStyle("TEXTCOLOR"))
-            .CPrint(ui.FitText((state.Saving ? "$STR_LS_HELPSAVE" : "$STR_LS_HELPLOAD").ToLanguageText(language), 300, UiFonts.SmallFont));
+        if (layout.Rules)
+            HorizontalRule(layout.HelpY - 3);
+        var help = (layout.Help ?? (state.Saving ? "$STR_LS_HELPSAVE" : "$STR_LS_HELPLOAD")).ToLanguageText(language);
+        help = ui.FitText(help, layout.HelpWidth - 20, layout.Font);
+        if (layout.HelpShadow != null)
+            ui.CenteredText(layout.HelpX + 1, layout.HelpWidth, layout.HelpY + 1, LoadSaveStyle(layout.HelpShadow)).CPrint(help);
+        ui.CenteredText(layout.HelpX, layout.HelpWidth, layout.HelpY, LoadSaveStyle(layout.HelpColor)).CPrint(help);
 
         video.Update();
     }
@@ -456,47 +458,58 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     {
         var language = assets.GetText("en-us");
 
+        // Boxed rows' outlines overlap the next row's, so the boxes share their edges
+        int h = layout.RowHeight + (layout.RowBox != null ? 1 : 0);
+
         if (editing)
         {
             // Across the window, over the preview, so the name has room for all its letters
-            video.Bar(LsListX - 3, y - 1, LsEditW, LsRowH, "BKGDCOLOR");
-            draw.DrawOutline(LsListX - 3, y - 1, LsEditW, LsRowH, "HIGHLIGHT", "HIGHLIGHT");
+            video.Bar(layout.ListX, y, layout.EditWidth, h, layout.EditFill);
+            draw.DrawOutline(layout.ListX, y, layout.EditWidth, h, layout.EditColor, layout.EditColor);
             return;     // US_LineInput draws the name
         }
 
         TextStyle style;
         if (selected)
         {
-            video.Bar(LsListX - 3, y - 1, LsListW + 4, LsRowH, "TEXTCOLOR");
-            draw.DrawOutline(LsListX - 3, y - 1, LsListW + 4, LsRowH, "Black", "HIGHLIGHT");
-            style = LoadSaveStyle("Black", "TEXTCOLOR");
+            video.Bar(layout.ListX, y, layout.ListWidth, h, layout.SelectedFill);
+            draw.DrawOutline(layout.ListX, y, layout.ListWidth, h, layout.SelectedOutline, layout.SelectedOutlineBottom);
+            style = LoadSaveStyle(layout.SelectedColor, layout.SelectedFill);
         }
         else
-            style = LoadSaveStyle(save == null ? "READCOLOR" : "TEXTCOLOR");
+        {
+            if (layout.RowBox is { } box)
+                draw.DrawOutline(layout.ListX, y, layout.ListWidth, h, box, box);
+            style = LoadSaveStyle(save == null ? layout.NewRowColor : layout.RowColor);
+        }
 
-        ui.TextAt(LsListX, y, style).Print(ui.FitText(save?.Name ?? "$STR_LS_NEWSAVE".ToLanguageText(language), LsListW - 2, style.Font));
+        ui.TextAt(layout.ListX + layout.TextX, y + layout.TextY, style)
+            .Print(ui.FitText(save?.Name ?? "$STR_LS_NEWSAVE".ToLanguageText(language), layout.ListWidth - 2 * layout.TextX, style.Font));
     }
 
     /// <summary>The picture, fitted inside its box keeping its shape.</summary>
     private void DrawSaveThumbnail(SaveThumbnail? thumbnail)
     {
-        video.Bar(LsThumbX, LsThumbY, LsThumbW, LsThumbH, "Black");
-        draw.DrawOutline(LsThumbX - 1, LsThumbY - 1, LsThumbW + 2, LsThumbH + 2, "DEACTIVE", "DEACTIVE");
+        int boxW = layout.ThumbWidth, boxH = layout.ThumbHeight, boxY = layout.ThumbY;
+        int boxX = layout.PreviewX + (layout.PreviewWidth - boxW) / 2;
+        video.Bar(boxX, boxY, boxW, boxH, "Black");
+        draw.DrawOutline(boxX - 1, boxY - 1, boxW + 2, boxH + 2, layout.ThumbOutline, layout.ThumbOutline);
 
         if (thumbnail == null)
         {
-            ui.CenteredText(LsThumbX, LsThumbW, LsThumbY + LsThumbH / 2 - 5, LoadSaveStyle("DEACTIVE", "Black"))
-                .CPrint(ui.FitText("$STR_LS_NOPICTURE".ToLanguageText(assets.GetText("en-us")), LsThumbW, UiFonts.SmallFont));
+            int fontHeight = ui.FindFont(layout.Font)?.Height ?? 10;
+            ui.CenteredText(boxX, boxW, boxY + boxH / 2 - fontHeight / 2, LoadSaveStyle(layout.ThumbOutline, "Black"))
+                .CPrint(ui.FitText("$STR_LS_NOPICTURE".ToLanguageText(assets.GetText("en-us")), boxW, layout.Font));
             return;
         }
 
-        int w = LsThumbW, h = w * thumbnail.Height / thumbnail.Width;
-        if (h > LsThumbH)
+        int w = boxW, h = w * thumbnail.Height / thumbnail.Width;
+        if (h > boxH)
         {
-            h = LsThumbH;
+            h = boxH;
             w = h * thumbnail.Width / thumbnail.Height;
         }
-        video.DrawThumbnail(thumbnail, LsThumbX + (LsThumbW - w) / 2, LsThumbY + (LsThumbH - h) / 2, w, h);
+        video.DrawThumbnail(thumbnail, boxX + (boxW - w) / 2, boxY + (boxH - h) / 2, w, h);
     }
 
     /// <summary>When it was saved, where, on what skill, and how far along.</summary>
@@ -504,6 +517,7 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     {
         var language = assets.GetText("en-us");
         string L(string key) => key.ToLanguageText(language);
+        int width = layout.PreviewWidth - 4;
 
         string when = isNew ? L("$STR_LS_NEWSAVE")
             : info.Kind == SaveKind.Quick ? $"{L("$STR_LS_QUICK")}  {info.SavedAt.ToLocalTime():MM-dd HH:mm}"
@@ -517,29 +531,86 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
         string WithNote(string text, string note)
         {
             note = $" ({note})";
-            return ui.FitText(text, LsPrevW - 4 - ui.TextWidth(note, UiFonts.SmallFont), UiFonts.SmallFont) + note;
+            return ui.FitText(text, width - ui.TextWidth(note, layout.Font), layout.Font) + note;
         }
 
         // A save from another game pack says whose it is (it won't load here); one made with
-        // other mods says so (it loads, with a warning)
+        // other mods says so (it loads, with a warning). Blake Stone's skills are two lines
+        // ("Level 3:" over "Expert Agent"), which go on one here, or just the last when that's too long.
+        string skillName = SkillOnOneLine(info.SkillName);
+        if (ui.TextWidth(skillName, layout.Font) > width)
+            skillName = SkillLastLine(info.SkillName);
         string skill = !string.Equals(info.GamePack, engine.GamePackId, StringComparison.OrdinalIgnoreCase)
-            ? WithNote(info.SkillName, info.GamePack)
+            ? WithNote(skillName, info.GamePack)
             : !isNew && hooks.HasOtherMods(info)
-                ? WithNote(info.SkillName, L("$STR_LS_OTHERMODSTAG"))
-                : info.SkillName;
+                ? WithNote(skillName, L("$STR_LS_OTHERMODSTAG"))
+                : skillName;
 
-        (string Text, string Color)[] lines =
-        [
-            (when, "READHCOLOR"),
-            (info.MapName, "HIGHLIGHT"),
-            (skill, "TEXTCOLOR"),
-            (string.Format(L("$STR_LS_TIME"), SaveFile.FormatPlayTime(info.LevelTime), SaveFile.FormatPlayTime(info.PlayTime)), "TEXTCOLOR"),
-            (string.Format(L("$STR_LS_KILLS"), Ratio(info.Kills, info.KillTotal), Ratio(info.Secrets, info.SecretTotal)), "TEXTCOLOR"),
-            (string.Format(L("$STR_LS_TREASURE"), Ratio(info.Treasure, info.TreasureTotal), info.Score), "TEXTCOLOR"),
-        ];
+        string time = SaveFile.FormatPlayTime(info.LevelTime), total = SaveFile.FormatPlayTime(info.PlayTime);
+        string kills = Ratio(info.Kills, info.KillTotal), secrets = Ratio(info.Secrets, info.SecretTotal);
+        string treasure = Ratio(info.Treasure, info.TreasureTotal), score = info.Score.ToString();
 
-        for (int i = 0; i < lines.Length; i++)
-            ui.CenteredText(LsPrevX, LsPrevW, LsInfoY + i * LsInfoH, LoadSaveStyle(lines[i].Color))
-                .CPrint(ui.FitText(lines[i].Text, LsPrevW - 4, UiFonts.SmallFont));
+        List<(string Text, string Color, bool Wrap)> lines;
+        if (layout.Details is { } details)
+        {
+            lines = [.. details.Select(d => (DetailText(L(d.Text), new Dictionary<string, string>
+            {
+                ["when"] = when, ["map"] = info.MapName, ["skill"] = skill, ["time"] = time, ["total"] = total,
+                ["kills"] = kills, ["secrets"] = secrets, ["treasure"] = treasure, ["score"] = score,
+            }), d.Color, d.Wrap))];
+        }
+        else
+        {
+            lines =
+            [
+                (when, "READHCOLOR", false),
+                (info.MapName, "HIGHLIGHT", false),
+                (skill, "TEXTCOLOR", false),
+                (string.Format(L("$STR_LS_TIME"), time, total), "TEXTCOLOR", false),
+                (string.Format(L("$STR_LS_KILLS"), kills, secrets), "TEXTCOLOR", false),
+                (string.Format(L("$STR_LS_TREASURE"), treasure, score), "TEXTCOLOR", false),
+            ];
+        }
+
+        int y = layout.DetailsY ?? layout.ThumbY + layout.ThumbHeight + 3;
+        foreach (var (text, color, wrap) in lines)
+        {
+            foreach (var part in wrap ? WrapInTwo(text, width) : [text])
+            {
+                ui.CenteredText(layout.PreviewX, layout.PreviewWidth, y, LoadSaveStyle(color))
+                    .CPrint(ui.FitText(part, width, layout.Font));
+                y += layout.DetailHeight;
+            }
+        }
+    }
+
+    /// <summary>A skill name's lines on one line</summary>
+    internal static string SkillOnOneLine(string name)
+        => string.Join(' ', name.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+    /// <summary>A skill name's last line ("Expert Agent" of "Level 3:\nExpert Agent")</summary>
+    internal static string SkillLastLine(string name)
+        => name.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault() ?? "";
+
+    /// <summary>A detail line's {placeholders} filled in; one it doesn't know stays as it is</summary>
+    internal static string DetailText(string text, IReadOnlyDictionary<string, string> values)
+        => System.Text.RegularExpressions.Regex.Replace(text, @"\{([a-z]+)\}",
+            m => values.TryGetValue(m.Groups[1].Value, out var value) ? value : m.Value);
+
+    /// <summary>
+    /// A line too wide for <paramref name="width"/> broken before the last word that doesn't fit,
+    /// or left whole when it fits or has no break (the second line is cut short when drawn)
+    /// </summary>
+    private string[] WrapInTwo(string text, int width)
+    {
+        if (ui.TextWidth(text, layout.Font) <= width)
+            return [text];
+        for (int i = text.LastIndexOf(' '); i > 0; i = text.LastIndexOf(' ', i - 1))
+        {
+            if (ui.TextWidth(text[..i], layout.Font) <= width)
+                return [text[..i], text[(i + 1)..].TrimStart()];
+        }
+        return [text];
     }
 }
+
