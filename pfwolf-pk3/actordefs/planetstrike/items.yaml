@@ -39,8 +39,13 @@ BlueCard:
         frames: [A]
         tics-per-frame: -1
 
+# A blast within a tile of a charge pickup blows it up (bstone's ExplodeStatics, Planet Strike
+# only), and so does a smart switch on its tile (SW_HandleStatic)
 ChargeUnit:
   extend: true
+  properties:
+    "blast.becomes": ChargeExplosion
+    "switched": blast
   states:
     Spawn:
       - sprite: CHRG
@@ -50,11 +55,31 @@ ChargeUnit:
 # Planet Strike swaps the two charge sprites
 ChargePack:
   extend: true
+  properties:
+    "blast.becomes": ChargeExplosion
+    "switched": blast
   states:
     Spawn:
       - sprite: CHGU
         frames: [A]
         tics-per-frame: -1
+
+# A charge pickup going up (bstone's clip explosion, SPR_CLIP_EXP): never shaded, and four frames
+# in, a blast of 20 that hurts the player too and sets off any charge pickups next to it. bstone
+# waits 3-6 tics a frame (30-69 when a smart switch sets it off); this waits 4.
+ChargeExplosion:
+  states:
+    Spawn:
+      - { sprite: CEXP, frames: [A], tics-per-frame: 0, action: A_MakeNoise }
+      - { sprite: CEXP, frames: [A], tics-per-frame: 0, action: 'A_Jump(128, "Loud2")' }
+      - { sprite: CEXP, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/explode1", "positional")', next-state: Burst }
+    Loud2:
+      - { sprite: CEXP, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/explode2", "positional")', next-state: Burst }
+    Burst:
+      - { sprite: CEXP, frames: [A, B], tics-per-frame: 4, modifiers: [bright] }
+      - { sprite: CEXP, frames: [C], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [bright] }
+      - { sprite: CEXP, frames: [D, E, F, G], tics-per-frame: 4, modifiers: [bright] }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 # The radar's power (statusbar.yaml radar, gauge): each pack is 900 tics of 2x zoom, up to 14400.
 # bstone turns a pack away above 14400 - 112; this takes one while there's room for any of it.

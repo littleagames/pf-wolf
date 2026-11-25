@@ -302,7 +302,8 @@ internal sealed class Missiles(
     /// tiles away (default 2): each shootable thing in it takes min..max, rolled once. With
     /// hurtplayer the players take it too, if standing in it: from a player's missile, the one
     /// who fired it (and in deathmatch everyone else; co-op has no friendly fire). A thing whose
-    /// `monster.blastedby` names the actor's class breaks (goes to its Death state).
+    /// `monster.blastedby` names the actor's class breaks (goes to its Death state), and a thing
+    /// with `blast.becomes` within a tile of it becomes that class (BreakThingsNear).
     /// With falloff it reaches radius tiles straight out from the actor rather than tile by tile,
     /// and weakens with the distance as Midnight Assault's SplashDamage did: the roll within a
     /// tile, a quarter of it two tiles out, a ninth at three. playermax:N caps what a player takes
@@ -336,6 +337,8 @@ internal sealed class Missiles(
         int cx = ob.TileX, cy = ob.TileY;
         if (Solid(cx, cy))
             return;
+
+        BreakThingsNear(ob, cx, cy, band);
 
         var shooter = ob.Shooter as Entities.Actors.PlayerPawn;
         var blasted = !hurtPlayer ? []
@@ -442,6 +445,25 @@ internal sealed class Missiles(
                 });
             }
     }
+
+    /// <summary>
+    /// `blast.becomes: Class`: a thing on a tile next to a blast's (or on it), walls between or
+    /// not, becomes one of that class there (bstone's ExplodeStatics: Planet Strike's charge
+    /// packs going up, whose own blast sets off the next ones)
+    /// </summary>
+    private void BreakThingsNear(Entities.Actors.Actor ob, int cx, int cy, int band)
+    {
+        var broken = map.GetActors().Where(a => !a.IsRemoved && !ReferenceEquals(a, ob)
+            && Math.Abs(a.TileX - cx) <= 1 && Math.Abs(a.TileY - cy) <= 1 && map.StoryOf(a) == band
+            && BlastBecomes(a) != null).ToList();
+        foreach (var thing in broken)
+            map.ReplaceActor(thing, BlastBecomes(thing)!);
+    }
+
+    /// <summary>The class a thing becomes when a blast breaks it (`blast.becomes`), or null</summary>
+    internal static string? BlastBecomes(Entities.Actors.Actor thing) =>
+        thing.Properties.TryGetValue("blast.becomes", out var becomes) && becomes?.ToString() is { Length: > 0 } className
+            ? className : null;
 
     /// <summary>
     /// A falloff blast's damage to a thing (Midnight Assault's SplashDamage): all of it within a

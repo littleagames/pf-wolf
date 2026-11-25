@@ -16,7 +16,9 @@ internal sealed class SmartSwitches(MapManager map, Doors doors, GameSession ses
     on a tile it names. A door there is unlocked and opened; a wall switch is thrown (left be
     when told to turn things on or off and it's already that way, by its walls.yaml switch
     `state`); an enemy there is woken, or, with `switched: kill` in its actordefs properties
-    (crates, pod eggs, morphing posts), killed; a thing with `switched: remove` is taken away.
+    (crates, pod eggs, morphing posts), killed; a thing with `switched: remove` is taken away,
+    and one with `switched: blast` becomes its `blast.becomes` class (blows up, as a blast
+    reaching it would: Planet Strike's charge packs; taken away if it has none).
 
     What sets one off: a floors trigger running A_SmartSwitch (the tile's object-plane value is
     the tile it works, x high byte and y low byte), and an enemy dying that a floors actor-code
@@ -77,7 +79,11 @@ internal sealed class SmartSwitches(MapManager map, Doors doors, GameSession ses
         if (thing != null)
         {
             var switched = thing.Properties.TryGetValue("switched", out var how) ? how?.ToString() : null;
-            if (switched?.Equals("remove", StringComparison.OrdinalIgnoreCase) == true)
+            if (switched?.Equals("blast", StringComparison.OrdinalIgnoreCase) == true
+                && Missiles.BlastBecomes(thing) is { } becomes)
+                map.ReplaceActor(thing, becomes);      // goes up as a blast would set it off (Planet Strike's charge packs)
+            else if (switched?.Equals("remove", StringComparison.OrdinalIgnoreCase) == true
+                || switched?.Equals("blast", StringComparison.OrdinalIgnoreCase) == true)
             {
                 if (map.ActorAt[x, y] is BlockingActor)
                     map.ActorAt[x, y] = null;

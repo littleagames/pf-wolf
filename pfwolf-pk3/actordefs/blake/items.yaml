@@ -207,6 +207,7 @@ ChargeUnit:
     "inventory.maxamount": 100
     "inventory.pickupsound": "bs/getammo"
     "inventory.pickupmessage": "$BS_GOTCHARGEUNIT"
+    "switched": remove            # a smart switch on its tile takes it away (bstone's SW_HandleStatic; Planet Strike's blows up)
   states:
     Spawn:
       - sprite: CHGU

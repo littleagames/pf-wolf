@@ -273,6 +273,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       wall at 10,58 from 9,58 and stay there; the cyborg warrior at 17,55 comes out within a
       second. Before, it stood still until Blake stepped off the area 0 floor. Checked headless
       only (BlakePushwallAreasGameTests, with the new `use` console command).
+- [ ] **(never tried)** Planet Strike's charge units and packs blow up in an explosion on their
+      tile or next to it (bstone's ExplodeStatics; actordefs `blast.becomes`): a grenade into a
+      row of them sets off a chain, each a small CEXP burst that hurts Blake nearby. Floor 1
+      (MAP02) has a row at 12-16,59. Aliens of Gold's stay put, as in the original. Checked
+      headless only (BlakeChargeBlastGameTests).
 - [ ] **(never tried)** Planet Strike's teleporter walls to another floor come out at that
       floor's start (game-info teleport-to-floor-start): floor 1 (MAP02) teleporter 11,42 →
       secret floor 1 at 49,4, beside its own teleporter; that one back → floor 1 where Blake left
