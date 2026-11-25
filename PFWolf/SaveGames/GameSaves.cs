@@ -388,6 +388,18 @@ internal sealed class GameSaves(
         return hooks.RunLoadSaveScreen(false);
     }
 
+    /// <summary>
+    /// A load or save in progress on Blake Stone's screen (bstone's DrawLSAction), when the
+    /// load-game or save-game menu's load-save layout has a progress-message; false if it hasn't
+    /// </summary>
+    internal bool ShowProgressScreen(bool saving)
+    {
+        if (assets.GetMenu(saving ? "save-game" : "load-game")?.LoadSave is not { ProgressMessage: { Length: > 0 } message } layout)
+            return false;
+        playScreen.ShowProgressScreen(message, layout.ProgressTopText);
+        return true;
+    }
+
     internal int RunSaveGame(int quick)
     {
         //

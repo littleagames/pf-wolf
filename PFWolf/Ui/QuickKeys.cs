@@ -79,9 +79,20 @@ internal sealed class QuickKeys(
             // QUICKSAVE
             //
             // Always the quicksave file, never a save picked in the menus
+            // Blake Stone shows its saving screen (as bstone's quicksave does), then fades back
             case ScanCodes.F8:
-                draw.Message("$STR_SAVING".ToLanguageText(language) + "...", GameConstants.MaxY);
+                bool progressScreen = gameSaves.ShowProgressScreen(saving: true);
+                if (!progressScreen)
+                    draw.Message("$STR_SAVING".ToLanguageText(language) + "...", GameConstants.MaxY);
                 gameSaves.RunSaveGame(1);
+                if (progressScreen)
+                {
+                    input.ClearKeysDown();
+                    video.FadeOut();
+                    if (settings.ViewSize != 21)
+                        playScreen.DrawPlayScreen();
+                    frame.LastTimeCount = (int)GameEngineManager.GetTimeCount();
+                }
                 return 1;
 
             //

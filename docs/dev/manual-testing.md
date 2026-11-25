@@ -208,7 +208,8 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] Blake Stone loading and saving from the menu show bstone's screen (load-save
       `progress-message`): "-- SAVING --" / "-- LOADING --" on the top bar, the view black and
       "Saving Game" / "Loading Game" in the message box over the status bar. Wolf3D keeps its
-      "Saving..." box with the disk. **(never tried)** Planet Strike, a save that fails.
+      "Saving..." box with the disk. F8 quicksave shows the same Blake screen, then fades back
+      into the level. **(never tried)** Planet Strike, a save that fails.
 - [ ] **(never tried)** Left/Right filter "All games" shows saves from another pack.
 - [ ] F8 quicksave (no prompt), F9 quickload (confirm), F9 with no quicksave opens the list.
 - [ ] Autosave on level entry has a picture; not written after a load, a death restart or a demo;
