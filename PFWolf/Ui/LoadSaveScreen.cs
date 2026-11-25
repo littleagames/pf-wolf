@@ -392,11 +392,15 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
             state.Top = state.Row - rows + 1;
         state.Top = Math.Clamp(state.Top, 0, Math.Max(0, state.Rows.Count - rows));
 
+        // The cursor's row last, so its box's edges go over those its neighbours' boxes share with it
         for (int i = 0; i < rows && state.Top + i < state.Rows.Count; i++)
         {
             int r = state.Top + i;
-            DrawLoadSaveRow(state.Rows[r], LoadSaveRowY(r, state.Top), r == state.Row, editing: false);
+            if (r != state.Row)
+                DrawLoadSaveRow(state.Rows[r], LoadSaveRowY(r, state.Top), selected: false, editing: false);
         }
+        if (state.Row < state.Rows.Count)
+            DrawLoadSaveRow(state.Rows[state.Row], LoadSaveRowY(state.Row, state.Top), selected: true, editing: false);
 
         // With nothing to list there's nothing to preview either, so it says so across the window
         if (state.Rows.Count == 0)
@@ -458,33 +462,43 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
     {
         var language = assets.GetText("en-us");
 
-        // Boxed rows' outlines overlap the next row's, so the boxes share their edges
-        int h = layout.RowHeight + (layout.RowBox != null ? 1 : 0);
-
         if (editing)
         {
             // Across the window, over the preview, so the name has room for all its letters
-            video.Bar(layout.ListX, y, layout.EditWidth, h, layout.EditFill);
-            draw.DrawOutline(layout.ListX, y, layout.EditWidth, h, layout.EditColor, layout.EditColor);
+            DrawRowBox(y, layout.EditWidth, layout.EditFill, layout.EditColor, layout.EditColor);
             return;     // US_LineInput draws the name
         }
 
         TextStyle style;
         if (selected)
         {
-            video.Bar(layout.ListX, y, layout.ListWidth, h, layout.SelectedFill);
-            draw.DrawOutline(layout.ListX, y, layout.ListWidth, h, layout.SelectedOutline, layout.SelectedOutlineBottom);
+            DrawRowBox(y, layout.ListWidth, layout.SelectedFill, layout.SelectedOutline, layout.SelectedOutlineBottom);
             style = LoadSaveStyle(layout.SelectedColor, layout.SelectedFill);
         }
         else
         {
             if (layout.RowBox is { } box)
-                draw.DrawOutline(layout.ListX, y, layout.ListWidth, h, box, box);
+                DrawRowBox(y, layout.ListWidth, null, box, box);
             style = LoadSaveStyle(save == null ? layout.NewRowColor : layout.RowColor);
         }
 
         ui.TextAt(layout.ListX + layout.TextX, y + layout.TextY, style)
             .Print(ui.FitText(save?.Name ?? "$STR_LS_NEWSAVE".ToLanguageText(language), layout.ListWidth - 2 * layout.TextX, style.Font));
+    }
+
+    /// <summary>
+    /// A row's box, <paramref name="width"/> wide from the rows' left edge, filled unless
+    /// <paramref name="fill"/> is null. Boxed rows (row-box) are each a row-height apart with their
+    /// edges inside the width, so a row's bottom edge is the next row's top. Wolf3D's lit row is a
+    /// row-height bar with its outline a pixel past its right and bottom (as its menus' boxes are).
+    /// </summary>
+    private void DrawRowBox(int y, int width, string? fill, string topLeft, string bottomRight)
+    {
+        // DrawOutline draws its right and bottom edges at x + w and y + h, as Wolf3D's does
+        bool boxed = layout.RowBox != null;
+        if (fill != null)
+            video.Bar(layout.ListX, y, width, layout.RowHeight + (boxed ? 1 : 0), fill);
+        draw.DrawOutline(layout.ListX, y, boxed ? width - 1 : width, layout.RowHeight, bottomRight, topLeft);
     }
 
     /// <summary>The picture, fitted inside its box keeping its shape.</summary>

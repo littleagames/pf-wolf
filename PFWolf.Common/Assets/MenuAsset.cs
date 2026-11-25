@@ -219,7 +219,7 @@ public record MenuLoadSave
     public string NewRowColor { get; init; } = "READCOLOR";
 
     /// <summary>
-    /// An outline round every row in this color, each row's touching the next (Blake Stone's);
+    /// An outline round every row in this color, each row's bottom edge the next one's top (Blake Stone's);
     /// left out, only the cursor's row has a box
     /// </summary>
     public string? RowBox { get; init; }
@@ -231,10 +231,10 @@ public record MenuLoadSave
     public string SelectedFill { get; init; } = "TEXTCOLOR";
 
     /// <summary>The cursor's row: its box's top and left edges</summary>
-    public string SelectedOutline { get; init; } = "Black";
+    public string SelectedOutline { get; init; } = "HIGHLIGHT";
 
     /// <summary>The cursor's row: its box's bottom and right edges</summary>
-    public string SelectedOutlineBottom { get; init; } = "HIGHLIGHT";
+    public string SelectedOutlineBottom { get; init; } = "Black";
 
     /// <summary>The name being typed: its box's width, from the rows' left edge (over the preview)</summary>
     public int EditWidth { get; init; } = 304;
