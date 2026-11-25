@@ -205,10 +205,17 @@ internal sealed class LevelLoop(
             hooks.UpdateAutomap();
             FrameProfiler.Mark(FrameProfiler.Section.World);
 
-            DrawFrame(uncapped);
+            // A warp this tic (a teleporter, an elevator, A_ChangeMap) is leaving the level: its
+            // warp out or floor screen has already put up what's shown till the next one comes
+            // up, so the level isn't drawn (or faded in) again over it
+            bool leaving = session.PlayState == PlayState.Warped;
+            if (!leaving)
+            {
+                DrawFrame(uncapped);
 
-            if (hooks.AutosavePending())
-                hooks.AutoSaveGame();         // now there's a picture of the level for it
+                if (hooks.AutosavePending())
+                    hooks.AutoSaveGame();         // now there's a picture of the level for it
+            }
 
             if (!worldPaused && !puzzlePaused)
             {
@@ -218,7 +225,7 @@ internal sealed class LevelLoop(
 
             hooks.UpdateSoundListener();      // JAB
             hooks.TickPlacedSounds?.Invoke(worldPaused || puzzlePaused ? 0 : session.Tics);   // muffling and the loops follow, from there
-            if (video.ScreenFaded)
+            if (video.ScreenFaded && !leaving)
             {
                 bool scripted = video.NextFadeIn != null;     // a script's game.fade coming back in
                 video.FadeIn();
