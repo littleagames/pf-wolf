@@ -278,12 +278,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       row of them sets off a chain, each a small CEXP burst that hurts Blake nearby. Floor 1
       (MAP02) has a row at 12-16,59. Aliens of Gold's stay put, as in the original. Checked
       headless only (BlakeChargeBlastGameTests).
-- [ ] **(never tried)** Hanging turrets, as bstone's: a PDU grenade flies under one and bursts
-      beyond it, and no blast (grenade, floating bomb, Planet Strike's APC) hurts it, even with
-      the grenade next to it. The auto-charge pistol and slow fire protector's shots go past it
-      to an enemy behind; the rapid assault weapon and dual neutron disruptor destroy it. Grenades
-      also fly through electro-spheres (their blast still hurts them). Grenades and blasts checked
-      headless only (BlakeTurretGameTests); pistol shots going past never checked.
+- [x] Hanging turrets, as bstone's: a PDU grenade flies under one and bursts beyond it, and no
+      blast (grenade, floating bomb, Planet Strike's APC) hurts it, even with the grenade next to
+      it. The auto-charge pistol and slow fire protector's shots go past it to an enemy behind;
+      the rapid assault weapon and dual neutron disruptor destroy it. Grenades also fly through
+      electro-spheres (their blast still hurts them). Tested in-game 2026-11-25 (Planet Strike
+      floor 1), plus headless BlakeTurretGameTests.
 - [ ] **(never tried)** Planet Strike's teleporter walls to another floor come out at that
       floor's start (game-info teleport-to-floor-start): floor 1 (MAP02) teleporter 11,42 →
       secret floor 1 at 49,4, beside its own teleporter; that one back → floor 1 where Blake left
