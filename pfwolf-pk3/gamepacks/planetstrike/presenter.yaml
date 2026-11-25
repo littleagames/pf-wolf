@@ -32,6 +32,11 @@ shapes:
   240: { pic: AUTOMP2X }
   241: { pic: AUTOMP4X }
 
+# The instructions, story and ordering info from the menu play bstone's TEXTSONG: Planet
+# Strike's is TOHELL (Aliens of Gold's RHUMBAAS isn't in its music)
+briefing:
+  pages-music: TOHELL
+
 animations:
   6: { sprites: [VPSTA0, VPSTB0, VPSTC0, VPSTD0, VPSTE0, VPSTF0, VPSTG0, VPSTH0], tics: 20, rebound: true }   # v-post
   7: { sprites: [VSPKA0, VSPKB0, VSPKC0, VSPKD0, VSPKE0, VSPKF0, VSPKG0, VSPKH0], tics: 20, rebound: true }   # v-spike

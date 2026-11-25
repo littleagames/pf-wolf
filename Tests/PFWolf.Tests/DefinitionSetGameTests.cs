@@ -143,6 +143,25 @@ public class DefinitionSetGameTests
         Assert.That(presenter.Briefing!.Pics.Count, Is.EqualTo(loadedPresenter.Briefing.Pics.Count));
     }
 
+    [TestCase("blake", "RHUMBAAS")]
+    [TestCase("planetstrike", "TOHELL")]
+    public void Menu_Text_Pages_Play_The_Games_Text_Song(string game, string song)
+    {
+        // Arrange: bstone's TEXTSONG (3d_main.cpp), what HelpPresenter starts for the story,
+        // instructions and ordering info
+        var content = Load(game);
+
+        // Act
+        var briefing = content.Assets.FindInGamePack<PresenterAsset>("presenter")!.Briefing!;
+        var music = content.Assets.FindInGamePackIfAny<RawDataMapAsset>("raw-data-map")!.Music;
+
+        // Assert: Planet Strike's song is laid over blake's window, which it keeps
+        Assert.That(briefing.PagesMusic, Is.EqualTo(song));
+        Assert.That(music, Does.Contain(song));
+        Assert.That(briefing.Pics, Has.Count.EqualTo(4));
+        Assert.That(briefing.PagesInfoLine, Is.EqualTo("$BS_PAGESHELP"));
+    }
+
     [TestCase("wolf3d")]
     [TestCase("spear")]
     public void Merged_Factions_Read_As_The_Games(string game)
