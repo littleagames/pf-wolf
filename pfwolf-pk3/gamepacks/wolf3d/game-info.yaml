@@ -37,6 +37,7 @@ signon:
 
 # pushwall-distance: 2
 # pushwall-speed: 1          # times Wolf3D's tile per 128 tics (Blake Stone's 4)
+# teleport-to-floor-start: false  # true: A_Teleport to another floor comes out at its start (Planet Strike), not the same tile
 
 intro-music: NAZI_NOR
 high-scores-music: ROSTER

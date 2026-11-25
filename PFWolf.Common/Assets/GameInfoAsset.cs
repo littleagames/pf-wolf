@@ -119,6 +119,14 @@ public record GameInfoAsset : Asset
     public int? PushwallSpeed { get; init; }
 
     /// <summary>
+    /// A teleporter wall to another floor (A_Teleport, 0xF4nn) puts the player at that floor's own
+    /// start, or where they were left on a floor they've been to -- Planet Strike's way, whose
+    /// teleporters don't line up from floor to floor. Off (Aliens of Gold's, bstone's
+    /// AlignPlayerOnTransporter), they come out on the same tile they left from.
+    /// </summary>
+    public bool TeleportToFloorStart { get; init; }
+
+    /// <summary>
     /// Music for the title, demo loop and control panel
     /// </summary>
     public string? IntroMusic { get; init; }

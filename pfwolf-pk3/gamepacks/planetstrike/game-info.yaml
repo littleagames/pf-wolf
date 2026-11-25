@@ -7,6 +7,12 @@
 # them 88 high where AOG's are 128 (the 3D view's height)
 weapon-scale: 0.6875
 
+# A teleporter wall to another floor (floor 1's to secret floor 1, say) comes out at that floor's
+# start, or where Blake left a floor he's been to: Planet Strike's teleporters don't line up from
+# floor to floor as Aliens of Gold's do (bstone keeps the tile only for AOG: ScanInfoPlane,
+# AlignPlayerOnTransporter)
+teleport-to-floor-start: true
+
 # Aliens of Gold's bonuses but the guardian alien's (bstone gives that one only in Aliens of
 # Gold). A list replaces Aliens of Gold's whole, so the rest are here again.
 level-bonuses:

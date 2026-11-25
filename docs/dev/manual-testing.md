@@ -268,6 +268,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] **(never tried)** Electro-aliens fire a burst of five bolts, not a stream of about 14.
 - [ ] **(never tried)** Pushwalls slide at the original's speed, a tile every 32 tics (about half
       a second; game-info pushwall-speed 4); Wolf3D's still take 128. Unit-tested only.
+- [ ] **(never tried)** Planet Strike's teleporter walls to another floor come out at that
+      floor's start (game-info teleport-to-floor-start): floor 1 (MAP02) teleporter 11,42 →
+      secret floor 1 at 49,4, beside its own teleporter; that one back → floor 1 where Blake left
+      (10,42). Before, Blake kept his x/y on the secret floor. Aliens of Gold still keeps the tile
+      (floor 4 13,6 ↔ secret 1 13,6). Checked headless only (PlanetStrikeTeleportGameTests).
 - [ ] **(never tried)** Wounding, blowback, pain attack, SMART running away, interrogating an
       informant (hint text), killing an informant warning.
 - [ ] Barriers: switch toggles linked barriers, walk through when off.
