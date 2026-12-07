@@ -86,17 +86,129 @@ ends, won or lost); `^PMnn` plays music nn, its place in the game's raw-data-map
 for a run of the same number. One difference on purpose: `^CE` centers a line with `^DS` by the
 string's width, where bstone measures the code's digits.
 
-**Aliens of Gold: gameplay**
-- Nothing known.
+Then (2026-11-25): a full audit of bstone's game code (3d_agent, 3d_play, 3d_act1, 3d_act2,
+3d_state, 3d_game, 3d_main, 3d_inter, 3d_msgs, 3d_draw, 3d_menu, jm_tp, movie, 3d_debug) found
+the gaps below. Items marked (checked) were confirmed in our code; the rest come from reading
+bstone and grepping ours, not from play. bstone's own modern extras (renderer options, always
+run, rotating automap...) are left out on purpose. Both games unless marked.
 
-**Aliens of Gold: level flow and UI**
-- Menus: laid out as bstone's (positions, spacing, cursors checked against 3d_menu.cpp). Game
-  Options adds Video and Mods; Game Switches adds the engine's own settings after bstone's four.
+**Gameplay: most noticeable**
+- (checked) Novice is too hard: bstone's TakeDamage quarters the player's damage on gd_baby
+  (3d_agent.cpp:1042), and blasts don't hurt him at all on Novice except a floating bomb's
+  (3d_act2.cpp:6622). Blake's NOVICE skill has no `damage-taken`; A_Explode never checks skill.
+- (checked) Weapon messages: number keys show "SELECTED WEAPON / ACTIVATED AND READY." or "...NOT
+  CURRENTLY AVAILABLE." (3d_agent.cpp:451-476, 3d_msgs.cpp:78-86). Running dry shows "ENERGY PACK
+  DEPLETED" or "NOT ENOUGH ENERGY FOR SELECTED WEAPON" and switches to the auto charge pistol
+  (3d_agent.cpp:5124-5146); ours falls back to BestWeapon (the dual neutron disruptor first). In AOG
+  the pistol stays in hand after picking up ammo; only PS re-takes the chosen weapon
+  (GiveAmmo, 3d_agent.cpp:1650). Weapon pickups switch if above the weapon in hand (1335), not
+  only when best overall.
+- (checked) The LED score counts up toward the real score (tic_score: a quarter of the gap over
+  1500, else 8 a tic; saved), 3d_agent.cpp:1133. Ours draws PlayerState.Score at once.
+- (checked) The info area's message light: BRI_LIGHTPIC at status bar 0,40 while a timed message
+  shows, DIM_LIGHTPIC when it ends (3d_agent.cpp:1827, 1947). Those pics are named
+  KeySlotOff/KeySlotOn in the raw-data-maps and nothing draws them.
+- (checked) Door messages "OPERATING DOOR." on every use of an unlocked door and "ACCESS GRANTED /
+  DOOR UNLOCKED." when a card opens one (3d_act1.cpp:1163-1164, 1265, 1273).
+- (checked) No slide on death for the genetic guard, both mutant humans, the large canister
+  alien, the gurney mutant and the pod (FL_NO_SLIDE, 3d_act2.cpp:1256-1374; T_BlowBack returns at
+  6871). Ours give them all T_BlowBack.
+- Enemies keep acting while Blake dies or warps out (RotateView runs DoActor with godmode on,
+  3d_game.cpp:3297); ours freeze them (PlayerDeath.Died, HubActions.RotateView).
+- After a death, "Get Ready, Blake!" shows again and the floor fades in (3d_game.cpp:3461); ours
+  skips the message and fizzles in.
+- No thud (HITWALLSND) when pressing Use at a plain wall (3d_agent.cpp:3164, 5381).
+- The "ATTACKING:" message ends when that attacker's class dies (3d_state.cpp:1366).
 
-**Planet Strike**
+**Gameplay: blasts and shots**
+- Blake always takes EXPLODE_DAMAGE 20 from a blast (3d_act2.cpp:6650); the generator's
+  A_Explode(35, 50, ...) hurts him 35-50.
+- Blasts deal 500 to floating bombs and volatile transports, so they chain (3d_act2.cpp:6666).
+- Blasts spread through any door that isn't fully closed (3d_act2.cpp:6743); ours need it open.
+- A small 4-frame explosion (SpawnFlash) on each thing a blast hurts (3d_act2.cpp:144, 6720; PS
+  skips cloaked ones).
+- Explosions make an alert noise by themselves (crate death 3d_state.cpp:1049, explosion frames
+  3d_act2.cpp:2439/2448/2456, SpawnCusExplosion 5896); ours only alert when an enemy is hurt.
+- Enemy shots pass only FL_PROJ_TRANSPARENT actors (aliens, bosses, electro and liquid alien)
+  and burst on humans, crates, canisters, bombs (3d_act2.cpp:6337); ours pass every same-side
+  actor (Projectiles.cs:209).
+- Small: Goldfire on floor 9 has 16x health (15x then += start, 3d_act2.cpp:4072/4182; ours
+  floorhealth 15); vent drips change frame after a random 5-14 tics (1526); standard message
+  time 300 tics (DISPLAY_MSG_STD_TIME), ours 280.
+
+**Aliens of Gold only**
+- (checked) Barrier switches for another floor's barriers: the F8 code's floor goes into a
+  global barrier table that floor reads when it loads (3d_game.cpp:2664, 3d_act2.cpp:2667-2773),
+  and the message names that floor. MapManager.LinkTags skips them ("for when floors keep their
+  state"). Real ones: MAP05 15,9 → floor 7 at 30,6; MAP05 17,11 → floor 6 at 34,59; MAP48 51,1 →
+  floor 1 at 54,52 (MAP29/30 link each other but are unused slots).
+- A switch with no F8 code says "WALL SWITCH NOT OPERATIONAL!!" with NOWAYSND and doesn't flip
+  (3d_act2.cpp:2724). MAP17 35,61 is one (maybe walled in).
+- Elevator doors drawn in cycling 0xFD on the overhead maps (3d_draw.cpp:1915, known).
+- Leaving a floor closes the elevator door diagonal to the player in the kept floor
+  (ClearNClose, 3d_main.cpp:9426, called at 3d_game.cpp:3544).
+
+**Planet Strike only**
+- (checked) The dog-boy mutant (MutantHuman2) fires electro shots, not scan spit
+  (3d_act2.cpp:5197).
+- (checked) The cyborg warrior, bio-mech guardian and reptilian warrior (morphed ones too) drop a
+  charge pack (3d_state.cpp:1204-1210); planetstrike health.yaml removes BlakeBoss's drop only.
+- (checked) The fission detonator's blast does PLASMA_DETONATOR_DAMAGE 500 to enemies
+  (3d_act2.cpp:252, 2447); ours A_Explode(20, 20, ...). Blake still takes 20.
+- Anti-plasma cannon shots blast open the door they hit (half open or less, unlocked, not
+  one-way; 3d_act2.cpp:6451, TryBlastDoor 3d_act1.cpp:1309), knock out arc barriers for good
+  after 15 flickers with ELECARCDAMAGESND (3d_state.cpp:1444, T_BarrierShutdown 3d_act2.cpp:3251),
+  hurt Blake inside their second blast, and fly up to 2x speed (6195; ours 1.5x).
+- Crates don't explode in PS: they become deadobj at 3+rnd&7 tics a frame, no damage
+  (3d_state.cpp:1035); PS inherits blake crates.yaml's A_Explode and 24 tics.
+- Floating bomb and volatile transport death frames 5 tics in PS, not 20 (3d_state.cpp:1052).
+- Idle info area adds "FIND THE DETONATOR!", "DESTROY SECURITY CUBE!" (detonator held) or
+  "DESTROY GOLDFIRE!" (area 19) while the next area is locked (DisplayNoMoMsgs,
+  3d_agent.cpp:1942).
+- Black2/green2 oozes for codes 277/295/313 and 286/304/322 (3d_game.cpp:1225-1296), and PS
+  oozes animate at 5 or 7 tics a frame against AOG's 30 (3d_act2.cpp:1130-1163). Not checked
+  whether PS maps place those codes.
+- Small: ROBOT_SERVOSND only in full AOG (3d_act2.cpp:2193; PS cyborg, bio-mech and
+  ArmoredStalker play it); genetic guard death = PODDEATHSND and SWAT's second = SWATDEATH2SND
+  (4414, 4478); electro-sphere flickers among 4 random frames, never the same twice (1569); "NO
+  FISSION DETONATOR AVAILABLE" when trying to drop with none (pd_donthaveany).
 - 82 of its 93 barrier switch walls have no open floor beside them, in bstone's data too: they're
   thrown from afar (floor triggers 158-160, an enemy's death linked by floor code 79), which
   already works. Nothing to do.
+
+**Level flow and UI**
+- (checked) Pause draws Wolf3D's "paused" pic, which neither Blake pack has, so nothing shows.
+  bstone: PAUSED_MSG box "Game Paused / Press any key to resume." and sounds paused too
+  (3d_play.cpp:689, 951).
+- (checked) F1 in play does nothing: ControlPanel.cs:95 needs a main menu item "readthis",
+  Blake's is "instructions". The same id leaves Instructions highlighted after starting or
+  loading a game (GameHost.cs:555, GameHost.Game.cs:437, GameHost.Ui.cs:102).
+- (checked) F5 always runs Change View; in bstone it just opens the menu.
+- (checked) Wolf3D's MLI and BAT combos work in Blake (PlayKeys.cs:166-232). Blake's JAM cheat is
+  missing: every key, health 100, ammo 100, full radar, score 0 (unless debug), +42000 time,
+  all weapons, "YOU CHEATER!" info message and a "NOW you're jammin'!!" box (3d_play.cpp:754,
+  845-905; not in AOG shareware).
+- (checked) "Auto Quick Load?" after a death once the player quick-saved or quick-loaded
+  (3d_game.cpp:3429).
+- Game Switches shows a description line for the highlighted switch ("TOGGLES LIGHT SOURCING IN
+  HALLWAYS"..., y 144 AOG / 134 PS; 3d_menu.cpp:2643). Menu items have no such field. Plan
+  (user, 2026-11-25): a menudefs item `description` that any pack's menus can use, Wolf3D's
+  included, with the line's place set per menu.
+- Menu fades go to VGA 44,0,0 (dark red) in AOG and 40,44,44 (grey) in PS over 10 steps
+  (3d_menu.cpp:6476); blake game-info menu-fade-color is #000000.
+- High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
+  names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
+- High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
+  9,999,999 drawn in HIGHLIGHT+1 (228).
+- Top bar "-- LOADING --" while a level loads and "-- DEBUG MODE ENABLED --" in place of the floor
+  name (3d_game.cpp:2954-3036).
+- `^BE` waits for the beep to finish (jm_tp.cpp:2751).
+- Debug keys with no console command: Backspace+D notarget, +U unlock all floors, +E win the
+  mission (not just the floor), +K map totals (3d_debug.cpp:754-1235).
+- Menus: laid out as bstone's (positions, spacing, cursors checked against 3d_menu.cpp). Game
+  Options adds Video and Mods; Game Switches adds the engine's own settings after bstone's four.
+  Menu titles may differ from bstone's ("SOUND", "CONTROLS"): the menus are PFWolf's own in part,
+  so they're kept (user's call, 2026-11-25).
 
 ## game.message from game.onlevel is lost
 
