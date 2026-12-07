@@ -264,6 +264,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       show in full); dying or a new game drops it at once, a loaded game shows its score at once;
       past 9,999,999 the "-ROLL-" text, then the last 7 digits. Wolf3D's score still jumps.
       Checked headless only (BlakeScoreCountUpGameTests, StatusBarDrawingTests).
+- [ ] **(never tried)** Door messages (B and PS): using a door says "OPERATING DOOR." in the
+      info area, opening or closing it; a carded door opened with its card says "ACCESS GRANTED /
+      DOOR UNLOCKED." instead, then "OPERATING DOOR." after; without the card only "... ACCESS
+      DENIED!". Wolf3D's doors say nothing. Checked headless only (BlakeDoorMessagesGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

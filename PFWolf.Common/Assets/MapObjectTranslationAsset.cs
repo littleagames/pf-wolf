@@ -668,6 +668,20 @@ public record MapTextureTranslation
     public string WrongSideSound { get; init; } = "";
 
     /// <summary>
+    /// Doors only: shown each time the player uses the door when it isn't locked, whether that
+    /// opens it, closes it or neither (a $NAME language key or the text), in the lock messages'
+    /// style. Blake Stone's "OPERATING DOOR."
+    /// </summary>
+    public string UseMessage { get; init; } = "";
+
+    /// <summary>
+    /// Doors only: shown, in place of <see cref="UseMessage"/>, when the player uses the door
+    /// while it's locked and has what opens it (a $NAME language key or the text), in the lock
+    /// messages' style. Blake Stone's "ACCESS GRANTED / DOOR UNLOCKED." on a <see cref="TakesKey"/> door.
+    /// </summary>
+    public string UnlockMessage { get; init; } = "";
+
+    /// <summary>
     /// Doors only: the door runs north-south, so it's passed through going east or west (its
     /// East/West faces are the door). False, it runs east-west (North/South are the door).
     /// </summary>

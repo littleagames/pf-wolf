@@ -445,7 +445,10 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
                 TakeKeys(needed);
                 DoorObjList[door].Unlocked = true;
             }
+            ShowDoorMessage(xlat.UnlockMessage);
         }
+        else
+            ShowDoorMessage(xlat.UseMessage);
 
         switch (DoorObjList[door].Action)
         {
@@ -460,6 +463,15 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
         }
     }
 
+
+    // A door's use or unlock message (doors.yaml use-message, unlock-message), if it has one,
+    // in the lock messages' style: bstone's OperateDoor shows them at the same priority as its
+    // locked-door messages (MP_DOOR_OPERATE)
+    private void ShowDoorMessage(string message)
+    {
+        if (message.Length > 0)
+            messages.Show(HudMessageKind.Lock, message);
+    }
 
     /// <summary>
     /// The items a locked door opens with from what the player carries: its lock, and the first

@@ -14,6 +14,8 @@ $CURGAME: "   Continuing past this\n  point will end the game\n you're currently
 
 # Doors (bstone's od_ messages)
 $BS_DOORONEWAY: "^FCA6\n\n   DOOR LOCKED FROM\n      THIS SIDE."
+$BS_DOOROPERATING: "^FCA6\n\n    OPERATING DOOR."
+$BS_DOORGRANTED: "^FCA6\n\n    ACCESS GRANTED\n    DOOR UNLOCKED."
 $BS_REDDENIED: "^FCA6\n\n      RED LEVEL\n    ACCESS DENIED!"
 $BS_YELLOWDENIED: "^FCA6\n\n     YELLOW LEVEL\n    ACCESS DENIED!"
 $BS_GREENDENIED: "^FCA6\n\n     GREEN LEVEL\n    ACCESS DENIED!"

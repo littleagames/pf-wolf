@@ -113,11 +113,14 @@ info area's message light (2026-12-07), statusbar.yaml `message-light` (x, y, `l
 draws nothing for its untimed REBA message, so the bar's own picture shows). The pictures were
 misnamed KeySlotOff/KeySlotOn; now MessageLightDim/MessageLightLit in every Blake pack (the same
 place after N_DASHPIC in each, and before INFOAREAPIC in Planet Strike's). Seen lit and dim in
-headless screenshots, AOG and PS. StatusBarDrawingTests, BlakeReleasesGameTests.
+headless screenshots, AOG and PS. StatusBarDrawingTests, BlakeReleasesGameTests. Door messages
+(2026-12-07), doors.yaml `use-message` ("OPERATING DOOR.", each use of a door that isn't locked)
+and `unlock-message` ("ACCESS GRANTED / DOOR UNLOCKED.", in its place when a card opens a locked
+one) on every Blake door, in the lock messages' style (bstone's OperateDoor, MP_DOOR_OPERATE =
+the usual priority); the AOG exe has the same texts. Planet Strike inherits them.
+BlakeDoorMessagesGameTests.
 
 **Gameplay: most noticeable**
-- (checked) Door messages "OPERATING DOOR." on every use of an unlocked door and "ACCESS GRANTED /
-  DOOR UNLOCKED." when a card opens one (3d_act1.cpp:1163-1164, 1265, 1273).
 - (checked) No slide on death for the genetic guard, both mutant humans, the large canister
   alien, the gurney mutant and the pod (FL_NO_SLIDE, 3d_act2.cpp:1256-1374; T_BlowBack returns at
   6871). Ours give them all T_BlowBack.
