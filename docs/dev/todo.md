@@ -92,10 +92,12 @@ the gaps below. Items marked (checked) were confirmed in our code; the rest come
 bstone and grepping ours, not from play. bstone's own modern extras (renderer options, always
 run, rotating automap...) are left out on purpose. Both games unless marked.
 
+Done since the audit: Novice (2026-12-06) quarters what Blake is dealt (skill `damage-taken`
+0.25, bstone's gd_baby points >> 2) and blasts don't hurt him (skill `blast-damage-taken` 0),
+except the floating bomb's, an A_Explode `"attack"` (bstone's ExplodeRadius exception); Planet
+Strike inherits it. BlakeNoviceGameTests.
+
 **Gameplay: most noticeable**
-- (checked) Novice is too hard: bstone's TakeDamage quarters the player's damage on gd_baby
-  (3d_agent.cpp:1042), and blasts don't hurt him at all on Novice except a floating bomb's
-  (3d_act2.cpp:6622). Blake's NOVICE skill has no `damage-taken`; A_Explode never checks skill.
 - (checked) Weapon messages: number keys show "SELECTED WEAPON / ACTIVATED AND READY." or "...NOT
   CURRENTLY AVAILABLE." (3d_agent.cpp:451-476, 3d_msgs.cpp:78-86). Running dry shows "ENERGY PACK
   DEPLETED" or "NOT ENOUGH ENERGY FOR SELECTED WEAPON" and switches to the auto charge pistol

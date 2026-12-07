@@ -249,6 +249,9 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       throws averaged 228 damage, 1 killed it, as bstone's 40-167 hit + 50-177 blast. An enemy
       that hasn't noticed Blake takes double, so a grenade then usually kills one.
 - [ ] Enemies: rent-a-cop, pro guard, SWAT, bio-tech, aliens, pods/eggs, gurney mutants, spit.
+- [ ] **(never tried)** Novice (B and PS): hits take a quarter, a crate or volatile transport
+      blowing up beside Blake doesn't hurt him at all, a floating bomb's blast does (5). Checked
+      headless only (BlakeNoviceGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

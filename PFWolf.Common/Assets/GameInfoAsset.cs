@@ -1582,6 +1582,13 @@ public record SkillInfo
     public float DamageTaken { get; init; } = 1;
 
     /// <summary>
+    /// How much of a blast (A_Explode "hurtplayer") the player takes on this skill, before
+    /// damage-taken (default 1). Blake Stone's Novice has 0: blasts don't hurt Blake, except one
+    /// that's an attack (A_Explode "attack", the floating bomb's), which ignores this.
+    /// </summary>
+    public float BlastDamageTaken { get; init; } = 1;
+
+    /// <summary>
     /// The actordefs property enemies take their health from on this skill (e.g. health.normal);
     /// an enemy without it, or a skill without one, uses the enemy's plain `health`
     /// </summary>

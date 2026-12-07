@@ -187,6 +187,8 @@ public static partial class NewMod
             "# shrinks and scrolls to fit them. Besides its name, each can have:\n" +
             "#   pic-name: a picture shown beside the skills while it's highlighted (Wolf3D's faces are 24x32)\n" +
             "#   damage-taken: how much of the damage the player is dealt they take (default 1)\n" +
+            "#   blast-damage-taken: how much of a blast they take, before damage-taken (default 1; 0: blasts\n" +
+            "#     don't hurt them, except an A_Explode \"attack\")\n" +
             "#   enemy-health: the actordefs property enemies take their health from (health.easy, say)\n" +
             "# For example:\n" +
             "#   EASY:\n" +

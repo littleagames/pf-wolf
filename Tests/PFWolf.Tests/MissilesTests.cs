@@ -53,12 +53,17 @@ public class MissilesTests
         var stats = new PlayerStats(null!, null!, null!, inventory, bar, classes, weapons, _session,
             new Configuration.GameSettings(), new PlayerStatsHooks(() => 1, () => { }, _ => { }));
         _missiles = new Missiles(_map, null!, _doors, weapons, null!, stats, _session,
-            new MissileHooks(ob => _clear(ob), (sound, at) => _sounds.Add((sound, at)), (_, damage, _) => _playerHurts.Add(damage)));
+            new MissileHooks(ob => _clear(ob), (sound, at) => _sounds.Add((sound, at)), (_, damage, _) => _playerHurts.Add(damage),
+                SkillBlastDamageTaken: () => _skillBlastShare));
         _playerHurts = [];
+        _skillBlastShare = 1;
         _clear = _ => true;
     }
 
     private List<int> _playerHurts = null!;
+
+    // The skill's blast-damage-taken
+    private double _skillBlastShare;
 
     // The move check (ProjectileTryMove): whether a missile's box where it is now is clear
     private Func<Entities.Actors.Actor, bool> _clear = null!;
@@ -215,6 +220,26 @@ public class MissilesTests
 
         // Assert
         Assert.That(_playerHurts, Is.EqualTo(new[] { 100 }));
+    }
+
+    [TestCase(1.0, false, 20)]
+    [TestCase(0.5, false, 10)]
+    [TestCase(0.0, false, 0)]       // Blake Stone's Novice: blasts don't hurt
+    [TestCase(0.0, true, 20)]       // ...except an attack's (the floating bomb's)
+    public void A_Player_Takes_The_Skills_Share_Of_A_Blast_Unless_It_Is_An_Attack(double share, bool attack, int hurt)
+    {
+        // Arrange: on the blast's tile
+        _skillBlastShare = share;
+        var pawn = _session.PlayerState.Pawn!;
+        (pawn.TileX, pawn.TileY) = (10, 10);
+        var blast = new Monster { Name = "Bomb", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+        string[] args = attack ? ["20", "20", "2", "hurtplayer", "attack"] : ["20", "20", "2", "hurtplayer"];
+
+        // Act
+        _missiles.Explode(blast, args);
+
+        // Assert
+        Assert.That(_playerHurts, Is.EqualTo(hurt > 0 ? new[] { hurt } : Array.Empty<int>()));
     }
 
     [TestCase(30, false, true, 150)]     // a wall across x: x turned back

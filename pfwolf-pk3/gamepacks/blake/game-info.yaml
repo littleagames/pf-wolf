@@ -277,6 +277,10 @@ skills:
     name: "Level 1:\nNovice Agent"
     pic-name: C_BabyMode
     enemy-health: health.baby
+    # bstone: TakeDamage quarters the player's damage on gd_baby, and blasts don't hurt him
+    # (ExplodeRadius) except the floating bomb's, an A_Explode "attack"
+    damage-taken: 0.25
+    blast-damage-taken: 0
   SKILLED:
     name: "Level 2:\nSkilled Agent"
     pic-name: C_Easy

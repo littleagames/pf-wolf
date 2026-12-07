@@ -11,13 +11,15 @@ namespace PFWolf.Gameplay;
 /// <param name="MissileHitWall">A missile that's flown into a wall: the wall takes the damage the roll gives, if its damage type hurts it (Gameplay/DestructibleWalls.cs)</param>
 /// <param name="BlastHitWall">A blast reaching the wall on a tile: the same</param>
 /// <param name="ClearLine3D">Whether a line in 3D (global coordinates, heights in texels from the ground) is clear (LineOfSight.CheckLine3D); a blast reaches other stories along one</param>
+/// <param name="SkillBlastDamageTaken">The skill's blast-damage-taken: how much of a blast that isn't an attack a player takes (none given: all of it)</param>
 internal sealed record MissileHooks(
     Func<Entities.Actors.Actor, bool> ProjectileTryMove,
     Action<string, Entities.Actors.Actor> PlaySoundAt,
     Action<Entities.Actors.PlayerPawn, int, Entities.Actors.Actor> HurtPlayer,
     Action<Entities.Actors.Actor, Func<int>>? MissileHitWall = null,
     Action<Entities.Actors.Actor, int, int, Func<int>>? BlastHitWall = null,
-    Func<long, long, double, long, long, double, bool>? ClearLine3D = null);
+    Func<long, long, double, long, long, double, bool>? ClearLine3D = null,
+    Func<double>? SkillBlastDamageTaken = null);
 
 /// <summary>
 /// The player's weapons can throw missiles (A_FireMissile) that fly until they hit a wall, a
@@ -300,7 +302,7 @@ internal sealed class Missiles(
     }
 
     /// <summary>
-    /// A_Explode(min, max[, radius[, "hurtplayer"][, "falloff"][, "playermax:N"]]): a blast
+    /// A_Explode(min, max[, radius[, "hurtplayer"][, "attack"][, "falloff"][, "playermax:N"]]): a blast
     /// spreading from the actor's tile through open floor (not walls or shut doors) up to radius
     /// tiles away (default 2): each shootable thing in it takes min..max, rolled once (not one
     /// with `blast.immune`). With
@@ -311,7 +313,9 @@ internal sealed class Missiles(
     /// With falloff it reaches radius tiles straight out from the actor rather than tile by tile,
     /// and weakens with the distance as Midnight Assault's SplashDamage did: the roll within a
     /// tile, a quarter of it two tiles out, a ninth at three. playermax:N caps what a player takes
-    /// of it (the original's quarter of the most).
+    /// of it (the original's quarter of the most). A player takes the skill's blast-damage-taken
+    /// share of it (Blake Stone's Novice: none), unless the blast is an "attack" (the floating
+    /// bomb's, bstone's ExplodeRadius exception); damage-taken applies after, as to any hurt.
     /// </summary>
     /// <summary>The damage type a blast deals when its source gives none (A_Explode)</summary>
     internal const string BlastDamageType = "Blast";
@@ -324,6 +328,8 @@ internal sealed class Missiles(
         var options = args.Skip(3).Select(a => a.Trim()).ToList();
         bool hurtPlayer = options.Any(a => a.Equals("hurtplayer", StringComparison.OrdinalIgnoreCase));
         bool falloff = options.Any(a => a.Equals("falloff", StringComparison.OrdinalIgnoreCase));
+        double playerShare = options.Any(a => a.Equals("attack", StringComparison.OrdinalIgnoreCase)) ? 1
+            : Math.Max(hooks.SkillBlastDamageTaken?.Invoke() ?? 1, 0);
         int playerMax = options.Select(a => a.StartsWith("playermax:", StringComparison.OrdinalIgnoreCase)
             && int.TryParse(a["playermax:".Length..], out var cap) ? cap : -1).FirstOrDefault(cap => cap >= 0, int.MaxValue);
         int damage = max > min ? min + session.Random.RndT() * (max - min + 1) / 256 : min;
@@ -367,7 +373,7 @@ internal sealed class Missiles(
                     BlastHit(target, hit);
 
             foreach (var pawn in blasted.Where(p => p.TileX == x && p.TileY == y && band == map.Story))
-                if (Math.Min(DamageTo(pawn), playerMax) is > 0 and var hit)
+                if ((int)(Math.Min(DamageTo(pawn), playerMax) * playerShare) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
 
             // `monster.blastedby: Class`: only a blast from that class breaks it (Planet Strike's
@@ -408,7 +414,7 @@ internal sealed class Missiles(
                     && DamageTo(target) is > 0 and var hit)
                     BlastHit(target, hit);
             foreach (var pawn in blasted.Where(Reaches))
-                if (Math.Min(DamageTo(pawn), playerMax) is > 0 and var hit)
+                if ((int)(Math.Min(DamageTo(pawn), playerMax) * playerShare) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
         }
 
