@@ -74,10 +74,12 @@ public class BlakeLevelBonusGameTests
         {
             // Act: 400,000 (an extra life), then to 500,000 (GREAT SCORE: health, ammo, a million
             // more), then past 9,999,999 (the score rolls over; its message waits out GREAT SCORE's
-            // 7 seconds); `hurt 1` reads the health out
+            // 7 seconds); `hurt 1` reads the health out. God mode through the waits, off just for
+            // that `hurt`: the floor's enemies are left alive (killing them would add their points
+            // and bonuses), and their shots made the health read anywhere from 87 to 99
             HeadlessGame.PrepareFolder(workFolder, "blake-aog");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
-                "wait 5; hurt 50; give points 400000; wait 10; give points 100000; wait 450; hurt 1; "
+                "wait 5; hurt 50; god 1; give points 400000; wait 10; give points 100000; wait 450; god 0; hurt 1; god 1; "
                 + "give points 1000000; give points 1000000; give points 1000000; give points 1000000; give points 1000000; "
                 + "give points 1000000; give points 1000000; give points 1000000; give points 500000; wait 430; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--cheats"]);
