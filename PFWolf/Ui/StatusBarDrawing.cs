@@ -465,11 +465,88 @@ internal sealed class StatusBarDrawing(
             LatchText("score", text);
             return;
         }
-        // a deathmatch keeps score in frags, a team game the team's
-        LatchNumber("score", session.GameMode != GameMode.Single && ScoreShown != null
-            ? ScoreShown(session.PlayerState)
-            : session.GameMode == GameMode.Deathmatch ? session.PlayerState.Frags : session.PlayerState.Score);
+        LatchNumber("score", ShownScore);
     }
+
+    // What the score box stands for: a deathmatch keeps score in frags, a team game the team's
+    int ScoreValue() => session.GameMode != GameMode.Single && ScoreShown != null
+        ? ScoreShown(session.PlayerState)
+        : session.GameMode == GameMode.Deathmatch ? session.PlayerState.Frags : session.PlayerState.Score;
+
+    /*
+    =============================================================================
+
+                            THE SCORE COUNTING UP
+
+    A score part with count-up (Blake Stone's LED score, bstone's UpdateScore) shows a number that
+    climbs to the score a tic at a time. It's only for show, and the local player's: it isn't part
+    of the game everyone plays alike, and isn't saved (a loaded game shows its score at once, where
+    bstone saved tic_score: the climb is over in a few seconds anyway).
+
+    =============================================================================
+    */
+
+    // The number shown, while counting up; null: the score itself, until the next tic starts
+    // counting from it
+    int? countedScore;
+
+    /// <summary>Whether the score part counts up to the score (statusbar.yaml score count-up)</summary>
+    internal bool CountsUp => StatusBar.Get("score")?.CountUp == true;
+
+    /// <summary>
+    /// The number the score box shows: the score, or with count-up the number climbing to it
+    /// (never above it: a score that's gone down is shown at once)
+    /// </summary>
+    internal int ShownScore
+    {
+        get
+        {
+            int score = ScoreValue();
+            if (!CountsUp || countedScore is not { } counted || counted > score)
+                return score;
+            return counted;
+        }
+    }
+
+    /// <summary>
+    /// The next tics' climb (bstone's UpdateScore, here once a tic): a quarter of what's left
+    /// while that's over 1500, else 8, up to the score; a score below the shown one is shown at once
+    /// </summary>
+    internal static int CountUpScore(int shown, int score, int tics)
+    {
+        if (score <= shown)
+            return score;
+        for (int i = 0; i < tics && shown < score; i++)
+        {
+            int left = score - shown;
+            int step = left > 1500 ? left >> 2 : 8;
+            shown = left > step ? shown + step : score;
+        }
+        return shown;
+    }
+
+    /// <summary>
+    /// After the tics' thinking (LevelLoop): the shown score climbs to the local player's, drawn
+    /// again when it's moved
+    /// </summary>
+    internal void TickScore(int tics)
+    {
+        if (!CountsUp)
+        {
+            countedScore = null;
+            return;
+        }
+        if (!session.ActingIsLocal)
+            return;
+        int before = ShownScore;
+        int after = CountUpScore(before, ScoreValue(), tics);
+        countedScore = after;
+        if (after != before)
+            DrawScore();
+    }
+
+    /// <summary>The score box shows the score itself from now on (a loaded game: no climb to it)</summary>
+    internal void ShowScoreAtOnce() => countedScore = null;
 
     internal void DrawWeaponPic()
     {

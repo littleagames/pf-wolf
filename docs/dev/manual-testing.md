@@ -259,6 +259,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       long as other messages. Energy picked up then: B keeps the pistol, PS takes the weapon back.
       Picking up a weapon above the one in hand takes it up, even if it isn't the best held.
       Checked headless only (BlakeWeaponSwitchingGameTests).
+- [ ] **(never tried)** The LED score counts up (B and PS; statusbar.yaml score `count-up`):
+      points scored climb in fast, then 8 a tic (`give points 100000` takes about 3 seconds to
+      show in full); dying or a new game drops it at once, a loaded game shows its score at once;
+      past 9,999,999 the "-ROLL-" text, then the last 7 digits. Wolf3D's score still jumps.
+      Checked headless only (BlakeScoreCountUpGameTests, StatusBarDrawingTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

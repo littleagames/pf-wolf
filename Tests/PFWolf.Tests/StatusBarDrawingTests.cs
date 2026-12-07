@@ -100,6 +100,130 @@ public class StatusBarDrawingTests
         Assert.That(StatusBarDrawing.NumberText(element, -3, fontHasMinus: false), Is.EqualTo(("FRAGS- 3!", 6)));
     }
 
+    [TestCase(0, 8, 1, 8)]              // under 1500 left: 8 a tic
+    [TestCase(0, 1500, 1, 8)]           // 1500 exactly is still the slow way
+    [TestCase(0, 1501, 1, 375)]         // over it: a quarter of what's left
+    [TestCase(0, 100000, 1, 25000)]
+    [TestCase(0, 100000, 2, 43750)]     // and a quarter of what's left after that
+    [TestCase(0, 5, 1, 5)]              // never past the score
+    [TestCase(1000, 1012, 3, 1012)]
+    [TestCase(1000, 1100, 3, 1024)]     // 8 for each tic
+    [TestCase(5000, 200, 1, 200)]       // a score that went down is shown at once
+    [TestCase(5000, 200, 0, 200)]       // even with no tics gone by
+    [TestCase(300, 300, 1, 300)]
+    public void The_Shown_Score_Climbs_As_Bstone_Counts_It(int shown, int score, int tics, int after)
+    {
+        Assert.That(StatusBarDrawing.CountUpScore(shown, score, tics), Is.EqualTo(after));
+    }
+
+    [Test]
+    public void From_0_To_100000_The_Climb_Takes_A_Few_Seconds()
+    {
+        // Act: tics until it's there
+        int shown = 0, tics = 0;
+        while (shown < 100000)
+        {
+            shown = StatusBarDrawing.CountUpScore(shown, 100000, 1);
+            tics++;
+        }
+
+        // Assert: quickly to within 1500, then 8 a tic (bstone: under 3 seconds at 70 tics a second)
+        Assert.That(tics, Is.InRange(150, 210));
+    }
+
+    // A layout with a score part (no font, so nothing's drawn and no manager is needed)
+    private static (StatusBarDrawing Bar, GameSession Session) ScoreBar(bool countUp)
+    {
+        var session = new GameSession();
+        var bar = Bar(session);
+        bar.StatusBar = new Assets.StatusBarAsset(new() { ["score"] = new Assets.StatusBarElement { Digits = 7, CountUp = countUp } });
+        return (bar, session);
+    }
+
+    [Test]
+    public void With_Count_Up_Points_Scored_Are_Counted_Up_To()
+    {
+        // Arrange: the counting has started from 0
+        var (bar, session) = ScoreBar(countUp: true);
+        bar.TickScore(1);
+
+        // Act
+        session.PlayerState.Score = 1000;
+        int atOnce = bar.ShownScore;
+        bar.TickScore(1);
+        int afterATic = bar.ShownScore;
+        bar.TickScore(200);
+
+        // Assert
+        Assert.That((atOnce, afterATic, bar.ShownScore), Is.EqualTo((0, 8, 1000)));
+    }
+
+    [Test]
+    public void Without_Count_Up_The_Score_Is_Shown_At_Once()
+    {
+        // Arrange
+        var (bar, session) = ScoreBar(countUp: false);
+        bar.TickScore(1);
+
+        // Act
+        session.PlayerState.Score = 1000;
+
+        // Assert
+        Assert.That(bar.ShownScore, Is.EqualTo(1000));
+    }
+
+    [Test]
+    public void A_Score_Gone_Down_Is_Shown_At_Once()
+    {
+        // Arrange: 5000 counted up to
+        var (bar, session) = ScoreBar(countUp: true);
+        bar.TickScore(1);
+        session.PlayerState.Score = 5000;
+        bar.TickScore(1000);
+
+        // Act: a new game, or a death putting the floor's score back
+        session.PlayerState.Score = 0;
+
+        // Assert
+        Assert.That(bar.ShownScore, Is.Zero);
+        bar.TickScore(1);
+        Assert.That(bar.ShownScore, Is.Zero);
+    }
+
+    [Test]
+    public void A_Loaded_Games_Score_Is_Shown_At_Once()
+    {
+        // Arrange: counting from 0
+        var (bar, session) = ScoreBar(countUp: true);
+        bar.TickScore(1);
+
+        // Act: a game with a higher score loaded
+        session.PlayerState.Score = 250000;
+        bar.ShowScoreAtOnce();
+        int loaded = bar.ShownScore;
+        bar.TickScore(1);
+
+        // Assert
+        Assert.That((loaded, bar.ShownScore), Is.EqualTo((250000, 250000)));
+    }
+
+    [Test]
+    public void The_Score_Isnt_Counted_While_Another_Player_Acts()
+    {
+        // Arrange: a second player, the bar the local one's
+        var (bar, session) = ScoreBar(countUp: true);
+        session.Players.Add(new Entities.PlayerState());
+        bar.TickScore(1);
+        session.LocalPlayer.Score = 800;
+
+        // Act
+        using (session.ActAs(session.Players[1]))
+            bar.TickScore(1);
+
+        // Assert: still where it was for the local player
+        Assert.That(bar.ShownScore, Is.Zero);
+    }
+
     [Test]
     public void Doesnt_Grin_Without_A_Pickup_Sound()
     {

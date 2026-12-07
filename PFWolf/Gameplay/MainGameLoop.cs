@@ -140,6 +140,8 @@ internal sealed class MainGameLoop(
         {
             if (!session.LoadedGame)
                 foreach (var p in session.Players) p.Score = p.OldScore;
+            else
+                statusBar.ShowScoreAtOnce();    // a loaded game's score isn't counted up to (score count-up)
             if (!died || settings.ViewSize != 21) statusBar.DrawScore();
 
             session.GameChosen = false;

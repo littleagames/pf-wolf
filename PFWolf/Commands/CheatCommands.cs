@@ -171,6 +171,8 @@ internal sealed class CheatCommands(
             case "points":
                 stats.GivePoints(amount ?? 100000);
                 console.Print($"Score is {session.PlayerState.Score}");
+                if (statusBar.CountsUp)     // climbing to it (statusbar.yaml score count-up)
+                    console.Print($"The score box shows {statusBar.ShownScore}");
                 break;
 
             case "keys":

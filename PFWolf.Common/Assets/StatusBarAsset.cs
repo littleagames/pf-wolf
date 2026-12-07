@@ -156,6 +156,13 @@ public class StatusBarElement
     /// <summary>level: added to the floor number it shows (Planet Strike's areas, shown from 1)</summary>
     public int Add { get; set; }
 
+    /// <summary>
+    /// score: the number shown climbs to the score instead of jumping to it (Blake Stone's LED
+    /// score, bstone's tic_score): by a quarter of what's left each tic while that's over 1500,
+    /// else by 8 a tic. A score that goes down (a new game, a death, a loaded game) is shown at once.
+    /// </summary>
+    public bool CountUp { get; set; }
+
     /// <summary>Numbers: another part (weapon) drawn first, under the number</summary>
     public string? Behind { get; set; }
 

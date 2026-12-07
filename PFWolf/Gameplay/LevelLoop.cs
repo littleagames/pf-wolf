@@ -19,6 +19,7 @@ namespace PFWolf.Gameplay;
 /// <param name="Puzzles">The puzzles players work (Gameplay/Puzzles.cs): one that pauses stops the level while it's open</param>
 /// <param name="TickPlacedSounds">Sounds placed in the world, heard from the camera: their muffling (Gameplay/SoundMuffling.cs) and the loops from actors (Gameplay/LoopSounds.cs); the tics gone by, 0 while paused</param>
 /// <param name="LevelBonuses">Bonuses for getting all of something on the level (Gameplay/LevelBonuses.cs)</param>
+/// <param name="TickScore">The score box's number climbing to the score (statusbar.yaml score count-up), the tics gone by</param>
 internal sealed record LevelLoopHooks(
     Func<bool> DemoTesting,
     Action<uint> TickPlayerBodies,
@@ -35,7 +36,8 @@ internal sealed record LevelLoopHooks(
     Action? ClearParticles = null,
     Puzzles? Puzzles = null,
     Action<uint>? TickPlacedSounds = null,
-    LevelBonuses? LevelBonuses = null);
+    LevelBonuses? LevelBonuses = null,
+    Action<int>? TickScore = null);
 
 /// <summary>
 /// Playing a level, a frame at a time until it ends (PlayLoop): the controls, everyone's
@@ -199,6 +201,7 @@ internal sealed class LevelLoop(
 
                 video.UpdatePaletteShifts(session.Tics);
                 hudMessages.Tick((int)session.Tics);
+                hooks.TickScore?.Invoke((int)session.Tics);     // only for show, not part of the game (Ui/StatusBarDrawing.cs)
                 hooks.AfterThinking?.Invoke();
             }
 

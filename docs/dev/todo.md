@@ -102,11 +102,14 @@ with "ENERGY PACK DEPLETED" or "NOT ENOUGH ENERGY FOR SELECTED WEAPON" for 600 t
 hud-messages Warning); Aliens of Gold keeps the pistol after energy's picked up (`take-back:
 false`; Planet Strike `true`, GiveAmmo); a pickup is taken up when its slot is above the weapon
 in hand's (`pickup-switch: higher-slot`, GiveWeapon). Wolf3D unset, unchanged. Cheat `press`
-holds a control down for scripted tests. BlakeWeaponSwitchingGameTests.
+holds a control down for scripted tests. BlakeWeaponSwitchingGameTests. The LED score counts up
+(2026-12-07), statusbar.yaml score `count-up` (blake on, Planet Strike inherits, Wolf3D off):
+the score box climbs to the score a quarter of what's left a tic over 1500, else 8 (bstone's
+UpdateScore, which runs a frame); a score gone down shows at once. Only for show and the local
+player's, so not saved (bstone saves tic_score): a loaded game shows its score at once. `give
+points` also says what the box shows. StatusBarDrawingTests, BlakeScoreCountUpGameTests.
 
 **Gameplay: most noticeable**
-- (checked) The LED score counts up toward the real score (tic_score: a quarter of the gap over
-  1500, else 8 a tic; saved), 3d_agent.cpp:1133. Ours draws PlayerState.Score at once.
 - (checked) The info area's message light: BRI_LIGHTPIC at status bar 0,40 while a timed message
   shows, DIM_LIGHTPIC when it ends (3d_agent.cpp:1827, 1947). Those pics are named
   KeySlotOff/KeySlotOn in the raw-data-maps and nothing draws them.

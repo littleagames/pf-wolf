@@ -63,11 +63,13 @@ location:
   font: BlakeHud
   color: "175"
 
-# The score in LED digits, top right of the bottom bar
+# The score in LED digits, top right of the bottom bar, climbing to the score as bstone's
+# UpdateScore counts it up
 score:
   x: 256
   y: 3
   digits: 7
+  count-up: true
 
 # Health under the heart monitor, ammo on the weapon's picture
 health:
