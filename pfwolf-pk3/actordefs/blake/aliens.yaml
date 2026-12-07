@@ -4,7 +4,9 @@
 # and attacking (monster.shootmode). One within a tile goes at him hand to hand (Melee) when it
 # can; further off it spits or shoots (Attack). Health is by skill (novice, skilled, expert,
 # veteran). The map numbers that place them are in mapdefs/blake/aliens.yaml; their shots are at
-# the end.
+# the end. Killed, most slide back from the shot (T_BlowBack); the NOSLIDE ones (bstone's
+# FL_NO_SLIDE: the genetic guard, both mutant humans, the large canister alien and the gurney
+# mutant) drop where they stand.
 
 BlakeAlien:
   parent: BlakeEnemy
@@ -20,6 +22,7 @@ BlakeAlien:
 # -----------------------------------------------------------------------
 GeneticGuard:
   parent: BlakeAlien
+  flags: [NOSLIDE]
   properties:
     "attackinfo": "$BS_ATTACK_GENETICGUARD"
     "tag": "$BS_GENETICGUARD"
@@ -68,6 +71,7 @@ GeneticGuard:
 # -----------------------------------------------------------------------
 MutantHuman1:
   parent: BlakeAlien
+  flags: [NOSLIDE]
   properties:
     "attackinfo": "$BS_ATTACK_MUTANT1"
     "tag": "$BS_MUTANTHUMAN1"
@@ -109,6 +113,7 @@ MutantHuman1:
 # -----------------------------------------------------------------------
 MutantHuman2:
   parent: BlakeAlien
+  flags: [NOSLIDE]
   properties:
     "attackinfo": "$BS_ATTACK_MUTANT2"
     "tag": "$BS_MUTANTHUMAN2"
@@ -197,6 +202,7 @@ ScanAlien:
 
 LcanAlien:
   parent: BlakeAlien
+  flags: [NOSLIDE]
   properties:
     "attackinfo": "$BS_ATTACK_LCAN"
     "tag": "$BS_LCANALIEN"
@@ -243,6 +249,7 @@ LcanAlien:
 # -----------------------------------------------------------------------
 GurneyMutant:
   parent: BlakeAlien
+  flags: [NOSLIDE]
   properties:
     "attackinfo": "$BS_ATTACK_GURNEY"
     "tag": "$BS_GURNEYMUTANT"

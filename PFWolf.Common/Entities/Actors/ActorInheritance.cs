@@ -78,8 +78,33 @@ public static class ActorInheritance
                 actor.States.TryAdd(state, frames);
         }
 
-        // Flags from the root down
+        // Flags from the root down, then the class's own, where a ~FLAG takes away the one an
+        // ancestor gave. The ~FLAG stays in the set (HasFlag never matches it), so a class built
+        // from this one, once it's been inherited into, still loses the flag.
+        var own = actor.Flags.ToList();
+        actor.Flags.Clear();
         for (int i = ancestors.Count - 1; i >= 0; i--)
-            actor.Flags.UnionWith(ancestors[i].Flags);
+            ApplyFlags(actor.Flags, ancestors[i].Flags);
+        ApplyFlags(actor.Flags, own);
+    }
+
+    // Adds each flag to the set, or, written ~FLAG, takes the flag out (and a nearer class's
+    // FLAG puts back one an ancestor took away)
+    private static void ApplyFlags(HashSet<string> flags, IEnumerable<string> incoming)
+    {
+        foreach (var flag in incoming.ToList())
+        {
+            if (flag.StartsWith('~'))
+            {
+                var name = flag[1..];
+                flags.RemoveWhere(f => f.Equals(name, StringComparison.OrdinalIgnoreCase));
+                flags.Add(flag);
+            }
+            else
+            {
+                flags.RemoveWhere(f => f.Equals("~" + flag, StringComparison.OrdinalIgnoreCase));
+                flags.Add(flag);
+            }
+        }
     }
 }

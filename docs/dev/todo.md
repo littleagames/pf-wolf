@@ -118,12 +118,15 @@ headless screenshots, AOG and PS. StatusBarDrawingTests, BlakeReleasesGameTests.
 and `unlock-message` ("ACCESS GRANTED / DOOR UNLOCKED.", in its place when a card opens a locked
 one) on every Blake door, in the lock messages' style (bstone's OperateDoor, MP_DOOR_OPERATE =
 the usual priority); the AOG exe has the same texts. Planet Strike inherits them.
-BlakeDoorMessagesGameTests.
+BlakeDoorMessagesGameTests. No slide on death (2026-12-07), actordefs flag NOSLIDE (bstone's
+FL_NO_SLIDE, checked in StartBlowBack) on the genetic guard, both mutant humans, the large
+canister alien and the gurney mutant; the small canister alien, bosses and humans still slide.
+The pod has the flag in bstone but its death never runs T_BlowBack, as ours. Planet Strike's
+statue-born mutant human slides (bstone's morph keeps the statue's flags), so it's its own class,
+MorphedMutantHuman2 with `~NOSLIDE`; ~FLAG now works through `parent:` (ActorInheritance), not
+only in a mod's merged classes. BlakeNoSlideGameTests, ActorInheritanceTests.
 
 **Gameplay: most noticeable**
-- (checked) No slide on death for the genetic guard, both mutant humans, the large canister
-  alien, the gurney mutant and the pod (FL_NO_SLIDE, 3d_act2.cpp:1256-1374; T_BlowBack returns at
-  6871). Ours give them all T_BlowBack.
 - Enemies keep acting while Blake dies or warps out (RotateView runs DoActor with godmode on,
   3d_game.cpp:3297); ours freeze them (PlayerDeath.Died, HubActions.RotateView).
 - After a death, "Get Ready, Blake!" shows again and the floor fades in (3d_game.cpp:3461); ours

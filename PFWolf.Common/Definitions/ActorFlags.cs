@@ -37,6 +37,7 @@ public static class ActorFlags
         new("NOLOCKEDDOORS", "Doesn't open a door that needs a key (Blake Stone's enemies)"),
         new("NOREVIVE", "A reviver can't bring it back (the bosses)"),
         new("NOTCOUNTED", "Not a kill: left out of the level's kill total and ratio (crates, Goldfire, who keeps coming back)"),
+        new("NOSLIDE", "Its body doesn't slide back from the shot that kills it, though its Death frames have T_BlowBack (bstone's FL_NO_SLIDE: the genetic guard, the mutant humans, the large canister alien, the gurney mutant)", BlakeMonster),
         new("NOTICEWHENSEEN", "Notices the player as soon as the player can see it (Blake Stone's aliens)"),
         new("NOTSOLID", "Doesn't block while it lives: the player, actors and missiles pass under or through it (hanging turrets, electro-spheres); blasts and hitscan shots still hit it"),
         new("PATROLPOINT", "A patrol point (the arrows): a patroller reaching its tile turns the way it points"),

@@ -134,6 +134,7 @@ internal partial record BlakeMonster : Monster
       STEPBACK       walking into the player, turns back to the tile it came from
       STATIONARY     never moves
       CHASEDIR       closes in straight, without dodging
+      NOSLIDE        its body doesn't slide back (T_BlowBack does nothing)
 
     Properties:
       monster.ammo          shots it starts with (out of them, a SMART actor runs)
@@ -830,11 +831,11 @@ internal partial record BlakeMonster : Monster
     /// <summary>
     /// Sets a dying actor sliding back from its killer (T_BlowBack): as far as the weapon in
     /// hand's `weapon.knockback` when the player shot it, else the killer's own `knockback`
-    /// (an explosion's), else 0x5000
+    /// (an explosion's), else 0x5000. A NOSLIDE actor's body stays put (bstone's FL_NO_SLIDE).
     /// </summary>
     private void StartBlowBack(Entities.Actors.Actor? killer)
     {
-        if (killer == null)
+        if (killer == null || HasFlag("NOSLIDE"))
             return;
 
         int distance = ReferenceEquals(killer, Player)

@@ -268,6 +268,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       info area, opening or closing it; a carded door opened with its card says "ACCESS GRANTED /
       DOOR UNLOCKED." instead, then "OPERATING DOOR." after; without the card only "... ACCESS
       DENIED!". Wolf3D's doors say nothing. Checked headless only (BlakeDoorMessagesGameTests).
+- [ ] **(never tried)** Bodies that don't slide (B and PS; actordefs NOSLIDE): a genetic guard,
+      either mutant human, a large canister alien or a gurney mutant drops where it stands; a
+      small canister alien, the bosses and the humans slide back from the shot, further with
+      bigger guns; in Planet Strike a mutant human out of a statue slides too. Checked headless
+      only (BlakeNoSlideGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

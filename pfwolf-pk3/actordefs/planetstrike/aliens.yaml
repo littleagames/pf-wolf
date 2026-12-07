@@ -69,8 +69,15 @@ MorphingMutantHuman2:
     Death:
       - { sprite: MHUM, frames: [Q, R, S, T, U, V, W, X, Y], tics-per-frame: 2 }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/dogboyhalt", "positional")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("MutantHuman2", "chase")' }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("MorphedMutantHuman2", "chase")' }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+
+# The mutant human a statue changes into. Unlike one the map places, its body slides back when
+# it's killed: bstone gives FL_NO_SLIDE to a spawned mutant human, but the morph only changes the
+# statue's class and keeps its flags, which never had it.
+MorphedMutantHuman2:
+  parent: MutantHuman2
+  flags: [~NOSLIDE]
 
 # Planet Strike's pod eggs hatch far quicker (7 tics a frame to Aliens of Gold's 45)
 PodEgg:
