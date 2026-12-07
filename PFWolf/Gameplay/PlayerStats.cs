@@ -128,6 +128,10 @@ internal sealed class PlayerStats(
     {
         if (session.GameState.VictoryFlag)
             return;
+        // Nor while the view turns by itself with the actors going on (bstone's godmode in
+        // RotateView); TakeDamage's attack info still says who it was
+        if (session.TurningUnhurt)
+            return;
         // With others playing, a dead player lies there until they come back (T_PlayerDead)
         if (session.GameMode != GameMode.Single && PlayerState.Health <= 0)
             return;

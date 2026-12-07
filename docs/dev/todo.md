@@ -124,11 +124,16 @@ canister alien and the gurney mutant; the small canister alien, bosses and human
 The pod has the flag in bstone but its death never runs T_BlowBack, as ours. Planet Strike's
 statue-born mutant human slides (bstone's morph keeps the statue's flags), so it's its own class,
 MorphedMutantHuman2 with `~NOSLIDE`; ~FLAG now works through `parent:` (ActorInheritance), not
-only in a mod's merged classes. BlakeNoSlideGameTests, ActorInheritanceTests.
+only in a mod's merged classes. BlakeNoSlideGameTests, ActorInheritanceTests. Enemies go on
+while Blake's view turns by itself (2026-12-07), game-info `actors-during-turns` (blake on,
+Planet Strike inherits, Wolf3D off): through the death turn, a warp out's turn and the victory
+run's, every actor but the players thinks each step (MapManager.ActorsWhileTurning) and nothing
+hurts Blake meanwhile (session TurningUnhurt, bstone's godmode in RotateView; the attack info
+still shows). Playing alone only: those turns are each machine's own, outside the lockstep
+frames. A warp or the victory run turns from inside the player's own think, so the actors think
+again in the rest of that tic, as bstone's do. BlakeTurnActorsGameTests.
 
 **Gameplay: most noticeable**
-- Enemies keep acting while Blake dies or warps out (RotateView runs DoActor with godmode on,
-  3d_game.cpp:3297); ours freeze them (PlayerDeath.Died, HubActions.RotateView).
 - After a death, "Get Ready, Blake!" shows again and the floor fades in (3d_game.cpp:3461); ours
   skips the message and fizzles in.
 - No thud (HITWALLSND) when pressing Use at a plain wall (3d_agent.cpp:3164, 5381).

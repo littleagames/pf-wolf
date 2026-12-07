@@ -432,6 +432,15 @@ public record GameInfoAsset : Asset
     public bool NoiseCarriesOver { get; init; }
 
     /// <summary>
+    /// While the view turns by itself -- the player dying and turning to face their killer, a
+    /// warp out turning away from the teleporter, the victory run's turn toward the way out --
+    /// every other actor goes on thinking (enemies chase and shoot, projectiles fly), and the
+    /// player can't be hurt meanwhile: Blake Stone's way (bstone's RotateView runs DoActor for each
+    /// with godmode on). Off (as Wolf3D), the world holds still while it turns. Playing alone only.
+    /// </summary>
+    public bool ActorsDuringTurns { get; init; }
+
+    /// <summary>
     /// Items a death gives back as the player had them coming into the level, after the
     /// starting items (Midnight Assault's medkits: oldmedkits). Not with death-restores-level-start,
     /// which puts everything back.

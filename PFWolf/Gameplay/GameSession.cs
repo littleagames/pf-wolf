@@ -190,6 +190,12 @@ internal sealed class GameSession
     /// <summary>A noise an enemy in the players' areas hears now: this tic's, or with noise-carries-over last tic's</summary>
     internal bool NoiseHeard => MadeNoise || NoiseCarriesOver && NoiseLastTic;
 
+    /// <summary>The other actors go on while the view turns by itself (game-info actors-during-turns, Blake Stone): MapManager.ActorsWhileTurning</summary>
+    internal bool ActorsDuringTurns;
+
+    /// <summary>The player can't be hurt: the view's turning by itself with the actors going on (bstone's godmode in RotateView)</summary>
+    internal bool TurningUnhurt;
+
     /// <summary>An alarm (A_Alarm) to be heard as noise in the next tic the world moves, too (one raised while a puzzle stopped it)</summary>
     internal bool AlarmPending;
 

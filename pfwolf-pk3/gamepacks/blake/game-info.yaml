@@ -27,6 +27,11 @@ areas-mark-player: true
 # in DOS play they were up and after him almost at once.
 noise-carries-over: true
 
+# While Blake's view turns by itself (dying and turning to face his killer, warping out, turning
+# toward the shuttle) the enemies go on: they chase, shoot and walk about, their shots fly, and
+# nothing hurts him meanwhile (bstone's RotateView runs every actor with godmode on)
+actors-during-turns: true
+
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000
 

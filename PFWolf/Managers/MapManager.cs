@@ -2652,7 +2652,31 @@ internal class MapManager
         return sides.Any(side => sides.Any(other => table.IsHostile(side, other)));
     }
 
-    internal void DoActors(uint tics)
+    /// <summary>
+    /// One step of the view turning by itself (the death turn, a warp out, the victory run's
+    /// turn): with game-info actors-during-turns, playing alone, every actor but the players
+    /// thinks for the step's tics while the player can't be hurt, as bstone's RotateView. Called
+    /// from inside the player's own think for a warp or the victory run; the actors then think
+    /// again in the rest of that tic, as bstone's do.
+    /// </summary>
+    internal void ActorsWhileTurning(uint tics)
+    {
+        // With others, these turns are each machine's own, outside the lockstep frames
+        if (!session.ActorsDuringTurns || session.GameMode != Gameplay.GameMode.Single)
+            return;
+        bool wasUnhurt = session.TurningUnhurt;
+        session.TurningUnhurt = true;
+        try
+        {
+            DoActors(tics, players: false);
+        }
+        finally
+        {
+            session.TurningUnhurt = wasUnhurt;
+        }
+    }
+
+    internal void DoActors(uint tics, bool players = true)
     {
         FindCombatants();
 
@@ -2662,8 +2686,11 @@ internal class MapManager
             // A player thinks as the acting player: the game's player code is then theirs
             if (node.Value is Entities.Actors.PlayerPawn pawn)
             {
-                using (session.ActAs(pawn.State))
-                    DoActor(pawn, tics);
+                if (players)
+                {
+                    using (session.ActAs(pawn.State))
+                        DoActor(pawn, tics);
+                }
             }
             // So does something a player's just used, through its Use state (A_Board, A_Mount):
             // otherwise its actions would be each machine's own player's

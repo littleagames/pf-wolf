@@ -273,6 +273,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       small canister alien, the bosses and the humans slide back from the shot, further with
       bigger guns; in Planet Strike a mutant human out of a statue slides too. Checked headless
       only (BlakeNoSlideGameTests).
+- [ ] **(never tried)** Enemies go on while Blake's view turns (B and PS; game-info
+      actors-during-turns): dying with enemies about, they keep walking, chasing and shooting
+      while he turns to face his killer, their shots fly, and nothing more hurts him (no red
+      flash, no second death). The same while a teleporter wall warps him out and while he turns
+      toward the shuttle at the end of a mission. Wolf3D's death turn still holds everything
+      still. Checked headless only, the death turn alone (BlakeTurnActorsGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

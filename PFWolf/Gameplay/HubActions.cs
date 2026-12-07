@@ -521,6 +521,7 @@ internal sealed class HubActions(
             int step = Math.Min(Math.Abs(diff), Math.Max(1, (int)(speed * session.Tics))) * Math.Sign(diff);
             diff -= step;
             session.Player.Angle = (short)(((session.Player.Angle + step) % GameConstants.Angles + GameConstants.Angles) % GameConstants.Angles);
+            mapManager.ActorsWhileTurning(session.Tics);       // the others go on (game-info actors-during-turns)
             frame.ThreeDRefresh();
             frame.CalcTics();
         }

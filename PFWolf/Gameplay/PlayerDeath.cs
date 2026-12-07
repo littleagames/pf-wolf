@@ -128,6 +128,7 @@ internal sealed class PlayerDeath(
             if (session.PlayerState.EyeZ > dropto)
                 session.PlayerState.EyeZ = Math.Max(session.PlayerState.EyeZ - (int)session.Tics * hooks.Settings().DeathDropSpeed, dropto);
 
+            map.ActorsWhileTurning(session.Tics);      // the others go on (game-info actors-during-turns)
             frame.ThreeDRefresh();
             frame.CalcTics();
             hudMessages.Tick((int)session.Tics);
