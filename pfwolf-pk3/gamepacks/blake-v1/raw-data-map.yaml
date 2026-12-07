@@ -129,8 +129,8 @@ graphics:
     - N_O
     - N_L
     - N_Blank2
-    - KeySlotOff
-    - KeySlotOn
+    - MessageLightDim     # the info area's message light (bstone DIM_LIGHTPIC / BRI_LIGHTPIC)
+    - MessageLightLit
     - EcgHeartGood
     - EcgHeartBad
     - EcgGridPiece

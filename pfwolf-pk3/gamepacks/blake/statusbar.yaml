@@ -18,6 +18,8 @@
 #                   pic drawn at box's corner, text from x, y within size [width, height], and
 #                   idle-text while there are none (ready-text in its place as a game starts and
 #                   after a death, until the first message)
+#   message-light:  a picture at x, y beside the info area: lit while it shows a message, dim
+#                   with its idle-text, neither (the bar's own picture) with its ready-text
 # Numbers also take prefix, suffix, align (left, right, center), box with box-color, box-pic or
 # box-fill (cleared first: the color, the picture side by side across it, or with box-fill: bar
 # that piece of the bar's own picture), behind (a part drawn first, under it) and digits 0 (no padding). Keys take spacing-x
@@ -147,3 +149,11 @@ info-area:
   color: "166"
   idle-text: "$BS_NOMESSAGES"
   ready-text: "$BS_REBAREADY"
+
+# The light under the info area, lit while a message is up (bstone's BRI_LIGHTPIC / DIM_LIGHTPIC
+# at 0,40)
+message-light:
+  x: 0
+  y: 40
+  lit: MessageLightLit
+  dim: MessageLightDim

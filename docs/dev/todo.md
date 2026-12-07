@@ -107,12 +107,15 @@ holds a control down for scripted tests. BlakeWeaponSwitchingGameTests. The LED 
 the score box climbs to the score a quarter of what's left a tic over 1500, else 8 (bstone's
 UpdateScore, which runs a frame); a score gone down shows at once. Only for show and the local
 player's, so not saved (bstone saves tic_score): a loaded game shows its score at once. `give
-points` also says what the box shows. StatusBarDrawingTests, BlakeScoreCountUpGameTests.
+points` also says what the box shows. StatusBarDrawingTests, BlakeScoreCountUpGameTests. The
+info area's message light (2026-12-07), statusbar.yaml `message-light` (x, y, `lit`, `dim`) at
+0,40: lit while a message is up, dim with the idle text, neither with the ready text (bstone
+draws nothing for its untimed REBA message, so the bar's own picture shows). The pictures were
+misnamed KeySlotOff/KeySlotOn; now MessageLightDim/MessageLightLit in every Blake pack (the same
+place after N_DASHPIC in each, and before INFOAREAPIC in Planet Strike's). Seen lit and dim in
+headless screenshots, AOG and PS. StatusBarDrawingTests, BlakeReleasesGameTests.
 
 **Gameplay: most noticeable**
-- (checked) The info area's message light: BRI_LIGHTPIC at status bar 0,40 while a timed message
-  shows, DIM_LIGHTPIC when it ends (3d_agent.cpp:1827, 1947). Those pics are named
-  KeySlotOff/KeySlotOn in the raw-data-maps and nothing draws them.
 - (checked) Door messages "OPERATING DOOR." on every use of an unlocked door and "ACCESS GRANTED /
   DOOR UNLOCKED." when a card opens one (3d_act1.cpp:1163-1164, 1265, 1273).
 - (checked) No slide on death for the genetic guard, both mutant humans, the large canister

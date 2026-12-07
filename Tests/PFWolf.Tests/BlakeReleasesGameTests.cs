@@ -83,4 +83,25 @@ public class BlakeReleasesGameTests
         else
             Assert.That(content.Find<GraphicAsset>("PSPromo1"), Is.Null);
     }
+
+    // statusbar.yaml message-light draws them; a missing picture would draw nothing, quietly
+    [TestCase("blake", "blake-aog")]
+    [TestCase("blake-v1", "blake-v1")]
+    [TestCase("blake-v2", "blake-v2")]
+    [TestCase("blake-shareware", "blake-shareware")]
+    [TestCase("planetstrike", "blake-ps")]
+    public void The_Message_Light_Pictures_Are_Named(string game, string release)
+    {
+        // Arrange / Act
+        var content = Load(game, release);
+        var dim = content.Find<GraphicAsset>("MessageLightDim");
+        var lit = content.Find<GraphicAsset>("MessageLightLit");
+
+        // Assert: a pair the same size, the light's (bstone's DIM_LIGHTPIC and BRI_LIGHTPIC)
+        Assert.That(dim, Is.Not.Null);
+        Assert.That(lit, Is.Not.Null);
+        TestContext.Out.WriteLine($"{dim!.Width}x{dim.Height}");
+        Assert.That((lit!.Width, lit.Height), Is.EqualTo((dim.Width, dim.Height)));
+        Assert.That(dim.Width * dim.Height, Is.LessThan(320 * 8));
+    }
 }

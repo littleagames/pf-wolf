@@ -224,6 +224,17 @@ public class StatusBarDrawingTests
         Assert.That(bar.ShownScore, Is.Zero);
     }
 
+    private static readonly Assets.StatusBarElement MessageLight = new() { Lit = "LIT", Dim = "DIM" };
+
+    [TestCase(true, false, "LIT")]      // a message up (bstone's BRI_LIGHTPIC)
+    [TestCase(false, false, "DIM")]     // the idle text back (DisplayNoMoMsgs' DIM_LIGHTPIC)
+    [TestCase(false, true, null)]       // the ready text: the bar's own picture
+    [TestCase(true, true, "LIT")]       // a message ends the ready text
+    public void The_Message_Light_Is_Lit_While_A_Message_Is_Up(bool messageShown, bool readyText, string? pic)
+    {
+        Assert.That(StatusBarDrawing.MessageLightPic(MessageLight, messageShown, readyText), Is.EqualTo(pic));
+    }
+
     [Test]
     public void Doesnt_Grin_Without_A_Pickup_Sound()
     {

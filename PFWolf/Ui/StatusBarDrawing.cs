@@ -923,6 +923,7 @@ internal sealed class StatusBarDrawing(
             graphics.DrawPic(area.Pic, area.Box.ElementAtOrDefault(0), top + area.Box.ElementAtOrDefault(1));
         else if (area.Box.Count == 4)
             video.Bar(area.Box[0], top + area.Box[1], area.Box[2], area.Box[3], area.BoxColor ?? "Black");
+        DrawMessageLight(messages.Count > 0, ShowingReadyText && !string.IsNullOrEmpty(area.ReadyText));
 
         hooks.InfoScripts?.Clear();
         if (script != null)
@@ -954,6 +955,31 @@ internal sealed class StatusBarDrawing(
             graphics.DrawText(area.X, y, line, new Fonts.TextStyle(lineFont, lineColor));
             y += lineHeight;
         }
+    }
+
+    /*
+    The info area's message light (statusbar.yaml message-light), as Blake Stone's: lit while a
+    message is up, dim once the idle text is back (bstone's DisplayInfoMsg / DisplayNoMoMsgs).
+    The ready text ("ALL SYSTEMS READY", bstone's untimed message) leaves the bar's own picture
+    there, as bstone draws neither then. Redrawn with the info area, whose text changes with it.
+    */
+
+    /// <summary>The message light's picture for the info area's state: null draws none</summary>
+    internal static string? MessageLightPic(Assets.StatusBarElement light, bool messageShown, bool readyText) =>
+        messageShown ? light.Lit : readyText ? null : light.Dim;
+
+    /// <summary>The message light last drawn (null: none yet, or the bar's own)</summary>
+    internal string? MessageLightShown { get; private set; }
+
+    void DrawMessageLight(bool messageShown, bool readyText)
+    {
+        if (StatusBar.Get("message-light") is not { } light)
+            return;
+        MessageLightShown = MessageLightPic(light, messageShown, readyText);
+        if (string.IsNullOrEmpty(MessageLightShown))
+            return;
+        using var _ = StatusBarOrigin(light);
+        graphics.DrawPic(MessageLightShown, light.X, StatusBarTop(light) + light.Y);
     }
 
     // The idle text, with each {Item} the count of that inventory item

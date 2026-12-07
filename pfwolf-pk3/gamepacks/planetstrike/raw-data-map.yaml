@@ -1676,8 +1676,8 @@ graphics:
     - STFNG055    # Planet Strike's (NG_7PIC)
     - STFNG056    # Planet Strike's (NG_8PIC)
     - STFNG057    # Planet Strike's (NG_9PIC)
-    - KeySlotOff
-    - KeySlotOn
+    - MessageLightDim     # the info area's message light (bstone DIM_LIGHTPIC / BRI_LIGHTPIC)
+    - MessageLightLit
     - InfoArea
     - TopStatusBar
     - StatusBar

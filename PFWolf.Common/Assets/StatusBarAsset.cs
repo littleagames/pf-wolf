@@ -259,6 +259,18 @@ public class StatusBarElement
     /// </summary>
     public string? ReadyText { get; set; }
 
+    /// <summary>
+    /// message-light: the picture drawn at x, y while the info area shows a message (Blake
+    /// Stone's lit message light, bstone's BRI_LIGHTPIC)
+    /// </summary>
+    public string? Lit { get; set; }
+
+    /// <summary>
+    /// message-light: the picture drawn at x, y while the info area shows its idle-text (bstone's
+    /// DIM_LIGHTPIC). With its ready-text up, neither is drawn: the bar's own picture shows there.
+    /// </summary>
+    public string? Dim { get; set; }
+
     /// <summary>info-area: a message with presenter codes (Blake Stone's): its text's shadow, a palette index (default 4)</summary>
     public int ScriptShadow { get; set; } = 0x04;
 
