@@ -95,16 +95,16 @@ run, rotating automap...) are left out on purpose. Both games unless marked.
 Done since the audit: Novice (2026-12-06) quarters what Blake is dealt (skill `damage-taken`
 0.25, bstone's gd_baby points >> 2) and blasts don't hurt him (skill `blast-damage-taken` 0),
 except the floating bomb's, an A_Explode `"attack"` (bstone's ExplodeRadius exception); Planet
-Strike inherits it. BlakeNoviceGameTests.
+Strike inherits it. BlakeNoviceGameTests. Weapon messages and switching (2026-12-07), game-info
+`weapon-switching`: weapon keys say "SELECTED WEAPON / ACTIVATED AND READY." or "...NOT CURRENTLY
+AVAILABLE." (CheckWeaponChange); running dry falls back to the auto charge pistol (`fallback`)
+with "ENERGY PACK DEPLETED" or "NOT ENOUGH ENERGY FOR SELECTED WEAPON" for 600 tics (T_Attack,
+hud-messages Warning); Aliens of Gold keeps the pistol after energy's picked up (`take-back:
+false`; Planet Strike `true`, GiveAmmo); a pickup is taken up when its slot is above the weapon
+in hand's (`pickup-switch: higher-slot`, GiveWeapon). Wolf3D unset, unchanged. Cheat `press`
+holds a control down for scripted tests. BlakeWeaponSwitchingGameTests.
 
 **Gameplay: most noticeable**
-- (checked) Weapon messages: number keys show "SELECTED WEAPON / ACTIVATED AND READY." or "...NOT
-  CURRENTLY AVAILABLE." (3d_agent.cpp:451-476, 3d_msgs.cpp:78-86). Running dry shows "ENERGY PACK
-  DEPLETED" or "NOT ENOUGH ENERGY FOR SELECTED WEAPON" and switches to the auto charge pistol
-  (3d_agent.cpp:5124-5146); ours falls back to BestWeapon (the dual neutron disruptor first). In AOG
-  the pistol stays in hand after picking up ammo; only PS re-takes the chosen weapon
-  (GiveAmmo, 3d_agent.cpp:1650). Weapon pickups switch if above the weapon in hand (1335), not
-  only when best overall.
 - (checked) The LED score counts up toward the real score (tic_score: a quarter of the gap over
   1500, else 8 a tic; saved), 3d_agent.cpp:1133. Ours draws PlayerState.Score at once.
 - (checked) The info area's message light: BRI_LIGHTPIC at status bar 0,40 while a timed message

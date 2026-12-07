@@ -5,8 +5,12 @@ namespace PFWolf.Gameplay;
 
 /// <summary>What the player's weapons need from the game</summary>
 /// <param name="UseSlotItem">An empty slot's key: uses an item held for that slot (Planet Strike's fission detonator)</param>
+/// <param name="Switching">Game-info weapon-switching; Wolf3D's way when null</param>
+/// <param name="ShowMessage">Shows a message (text or $KEY, style or null) to the acting player</param>
 internal sealed record PlayerWeaponsHooks(
-    Action<int> UseSlotItem);
+    Action<int> UseSlotItem,
+    Func<Assets.WeaponSwitchingInfo>? Switching = null,
+    Action<string, string?>? ShowMessage = null);
 
 /// <summary>
 /// The acting player's weapons as inventory: picking one by slot or next/previous, what a shot
@@ -32,9 +36,23 @@ internal sealed class PlayerWeapons(
         ButtonType.Slot5, ButtonType.Slot6, ButtonType.Slot7, ButtonType.Slot8, ButtonType.Slot9,
     ];
 
+    /// <summary>Game-info weapon-switching (Wolf3D's way when the game has none)</summary>
+    internal Assets.WeaponSwitchingInfo Switching => hooks.Switching?.Invoke() ?? DefaultSwitching;
+
+    static readonly Assets.WeaponSwitchingInfo DefaultSwitching = new();
+
+    void ShowMessage(string? text, string? style)
+    {
+        if (!string.IsNullOrEmpty(text))
+            hooks.ShowMessage?.Invoke(text, style);
+    }
+
     // Only weapons with ammo can be switched to. Out of ammo for the picked weapon, the player
     // keeps the fallback it forced (the knife) and the pick stands, so the weapon comes back
-    // when ammo turns up -- unless they switch to another weapon that still has ammo.
+    // when ammo turns up -- unless they switch to another weapon that still has ammo. With a
+    // weapon-switching fallback (Blake Stone's pistol), that fallback can be picked by its key
+    // too, and a key's pick is told (selected-message, unavailable-message), as bstone's
+    // CheckWeaponChange.
     internal void CheckWeaponChange()
     {
         // Not while reloading, manning a mounted gun or with something latched on, as the original
@@ -43,22 +61,26 @@ internal sealed class PlayerWeapons(
             || session.PlayerState.Latch != null || session.PlayerState.VehicleGun != null)
             return;
 
+        var switching = Switching;
         var usable = OwnedWeapons().Where(CanFire).ToList();
-        if (!CanFire(session.PlayerState.ChosenWeapon) && session.PlayerState.Weapon != null)
+        if (switching.Fallback == null && !CanFire(session.PlayerState.ChosenWeapon) && session.PlayerState.Weapon != null)
             usable.Remove(session.PlayerState.Weapon);
         if (usable.Count == 0)
             return;
 
         string? newWeapon = null;
+        bool picked = false;
         var current = session.PlayerState.Weapon != null ? usable.IndexOf(session.PlayerState.Weapon) : -1;
 
         if (session.PlayerInput.IsFreshPress(ButtonType.NextWeapon))
         {
             newWeapon = usable[(current + 1) % usable.Count];
+            picked = true;
         }
         else if (session.PlayerInput.IsFreshPress(ButtonType.PrevWeapon))
         {
             newWeapon = usable[current <= 0 ? usable.Count - 1 : current - 1];
+            picked = true;
         }
         else
         {
@@ -72,14 +94,23 @@ internal sealed class PlayerWeapons(
                 var inSlot = usable.Where(w => WeaponSlot(w) == slot).ToList();
                 if (inSlot.Count == 0)
                 {
-                    hooks.UseSlotItem(slot);      // Planet Strike's fission detonator (Gameplay/PlayerUse.cs)
+                    // A weapon's slot with none held that can fire is told so; any other slot's
+                    // key uses an item held for it (Planet Strike's fission detonator, Gameplay/PlayerUse.cs)
+                    if (!string.IsNullOrEmpty(switching.UnavailableMessage) && IsWeaponSlot(slot))
+                        ShowMessage(switching.UnavailableMessage, switching.MessageStyle);
+                    else
+                        hooks.UseSlotItem(slot);
                     break;
                 }
                 var inHand = session.PlayerState.Weapon != null ? inSlot.IndexOf(session.PlayerState.Weapon) : -1;
                 newWeapon = inHand >= 0
                     ? inSlot[(inHand + 1) % inSlot.Count]
                     : inSlot.OrderBy(WeaponSelectionOrder).First();
-                if (newWeapon == session.PlayerState.Weapon)
+                picked = true;
+                // The weapon in hand picked again stays; with a fallback, it's the pick now if it
+                // was only fallen back to (bstone's key sets chosenweapon)
+                if (newWeapon == session.PlayerState.Weapon
+                    && (switching.Fallback == null || newWeapon == session.PlayerState.ChosenWeapon))
                     newWeapon = null;
                 break;
             }
@@ -90,6 +121,42 @@ internal sealed class PlayerWeapons(
             session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = newWeapon;
             DrawWeapon();
         }
+        if (picked)
+            ShowMessage(switching.SelectedMessage, switching.MessageStyle);
+    }
+
+    // Whether any weapon the game has goes in that slot (bstone's weapon keys: 1-5, 1-6 in Planet Strike)
+    bool IsWeaponSlot(int slot) => AllWeapons().Any(w => WeaponSlot(w) == slot);
+
+    /// <summary>
+    /// The weapon taken up when the picked one can't fire: weapon-switching's fallback if it's held
+    /// and can, else the best held weapon that can (null for none)
+    /// </summary>
+    internal string? FallbackWeapon() =>
+        Switching.Fallback is { Length: > 0 } fallback && inventory.Has(fallback) && CanFire(fallback)
+            ? fallback
+            : BestWeapon(canFire: true);
+
+    /// <summary>
+    /// Takes up the fallback (FallbackWeapon) in place of the picked weapon, which can't fire, and
+    /// says why: its ammo's gone (empty-message) or too little for a shot (low-message). Without
+    /// weapon-switching take-back, the fallback becomes the pick.
+    /// </summary>
+    internal void FallBack(string fallback)
+    {
+        var switching = Switching;
+        var picked = session.PlayerState.ChosenWeapon;
+        session.PlayerState.Weapon = fallback;
+        if (!switching.TakeBack)
+            session.PlayerState.ChosenWeapon = fallback;
+        DrawWeapon();
+
+        if (picked == null || picked == fallback)
+            return;
+        var ammoType = WeaponAmmoType(picked);
+        bool empty = ammoType == null || inventory.GetCount(ammoType) <= 0;
+        ShowMessage(empty ? switching.EmptyMessage : switching.LowMessage,
+            switching.FallbackMessageStyle ?? switching.MessageStyle);
     }
 
     // The slot key (1-9, 0) that picks a weapon; -1 for one with no `weapon.slot`, which only
@@ -307,13 +374,16 @@ internal sealed class PlayerWeapons(
     }
 
     // Weapon pickups always come with ammo (vanilla GiveWeapon gave 6) of the weapon's own
-    // type, and a weapon that's better than anything held becomes the selected one. Returns
+    // type, and a weapon that's better than anything held becomes the selected one (with
+    // weapon-switching pickup-switch higher-slot, a new one in a higher slot than the one in
+    // hand). Returns
     // false only when the player already owned the weapon and had no room for its ammo. A
     // weapon with a magazine comes loaded: an empty magazine takes what it gives first (the
     // original Midnight Assault's GiveWeapon), the rest going to its ammo.
     internal bool TryGiveWeapon(string weaponName, int ammoGive)
     {
         var oldBest = BestWeapon();
+        bool had = inventory.Has(weaponName);
 
         var ammoType = WeaponAmmoType(weaponName);
         int loaded = ammoGive > 0 && WeaponMagazine(weaponName) is { } magazine && !inventory.Has(magazine)
@@ -323,10 +393,19 @@ internal sealed class PlayerWeapons(
         var gotAmmo = loaded > 0 | (rest > 0 && ammoType != null && GiveAmmo(ammoType, rest) > 0);
         var gotWeapon = inventory.Give(weaponName, 1) > 0;
 
-        var newBest = BestWeapon();
         // (not while a power-up holds a weapon in hand: End of Destiny's Knife Fury)
-        if (newBest != null && newBest != oldBest && !Powerups.HoldsAWeapon(inventory))
-            session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = newBest;
+        if (!Powerups.HoldsAWeapon(inventory))
+        {
+            if (string.Equals(Switching.PickupSwitch, "higher-slot", StringComparison.OrdinalIgnoreCase))
+            {
+                // bstone's GiveWeapon: a weapon not held before, in a higher slot than the one in hand
+                var inHand = session.PlayerState.Weapon;
+                if (gotWeapon && !had && (inHand == null || WeaponSlot(weaponName) > WeaponSlot(inHand)))
+                    session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = weaponName;
+            }
+            else if (BestWeapon() is { } newBest && newBest != oldBest)
+                session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = newBest;
+        }
 
         DrawWeapon();
         return gotWeapon || gotAmmo;

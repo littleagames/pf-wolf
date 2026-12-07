@@ -252,6 +252,13 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] **(never tried)** Novice (B and PS): hits take a quarter, a crate or volatile transport
       blowing up beside Blake doesn't hurt him at all, a floating bomb's blast does (5). Checked
       headless only (BlakeNoviceGameTests).
+- [ ] **(never tried)** Weapon keys and running out (B and PS): a weapon key says "SELECTED WEAPON
+      ACTIVATED AND READY." or, for one not held or without the energy, "...NOT CURRENTLY
+      AVAILABLE."; firing an energy weapon dry goes to the charge pistol with "ENERGY PACK
+      DEPLETED" (or "NOT ENOUGH ENERGY" for the plasma discharge unit with 1-3 left), up twice as
+      long as other messages. Energy picked up then: B keeps the pistol, PS takes the weapon back.
+      Picking up a weapon above the one in hand takes it up, even if it isn't the best held.
+      Checked headless only (BlakeWeaponSwitchingGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

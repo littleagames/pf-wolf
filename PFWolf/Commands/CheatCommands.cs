@@ -10,11 +10,13 @@ namespace PFWolf.Commands;
 /// <param name="SetNewGamePlayerClass">Picks it</param>
 /// <param name="SetEyeHeight">How high the view is above the floor</param>
 /// <param name="PressUse">The player presses Use once (PlayerUse.PressUse)</param>
+/// <param name="PressButton">Holds a control down for that many frames (InputPolling.PressButton)</param>
 internal sealed record CheatCommandsHooks(
     Func<string?> NewGamePlayerClass,
     Action<string?> SetNewGamePlayerClass,
     Action<int> SetEyeHeight,
-    Action? PressUse = null);
+    Action? PressUse = null,
+    Action<ButtonType, int>? PressButton = null);
 
 /// <summary>
 /// The cheats (the old Tab debug keys, plus a few new ones): god, NoClip, give, map, exitlevel,
@@ -53,6 +55,9 @@ internal sealed class CheatCommands(
         console.Register("killall", "Kills every enemy on the level.", "killall", KillAllCommand, Cheat | InLevel);
         console.Register("use", "Presses Use once: opens, pushes, talks to or throws what you face (for scripted tests).", "use",
             _ => hooks.PressUse?.Invoke(), Cheat | InLevel | Solo);
+        console.Register("press", "Holds a control down for that many frames, 1 when left out (for scripted tests): attack, slot1-slot9, slot0, nextweapon...",
+            "press <control> [frames]", PressCommand, Cheat | InLevel | Solo,
+            complete: (_, i) => i == 0 ? Enum.GetNames<ButtonType>().Where(n => n != nameof(ButtonType.Count)).Select(n => n.ToLowerInvariant()) : []);
         console.Register("diag", "Makes a wall tile (default: the one you face) a 45 degree wall, named by its solid corner.",
             "diag <square|solidnw|solidne|solidsw|solidse> [tilex tiley]", DiagCommand, Cheat | InLevel,
             complete: (_, i) => i == 0 ? Enum.GetNames<WallShape>().Select(n => n.ToLowerInvariant()) : []);
@@ -72,6 +77,16 @@ internal sealed class CheatCommands(
         new[] { "Weapon", "Ammo", "Key", "BasicArmor" }
             .SelectMany(inventory.GetClassesDerivedFrom)
             .Where(item => inventory.FindClass(item, "WeaponGiver") == null);
+
+    internal void PressCommand(string[] args)
+    {
+        if (args.Length == 0 || !Enum.TryParse<ButtonType>(args[0], ignoreCase: true, out var button) || button == ButtonType.Count)
+        {
+            console.Print("Usage: press <control> [frames] (attack, use, slot1-slot9, slot0, nextweapon, prevweapon...)");
+            return;
+        }
+        hooks.PressButton?.Invoke(button, args.Length > 1 ? ParseInt(args[1], 1, 10000) : 1);
+    }
 
     internal void GodCommand(string[] args)
     {

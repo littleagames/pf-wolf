@@ -53,6 +53,25 @@ internal sealed class InputPolling(
     // button down, so the puzzle hears of it in the game's think (Gameplay/Puzzles.cs)
     internal bool PressEscNextFrame;
 
+    // Buttons the `press` cheat holds down (for scripted tests), with the frames each has left
+    private readonly Dictionary<ButtonType, int> pressedByCommand = [];
+
+    /// <summary>Holds a button down for the next <paramref name="frames"/> frames (the `press` cheat)</summary>
+    internal void PressButton(ButtonType button, int frames) => pressedByCommand[button] = Math.Max(frames, 1);
+
+    // The `press` cheat's buttons go into this frame's command, each for its frames
+    void ApplyPressedByCommand()
+    {
+        foreach (var (button, frames) in pressedByCommand.ToList())
+        {
+            LocalCmd.SetDown(button, true);
+            if (frames <= 1)
+                pressedByCommand.Remove(button);
+            else
+                pressedByCommand[button] = frames - 1;
+        }
+    }
+
 
     // Degrees a tic the look keys (and a stick pushed all the way) look up or down: level to
     // the steepest the view allows (about 19 degrees) in half a second, like Heretic's keys
@@ -188,6 +207,7 @@ internal sealed class InputPolling(
             LocalCmd.SetDown(ButtonType.Esc, true);
             PressEscNextFrame = false;
         }
+        ApplyPressedByCommand();
     }
 
     /// <summary>The buttons pressed this frame, a bit each (bit 0 is Attack)</summary>

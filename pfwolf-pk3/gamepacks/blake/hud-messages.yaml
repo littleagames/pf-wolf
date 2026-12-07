@@ -25,6 +25,12 @@ Bonus:
   duration: 420
   priority: 1
 
+# Running out of energy (game-info weapon-switching): twice the usual time (bstone's
+# DISPLAY_MSG_STD_TIME << 1)
+Warning:
+  parent: Default
+  duration: 600
+
 Center:
   anchor: Center
   color: Yellow

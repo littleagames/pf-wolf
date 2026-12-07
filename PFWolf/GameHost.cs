@@ -255,7 +255,7 @@ internal static partial class GameHost
         cheatCommands = new CheatCommands(_consoleManager, GameEngineManager, AssetManager, InventoryManager, MapManager, doors, statusBarDrawing,
             playerWeapons, playerClassRules, playerStats, frameRefresh, consoleTargets, Session,
             new CheatCommandsHooks(() => NewGamePlayerClass, playerClass => NewGamePlayerClass = playerClass, SetEyeHeight,
-                () => playerUse.PressUse()));
+                () => playerUse.PressUse(), (button, frames) => inputPolling.PressButton(button, frames)));
         playerUse = MakePlayerUse();
         playerMovement = MakePlayerMovement();
         playerAttacks = MakePlayerAttacks();

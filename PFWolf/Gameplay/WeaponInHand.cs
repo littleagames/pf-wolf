@@ -298,8 +298,9 @@ internal sealed class WeaponInHand(
 
     /// <summary>
     /// Ready's every-tic action. Out of ammo for the picked weapon, it falls back to the best
-    /// one that can still fire (the knife), and takes the picked one back up once there's ammo
-    /// again. A weapon with a magazine goes to its Reload state once the magazine is empty, or on
+    /// one that can still fire (the knife), or game-info weapon-switching's fallback, and takes
+    /// the picked one back up once there's ammo again (unless weapon-switching take-back is
+    /// off). A weapon with a magazine goes to its Reload state once the magazine is empty, or on
     /// a press of reload while it isn't full, if there's ammo to load. Otherwise a fresh press of
     /// fire starts the Fire state.
     /// </summary>
@@ -311,11 +312,18 @@ internal sealed class WeaponInHand(
             return;
 
         var playerstate = session.PlayerState;
-        var inHand = weapons.CanFire(playerstate.ChosenWeapon) ? playerstate.ChosenWeapon : weapons.BestWeapon(canFire: true);
+        bool canFire = weapons.CanFire(playerstate.ChosenWeapon);
+        var inHand = canFire ? playerstate.ChosenWeapon : weapons.FallbackWeapon();
         if (inHand != null && inHand != playerstate.Weapon)
         {
-            playerstate.Weapon = inHand;
-            weapons.DrawWeapon();
+            // Falling back says why (game-info weapon-switching: bstone's T_Attack as an attack ends)
+            if (canFire)
+            {
+                playerstate.Weapon = inHand;
+                weapons.DrawWeapon();
+            }
+            else
+                weapons.FallBack(inHand);
 
             // A press now fires the weapon taken up (as vanilla, where the knife came out as the
             // last attack ended), so carry on with its sprite rather than this one. A weapon

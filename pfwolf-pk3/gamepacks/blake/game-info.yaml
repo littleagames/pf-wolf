@@ -30,6 +30,22 @@ noise-carries-over: true
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000
 
+# Weapons as bstone changes them. A weapon key says whether its weapon can be used
+# (CheckWeaponChange). An energy weapon left without the energy for a shot, as its attack ends,
+# goes back to the auto charge pistol with a warning for 600 tics (T_Attack); in Aliens of Gold
+# the pistol stays in hand after energy is picked up (GiveAmmo; Planet Strike takes the weapon
+# back). A weapon picked up is taken in hand if it's above the one in hand (GiveWeapon).
+weapon-switching:
+  fallback: AutoChargePistol
+  take-back: false
+  pickup-switch: higher-slot
+  selected-message: "$BS_WEAPONSELECTED"
+  unavailable-message: "$BS_WEAPONUNAVAILABLE"
+  message-style: Default
+  empty-message: "$BS_ENERGYDEPLETED"
+  low-message: "$BS_NOTENOUGHENERGY"
+  fallback-message-style: Warning
+
 # The "pinball" bonuses (bstone's PinballBonus table, in its order): shown in the info area with
 # ROLL_SCORESND, one after another, and checked as the score goes up. A guardian alien (a mission's
 # boss) destroyed; the score rolling past the LED's 7 digits ("-ROLL-" there for 600 tics) and

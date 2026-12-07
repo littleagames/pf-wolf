@@ -13,6 +13,11 @@ weapon-scale: 0.6875
 # AlignPlayerOnTransporter)
 teleport-to-floor-start: true
 
+# The weapon picked comes back once there's the energy for it (bstone's GiveAmmo, Planet Strike
+# only); the rest of weapon-switching is Aliens of Gold's
+weapon-switching:
+  take-back: true
+
 # Aliens of Gold's bonuses but the guardian alien's (bstone gives that one only in Aliens of
 # Gold). A list replaces Aliens of Gold's whole, so the rest are here again.
 level-bonuses:

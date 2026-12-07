@@ -372,7 +372,9 @@ internal static partial class GameHost
     static PlayerWeapons playerWeapons = null!;     // made in InitServices
 
     static PlayerWeapons MakePlayerWeapons() =>
-        new(InventoryManager, _graphicManager, statusBarDrawing, Session, new PlayerWeaponsHooks(UseSlotItem));
+        new(InventoryManager, _graphicManager, statusBarDrawing, Session, new PlayerWeaponsHooks(UseSlotItem,
+            () => GameEngineManager.GetGameInfo().WeaponSwitching,
+            (message, style) => HudMessageManager.Show(HudMessageKind.Lock, message, style)));
 
     // The use key, switches, mapdefs triggers, the exits and held items' use (Gameplay/PlayerUse.cs)
     static PlayerUse playerUse = null!;     // made in InitServices

@@ -318,6 +318,14 @@ public record GameInfoAsset : Asset
     public LevelBonusesInfo LevelBonuses { get; init; } = new();
 
     /// <summary>
+    /// How the weapon in hand changes besides the player picking one (Gameplay/PlayerWeapons.cs,
+    /// WeaponInHand.cs): what's taken up when the picked weapon can't fire, whether the picked one
+    /// comes back with ammo, which pickups are taken in hand, and the messages for each. Wolf3D's
+    /// way when unset.
+    /// </summary>
+    public WeaponSwitchingInfo WeaponSwitching { get; init; } = new();
+
+    /// <summary>
     /// What players hear (and see) as their kill streaks grow in a versus game and as a match
     /// ends (Gameplay/Announcer.cs). Nothing when unset.
     /// </summary>
@@ -562,6 +570,58 @@ public record SettingDefaultsInfo
 
     /// <summary>Floor flats drawn; off, the plain floor color (default true; r_floors)</summary>
     public bool? ShowFloors { get; init; }
+}
+
+/// <summary>
+/// Game-info `weapon-switching:`. Unset, it's Wolf3D's way: out of ammo for the picked weapon, the
+/// best one that can still fire is taken up (the knife) and the picked one comes back once there's
+/// ammo; a pickup better than anything held is taken in hand; nothing is said. Blake Stone's (bstone's
+/// CheckWeaponChange, T_Attack, GiveAmmo and GiveWeapon) falls back to the auto charge pistol with a
+/// warning, and says whether a weapon key's weapon can be used.
+/// </summary>
+public record WeaponSwitchingInfo
+{
+    /// <summary>
+    /// The weapon taken up when the picked one can't fire (Blake Stone's AutoChargePistol), if it's
+    /// held and can; else, or when unset, the best held weapon that can. Set, it can be picked by its
+    /// key while it's in hand that way.
+    /// </summary>
+    public string? Fallback { get; init; }
+
+    /// <summary>
+    /// Whether the picked weapon is taken up again once it can fire (default true: Wolf3D, Planet
+    /// Strike). False: the weapon fallen back to becomes the picked one, until the player picks
+    /// another (Aliens of Gold's GiveAmmo leaves the pistol in hand).
+    /// </summary>
+    public bool TakeBack { get; init; } = true;
+
+    /// <summary>
+    /// Which new weapon a pickup puts in hand: "best" (default: one better than any held, by
+    /// weapon.selectionorder) or "higher-slot" (one the player didn't have, in a higher weapon.slot
+    /// than the weapon in hand: bstone's GiveWeapon)
+    /// </summary>
+    public string PickupSwitch { get; init; } = "best";
+
+    /// <summary>Shown when a weapon key (or next/previous weapon) picks a weapon that can fire ("SELECTED WEAPON ACTIVATED AND READY.")</summary>
+    public string? SelectedMessage { get; init; }
+
+    /// <summary>
+    /// Shown when a weapon key's slot has no weapon held that can fire, where the game has a weapon
+    /// in that slot ("SELECTED WEAPON NOT CURRENTLY AVAILABLE.")
+    /// </summary>
+    public string? UnavailableMessage { get; init; }
+
+    /// <summary>The style for the selected and unavailable messages; unset, the locked doors' (hud-messages lock-style)</summary>
+    public string? MessageStyle { get; init; }
+
+    /// <summary>Shown when the picked weapon's ammo has run out and the fallback is taken up ("ENERGY PACK DEPLETED")</summary>
+    public string? EmptyMessage { get; init; }
+
+    /// <summary>Shown when there's some of the picked weapon's ammo, too little for a shot, and the fallback is taken up ("NOT ENOUGH ENERGY FOR SELECTED WEAPON")</summary>
+    public string? LowMessage { get; init; }
+
+    /// <summary>The style for the empty and low messages; unset, message-style's</summary>
+    public string? FallbackMessageStyle { get; init; }
 }
 
 /// <summary>The style each kind of message over the view is shown in (whether they're on is setting-defaults messages)</summary>
