@@ -41,6 +41,8 @@ use-wall-sound: world/hitwall
 # door that's opening or closing, only a shut one stops it
 blast-player-damage: 20
 blasts-through-moving-doors: true
+# ...and each thing a blast hurts shows a small burst (bstone's SpawnFlash; actordefs/blake/projectiles.yaml)
+blast-flash: BlastFlash
 
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000

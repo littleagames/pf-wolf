@@ -231,6 +231,7 @@ FloatingBomb:
     "monster.attackrange": 1
     "monster.damagestates": [Chase, Chase2, Chase3, Chase4]
     "blast.damage": 500       # any blast sets it off (bstone's ExplodeFill), so they chain
+    "blast.noflash": true     # with no blast-flash on it, as bstone's
     "seesound": "bs/scout_alert"
     "deathsound": ["bs/explode1", "bs/explode2"]
   states:
@@ -284,6 +285,7 @@ VolatileTransport:
     "monster.painattack": 0
     "monster.damagestates": [Path, Path2, Path3, Path4]
     "blast.damage": 500       # any blast sets it off (bstone's ExplodeFill), so they chain
+    "blast.noflash": true     # with no blast-flash on it, as bstone's
     "deathsound": ["bs/explode1", "bs/explode2"]
   states:
     Spawn:

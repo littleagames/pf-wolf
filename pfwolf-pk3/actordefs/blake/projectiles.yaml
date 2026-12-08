@@ -31,3 +31,14 @@ PlasmaGrenade:
         frames: [A]
         tics-per-frame: 0
         action: A_Remove
+
+# A small burst on each thing a blast hurts (bstone's SpawnFlash; game-info blast-flash), never
+# shaded, that alerts enemies as it comes, as every bstone SpawnCusExplosion does. bstone shows its
+# first frame 5 tics and each after 1-8 at random (the same for all three); this, 4.
+BlastFlash:
+  states:
+    Spawn:
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
+      - { sprite: EXPL, frames: [A], tics-per-frame: 5, modifiers: [bright] }
+      - { sprite: EXPL, frames: [B, C, D], tics-per-frame: 4, modifiers: [bright] }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }

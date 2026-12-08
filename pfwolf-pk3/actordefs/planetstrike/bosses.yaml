@@ -187,6 +187,7 @@ PlasmaDetonatorArmed:
     "attackinfo": "$BS_ATTACK_DETONATOR"
     "health": 1
     "faction": goldfire
+    "blast.noflash": true     # with no blast-flash on it, as bstone's
   states:
     Spawn:
       - { sprite: DBOM, frames: [A, B, A, B, A, B, A, B, A, B, A, B], tics-per-frame: 20 }
@@ -199,15 +200,16 @@ PlasmaDetonatorArmed:
     Death:
       - { sprite: PEXP, frames: [A], tics-per-frame: 0, action: 'A_BlastDoors("DoorExplosion")' }
       - { sprite: PEXP, frames: [A], tics-per-frame: 4, action: 'A_PlaySound("bs/explode2", "positional")', modifiers: [bright] }
-      - { sprite: PEXP, frames: [B], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [bright] }
+      - { sprite: PEXP, frames: [B], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer", "noise")', modifiers: [bright] }
       - { sprite: PEXP, frames: [C, D, E, F, G, H], tics-per-frame: 4, modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 # A door blown open by a detonator (bstone's doorexplodeobj): a small explosion in the doorway
-# that leaves rubble half the time
+# that leaves rubble half the time, and alerts enemies as it comes (bstone's SpawnCusExplosion)
 DoorExplosion:
   states:
     Spawn:
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
       - { sprite: EXPL, frames: [A, B, C, D], tics-per-frame: 3, modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_Jump(128, "Rubble")' }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }

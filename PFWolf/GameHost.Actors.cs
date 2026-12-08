@@ -714,7 +714,8 @@ internal static partial class GameHost
                 (fx, fy, fz, tx, ty, tz) => lineOfSight.CheckLine3D(fx, fy, fz, tx, ty, tz),
                 () => CurrentSkill.BlastDamageTaken,
                 () => GameEngineManager.GetGameInfo().BlastPlayerDamage,
-                () => GameEngineManager.GetGameInfo().BlastsThroughMovingDoors));
+                () => GameEngineManager.GetGameInfo().BlastsThroughMovingDoors,
+                () => GameEngineManager.GetGameInfo().BlastFlash));
 
     static void RegisterMissileActions() => (missiles ??= MakeMissiles()).Register();
 

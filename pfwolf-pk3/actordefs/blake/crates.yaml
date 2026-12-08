@@ -16,10 +16,13 @@ BlakeCrate:
     # (only so it can be shot)
     Chase:
       - { sprite: CRT1, frames: [A], tics-per-frame: -1 }
+    # Breaking, it alerts enemies (bstone's MakeAlertNoise in KillActor: even shot with the silent
+    # auto charge pistol), and again as it blows up (an explosionobj's ExplodeRadius)
     Death:
+      - { sprite: GREN, frames: [F], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
       - { sprite: GREN, frames: [F], tics-per-frame: 24, action: A_DeathScream, modifiers: [bright] }
       - { sprite: GREN, frames: [G, H], tics-per-frame: 24, modifiers: [bright] }
-      - { sprite: GREN, frames: [I], tics-per-frame: 24, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [bright] }
+      - { sprite: GREN, frames: [I], tics-per-frame: 24, action: 'A_Explode(20, 20, 2, "hurtplayer", "noise")', modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 BlakeCrate2:

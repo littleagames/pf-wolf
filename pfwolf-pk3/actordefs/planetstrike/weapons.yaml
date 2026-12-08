@@ -79,7 +79,7 @@ AntiPlasmaShot:
       - sprite: APCS
         frames: [E]
         tics-per-frame: 5
-        action: A_Explode(80, 334, 2)
+        action: A_Explode(80, 334, 2, "noise")
       - sprite: APCS
         frames: [F, G, H, I, J, K, L]
         tics-per-frame: 5

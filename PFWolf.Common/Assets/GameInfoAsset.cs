@@ -470,6 +470,15 @@ public record GameInfoAsset : Asset
     public bool BlastsThroughMovingDoors { get; init; }
 
     /// <summary>
+    /// A class spawned on each shootable thing a blast (A_Explode) hurts, where it stands: Blake
+    /// Stone's small burst (bstone's SpawnFlash, from ExplodeFill). None on a cloaked actor
+    /// (Planet Strike's) or one with the actor property `blast.noflash` (bstone's floating bombs,
+    /// transports and armed detonators, which its ExplodeFill deals with apart). Unset (the
+    /// default): no flash.
+    /// </summary>
+    public string? BlastFlash { get; init; }
+
+    /// <summary>
     /// Items a death gives back as the player had them coming into the level, after the
     /// starting items (Midnight Assault's medkits: oldmedkits). Not with death-restores-level-start,
     /// which puts everything back.

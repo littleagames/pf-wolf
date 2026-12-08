@@ -157,12 +157,22 @@ floating bomb and volatile transport (a blast deals them that, unscaled, so they
 game-info `blasts-through-moving-doors` (a blast spreads through a door that's opening or
 closing; only a shut one stops it). blake on, Planet Strike inherits, Wolf3D off. The fill's
 reach matches already (EX_RADIUS 2 = our default radius). MissilesTests, BlakeBlastRulesGameTests.
+Blast flashes and explosion noise (2026-12-08): game-info `blast-flash: BlastFlash` (blake on,
+Planet Strike inherits, Wolf3D unset) spawns a small EXPL burst on each thing a blast hurts
+(bstone's SpawnFlash in ExplodeFill), none on a cloaked actor or one with actor property
+`blast.noflash` (floating bomb, volatile transport, armed plasma detonator, as bstone's switch).
+Its later frames take 4 tics each where bstone's take a random 1-8. A runtime effect
+(SpawnAtActor): not counted, not solid, not on the automap. Explosions alert enemies by
+themselves (MakeAlertNoise): crate death (an A_MakeNoise frame), an A_Explode `"noise"` option on
+the crate, the detonator, the PS charge and the anti-plasma shot's last blast (bstone's explosion
+frames), the door explosion (SpawnCusExplosion) and the flash itself. MissilesTests,
+BlakeBlastFlashGameTests (a crate shot with the silent pistol wakes a cop behind Blake; a game
+saved mid-flash loads with it).
 
 **Gameplay: blasts and shots**
-- A small 4-frame explosion (SpawnFlash) on each thing a blast hurts (3d_act2.cpp:144, 6720; PS
-  skips cloaked ones).
-- Explosions make an alert noise by themselves (crate death 3d_state.cpp:1049, explosion frames
-  3d_act2.cpp:2439/2448/2456, SpawnCusExplosion 5896); ours only alert when an enemy is hurt.
+- Aliens of Gold's projection generator is immune to blasts (ExplodeFill's rotating_cubeobj case
+  is `if (!is_ps()) break;`, 3d_act2.cpp); a grenade hitting it still counts. Ours takes blast
+  damage in both games.
 - Enemy shots pass only FL_PROJ_TRANSPARENT actors (aliens, bosses, electro and liquid alien)
   and burst on humans, crates, canisters, bombs (3d_act2.cpp:6337); ours pass every same-side
   actor (Projectiles.cs:209).

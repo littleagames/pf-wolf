@@ -77,7 +77,7 @@ ChargeExplosion:
       - { sprite: CEXP, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/explode2", "positional")', next-state: Burst }
     Burst:
       - { sprite: CEXP, frames: [A, B], tics-per-frame: 4, modifiers: [bright] }
-      - { sprite: CEXP, frames: [C], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [bright] }
+      - { sprite: CEXP, frames: [C], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer", "noise")', modifiers: [bright] }
       - { sprite: CEXP, frames: [D, E, F, G], tics-per-frame: 4, modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 

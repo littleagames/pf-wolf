@@ -299,6 +299,14 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       one crate or transport beside a floating bomb or another transport sets them off one after
       another; a grenade bursting just as a door starts to open (or closes) hurts what's on the
       far side, where a shut door still stops it. Checked headless only (BlakeBlastRulesGameTests).
+- [ ] **(never tried)** Blast flashes and explosion noise (B and PS; game-info blast-flash): each
+      enemy or crate a blast hurts shows a small bright burst on it for a moment; a floating bomb,
+      transport or armed detonator caught in one doesn't (they blow up instead), nor does a PS
+      cloaked enemy. A crate shot with the silent charge pistol wakes enemies in the same area
+      that can't see Blake, as do the PS detonator, charge and anti-plasma shot going off (grenades
+      and the generator don't, as bstone's). The burst
+      doesn't show on the automap or count toward anything; a game saved mid-burst loads.
+      Wolf3D's blasts show nothing new. Checked headless only (BlakeBlastFlashGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

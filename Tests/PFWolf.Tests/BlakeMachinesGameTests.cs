@@ -35,8 +35,9 @@ public class BlakeMachinesGameTests
     [Test]
     public void A_Security_Light_Flashes_Once_Shooting_Is_Heard()
     {
-        // Act: a light alone, then a boss shooting at the player across the room
-        var output = Play("god; summon SecurityLight 0 33 52; wait 30; actors; summon BreatherBeast 0 26 55; wait 400; actors");
+        // Act: a light alone, then a boss shooting at the player across the room (once the crates
+        // killall broke have burst: a crate breaking is heard, as bstone's)
+        var output = Play("god; wait 150; summon SecurityLight 0 33 52; wait 30; actors; summon BreatherBeast 0 26 55; wait 400; actors");
 
         // Assert
         var light = ActorsAt(output, "SecurityLight", 33, 52);

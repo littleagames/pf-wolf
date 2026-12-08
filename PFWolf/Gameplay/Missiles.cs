@@ -14,6 +14,7 @@ namespace PFWolf.Gameplay;
 /// <param name="SkillBlastDamageTaken">The skill's blast-damage-taken: how much of a blast that isn't an attack a player takes (none given: all of it)</param>
 /// <param name="BlastPlayerDamage">game-info blast-player-damage: what a player in any blast takes, whatever the blast deals (0 or none given: the blast's own)</param>
 /// <param name="BlastsThroughMovingDoors">game-info blasts-through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one)</param>
+/// <param name="BlastFlash">game-info blast-flash: the class spawned on each thing a blast hurts (none given or empty: no flash)</param>
 internal sealed record MissileHooks(
     Func<Entities.Actors.Actor, bool> ProjectileTryMove,
     Action<string, Entities.Actors.Actor> PlaySoundAt,
@@ -23,7 +24,8 @@ internal sealed record MissileHooks(
     Func<long, long, double, long, long, double, bool>? ClearLine3D = null,
     Func<double>? SkillBlastDamageTaken = null,
     Func<int>? BlastPlayerDamage = null,
-    Func<bool>? BlastsThroughMovingDoors = null);
+    Func<bool>? BlastsThroughMovingDoors = null,
+    Func<string?>? BlastFlash = null);
 
 /// <summary>
 /// The player's weapons can throw missiles (A_FireMissile) that fly until they hit a wall, a
@@ -323,6 +325,10 @@ internal sealed class Missiles(
     /// game-info blast-player-damage puts a set amount in place of the blast's own for the
     /// players (Blake Stone's EXPLODE_DAMAGE 20), and a thing with `blast.damage` takes that
     /// instead (bstone's floating bombs and transports: 500, so blasts set them off in a chain).
+    /// game-info blast-flash spawns its class on each thing the blast hurts (bstone's SpawnFlash),
+    /// not on a cloaked one or one with `blast.noflash`. With "noise" the blast alerts enemies as a
+    /// shot does, even when it hurts nothing or goes off in a wall (bstone's MakeAlertNoise after
+    /// an explosion's ExplodeRadius).
     /// </summary>
     /// <summary>The damage type a blast deals when its source gives none (A_Explode)</summary>
     internal const string BlastDamageType = "Blast";
@@ -340,6 +346,11 @@ internal sealed class Missiles(
         int playerMax = options.Select(a => a.StartsWith("playermax:", StringComparison.OrdinalIgnoreCase)
             && int.TryParse(a["playermax:".Length..], out var cap) ? cap : -1).FirstOrDefault(cap => cap >= 0, int.MaxValue);
         int damage = max > min ? min + session.Random.RndT() * (max - min + 1) / 256 : min;
+
+        // "noise": heard whatever it reaches, even going off in a wall (bstone's explosions call
+        // MakeAlertNoise after ExplodeRadius, which gives up on a blast in a wall)
+        if (options.Any(a => a.Equals("noise", StringComparison.OrdinalIgnoreCase)))
+            session.MadeNoise = true;
 
         // The story the blast goes off in: it spreads across that story's floor (the player's: as
         // ever), and reaches things on other stories along a clear line, a story up or down
@@ -441,6 +452,11 @@ internal sealed class Missiles(
             // by concussion weapons")
             if (target.PropertyBool("blast.immune"))
                 return;
+            // game-info blast-flash: a small burst where it stands (bstone's SpawnFlash), not on a
+            // cloaked one (Planet Strike's) or one with blast.noflash (bstone's floating bombs,
+            // transports and armed detonators, which ExplodeFill deals with apart)
+            if (hooks.BlastFlash?.Invoke() is { Length: > 0 } flash && ShowsBlastFlash(target))
+                map.SpawnAtActor(flash, target);
             bool typed = target.BlowType == null && !ob.Properties.ContainsKey("damagetype");
             if (typed)
                 target.BlowType = BlastDamageType;
@@ -476,6 +492,14 @@ internal sealed class Missiles(
                 });
             }
     }
+
+    /// <summary>
+    /// Whether game-info blast-flash shows on a thing a blast hurts: not on a cloaked one (bstone
+    /// skips Planet Strike's FL2_CLOAKED) or one with `blast.noflash` (the floating bombs,
+    /// transports and armed detonators bstone's ExplodeFill deals with apart)
+    /// </summary>
+    internal static bool ShowsBlastFlash(Entities.Actors.Monster target) =>
+        !target.Cloaked && !target.PropertyBool("blast.noflash");
 
     /// <summary>
     /// `blast.becomes: Class`: a thing on a tile next to a blast's (or on it), walls between or

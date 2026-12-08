@@ -167,6 +167,43 @@ public class MissilesTests
     }
 
     [Test]
+    public void A_Blast_Flash_Shows_On_What_It_Hurts_But_Not_A_Cloaked_One_Or_One_Without_Flashes()
+    {
+        Assert.That(Missiles.ShowsBlastFlash(Thing()), Is.True);
+        Assert.That(Missiles.ShowsBlastFlash(new Monster { Name = "Cyborg", Cloaked = true }), Is.False);   // Planet Strike's cloaked
+        Assert.That(Missiles.ShowsBlastFlash(Thing(("blast.noflash", true))), Is.False);                    // a floating bomb
+    }
+
+    [TestCase(false, false)]
+    [TestCase(true, true)]
+    public void A_Noisy_Blast_Alerts_Enemies_Even_Hurting_Nothing(bool noisy, bool heard)
+    {
+        // Arrange: a blast on open floor with nothing in it
+        var blast = new Monster { Name = "Crate", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+        string[] args = noisy ? ["20", "20", "2", "noise"] : ["20", "20", "2"];
+
+        // Act
+        _missiles.Explode(blast, args);
+
+        // Assert
+        Assert.That(_session.MadeNoise, Is.EqualTo(heard));
+    }
+
+    [Test]
+    public void A_Noisy_Blast_In_A_Wall_Is_Still_Heard()
+    {
+        // Arrange: bstone's explosion calls MakeAlertNoise even when ExplodeRadius gives up in a wall
+        _map.ActorAt[10, 10] = new Wall(1);
+        var blast = new Monster { Name = "Crate", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+
+        // Act
+        _missiles.Explode(blast, ["20", "20", "2", "noise"]);
+
+        // Assert
+        Assert.That(_session.MadeNoise, Is.True);
+    }
+
+    [Test]
     public void The_Set_Blast_Damage_Only_Reaches_Players_In_The_Blast()
     {
         // Arrange: three tiles off a 2-tile blast
