@@ -114,6 +114,7 @@ public class PlayerUseTests
     [SetUp]
     public void MakeLevel()
     {
+        _sounds.Clear();            // one fixture for every test
         _realConsole = Console.Out;
         _console = new StringWriter();
         Console.SetOut(_console);
@@ -600,6 +601,116 @@ public class PlayerUseTests
     }
 
     // Use down this frame, and the frame before too when held
+    // Use's sounds heard, and a use key whose wall sound is sound (null: none) and which hears
+    // a sound as still sounding while stillSounding says so
+    private readonly List<string> _sounds = [];
+
+    private PlayerUse ThuddingUse(string? sound, Func<string, bool>? stillSounding = null) =>
+        new(_map, null!, _inventory, null!, new LevelAI(_map, null!, null!, _session), new TimedSwitches(_map, _session), _session,
+            new PlayerUseHooks(_sounds.Add, () => false, UseWallSound: () => sound, SoundPlaying: stillSounding ?? (_ => false)));
+
+    // A plain wall (id 5, no switch) ahead of the player, east
+    private void WallAhead()
+    {
+        _map.MapWidth = _map.MapHeight = MapConstants.ClassicMapSize;
+        typeof(MapManager).GetField("mapsegs", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        var data = new MapObjectTranslationAsset();
+        data.Walls[5] = new MapTextureTranslation { North = "WALL" };
+        typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, data);
+        _map.TileMap[11, 10] = 5;
+    }
+
+    [Test]
+    public void Use_At_A_Wall_Makes_The_Use_Wall_Sound()
+    {
+        // Arrange
+        WallAhead();
+        var use = ThuddingUse("world/hitwall");
+        PressUse(held: false);
+
+        // Act
+        use.PressUse();
+
+        // Assert
+        Assert.That(_sounds, Is.EqualTo(new[] { "world/hitwall" }));
+    }
+
+    [Test]
+    public void Use_Held_At_A_Wall_Thuds_Again_Only_Once_The_Last_Has_Stopped()
+    {
+        // Arrange: the first thud still sounding, then done
+        WallAhead();
+        bool sounding = false;
+        var use = ThuddingUse("world/hitwall", _ => sounding);
+        PressUse(held: false);
+        use.PressUse();
+
+        // Act
+        sounding = true;
+        PressUse(held: true);
+        use.PressUse();
+        sounding = false;
+        PressUse(held: true);
+        use.PressUse();
+
+        // Assert
+        Assert.That(_sounds, Is.EqualTo(new[] { "world/hitwall", "world/hitwall" }));
+    }
+
+    [Test]
+    public void Use_At_A_Wall_Is_Quiet_Without_A_Use_Wall_Sound()
+    {
+        // Arrange: Wolf3D's way
+        WallAhead();
+        var use = ThuddingUse(null);
+        PressUse(held: false);
+
+        // Act
+        use.PressUse();
+
+        // Assert
+        Assert.That(_sounds, Is.Empty);
+    }
+
+    [Test]
+    public void A_Switch_Wall_Thuds_As_Well_As_Being_Thrown()
+    {
+        // Arrange: the elevator's switch (bstone thuds at every wall, whatever else use does there)
+        ElevatorAhead("A_Exit");
+        var use = ThuddingUse("world/hitwall");
+        PressUse(held: false);
+
+        // Act
+        use.PressUse();
+
+        // Assert
+        Assert.That(_sounds, Is.EqualTo(new[] { "world/hitwall" }));
+        Assert.That(_map.TileMap[11, 10], Is.EqualTo(22));
+    }
+
+    [Test]
+    public void Use_At_A_Door_Or_Open_Floor_Doesnt_Thud()
+    {
+        // Arrange
+        var use = ThuddingUse("world/hitwall");
+
+        // Act: a door's tile, then open floor
+        use.ThudAtWall(GameConstants.BitDoor | 3);
+        use.ThudAtWall(0);
+
+        // Assert
+        Assert.That(_sounds, Is.Empty);
+    }
+
+    [Test]
+    public void Use_Wall_Sound_Is_Unset_By_Default_And_Read_From_Game_Info()
+    {
+        Assert.That(new GameInfoAsset().UseWallSound, Is.Null);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("use-wall-sound: world/hitwall\n").UseWallSound,
+            Is.EqualTo("world/hitwall"));
+    }
+
     private void PressUse(bool held)
     {
         var down = new Entities.TicCmd();

@@ -22,6 +22,8 @@ namespace PFWolf.Gameplay;
 /// <param name="MaySwitch">Whether the scripts let a switch at a tile with a tag be thrown (game.onswitch)</param>
 /// <param name="MayExit">Whether the scripts let an exit ("exit" or "secret") end the level (game.onexit)</param>
 /// <param name="VehicleMessage">Riding, the message kept up while a dock is beside them (vehicle.dockmessage), else null</param>
+/// <param name="UseWallSound">The sound use at a wall makes (game-info use-wall-sound), else null for none</param>
+/// <param name="SoundPlaying">Whether a sound is still sounding, so use held down doesn't start it again over itself</param>
 internal sealed record PlayerUseHooks(
     Action<string> PlayPlayerSound,
     Func<bool> Dismount,
@@ -38,7 +40,9 @@ internal sealed record PlayerUseHooks(
     Action<int, int>? SecretFound = null,
     Func<int, int, ushort, bool>? MaySwitch = null,
     Func<string, bool>? MayExit = null,
-    Func<string?>? VehicleMessage = null);
+    Func<string?>? VehicleMessage = null,
+    Func<string?>? UseWallSound = null,
+    Func<string, bool>? SoundPlaying = null);
 
 /// <summary>
 /// The acting player's use key: what's ahead of them -- a mapdefs use trigger, a patch's switch,
@@ -501,6 +505,7 @@ internal sealed class PlayerUse(
         }
 
         cmdtile = map.TileMap[checkx, checky];
+        ThudAtWall(cmdtile);
         if (map.GetTrigger(checkx, checky) is { IsWalkOver: false } trigger)
         {
             //
@@ -555,6 +560,20 @@ internal sealed class PlayerUse(
             return;
         }
         ResetUseHeld();
+    }
+
+    /// <summary>
+    /// Use at a wall (any, a switch or a pushwall too, not a door; tile the faced tile's) makes
+    /// the game-info use-wall-sound, each tic it's held, unless the last is still sounding:
+    /// bstone's Cmd_Use, whatever else the press does there
+    /// </summary>
+    internal void ThudAtWall(int tile)
+    {
+        if (tile == 0 || (tile & BitDoor) != 0 || hooks.UseWallSound?.Invoke() is not { Length: > 0 } sound)
+            return;
+        if (hooks.SoundPlaying?.Invoke(sound) == true)
+            return;
+        hooks.PlayPlayerSound(sound);
     }
 
     /// <summary>

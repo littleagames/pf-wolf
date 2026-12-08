@@ -137,10 +137,15 @@ inherits, Wolf3D off): a floor starting over shows the level-start-message over 
 view, then fades in, where it used to fizzle in (bstone's GameLoop: DisplayPrepingMsg on every
 load, then DrawPlayScreen's fade). The ready-text "ALL SYSTEMS READY." is up under it, as before.
 Playing alone only (deaths with others respawn in place). The "-- LOADING --" top bar is still
-its own item below. BlakeDeathRestartGameTests (seen through the message's ^PM music).
+its own item below. BlakeDeathRestartGameTests (seen through the message's ^PM music). Use at
+a wall thuds (2026-12-07), game-info `use-wall-sound: world/hitwall` (blake on, Planet Strike
+inherits, Wolf3D unset): any wall tile ahead but a door, switches, panels and pushwalls too, each
+tic use is held unless the last thud still sounds (bstone's Cmd_Use and
+sd_play_player_hit_wall_sound). That rule is bstone's own ("BBi Play sound only for walls"): the
+original DOS T_Player (Planet Strike source, 3D_AGENT.C) plays HITWALLSND after every Cmd_Use,
+whatever's ahead, doors and open floor too. PlayerUseTests.
 
 **Gameplay: most noticeable**
-- No thud (HITWALLSND) when pressing Use at a plain wall (3d_agent.cpp:3164, 5381).
 - The "ATTACKING:" message ends when that attacker's class dies (3d_state.cpp:1366).
 
 **Gameplay: blasts and shots**

@@ -448,6 +448,13 @@ public record GameInfoAsset : Asset
     public bool ActorsDuringTurns { get; init; }
 
     /// <summary>
+    /// A sound the player makes pressing use at a wall (any wall, a switch or panel too, but not a
+    /// door), every tic it's held, unless it's still sounding from before: Blake Stone's thud
+    /// (bstone's Cmd_Use and HITWALLSND). Unset (as Wolf3D), use at a wall makes no sound.
+    /// </summary>
+    public string? UseWallSound { get; init; }
+
+    /// <summary>
     /// Items a death gives back as the player had them coming into the level, after the
     /// starting items (Midnight Assault's medkits: oldmedkits). Not with death-restores-level-start,
     /// which puts everything back.

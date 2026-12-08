@@ -285,6 +285,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       out and the floor fades in (not a fizzle), the info area saying "ALL SYSTEMS READY.". The
       last life's death goes to the lose screen with no box. Wolf3D's restart still fizzles in
       with no "Get Psyched". Checked headless only (BlakeDeathRestartGameTests).
+- [ ] **(never tried)** Use at a wall thuds (B and PS; game-info use-wall-sound): pressing use
+      at a plain wall, a barrier switch or the elevator panel thuds (the switch or panel still
+      works), held down it thuds again as each one ends; use at a door, open floor or an
+      informant doesn't. Wolf3D's use at a wall stays silent. Unit tests only (PlayerUseTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

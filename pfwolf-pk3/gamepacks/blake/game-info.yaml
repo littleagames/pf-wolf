@@ -32,6 +32,10 @@ noise-carries-over: true
 # nothing hurts him meanwhile (bstone's RotateView runs every actor with godmode on)
 actors-during-turns: true
 
+# Use pressed at a wall thuds (a switch, the elevator panel, a food unit too, but not a door),
+# again while it's held once the last one's done (bstone's Cmd_Use and HITWALLSND)
+use-wall-sound: world/hitwall
+
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000
 
