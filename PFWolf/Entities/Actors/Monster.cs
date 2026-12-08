@@ -1816,6 +1816,9 @@ internal partial record Monster : Actor
             killer.State.Kills++;       // for the scoreboard, with others (a missile's: who fired it)
         World.Objectives?.ActorDied(this);     // an `objective` enemy's death (Gameplay/Objectives.cs)
         World.LevelBonuses?.Killed(this);      // a level bonus for its death (Gameplay/LevelBonuses.cs)
+        // Its class's attack info is up no longer than the next tic (bstone's KillActor: any one
+        // of the class, not just the one that hit)
+        HudMessageManager.EndFrom(Name);
         SetState(DeathStateFor(attacker));
         OnKilled(attacker);
 

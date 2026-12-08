@@ -84,14 +84,16 @@ internal static partial class GameHost
                 (powerup, started) => gameScripts.RunPowerupHooks(Session.Player, powerup, started)));
 
     // The attacker's attackinfo, else game-info attack-message; %k the attacker (Blake Stone's
-    // REBA "attacking:", which has its picture: an info area script, Ui/TextPresenter.cs)
+    // REBA "attacking:", which has its picture: an info area script, Ui/TextPresenter.cs). It's
+    // shown about the attacker's class, so killing one of that class ends it (Monster.Kill,
+    // bstone's KillActor LastInfoAttacker)
     static void ShowAttacker(Entities.Actors.Actor attacker)
     {
         var message = attacker.PropertyStrings("attackinfo").FirstOrDefault() is { Length: > 0 } own ? own
             : GameEngineManager.GetGameInfo().AttackMessage;
         if (!string.IsNullOrEmpty(message))
             HudMessageManager.Show(HudMessageKind.Other, message, null,
-                new Dictionary<char, string> { ['k'] = hudMessageDrawing.ActorTag(attacker) });
+                new Dictionary<char, string> { ['k'] = hudMessageDrawing.ActorTag(attacker) }, attacker.Name);
     }
 
     internal static List<string> PlayerClasses() => playerClassRules.PlayerClasses();

@@ -52,7 +52,7 @@ internal sealed class CheatCommands(
         console.Register("exitlevel", "Completes the current level.", "exitlevel",
             _ => session.PlayState = PlayState.Completed, Cheat | InLevel);
         console.Register("tp", "Teleports to a tile.", "tp <tilex> <tiley> [angle]", TeleportCommand, Cheat | InLevel);
-        console.Register("killall", "Kills every enemy on the level.", "killall", KillAllCommand, Cheat | InLevel);
+        console.Register("killall", "Kills every enemy on the level, or every one of a class.", "killall [class]", KillAllCommand, Cheat | InLevel);
         console.Register("use", "Presses Use once: opens, pushes, talks to or throws what you face (for scripted tests).", "use",
             _ => hooks.PressUse?.Invoke(), Cheat | InLevel | Solo);
         console.Register("press", "Holds a control down for that many frames, 1 when left out (for scripted tests): attack, slot1-slot9, slot0, nextweapon...",
@@ -355,6 +355,7 @@ internal sealed class CheatCommands(
         // Snapshot first: Kill can drop items, which adds to the actor list.
         var enemies = mapManager.GetActors().OfType<Entities.Actors.Monster>()
             .Where(a => MapManager.IsEnemy(a) && a.RuntimeFlags.Has(ObjFlags.Shootable))
+            .Where(a => args.Length == 0 || a.Name.Equals(args[0], StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         foreach (var enemy in enemies)

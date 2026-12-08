@@ -13,6 +13,18 @@ internal sealed class MessageCommands(ConsoleManager console, HudMessageManager 
             "msg_enabled [0|1|default]", MsgEnabledCommand, complete: Values("0", "1", "default"));
         console.Register("msg_clear", "Takes away the messages shown over the view.", "msg_clear", _ => messages.Clear());
         console.Register("msg_styles", "Lists the message styles and where each puts its messages.", "msg_styles", MsgStylesCommand);
+        console.Register("msg_list", "Lists the messages up now: style, tics left and text.", "msg_list", MsgListCommand);
+    }
+
+    private void MsgListCommand(string[] args)
+    {
+        if (messages.Messages.Count == 0)
+            console.Print("No messages up");
+        foreach (var message in messages.Messages)
+        {
+            var text = Ui.TextPresenter.IsInfoScript(message.Text) ? Ui.TextPresenter.InfoScriptText(message.Text) : message.Text;
+            console.Print($"Message up: {message.Style.Name}, {message.TicsLeft} tics: {text.ReplaceLineEndings(" ").Trim()}");
+        }
     }
 
     private void MsgCommand(string[] args)

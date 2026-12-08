@@ -143,10 +143,13 @@ inherits, Wolf3D unset): any wall tile ahead but a door, switches, panels and pu
 tic use is held unless the last thud still sounds (bstone's Cmd_Use and
 sd_play_player_hit_wall_sound). That rule is bstone's own ("BBi Play sound only for walls"): the
 original DOS T_Player (Planet Strike source, 3D_AGENT.C) plays HITWALLSND after every Cmd_Use,
-whatever's ahead, doors and open floor too. PlayerUseTests.
-
-**Gameplay: most noticeable**
-- The "ATTACKING:" message ends when that attacker's class dies (3d_state.cpp:1366).
+whatever's ahead, doors and open floor too. PlayerUseTests. The "ATTACKING:" message ends when
+one of the attacker's class is killed (2026-12-08), as bstone's KillActor (MsgTicsRemain = 1 when
+LastInfoAttacker is that class): the attack info is shown about the attacker's class (a
+HudMessage `Source`), and Monster.Kill takes down its class's messages on the next tic
+(HudMessageManager.EndFrom). No setting: only attack info has a source, and only games with
+attack info (Blake) show it. New console commands for tests: `msg_list` (the messages up) and
+`killall [class]`. HudMessageSourceTests, BlakeAttackInfoGameTests.
 
 **Gameplay: blasts and shots**
 - Blake always takes EXPLODE_DAMAGE 20 from a blast (3d_act2.cpp:6650); the generator's

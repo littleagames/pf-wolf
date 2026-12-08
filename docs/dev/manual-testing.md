@@ -289,6 +289,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       at a plain wall, a barrier switch or the elevator panel thuds (the switch or panel still
       works), held down it thuds again as each one ends; use at a door, open floor or an
       informant doesn't. Wolf3D's use at a wall stays silent. Unit tests only (PlayerUseTests).
+- [ ] **(never tried)** Attack info ends with its attacker (B and PS): with Attack Info on, a
+      rent-a-cop shooting Blake shows "ATTACKING:" in the info area; killing it (or any rent-a-cop)
+      clears it at once and the idle text and dim light come back, where killing an enemy of
+      another kind leaves it up. Checked headless only (BlakeAttackInfoGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

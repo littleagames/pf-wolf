@@ -43,6 +43,9 @@ internal sealed class HudMessage(string text, HudMessageStyle style, string? key
 
     /// <summary>A message kept up to date in its place (ShowKeyed: a countdown), or null</summary>
     public string? Key { get; } = key;
+
+    /// <summary>What it's about, for EndFrom (the attack info's attacker class), or null</summary>
+    public string? Source { get; init; }
 }
 
 /// <summary>
@@ -134,13 +137,25 @@ internal class HudMessageManager
     /// ZDoom-style placeholders in it, such as %k, are filled in from <paramref name="placeholders"/>
     /// (%% is a percent sign). The same text already up at that position is brought back to the
     /// bottom of its stack with its time restarted instead of shown twice. It's printed to the
-    /// console too, which keeps a history of them.
+    /// console too, which keeps a history of them. A <paramref name="source"/> says what it's
+    /// about, so EndFrom can take it down early.
     /// </summary>
     internal void Show(HudMessageKind kind, string? text, string? styleName = null,
-        IReadOnlyDictionary<char, string>? placeholders = null)
+        IReadOnlyDictionary<char, string>? placeholders = null, string? source = null)
     {
         if (ActingIsLocal)
-            Put(kind, text, styleName, placeholders);
+            Put(kind, text, styleName, placeholders, source);
+    }
+
+    /// <summary>
+    /// Takes down, on the next tick, the messages shown about <paramref name="source"/> (Blake
+    /// Stone's KillActor: an attacker's class killed ends its "ATTACKING:" message, MsgTicsRemain = 1)
+    /// </summary>
+    internal void EndFrom(string source)
+    {
+        foreach (var message in messages)
+            if (message.Source != null && message.Source.Equals(source, StringComparison.OrdinalIgnoreCase))
+                message.TicsLeft = Math.Min(message.TicsLeft, 1);
     }
 
     /// <summary>Shows a message (as Show does) to <paramref name="player"/>, whoever's acting</summary>
@@ -161,7 +176,8 @@ internal class HudMessageManager
         IReadOnlyDictionary<char, string>? placeholders = null) =>
         Put(kind, text, styleName, placeholders);
 
-    private void Put(HudMessageKind kind, string? text, string? styleName, IReadOnlyDictionary<char, string>? placeholders)
+    private void Put(HudMessageKind kind, string? text, string? styleName, IReadOnlyDictionary<char, string>? placeholders,
+        string? source = null)
     {
         if (kind != HudMessageKind.Other && !Enabled)
             return;
@@ -177,7 +193,7 @@ internal class HudMessageManager
             return;
 
         bool alreadyUp =messages.RemoveAll(m => m.Style.Position == style.Position && m.Text == text && m.Key == null) > 0;
-        messages.Add(new HudMessage(text, style));
+        messages.Add(new HudMessage(text, style) { Source = source });
 
         var stack = messages.Where(m => m.Style.Position == style.Position).ToList();
         for (int i = 0; i < stack.Count - Math.Max(style.MaxLines, 1); i++)
