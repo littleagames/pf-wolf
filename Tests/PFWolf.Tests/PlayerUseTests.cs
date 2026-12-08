@@ -600,6 +600,67 @@ public class PlayerUseTests
         Assert.That(_map.ExitSwitch, Is.Empty);
     }
 
+    // A barrier switch (wall 21, thrown it's 22) at 11,10 that needs a link, as Aliens of Gold's,
+    // with a use key whose sounds and messages are kept
+    private readonly List<string> _messages = [];
+
+    private (MapSwitchTranslation Switch, PlayerUse Use) LinkedSwitchAhead()
+    {
+        _messages.Clear();
+        var plain = ElevatorAhead();
+        var barrierSwitch = plain with { NeedsLink = true, UnlinkedMessage = "$BS_SWITCHNOTOPERATIONAL", UnlinkedSound = "bs/noway", Sound = "bs/switch" };
+        _map.GetMapData().Walls[21] = new MapTextureTranslation { North = "SWITCH", Switch = barrierSwitch };
+        var use = new PlayerUse(_map, null!, _inventory, null!, new LevelAI(_map, null!, null!, _session), new TimedSwitches(_map, _session), _session,
+            new PlayerUseHooks(_sounds.Add, () => false, Message: _messages.Add));
+        return (barrierSwitch, use);
+    }
+
+    [Test]
+    public void A_Switch_That_Needs_A_Link_Is_Refused_With_Nothing_Linked()
+    {
+        // Arrange: untagged, no tag-link code on its tile
+        var (barrierSwitch, use) = LinkedSwitchAhead();
+
+        // Act
+        use.UseSwitch(barrierSwitch, 11, 10, ControlDir.East);
+
+        // Assert: not flipped, its refusal heard and shown, not its own sound
+        Assert.That(_map.TileMap[11, 10], Is.EqualTo(21));
+        Assert.That(_sounds, Is.EqualTo(new[] { "bs/noway" }));
+        Assert.That(_messages, Is.EqualTo(new[] { "$BS_SWITCHNOTOPERATIONAL" }));
+    }
+
+    [Test]
+    public void A_Switch_That_Needs_A_Link_Is_Thrown_When_Tagged()
+    {
+        // Arrange
+        var (barrierSwitch, use) = LinkedSwitchAhead();
+        _map.SetTag(11, 10, 0xffff);
+
+        // Act
+        use.UseSwitch(barrierSwitch, 11, 10, ControlDir.East);
+
+        // Assert
+        Assert.That(_map.TileMap[11, 10], Is.EqualTo(22));
+        Assert.That(_sounds, Is.EqualTo(new[] { "bs/switch" }));
+        Assert.That(_messages, Is.Empty);
+    }
+
+    [Test]
+    public void A_Switch_That_Doesnt_Need_A_Link_Is_Thrown_Untagged()
+    {
+        // Arrange: as a barrier switch, but without needs-link (Wolf3D's and the mods')
+        var (barrierSwitch, use) = LinkedSwitchAhead();
+        var plain = barrierSwitch with { NeedsLink = false };
+
+        // Act
+        use.UseSwitch(plain, 11, 10, ControlDir.East);
+
+        // Assert
+        Assert.That(_map.TileMap[11, 10], Is.EqualTo(22));
+        Assert.That(_messages, Is.Empty);
+    }
+
     // Use down this frame, and the frame before too when held
     // Use's sounds heard, and a use key whose wall sound is sound (null: none) and which hears
     // a sound as still sounding while stillSounding says so

@@ -872,6 +872,7 @@ internal class MapManager
         var objects = mapsegs[1];
         ReadMonsterBlocks(objects);
         OtherFloorLinks.Clear();
+        tagLinkTiles.Clear();
         var links = new Dictionary<int, ushort>();      // linked tile -> its tag
         if (fillFlats)          // a fresh level: a restored one has its tags already
             LinkObjectPlaneSwitches(objects, links);
@@ -907,6 +908,7 @@ internal class MapManager
             infotiles[i] = true;
             if (kind.Equals(MapInfoCodes.TagLink, StringComparison.OrdinalIgnoreCase))
             {
+                tagLinkTiles.Add(codeTile);
                 int floor = objects[codeTile] & 0xff;
                 if (floor != 0xff && floor != CurrentFloorNumber)
                     LinkOtherFloor(codeTile, floor, value >> 8, value & 0xff, links, fillFlats);
@@ -963,6 +965,17 @@ internal class MapManager
 
     // Tags map-info tag-links hand out: counted down from the top, clear of tags a map author gives
     private const ushort FirstLinkTag = 0xffff;
+
+    // The tiles with a map-info tag-link code on them (whether or not it could be linked)
+    private readonly HashSet<int> tagLinkTiles = [];
+
+    /// <summary>
+    /// Whether (x, y) is linked to something: it has a tag, or a map-info tag-link code on the
+    /// object plane (even one to another floor, or to a tile that couldn't be linked). A switch
+    /// with `needs-link` works only on such a tile (Aliens of Gold's F8 barrier switch codes).
+    /// </summary>
+    internal bool IsLinked(int x, int y) =>
+        GetTag(x, y) != 0 || InMap(x, y) && tagLinkTiles.Contains(TileIndex(x, y));
 
     /// <summary>
     /// A map-info tag-link on this floor from the code's tile to (x, y): both tiles get the

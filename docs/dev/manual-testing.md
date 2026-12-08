@@ -332,6 +332,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       visited in between. Mission 4 floor 2 (MAP48) 51,1 for floor 1's arcs at 54,52, if it can
       be reached. A save made after the throw keeps it; dying on floor 4 after throwing it leaves
       floor 7's posts on. Checked headless only (BlakeOtherFloorBarrierGameTests).
+- [ ] **(never tried)** A barrier switch with no link (B): mission 2 floor 1 (MAP17), the switch
+      at 35,61, used from 36,61 facing west, says "WALL SWITCH NOT OPERATIONAL!!" with the no-way
+      sound and doesn't flip, every time it's used. Other switches still work and say ACTIVATING /
+      DEACTIVATING BARRIER. Checked headless only (BlakeUnlinkedSwitchGameTests); not heard.
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

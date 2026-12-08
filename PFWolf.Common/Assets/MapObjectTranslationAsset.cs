@@ -911,6 +911,21 @@ public record MapSwitchTranslation
     public string Link { get; init; } = "";
 
     /// <summary>
+    /// "needs-link": the switch works only where it's linked to something: its tile has a tag
+    /// (map plane 4) or a map-info tag-link code on the object plane, even one to another floor.
+    /// Used anywhere else, it's refused with <see cref="UnlinkedMessage"/> and
+    /// <see cref="UnlinkedSound"/> and doesn't flip (Aliens of Gold's barrier switch with no F8
+    /// code: "WALL SWITCH NOT OPERATIONAL!!"). False: it's thrown linked or not.
+    /// </summary>
+    public bool NeedsLink { get; init; }
+
+    /// <summary>Shown when a <see cref="NeedsLink"/> switch is used with nothing linked (a $NAME language key or the text). Empty: nothing's shown.</summary>
+    public string UnlinkedMessage { get; init; } = "";
+
+    /// <summary>Played when a <see cref="NeedsLink"/> switch is used with nothing linked. Empty: silent.</summary>
+    public string UnlinkedSound { get; init; } = "";
+
+    /// <summary>
     /// "on" or "off": which way the switch is thrown, for a smart switch told to turn things
     /// on or off (A_SmartSwitch), which leaves it be if it's already that way. Empty: a smart
     /// switch always throws it.

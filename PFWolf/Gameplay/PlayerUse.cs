@@ -99,7 +99,7 @@ internal sealed class PlayerUse(
     internal void UseSwitch(MapSwitchTranslation wallSwitch, int tilex, int tiley, ControlDir dir)
     {
         var keys = SwitchKeys(wallSwitch);
-        if (keys == null)
+        if (keys == null || RefusedUnlinked(wallSwitch, tilex, tiley))
             return;
 
         var tag = map.GetTag(tilex, tiley);
@@ -109,6 +109,22 @@ internal sealed class PlayerUse(
         if (PuzzleSwitches?.Use(wallSwitch, new SwitchPuzzle(false, tilex, tiley, dir, tag, id, keys)) == true)
             return;                 // its puzzle first: a success throws it (Gameplay/PuzzleSwitches.cs)
         ThrowSwitch(wallSwitch, tilex, tiley, dir, tag, keys);
+    }
+
+    /// <summary>
+    /// A `needs-link` switch at (tilex, tiley) with nothing linked to it (MapManager.IsLinked):
+    /// refused with its unlinked-message and unlinked-sound, left unflipped, as bstone's
+    /// ActivateWallSwitch does a barrier switch with no F8 code. True when it was refused.
+    /// </summary>
+    bool RefusedUnlinked(MapSwitchTranslation sw, int tilex, int tiley)
+    {
+        if (!sw.NeedsLink || map.IsLinked(tilex, tiley))
+            return false;
+        if (sw.UnlinkedSound.Length > 0)
+            hooks.PlayPlayerSound(sw.UnlinkedSound);
+        if (sw.UnlinkedMessage.Length > 0)
+            hooks.Message?.Invoke(sw.UnlinkedMessage);
+        return true;
     }
 
     /// <summary>Switches with a puzzle to work first (Gameplay/PuzzleSwitches.cs); none: they're thrown as ever</summary>
@@ -255,7 +271,7 @@ internal sealed class PlayerUse(
     internal void UsePatchSwitch(MapSwitchTranslation patchSwitch, int tilex, int tiley, ControlDir dir)
     {
         var keys = SwitchKeys(patchSwitch);
-        if (keys == null)
+        if (keys == null || RefusedUnlinked(patchSwitch, tilex, tiley))
             return;
 
         var tag = map.GetTag(tilex, tiley);

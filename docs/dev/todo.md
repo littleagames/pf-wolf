@@ -207,10 +207,16 @@ own switches keeps that; dying puts the table back as it was coming into the flo
 gamestate copy). Saved at the end of the body and of the kept level start: save version 47, and
 46 saves still load (without any). Wolf3D and Spear have no tag-links, unchanged.
 BlakeOtherFloorBarrierGameTests, SaveInfoTests.
+Unlinked barrier switches (2026-12-08), Aliens of Gold: walls.yaml switch `needs-link` (with
+`unlinked-message`, `unlinked-sound`) on walls 45/57, so a switch whose tile has neither a tag
+nor a map-info tag-link code (MapManager.IsLinked; bstone: no F8 code on its object-plane spot)
+says "WALL SWITCH NOT OPERATIONAL!!" (the AOG exe's text too) with bs/noway and stays as it is,
+from a smart switch's trigger as well as by hand (bstone's ActivateWallSwitch). The only one in
+any AOG release is MAP17 35,61, used from 36,61. Planet Strike's switches replace blake's whole
+and never refuse (bstone gives every PS switch a barrier code); Wolf3D and the mods' switches
+don't need a link, unchanged. PlayerUseTests, BlakeUnlinkedSwitchGameTests.
 
 **Aliens of Gold only**
-- A switch with no F8 code says "WALL SWITCH NOT OPERATIONAL!!" with NOWAYSND and doesn't flip
-  (3d_act2.cpp:2724). MAP17 35,61 is one (maybe walled in).
 - Elevator doors drawn in cycling 0xFD on the overhead maps (3d_draw.cpp:1915, known).
 - Leaving a floor closes the elevator door diagonal to the player in the kept floor
   (ClearNClose, 3d_main.cpp:9426, called at 3d_game.cpp:3544).

@@ -254,10 +254,15 @@ walls:
         East: SWITCHA2
         West: SWITCHA2
         switch:
-            # A barrier switch, on: throwing it turns its barriers off
+            # A barrier switch, on: throwing it turns its barriers off. One with no F8 code (map-info
+            # tag-link) on its tile is "not operational" and stays as it is (bstone's
+            # ActivateWallSwitch; MAP17 35,61 is the only one in the game)
             to: 57
             state: on
             sound: bs/switch
+            needs-link: true
+            unlinked-message: "$BS_SWITCHNOTOPERATIONAL"
+            unlinked-sound: bs/noway
             actions:
                 - A_ToggleActive
                 - A_Message("$BS_BARRIEROFF")
@@ -322,10 +327,13 @@ walls:
         East: SWITCHI2
         West: SWITCHI2
         switch:
-            # A barrier switch, off: throwing it turns its barriers on
+            # A barrier switch, off: throwing it turns its barriers on; not operational unlinked, as 45
             to: 45
             state: off
             sound: bs/switch
+            needs-link: true
+            unlinked-message: "$BS_SWITCHNOTOPERATIONAL"
+            unlinked-sound: bs/noway
             actions:
                 - A_ToggleActive
                 - A_Message("$BS_BARRIERON")
