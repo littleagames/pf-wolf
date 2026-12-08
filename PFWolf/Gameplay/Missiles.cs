@@ -12,6 +12,8 @@ namespace PFWolf.Gameplay;
 /// <param name="BlastHitWall">A blast reaching the wall on a tile: the same</param>
 /// <param name="ClearLine3D">Whether a line in 3D (global coordinates, heights in texels from the ground) is clear (LineOfSight.CheckLine3D); a blast reaches other stories along one</param>
 /// <param name="SkillBlastDamageTaken">The skill's blast-damage-taken: how much of a blast that isn't an attack a player takes (none given: all of it)</param>
+/// <param name="BlastPlayerDamage">game-info blast-player-damage: what a player in any blast takes, whatever the blast deals (0 or none given: the blast's own)</param>
+/// <param name="BlastsThroughMovingDoors">game-info blasts-through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one)</param>
 internal sealed record MissileHooks(
     Func<Entities.Actors.Actor, bool> ProjectileTryMove,
     Action<string, Entities.Actors.Actor> PlaySoundAt,
@@ -19,7 +21,9 @@ internal sealed record MissileHooks(
     Action<Entities.Actors.Actor, Func<int>>? MissileHitWall = null,
     Action<Entities.Actors.Actor, int, int, Func<int>>? BlastHitWall = null,
     Func<long, long, double, long, long, double, bool>? ClearLine3D = null,
-    Func<double>? SkillBlastDamageTaken = null);
+    Func<double>? SkillBlastDamageTaken = null,
+    Func<int>? BlastPlayerDamage = null,
+    Func<bool>? BlastsThroughMovingDoors = null);
 
 /// <summary>
 /// The player's weapons can throw missiles (A_FireMissile) that fly until they hit a wall, a
@@ -316,6 +320,9 @@ internal sealed class Missiles(
     /// of it (the original's quarter of the most). A player takes the skill's blast-damage-taken
     /// share of it (Blake Stone's Novice: none), unless the blast is an "attack" (the floating
     /// bomb's, bstone's ExplodeRadius exception); damage-taken applies after, as to any hurt.
+    /// game-info blast-player-damage puts a set amount in place of the blast's own for the
+    /// players (Blake Stone's EXPLODE_DAMAGE 20), and a thing with `blast.damage` takes that
+    /// instead (bstone's floating bombs and transports: 500, so blasts set them off in a chain).
     /// </summary>
     /// <summary>The damage type a blast deals when its source gives none (A_Explode)</summary>
     internal const string BlastDamageType = "Blast";
@@ -343,6 +350,13 @@ internal sealed class Missiles(
         // What a thing standing where it does takes of the blast (0 for out of its reach)
         int DamageTo(Entities.Actors.Actor target) => falloff
             ? BlastFalloffAt(damage, radius, ob.X, ob.Y, target.X, target.Y, map.StoryOf(target) - band) : damage;
+
+        // What a player in reach takes: blast-player-damage in place of the blast's own when set
+        // (bstone's ExplodeFill: TakeDamage(EXPLODE_DAMAGE) whatever the blast), capped by
+        // playermax, then the skill's share
+        int playerDamage = Math.Max(hooks.BlastPlayerDamage?.Invoke() ?? 0, 0);
+        int PlayerHit(Entities.Actors.PlayerPawn pawn) => DamageTo(pawn) is > 0 and var reach
+            ? (int)(Math.Min(playerDamage > 0 ? playerDamage : reach, playerMax) * playerShare) : 0;
 
         int cx = ob.TileX, cy = ob.TileY;
         if (Solid(cx, cy))
@@ -373,7 +387,7 @@ internal sealed class Missiles(
                     BlastHit(target, hit);
 
             foreach (var pawn in blasted.Where(p => p.TileX == x && p.TileY == y && band == map.Story))
-                if ((int)(Math.Min(DamageTo(pawn), playerMax) * playerShare) is > 0 and var hit)
+                if (PlayerHit(pawn) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
 
             // `monster.blastedby: Class`: only a blast from that class breaks it (Planet Strike's
@@ -414,7 +428,7 @@ internal sealed class Missiles(
                     && DamageTo(target) is > 0 and var hit)
                     BlastHit(target, hit);
             foreach (var pawn in blasted.Where(Reaches))
-                if ((int)(Math.Min(DamageTo(pawn), playerMax) * playerShare) is > 0 and var hit)
+                if (PlayerHit(pawn) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
         }
 
@@ -434,9 +448,12 @@ internal sealed class Missiles(
             int knockback = ob.PropertyInt("knockback", 0);
             if (knockback > 0 && damage > 0)
                 target.BlowKnockback = (int)((long)knockback * Math.Min(hit, damage) / damage);
+            // `blast.damage`: it takes that much from any blast, whatever the blast deals (bstone's
+            // ExplodeFill gives floating bombs and transports 500, so they go off in a chain)
+            int fixedHit = target.PropertyInt("blast.damage", 0);
             try
             {
-                target.Damage(shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
+                target.Damage(fixedHit > 0 ? (uint)fixedHit : shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
             }
             finally
             {
@@ -498,11 +515,17 @@ internal sealed class Missiles(
         return tiles <= 1 ? damage : (int)(damage / (tiles * tiles));
     }
 
-    // A wall, a moving pushwall or a door that isn't open stops a blast
+    // A wall, a moving pushwall or a door that isn't open stops a blast; with game-info
+    // blasts-through-moving-doors only a shut door does (bstone's ExplodeFill: action != dr_closed)
     internal bool IsSolidForBlast(int x, int y) => map.ActorAt[x, y] switch
     {
         Wall => true,
-        Door door => door.DoorNumber < 0 || doors.DoorObjList[door.DoorNumber].Action != DoorAction.Open,
+        Door door => door.DoorNumber < 0 || doors.DoorObjList[door.DoorNumber].Action switch
+        {
+            DoorAction.Open => false,
+            DoorAction.Closed => true,
+            _ => hooks.BlastsThroughMovingDoors?.Invoke() != true,
+        },
         _ => map.TileMap[x, y] != 0 && (map.TileMap[x, y] & GameConstants.BitDoor) == 0,
     };
 

@@ -712,7 +712,9 @@ internal static partial class GameHost
                 (ob, damage) => destructibleWalls.HitByMissile(ob, damage),
                 (ob, x, y, damage) => destructibleWalls.HitByBlast(ob, x, y, damage),
                 (fx, fy, fz, tx, ty, tz) => lineOfSight.CheckLine3D(fx, fy, fz, tx, ty, tz),
-                () => CurrentSkill.BlastDamageTaken));
+                () => CurrentSkill.BlastDamageTaken,
+                () => GameEngineManager.GetGameInfo().BlastPlayerDamage,
+                () => GameEngineManager.GetGameInfo().BlastsThroughMovingDoors));
 
     static void RegisterMissileActions() => (missiles ??= MakeMissiles()).Register();
 

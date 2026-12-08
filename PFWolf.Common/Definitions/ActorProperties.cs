@@ -54,6 +54,7 @@ public static class ActorProperties
         Text("switched", "What a smart switch on its tile does to it: kill (crates, pod eggs), remove, or blast (becomes its blast.becomes); left out, an enemy is woken"),
         Text("blast.becomes", "A blast (A_Explode) on its tile or one next to it, walls or not, turns it into this class (Planet Strike's charge packs blowing up)", hint: FieldHint.Class),
         Bool("blast.immune", "Blasts (A_Explode) don't hurt it (Blake Stone's hanging turrets)"),
+        Int("blast.damage", "A blast (A_Explode) that reaches it deals this much, whatever the blast's own damage (Blake Stone's floating bombs and transports: 500, so blasts set them off in a chain)"),
         Bool("healthbar", "The status bar's enemy-health shows its health while it's after someone (a boss)"),
         Text("killchain", "false: its kills are no part of a kill chain (the commanders); noprize: they carry a chain on but drop nothing (the dog)"),
         Int("heist.value", "Heist: how far it pulls the rope toward the team that took it; treasure's inventory.amount / 100 when left out"),

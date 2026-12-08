@@ -149,13 +149,16 @@ LastInfoAttacker is that class): the attack info is shown about the attacker's c
 HudMessage `Source`), and Monster.Kill takes down its class's messages on the next tic
 (HudMessageManager.EndFrom). No setting: only attack info has a source, and only games with
 attack info (Blake) show it. New console commands for tests: `msg_list` (the messages up) and
-`killall [class]`. HudMessageSourceTests, BlakeAttackInfoGameTests.
+`killall [class]`. HudMessageSourceTests, BlakeAttackInfoGameTests. Three of bstone's
+ExplodeFill rules (2026-12-08): game-info `blast-player-damage: 20` (Blake takes EXPLODE_DAMAGE
+from any blast he's in, whatever it deals, before the skill's blast-damage-taken; a playermax
+still caps it), so the generator's 35-50 hurts him 20; actor property `blast.damage: 500` on the
+floating bomb and volatile transport (a blast deals them that, unscaled, so they chain); and
+game-info `blasts-through-moving-doors` (a blast spreads through a door that's opening or
+closing; only a shut one stops it). blake on, Planet Strike inherits, Wolf3D off. The fill's
+reach matches already (EX_RADIUS 2 = our default radius). MissilesTests, BlakeBlastRulesGameTests.
 
 **Gameplay: blasts and shots**
-- Blake always takes EXPLODE_DAMAGE 20 from a blast (3d_act2.cpp:6650); the generator's
-  A_Explode(35, 50, ...) hurts him 35-50.
-- Blasts deal 500 to floating bombs and volatile transports, so they chain (3d_act2.cpp:6666).
-- Blasts spread through any door that isn't fully closed (3d_act2.cpp:6743); ours need it open.
 - A small 4-frame explosion (SpawnFlash) on each thing a blast hurts (3d_act2.cpp:144, 6720; PS
   skips cloaked ones).
 - Explosions make an alert noise by themselves (crate death 3d_state.cpp:1049, explosion frames

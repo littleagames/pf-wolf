@@ -54,13 +54,21 @@ public class MissilesTests
             new Configuration.GameSettings(), new PlayerStatsHooks(() => 1, () => { }, _ => { }));
         _missiles = new Missiles(_map, null!, _doors, weapons, null!, stats, _session,
             new MissileHooks(ob => _clear(ob), (sound, at) => _sounds.Add((sound, at)), (_, damage, _) => _playerHurts.Add(damage),
-                SkillBlastDamageTaken: () => _skillBlastShare));
+                SkillBlastDamageTaken: () => _skillBlastShare,
+                BlastPlayerDamage: () => _blastPlayerDamage,
+                BlastsThroughMovingDoors: () => _throughMovingDoors));
         _playerHurts = [];
         _skillBlastShare = 1;
+        _blastPlayerDamage = 0;
+        _throughMovingDoors = false;
         _clear = _ => true;
     }
 
     private List<int> _playerHurts = null!;
+
+    // game-info blast-player-damage and blasts-through-moving-doors
+    private int _blastPlayerDamage;
+    private bool _throughMovingDoors;
 
     // The skill's blast-damage-taken
     private double _skillBlastShare;
@@ -115,6 +123,63 @@ public class MissilesTests
         Assert.That(_missiles.IsSolidForBlast(2, 1), Is.True);
         Assert.That(_missiles.IsSolidForBlast(3, 1), Is.True);
         Assert.That(_missiles.IsSolidForBlast(4, 1), Is.False);
+    }
+
+    [TestCase("Closed", false, true)]
+    [TestCase("Opening", false, true)]      // only an open door, by default
+    [TestCase("Closing", false, true)]
+    [TestCase("Open", false, false)]
+    [TestCase("Closed", true, true)]        // blasts-through-moving-doors: only a shut one stops it
+    [TestCase("Opening", true, false)]
+    [TestCase("Closing", true, false)]
+    [TestCase("Open", true, false)]
+    public void A_Door_Stops_A_Blast_By_How_Far_Open_It_Is(string action, bool throughMoving, bool solid)
+    {
+        // Arrange
+        _throughMovingDoors = throughMoving;
+        _map.ActorAt[3, 1] = new Door(0);
+        _map.TileMap[3, 1] = (ushort)(GameConstants.BitDoor | 0);
+        _doors.DoorObjList[0] = new DoorObject { Action = Enum.Parse<DoorAction>(action) };
+
+        // Act / Assert
+        Assert.That(_missiles.IsSolidForBlast(3, 1), Is.EqualTo(solid));
+    }
+
+    [TestCase(0, 1.0, "", 35)]                  // the blast's own
+    [TestCase(20, 1.0, "", 20)]                 // blast-player-damage in its place (Blake Stone's 20)
+    [TestCase(20, 0.0, "", 0)]                  // the skill's share still applies (Novice)
+    [TestCase(20, 1.0, "playermax:10", 10)]     // and a blast's playermax caps it
+    public void A_Player_Takes_The_Set_Blast_Damage_Whatever_The_Blast_Deals(int setDamage, double share, string option, int hurt)
+    {
+        // Arrange: on the blast's tile
+        _blastPlayerDamage = setDamage;
+        _skillBlastShare = share;
+        var pawn = _session.PlayerState.Pawn!;
+        (pawn.TileX, pawn.TileY) = (10, 10);
+        var blast = new Monster { Name = "Generator", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+        string[] args = option.Length > 0 ? ["35", "35", "2", "hurtplayer", option] : ["35", "35", "2", "hurtplayer"];
+
+        // Act
+        _missiles.Explode(blast, args);
+
+        // Assert
+        Assert.That(_playerHurts, Is.EqualTo(hurt > 0 ? new[] { hurt } : Array.Empty<int>()));
+    }
+
+    [Test]
+    public void The_Set_Blast_Damage_Only_Reaches_Players_In_The_Blast()
+    {
+        // Arrange: three tiles off a 2-tile blast
+        _blastPlayerDamage = 20;
+        var pawn = _session.PlayerState.Pawn!;
+        (pawn.TileX, pawn.TileY) = (13, 10);
+        var blast = new Monster { Name = "Generator", X = 10 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2, TileX = 10, TileY = 10 };
+
+        // Act
+        _missiles.Explode(blast, ["35", "35", "2", "hurtplayer"]);
+
+        // Assert
+        Assert.That(_playerHurts, Is.Empty);
     }
 
     [Test]

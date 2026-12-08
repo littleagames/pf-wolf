@@ -36,6 +36,12 @@ actors-during-turns: true
 # again while it's held once the last one's done (bstone's Cmd_Use and HITWALLSND)
 use-wall-sound: world/hitwall
 
+# Blasts as bstone's ExplodeFill: Blake takes 20 from any blast he stands in, whatever it deals
+# (EXPLODE_DAMAGE; the generator's does more to everything else), and a blast spreads through a
+# door that's opening or closing, only a shut one stops it
+blast-player-damage: 20
+blasts-through-moving-doors: true
+
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000
 

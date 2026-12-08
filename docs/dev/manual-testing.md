@@ -293,6 +293,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       rent-a-cop shooting Blake shows "ATTACKING:" in the info area; killing it (or any rent-a-cop)
       clears it at once and the idle text and dim light come back, where killing an enemy of
       another kind leaves it up. Checked headless only (BlakeAttackInfoGameTests).
+- [ ] **(never tried)** Blasts as bstone's (B and PS; game-info blast-player-damage,
+      blasts-through-moving-doors, actordefs blast.damage): standing next to a projection
+      generator as it blows up costs Blake 20 health (not 35-50) on any skill but Novice; shooting
+      one crate or transport beside a floating bomb or another transport sets them off one after
+      another; a grenade bursting just as a door starts to open (or closes) hurts what's on the
+      far side, where a shut door still stops it. Checked headless only (BlakeBlastRulesGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

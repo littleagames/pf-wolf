@@ -455,6 +455,21 @@ public record GameInfoAsset : Asset
     public string? UseWallSound { get; init; }
 
     /// <summary>
+    /// What a player standing in a blast (A_Explode "hurtplayer") takes, whatever the blast deals
+    /// to anything else, before the skill's blast-damage-taken and damage-taken: Blake Stone's 20
+    /// (bstone's ExplodeFill hurts Blake by EXPLODE_DAMAGE). A blast's playermax still caps it.
+    /// 0 (the default): the blast's own damage.
+    /// </summary>
+    public int BlastPlayerDamage { get; init; }
+
+    /// <summary>
+    /// A blast (A_Explode) spreads through a door that's opening or closing, as through an open
+    /// one; only a shut door stops it: Blake Stone's way (bstone's ExplodeFill takes any door
+    /// that isn't fully closed as open). Off (the default), only an open door lets it through.
+    /// </summary>
+    public bool BlastsThroughMovingDoors { get; init; }
+
+    /// <summary>
     /// Items a death gives back as the player had them coming into the level, after the
     /// starting items (Midnight Assault's medkits: oldmedkits). Not with death-restores-level-start,
     /// which puts everything back.
