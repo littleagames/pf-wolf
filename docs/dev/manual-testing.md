@@ -318,6 +318,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       with another alien or a boss in the way it flies through and reaches Blake. Wolf3D's enemies'
       shots (Hans' and Schabbs' and the like) are unchanged. Checked headless only
       (BlakeShotBlockingGameTests).
+- [ ] **(never tried)** Three small ones (B and PS): the vent drips (blood and water) drip
+      unevenly, each frame 5 to 14 tics, no two drips in step (actordefs `random-tics`); Goldfire
+      on floor 9 (MAP10) takes sixteen times as long to shoot down as elsewhere; info-area
+      messages stay up 300 tics (about 4.3 seconds). In the editor, the actor window keeps a drip's
+      random-tics when a frame's edited and saved. Checked headless only
+      (BlakeSmallParityGameTests, StateFramesTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

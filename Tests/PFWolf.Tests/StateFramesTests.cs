@@ -33,6 +33,23 @@ public class StateFramesTests
         Assert.That(written, Does.Contain("frames: [F, G]").And.Contain("frames: [H]").And.Contain("next-state: Chase"));
     }
 
+    [Test]
+    public void Random_Tics_Are_Kept_Written_Back()
+    {
+        // Arrange: Blake Stone's vent drips, 5 to 14 tics a frame
+        var spec = StateFrames.Read(States("""
+            Thing:
+              states:
+                Attack:
+                  - { sprite: AVNT, frames: [F, G], tics-per-frame: 5, random-tics: 10 }
+            """));
+
+        // Assert: read, and written back on the one entry
+        Assert.That(spec.Frames.Select(frame => frame.RandomTics), Is.EqualTo(new[] { "10", "10" }));
+        var written = YamlText.Inline(StateFrames.Write(spec));
+        Assert.That(written, Does.Contain("frames: [F, G]").And.Contain("random-tics: 10"));
+    }
+
     [TestCase("- stop", StateEnd.Stop)]
     [TestCase("- loop", StateEnd.Loop)]
     [TestCase("- { goto: Spawn }", StateEnd.Next)]
@@ -63,7 +80,7 @@ public class StateFramesTests
             foreach (var frame in seen)
             {
                 var next = frame.Next == null ? "-" : seen.Contains(frame.Next) ? $"#{seen.IndexOf(frame.Next)}" : $"{frame.Next.StateName}:{frame.Next.Sprite}{frame.Next.FrameLetter}";
-                lines.Add($"{name} {frame.StateName} {frame.Sprite}{frame.FrameLetter} {frame.TicTime} {frame.Think} {frame.Action} "
+                lines.Add($"{name} {frame.StateName} {frame.Sprite}{frame.FrameLetter} {frame.TicTime}+{frame.RandomTics} {frame.Think} {frame.Action} "
                           + $"{string.Join(",", frame.Modifiers)} {string.Join(",", frame.Particles ?? [])} {frame.Light?.ToString()} -> {next}");
             }
         }

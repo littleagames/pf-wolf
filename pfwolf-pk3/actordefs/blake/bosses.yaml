@@ -261,8 +261,9 @@ AcidShot:
 # -----------------------------------------------------------------------
 # Dr. Goldfire: warps in at one of the floor's spawn sites (GoldfireSite), patrols and fights
 # like a pro guard; shot down, he laughs and warps out, to come back 30 seconds to 4 minutes
-# later somewhere else. On floor 9 he's fifteen times as tough, comes straight away, and leaves
-# the gold access card the first time.
+# later somewhere else. On floor 9 he's sixteen times as tough (bstone's SpawnStand: fifteen
+# times, then his health added once more), comes straight away, and leaves the gold access card
+# the first time.
 # -----------------------------------------------------------------------
 Goldfire:
   parent: BlakeEnemy
@@ -274,7 +275,7 @@ Goldfire:
     "health.easy": 63
     "health.normal": 125
     "health.hard": 188
-    "monster.floorhealth": [9, 15]
+    "monster.floorhealth": [9, 16]
     "points": 5000
     "monster.chasespeedmultiplier": 3
     "monster.reactiondelay": [1, 4]

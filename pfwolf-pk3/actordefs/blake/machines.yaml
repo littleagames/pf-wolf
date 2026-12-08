@@ -393,16 +393,17 @@ SteamVentPipe:
       - { sprite: ALCL, frames: [C, D, C, D], tics-per-frame: 14 }
       - { sprite: ALCL, frames: [E], tics-per-frame: 16, next-state: Spawn }
 
-# Drips from the air vents above: blood and water
+# Drips from the air vents above: blood and water, each drop's frame showing 5 to 14 tics, rolled
+# afresh every time (bstone's ventdripobj: 5 + rnd % 10)
 BloodDrip:
   states:
     Spawn:
-      - { sprite: AVNT, frames: [B, C, D, E], tics-per-frame: 10 }
+      - { sprite: AVNT, frames: [B, C, D, E], tics-per-frame: 5, random-tics: 10 }
 
 WaterDrip:
   states:
     Spawn:
-      - { sprite: AVNT, frames: [F, G, H, I], tics-per-frame: 10 }
+      - { sprite: AVNT, frames: [F, G, H, I], tics-per-frame: 5, random-tics: 10 }
 
 # A light that flickers, mostly on: on for 4 to 13 seconds at a time, then a burst of dim
 # frames a few tics each (T_FlickerLight, as bstone's). On, it's lit a little as bstone's lamps;

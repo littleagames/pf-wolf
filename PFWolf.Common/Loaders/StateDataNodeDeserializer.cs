@@ -67,6 +67,9 @@ public class StateDataNodeDeserializer : INodeDeserializer
         if (fields.TryGetValue("ticsperframe", out var tics))
             data.TicsPerFrame = Convert.ToSingle(tics);
 
+        if (fields.TryGetValue("randomtics", out var randomTics))
+            data.RandomTics = Math.Max(Convert.ToInt32(randomTics), 0);
+
         if (fields.TryGetValue("modifiers", out var modifiers))
             data.Modifiers = ToStringList(modifiers);
 

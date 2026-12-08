@@ -16,10 +16,12 @@ public enum StateEnd
 
 /// <summary>
 /// One frame of a state as the actor window edits it: a sprite frame for a number of tics, with
-/// what it runs. Light and particles are kept as written (YAML); LoopSound is its loop-sound, as written.
+/// what it runs. Light and particles are kept as written (YAML); LoopSound is its loop-sound, as written;
+/// RandomTics its random-tics, as written, kept though the window doesn't edit it.
 /// </summary>
 public sealed record FrameSpec(string Sprite, string Letter, string Tics, string? Think = null, string? Action = null,
-    IReadOnlyList<string>? Modifiers = null, YamlNode? Light = null, YamlNode? Particles = null, string? LoopSound = null)
+    IReadOnlyList<string>? Modifiers = null, YamlNode? Light = null, YamlNode? Particles = null, string? LoopSound = null,
+    string? RandomTics = null)
 {
     public IReadOnlyList<string> ModifierList => Modifiers ?? [];
 
@@ -27,7 +29,7 @@ public sealed record FrameSpec(string Sprite, string Letter, string Tics, string
     public bool GroupsWith(FrameSpec other)
         => Sprite == other.Sprite && Tics == other.Tics && Think == other.Think && Action == other.Action
            && ModifierList.SequenceEqual(other.ModifierList) && SameNode(Light, other.Light) && SameNode(Particles, other.Particles)
-           && LoopSound == other.LoopSound;
+           && LoopSound == other.LoopSound && RandomTics == other.RandomTics;
 
     private static bool SameNode(YamlNode? a, YamlNode? b)
         => a == null ? b == null : b != null && Definitions.YamlNodes.Equal(a, b);
@@ -96,7 +98,8 @@ public static class StateFrames
                 fields.TryGetValue("modifiers", out var modifiers) ? Strings(modifiers) : null,
                 fields.TryGetValue("light", out var light) ? Definitions.YamlNodes.Clone(light) : null,
                 fields.TryGetValue("particles", out var particles) ? Definitions.YamlNodes.Clone(particles) : null,
-                NullIfEmpty(Text(fields.GetValueOrDefault("loopsound"))));
+                NullIfEmpty(Text(fields.GetValueOrDefault("loopsound"))),
+                NullIfEmpty(Text(fields.GetValueOrDefault("randomtics"))));
             foreach (var letter in letters)
                 spec.Frames.Add(frame with { Letter = letter });
             if (letters.Count > 0 && NullIfEmpty(Text(fields.GetValueOrDefault("nextstate"))) is { } next)
@@ -137,6 +140,8 @@ public static class StateFrames
                 { "frames", new YamlSequenceNode(groups[i].Select(frame => new YamlScalarNode(frame.Letter))) { Style = SequenceStyle.Flow } },
                 { "tics-per-frame", first.Tics },
             };
+            if (first.RandomTics != null)
+                entry.Add("random-tics", first.RandomTics);
             if (first.Think != null)
                 entry.Add("think", first.Think);
             if (first.Action != null)

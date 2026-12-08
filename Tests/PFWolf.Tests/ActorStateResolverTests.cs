@@ -44,6 +44,21 @@ public class ActorStateResolverTests
             f.Sprite == "GARD" && f.TicTime == 10 && f.Think == "T_Stand" && f.Action == "A_Look" && f.Bright));
     }
 
+    [TestCase(5, 10, 10)]       // Blake Stone's vent drips: 5 to 14 tics
+    [TestCase(0, 10, 0)]        // a 0-tic frame ends at once: nothing to add to
+    [TestCase(-1, 10, 0)]       // nor one held for good
+    public void Random_Tics_Are_Read_Onto_Frames_That_Count_Down(int tics, int random, int expected)
+    {
+        // Act
+        var states = Resolve($"""
+                Spawn:
+                  - {"{"} sprite: AVNT, frames: [F, G], tics-per-frame: {tics}, random-tics: {random} {"}"}
+            """);
+
+        // Assert
+        Assert.That(Walk(states["Spawn"]).Select(f => (int)f.RandomTics), Is.EqualTo(new[] { expected, expected }));
+    }
+
     [Test]
     public void A_Next_State_Before_The_Last_Entry_Is_Passed_Over_And_Told()
     {

@@ -10,7 +10,8 @@ Default:
   margin: 2
   font: HudMessage
   color: White
-  duration: 280
+  # bstone's DISPLAY_MSG_STD_TIME, 5 * 60 tics (280 was Wolf3D's, copied in at first)
+  duration: 300
   max-lines: 1
 
 # What bio-techs say when talked to: longer, as Blake Stone shows them twice as long

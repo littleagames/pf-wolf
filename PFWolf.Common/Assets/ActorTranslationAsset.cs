@@ -160,6 +160,13 @@ public class ActorStatesData : StateData
     public string Sprite { get; internal set; }
     public List<string> Frames { get; internal set; } = [];
     public float TicsPerFrame { get; internal set; }
+
+    /// <summary>
+    /// `random-tics: N`: 0 to N-1 tics more than tics-per-frame, rolled each time the frame is
+    /// entered (bstone's vent drips, 5 + rnd % 10); 0 for none
+    /// </summary>
+    public int RandomTics { get; internal set; }
+
     public List<string> Modifiers { get; internal set; } = [];
     public StateLight? Light { get; internal set; }
 

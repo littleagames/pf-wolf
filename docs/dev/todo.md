@@ -185,11 +185,16 @@ ProjectileTryMove). Non-allies are hit as before, so faction rivals still hurt e
 Wolf3D/Spear shots have no flag, unchanged. bstone's quirk of ending a row's check at the first
 actor isn't kept; a solid that isn't shootable (a pod egg that never hatches) doesn't stop
 shots. BlakeShotBlockingGameTests.
-
-**Gameplay: blasts and shots**
-- Small: Goldfire on floor 9 has 16x health (15x then += start, 3d_act2.cpp:4072/4182; ours
-  floorhealth 15); vent drips change frame after a random 5-14 tics (1526); standard message
-  time 300 tics (DISPLAY_MSG_STD_TIME), ours 280.
+Three small ones (2026-12-08): Goldfire on floor 9 is sixteen times as tough (`monster.floorhealth:
+[9, 16]`; bstone's SpawnStand sets start hit points × 15 on mapon 9, then adds them once more to
+the zeroed actor; Planet Strike's Goldfire is the same class and the same rule). The vent drips
+show each frame 5 to 14 tics, rolled afresh (bstone's ventdripobj, 5 + rnd % 10, first wait too)
+with a new actordefs frame field `random-tics: N` (0 to N-1 tics more than tics-per-frame, drawn
+from the game's random numbers only by frames that have it, so demos and Wolf3D are unchanged;
+an actor rolls its first frame as it joins the level; the editor keeps the field and its preview
+plays the shortest). Blake's Default message style lasts 300 tics, bstone's DISPLAY_MSG_STD_TIME
+(the 280 was Wolf3D's, copied in with the first Blake messages). BlakeSmallParityGameTests,
+BlakeMessageDurationTests, ActorStateResolverTests, StateFramesTests.
 
 **Aliens of Gold only**
 - (checked) Barrier switches for another floor's barriers: the F8 code's floor goes into a

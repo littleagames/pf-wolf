@@ -14,6 +14,11 @@ public class ActorStateFrame
     // runs and Next follows in the same tic), anything else counts down that many 70Hz tics.
     public short TicTime { get; init; }
     public bool HoldsForever => TicTime < 0;
+
+    // `random-tics: N`: each time the frame is entered it shows 0 to N-1 tics longer than TicTime,
+    // rolled from the game's random numbers (Actor.EnterTics); 0 for a fixed count. The editor's
+    // preview (StatePlayer) plays the shortest.
+    public short RandomTics { get; init; }
     public List<string> Modifiers { get; init; } = [];
 
     // The "bright" modifier (or lighten(bright)): the frame is drawn at full light, unshaded

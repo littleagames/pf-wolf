@@ -2432,6 +2432,10 @@ internal class MapManager
     private Entities.Actors.Actor Joining(Entities.Actors.Actor actor)
     {
         actor.World = World;
+        // A first frame with random-tics was armed for its shortest while being built (no world
+        // to roll from): roll it now, as bstone's vent drips start 5 to 14 tics in
+        if (actor.CurrentState is { RandomTics: > 0 } first)
+            actor.ArmState(first);
         return actor;
     }
 

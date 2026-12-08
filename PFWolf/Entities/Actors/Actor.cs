@@ -192,8 +192,19 @@ internal record Actor : Thinker
     internal void ArmState(ActorStateFrame frame)
     {
         CurrentState = frame;
-        TicCount = Math.Max(frame.TicTime, (short)0);
+        TicCount = Math.Max(EnterTics(frame), (short)0);
     }
+
+    /// <summary>
+    /// The tics a frame shows for as it's entered: its tics-per-frame, and with `random-tics: N`
+    /// 0 to N-1 more, rolled from the game's random numbers (only then, so a class without it
+    /// draws none: demos and games with others stay in step). An actor not yet in a level (being
+    /// built, before MapManager joins it to the world) gets the shortest; joining arms it again.
+    /// </summary>
+    private short EnterTics(ActorStateFrame frame) =>
+        frame.RandomTics > 0 && frame.TicTime > 0 && World is { } world
+            ? (short)Math.Min(frame.TicTime + world.Session.Random.RndT() % frame.RandomTics, short.MaxValue)
+            : frame.TicTime;
 
     /// <summary>
     /// Enters <paramref name="frame"/> (legacy NewState). If it's a 0-tic frame, it ends right
@@ -268,7 +279,7 @@ internal record Actor : Thinker
                     TicCount = 0;
                     return;
                 }
-                TicCount += next.TicTime;
+                TicCount += EnterTics(next);
             }
         }
         finally
