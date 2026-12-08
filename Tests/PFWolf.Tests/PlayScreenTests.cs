@@ -51,4 +51,17 @@ public class PlayScreenTests
         Assert.That(gameInfo.LevelStartTics, Is.EqualTo(210));
         Assert.That(gameInfo.LevelStartText.Select(l => (l.Text, l.Y)), Is.EqualTo(new[] { ("$STR_LEVEL_PRELOAD_ENTERING", (int?)86), ("%m", 96) }));
     }
+
+    [TestCase("level-start-message: \"Get Ready\"\nlevel-start-message-after-death: true", true)]   // Blake Stone's
+    [TestCase("level-start-message: \"Get Ready\"", false)]                                        // only as levels load
+    [TestCase("level-start-message-after-death: true", false)]                                     // no message to show
+    [TestCase("", false)]                                                                          // Wolf3D's: fizzles in
+    public void A_Restart_After_Dying_Shows_The_Level_Start_Message_When_Game_Info_Says(string yaml, bool shows)
+    {
+        // Act
+        var gameInfo = Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>(yaml.Length > 0 ? yaml : "{}");
+
+        // Assert
+        Assert.That(MainGameLoop.ShowsLevelStartMessageAfterDeath(gameInfo), Is.EqualTo(shows));
+    }
 }

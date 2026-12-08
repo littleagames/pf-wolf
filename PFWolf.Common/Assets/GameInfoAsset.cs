@@ -363,6 +363,13 @@ public record GameInfoAsset : Asset
     public string? LevelStartMessage { get; init; }
 
     /// <summary>
+    /// Whether the level-start-message shows again when a level starts over after a death, the
+    /// view then fading in (bstone's GameLoop: "Get Ready, Blake!" on every level load, deaths
+    /// included). Off (Wolf3D's): a death's restart shows nothing and the view fizzles in.
+    /// </summary>
+    public bool LevelStartMessageAfterDeath { get; init; }
+
+    /// <summary>
     /// What a new game's first level says once its view is up, in presenter.yaml's message box
     /// over the view (Blake Stone's "You must find the RED access card..."); none when unset
     /// </summary>

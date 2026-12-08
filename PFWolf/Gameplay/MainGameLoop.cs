@@ -111,6 +111,13 @@ internal sealed class MainGameLoop(
     internal static bool ShowsBriefing(string levelStart, bool warped, bool demo, bool netGame) =>
         levelStart == "new" && !warped && !demo && !netGame;
 
+    /// <summary>
+    /// Whether a level starting over after a death shows game-info's level-start-message (with
+    /// level-start-message-after-death), rather than fizzling straight in
+    /// </summary>
+    internal static bool ShowsLevelStartMessageAfterDeath(GameInfoAsset gameInfo) =>
+        gameInfo.LevelStartMessageAfterDeath && !string.IsNullOrEmpty(gameInfo.LevelStartMessage);
+
     /// <summary>A level's briefing: its entrance-briefings' for the entrance it's entered by, else its own</summary>
     internal static string? BriefingFor(MapInfo map, string? entrance) =>
         !string.IsNullOrEmpty(entrance)
@@ -198,7 +205,12 @@ internal sealed class MainGameLoop(
             else
             {
                 died = false;
-                session.FizzleIn = true;
+                // Blake Stone's "Get Ready, Blake!" again, then the view fades in (PlayLoop, as the
+                // message leaves the screen faded out); Wolf3D's restart fizzles in
+                if (ShowsLevelStartMessageAfterDeath(engine.GetGameInfo()))
+                    hooks.ShowLevelStartMessage(levelStartMessage!);
+                else
+                    session.FizzleIn = true;
             }
 
             statusBar.DrawLevel ();

@@ -131,11 +131,15 @@ run's, every actor but the players thinks each step (MapManager.ActorsWhileTurni
 hurts Blake meanwhile (session TurningUnhurt, bstone's godmode in RotateView; the attack info
 still shows). Playing alone only: those turns are each machine's own, outside the lockstep
 frames. A warp or the victory run turns from inside the player's own think, so the actors think
-again in the rest of that tic, as bstone's do. BlakeTurnActorsGameTests.
+again in the rest of that tic, as bstone's do. BlakeTurnActorsGameTests. "Get Ready, Blake!"
+after a death (2026-12-07), game-info `level-start-message-after-death` (blake on, Planet Strike
+inherits, Wolf3D off): a floor starting over shows the level-start-message over the blacked-out
+view, then fades in, where it used to fizzle in (bstone's GameLoop: DisplayPrepingMsg on every
+load, then DrawPlayScreen's fade). The ready-text "ALL SYSTEMS READY." is up under it, as before.
+Playing alone only (deaths with others respawn in place). The "-- LOADING --" top bar is still
+its own item below. BlakeDeathRestartGameTests (seen through the message's ^PM music).
 
 **Gameplay: most noticeable**
-- After a death, "Get Ready, Blake!" shows again and the floor fades in (3d_game.cpp:3461); ours
-  skips the message and fizzles in.
 - No thud (HITWALLSND) when pressing Use at a plain wall (3d_agent.cpp:3164, 5381).
 - The "ATTACKING:" message ends when that attacker's class dies (3d_state.cpp:1366).
 

@@ -279,6 +279,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       flash, no second death). The same while a teleporter wall warps him out and while he turns
       toward the shuttle at the end of a mission. Wolf3D's death turn still holds everything
       still. Checked headless only, the death turn alone (BlakeTurnActorsGameTests).
+- [ ] **(never tried)** "Get Ready, Blake!" after a death (B and PS; game-info
+      level-start-message-after-death): after the red fizzle, the floor's bars come back with the
+      view black and the "Get Ready, Blake!" box over it for half a second, then the screen fades
+      out and the floor fades in (not a fizzle), the info area saying "ALL SYSTEMS READY.". The
+      last life's death goes to the lose screen with no box. Wolf3D's restart still fizzles in
+      with no "Get Psyched". Checked headless only (BlakeDeathRestartGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

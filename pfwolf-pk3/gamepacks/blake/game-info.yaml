@@ -388,6 +388,8 @@ clusters:
 
 # Shown over the status bar as each floor loads (a presenter script)
 level-start-message: "^ST1^CEGet Ready, Blake!\r^XX"
+# ...after a death too, the floor then fading in rather than fizzling (bstone's GameLoop)
+level-start-message-after-death: true
 # A new game's first floor, once it's up: "You must find the RED access card..." over the view;
 # with no key in 120 tics, the same with "Press a key." until one is (bstone's
 # ShowQuickInstructions)
