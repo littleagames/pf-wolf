@@ -237,7 +237,7 @@ BioMechGuardian:
 
 # The spider mutant's and acid dragon's spit: 0-15, bursting on a wall or on Blake
 SpiderShot:
-  flags: [PROJECTILE, BURSTONPLAYER, bright]
+  flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
     "speed": 7168
     "spread": 2

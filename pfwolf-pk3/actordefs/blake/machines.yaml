@@ -18,7 +18,7 @@
 # -----------------------------------------------------------------------
 ElectroAlien:
   parent: BlakeEnemy
-  flags: [NOTCOUNTED, NOTICEWHENSEEN, bright]
+  flags: [NOTCOUNTED, NOTICEWHENSEEN, PROJECTILETRANSPARENT, bright]
   properties:
     "attackinfo": "$BS_ATTACK_ELECTRO"
     "tag": "$BS_ELECTROALIEN"
@@ -56,9 +56,10 @@ ElectroAlien:
       - { sprite: ELCA, frames: [M, N], tics-per-frame: 14 }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
-# For 0-7, bursting on a wall or on Blake
+# For 0-7, bursting on a wall or on Blake (or on a solid thing in the way, BURSTONSOLIDS, as the
+# aliens' spit)
 ElectroShot:
-  flags: [PROJECTILE, BURSTONPLAYER, bright]
+  flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
     "speed": 7168
     "spread": 2
@@ -116,7 +117,7 @@ ElectroSphereHorizontal:
 # -----------------------------------------------------------------------
 LiquidAlien:
   parent: BlakeEnemy
-  flags: [NOTICEWHENSEEN, NODOORS]
+  flags: [NOTICEWHENSEEN, NODOORS, PROJECTILETRANSPARENT]
   properties:
     "attackinfo": "$BS_ATTACK_LIQUID"
     "tag": "$BS_LIQUIDALIEN"
@@ -157,7 +158,7 @@ LiquidAlien:
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 LiquidShot:
-  flags: [PROJECTILE, BURSTONPLAYER]
+  flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS]
   properties:
     "speed": 7168
     "speed.random": 256

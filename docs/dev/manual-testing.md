@@ -312,6 +312,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       generator going up leaves its health as it was, with no burst on it; a grenade thrown
       straight into one still hurts it, and the level is still won once the last one is gone.
       Checked headless only (BlakeGeneratorBlastGameTests).
+- [ ] **(never tried)** Enemy shots stop on their own side's solid things (B and PS; actordefs
+      BURSTONSOLIDS / PROJECTILETRANSPARENT): with a rent-a-cop, crate or canister between Blake
+      and a spitting alien (or electro or liquid alien), the spit bursts on it and nothing is hurt;
+      with another alien or a boss in the way it flies through and reaches Blake. Wolf3D's enemies'
+      shots (Hans' and Schabbs' and the like) are unchanged. Checked headless only
+      (BlakeShotBlockingGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

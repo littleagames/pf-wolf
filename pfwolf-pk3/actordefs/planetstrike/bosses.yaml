@@ -243,7 +243,7 @@ Goldfire:
 # the game, once he's done dying.
 GoldfireMorphed:
   parent: BlakeEnemy
-  flags: [NOTCOUNTED, NOREVIVE]
+  flags: [NOTCOUNTED, NOREVIVE, PROJECTILETRANSPARENT]
   properties:
     "attackinfo": "$BS_ATTACK_GOLDFIREMORPHED"
     "tag": "$BS_GOLDFIRE"

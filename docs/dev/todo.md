@@ -174,12 +174,19 @@ generator's going up hurts one, and no flash shows on it; a grenade that hits on
 A_Missile hit, bstone's GR_DAMAGE). Planet Strike's rotating cube is the security cube, which
 isn't shootable and breaks only to the detonator (`monster.blastedby`), as before. ExplodeFill's
 only other AOG/PS difference is the cloaked actors' flash, already done.
-BlakeGeneratorBlastGameTests.
+BlakeGeneratorBlastGameTests. Enemy shots stop on their own side's solid things (2026-12-08),
+actordefs flags BURSTONSOLIDS (the projectile: spit, spider, electro and liquid shots, bstone's
+FL_PROJ_CHECK_TRANSPARENT) and PROJECTILETRANSPARENT (the thing: every BlakeAlien, the gurney
+sleeper, pod egg, electro and liquid alien, Planet Strike's morphed Goldfire; bosses and
+morphed creatures inherit it, bstone's FL_PROJ_TRANSPARENT): such a shot bursts harmlessly, as
+on a wall, on a solid ally in its ±ProjSize box that isn't transparent or its shooter (humans,
+canisters, crates, bombs), and flies through the rest (Projectiles.SolidInTheWay, as bstone's
+ProjectileTryMove). Non-allies are hit as before, so faction rivals still hurt each other;
+Wolf3D/Spear shots have no flag, unchanged. bstone's quirk of ending a row's check at the first
+actor isn't kept; a solid that isn't shootable (a pod egg that never hatches) doesn't stop
+shots. BlakeShotBlockingGameTests.
 
 **Gameplay: blasts and shots**
-- Enemy shots pass only FL_PROJ_TRANSPARENT actors (aliens, bosses, electro and liquid alien)
-  and burst on humans, crates, canisters, bombs (3d_act2.cpp:6337); ours pass every same-side
-  actor (Projectiles.cs:209).
 - Small: Goldfire on floor 9 has 16x health (15x then += start, 3d_act2.cpp:4072/4182; ours
   floorhealth 15); vent drips change frame after a random 5-14 tics (1526); standard message
   time 300 tics (DISPLAY_MSG_STD_TIME), ours 280.

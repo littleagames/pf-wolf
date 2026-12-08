@@ -6,11 +6,13 @@
 # veteran). The map numbers that place them are in mapdefs/blake/aliens.yaml; their shots are at
 # the end. Killed, most slide back from the shot (T_BlowBack); the NOSLIDE ones (bstone's
 # FL_NO_SLIDE: the genetic guard, both mutant humans, the large canister alien and the gurney
-# mutant) drop where they stand.
+# mutant) drop where they stand. Their shots (BURSTONSOLIDS) burst on a solid thing in the way, a
+# guard, a crate or a canister, but fly through the PROJECTILETRANSPARENT ones: every alien and
+# boss, the pod eggs and gurney sleepers (bstone's FL_PROJ_TRANSPARENT).
 
 BlakeAlien:
   parent: BlakeEnemy
-  flags: [NOTICEWHENSEEN]
+  flags: [NOTICEWHENSEEN, PROJECTILETRANSPARENT]
   properties:
     "monster.shootmode": true
     "monster.ammo": [30, 89]
@@ -380,7 +382,7 @@ LcanCanister:
 
 GurneySleeper:
   parent: BlakeMonster
-  flags: [STATIONARY, KEEPSOLID, BLOCKSTILE]
+  flags: [STATIONARY, KEEPSOLID, BLOCKSTILE, PROJECTILETRANSPARENT]
   properties:
     "tag": "$BS_GURNEYMUTANT"
     "health": 1
@@ -401,7 +403,7 @@ GurneySleeper:
 
 PodEgg:
   parent: BlakeMonster
-  flags: [KEEPSOLID, BLOCKSTILE]      # solid while it hatches (removed once its alien is out)
+  flags: [KEEPSOLID, BLOCKSTILE, PROJECTILETRANSPARENT]      # solid while it hatches (removed once its alien is out)
   properties:
     "switched": kill      # a smart switch on its tile hatches it (Gameplay/SmartSwitches.cs)
     "tag": "$BS_PODALIEN"
@@ -430,10 +432,11 @@ PodEggDud:
       - { sprite: PODA, frames: [A], tics-per-frame: -1 }
 
 # -----------------------------------------------------------------------
-# Their shots: they burst on a wall or on Blake, for 0-15
+# Their shots: they burst on a wall or on Blake, for 0-15, or harmlessly on a solid thing in the
+# way that isn't PROJECTILETRANSPARENT
 # -----------------------------------------------------------------------
 ScanSpit:
-  flags: [PROJECTILE, BURSTONPLAYER, bright]
+  flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
     "speed": 7168
     "speed.random": 256

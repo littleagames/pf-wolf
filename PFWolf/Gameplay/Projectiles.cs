@@ -186,25 +186,23 @@ internal sealed class Projectiles(
         {
             // a destructible wall its damage type hurts takes the hit (rolled only then)
             hooks.HitWall?.Invoke(ob, Roll);
+            Burst(ob);
+            return;
+        }
 
-            // A projectile with a Death state (rockets) blows up against the wall with its
-            // deathsound, like the legacy switch to s_boom1; the rest (needles, flames, sparks)
-            // just vanish
-            if (ob.ResolvedStates.ContainsKey("Death"))
-            {
-                if (ob.Properties.TryGetValue("deathsound", out var hitSound) && hitSound is string hitSoundName)
-                    hooks.PlaySoundAt(hitSoundName, ob);
-                ob.SetState("Death");
-            }
-            else
-                map.MarkForRemoval(ob);
+        // A BURSTONSOLIDS projectile (Blake Stone's spit and shots) bursts harmlessly on a solid
+        // thing of its own side in its way, as on a wall, unless that's PROJECTILETRANSPARENT
+        // (the aliens and bosses): bstone's ProjectileTryMove with FL_PROJ_CHECK_TRANSPARENT
+        if (ob.HasFlag("BURSTONSOLIDS") && SolidInTheWay(ob, story))
+        {
+            Burst(ob);
             return;
         }
 
         // A HURTMONSTERS projectile (a trap's fireball) hurts the enemies it flies into too, not
         // only the players: the nearest one within half a projectile's reach, never its shooter.
         // Any other hits an enemy of another side (factions.yaml) it flies into, as it would a
-        // player; its own side's it passes by. A NOTSOLID one (Blake Stone's hanging turrets,
+        // player; its own side's it passes by (or bursts on, BURSTONSOLIDS above). A NOTSOLID one (Blake Stone's hanging turrets,
         // electro-spheres) it flies through, as bstone's stopped only on FL_SOLID actors.
         var monster = hit != null ? null
             : ob.HasFlag("HURTMONSTERS")
@@ -234,6 +232,40 @@ internal sealed class Projectiles(
 
         ob.TileX = (byte)(ob.X >> MapConstants.TileShift);
         ob.TileY = (byte)(ob.Y >> MapConstants.TileShift);
+    }
+
+    // A projectile against a wall (or a BURSTONSOLIDS one against a solid thing): one with a
+    // Death state (rockets) blows up with its deathsound, like the legacy switch to s_boom1; the
+    // rest (needles, flames, sparks) just vanish
+    private void Burst(Entities.Actors.Actor ob)
+    {
+        if (ob.ResolvedStates.ContainsKey("Death"))
+        {
+            if (ob.Properties.TryGetValue("deathsound", out var hitSound) && hitSound is string hitSoundName)
+                hooks.PlaySoundAt(hitSoundName, ob);
+            ob.SetState("Death");
+        }
+        else
+            map.MarkForRemoval(ob);
+    }
+
+    /// <summary>
+    /// Whether a solid enemy of the projectile's own side, not its shooter and not
+    /// PROJECTILETRANSPARENT, holds a tile its box (ProjSize either way, as the wall check) is on.
+    /// Those of other sides it hits rather than bursting on (Projectile's own check).
+    /// </summary>
+    internal bool SolidInTheWay(Entities.Actors.Actor ob, int story)
+    {
+        const int PROJSIZE = GameConstants.ProjSize;
+        int xl = (ob.X - PROJSIZE) >> MapConstants.TileShift, yl = (ob.Y - PROJSIZE) >> MapConstants.TileShift;
+        int xh = (ob.X + PROJSIZE) >> MapConstants.TileShift, yh = (ob.Y + PROJSIZE) >> MapConstants.TileShift;
+        for (int y = yl; y <= yh; y++)
+            for (int x = xl; x <= xh; x++)
+                if (map.InMap(x, y) && map.ActorOn(x, y, story) is ActorMark { Who: var who }
+                    && !ReferenceEquals(who, ob.Shooter) && !who.IsRemoved && MapManager.IsSolidActor(who)
+                    && !who.HasFlag("PROJECTILETRANSPARENT") && factions.IsAlly(ob, who))
+                    return true;
+        return false;
     }
 
     /*
