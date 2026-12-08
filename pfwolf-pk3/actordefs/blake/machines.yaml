@@ -319,11 +319,14 @@ VolatileTransportFixed:
 # Projection generator: destroying them all wins the level. It flinches at its first hit;
 # blowing up, it says how many are left and hurts everything near. Lit as a lamp (partial-bright),
 # then its explosion and wreck as bstone's EXPLOSION_SHADING (lighten(explosion): never shaded).
+# Blasts don't hurt it, not even another generator's (bstone's ExplodeFill skips Aliens of Gold's
+# rotating_cubeobj); a grenade that hits it still does (its A_Missile hit, not its blast).
 # -----------------------------------------------------------------------
 ProjectionGenerator:
   parent: BlakeMonster
   flags: [STATIONARY]
   properties:
+    "blast.immune": true
     "lighten": partial-bright
     "attackinfo": "$BS_ATTACK_GENERATOR"
     "tag": "$BS_GENERATOR"

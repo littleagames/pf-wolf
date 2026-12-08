@@ -307,6 +307,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       and the generator don't, as bstone's). The burst
       doesn't show on the automap or count toward anything; a game saved mid-burst loads.
       Wolf3D's blasts show nothing new. Checked headless only (BlakeBlastFlashGameTests).
+- [ ] **(never tried)** Projection generators shrug off blasts (B; actordefs blast.immune): a
+      grenade bursting beside one, a crate or transport blowing up next to it, or a neighbouring
+      generator going up leaves its health as it was, with no burst on it; a grenade thrown
+      straight into one still hurts it, and the level is still won once the last one is gone.
+      Checked headless only (BlakeGeneratorBlastGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

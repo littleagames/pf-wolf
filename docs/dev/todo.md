@@ -168,11 +168,15 @@ the crate, the detonator, the PS charge and the anti-plasma shot's last blast (b
 frames), the door explosion (SpawnCusExplosion) and the flash itself. MissilesTests,
 BlakeBlastFlashGameTests (a crate shot with the silent pistol wakes a cop behind Blake; a game
 saved mid-flash loads with it).
+Projection generators blast-proof (2026-12-08): `blast.immune` on ProjectionGenerator (bstone's
+ExplodeFill breaks out on Aliens of Gold's rotating_cubeobj), so neither a blast nor another
+generator's going up hurts one, and no flash shows on it; a grenade that hits one still does (its
+A_Missile hit, bstone's GR_DAMAGE). Planet Strike's rotating cube is the security cube, which
+isn't shootable and breaks only to the detonator (`monster.blastedby`), as before. ExplodeFill's
+only other AOG/PS difference is the cloaked actors' flash, already done.
+BlakeGeneratorBlastGameTests.
 
 **Gameplay: blasts and shots**
-- Aliens of Gold's projection generator is immune to blasts (ExplodeFill's rotating_cubeobj case
-  is `if (!is_ps()) break;`, 3d_act2.cpp); a grenade hitting it still counts. Ours takes blast
-  damage in both games.
 - Enemy shots pass only FL_PROJ_TRANSPARENT actors (aliens, bosses, electro and liquid alien)
   and burst on humans, crates, canisters, bombs (3d_act2.cpp:6337); ours pass every same-side
   actor (Projectiles.cs:209).
