@@ -405,6 +405,7 @@ internal class MapManager
         mapsegs = new ushort[mapAsset.MapData.Length][];
         for (int i = 0; i < mapAsset.MapData.Length; i++)
             mapsegs[i] = (ushort[])mapAsset.MapData[i].Clone();
+        _mapObjects = mapAsset.MapData.Length > 1 ? mapAsset.MapData[1] : null;     // read only
         SplitPatches();
         FloorFlat = new TextureAsset?[MapArea];     // BuildFlats fills these in, once the level's defaults are known
         CeilingFlat = new TextureAsset?[MapArea];
@@ -870,6 +871,7 @@ internal class MapManager
 
         var objects = mapsegs[1];
         ReadMonsterBlocks(objects);
+        OtherFloorLinks.Clear();
         var links = new Dictionary<int, ushort>();      // linked tile -> its tag
         if (fillFlats)          // a fresh level: a restored one has its tags already
             LinkObjectPlaneSwitches(objects, links);
@@ -905,8 +907,11 @@ internal class MapManager
             infotiles[i] = true;
             if (kind.Equals(MapInfoCodes.TagLink, StringComparison.OrdinalIgnoreCase))
             {
-                if (fillFlats)          // a fresh level: a restored one has its tags already
-                    LinkTags(codeTile, objects[codeTile] & 0xff, value >> 8, value & 0xff, links);
+                int floor = objects[codeTile] & 0xff;
+                if (floor != 0xff && floor != CurrentFloorNumber)
+                    LinkOtherFloor(codeTile, floor, value >> 8, value & 0xff, links, fillFlats);
+                else if (fillFlats)     // a fresh level: a restored one has its tags already
+                    LinkTags(codeTile, value >> 8, value & 0xff, links);
             }
             else if (kind.Equals(MapInfoCodes.CeilingFloorColors, StringComparison.OrdinalIgnoreCase))
             {
@@ -952,7 +957,7 @@ internal class MapManager
                 || wall.Switch is not { } wallSwitch || !wallSwitch.Link.Equals("object-plane", StringComparison.OrdinalIgnoreCase))
                 continue;
             infotiles[i] = true;
-            LinkTags(i, 0xff, objects[i] >> 8, objects[i] & 0xff, links);
+            LinkTags(i, objects[i] >> 8, objects[i] & 0xff, links);
         }
     }
 
@@ -960,14 +965,12 @@ internal class MapManager
     private const ushort FirstLinkTag = 0xffff;
 
     /// <summary>
-    /// A map-info tag-link from the code's tile to (x, y) on floor <paramref name="floor"/>: on
-    /// this floor, both tiles get the target's tag (a new one, unless another link already
-    /// tagged it), and so do the linked-things joined to the target through their neighbours.
+    /// A map-info tag-link on this floor from the code's tile to (x, y): both tiles get the
+    /// target's tag (a new one, unless another link already tagged it), and so do the
+    /// linked-things joined to the target through their neighbours.
     /// </summary>
-    private void LinkTags(int codeTile, int floor, int x, int y, Dictionary<int, ushort> links)
+    private void LinkTags(int codeTile, int x, int y, Dictionary<int, ushort> links)
     {
-        if (floor != 0xff && floor != CurrentFloorNumber)
-            return;     // on another floor: for when floors keep their state
         if (x <= 0 || y <= 0 || x >= MapWidth - 1 || y >= MapHeight - 1)
             return;
 
@@ -975,27 +978,84 @@ internal class MapManager
         if (!links.TryGetValue(target, out var tag))
         {
             tag = (ushort)(FirstLinkTag - links.Values.Distinct().Count());
-            var linked = GetMapData().LinkedThings;
-            var open = new Queue<int>([target]);
-            var seen = new HashSet<int> { target };
-            while (open.Count > 0)
+            foreach (int spot in LinkedThingTiles(x, y, mapsegs[1]))
             {
-                int spot = open.Dequeue();
                 links[spot] = tag;
                 mapsegs[TagPlane][spot] = tag;
-                int sx = spot % MapWidth, sy = spot / MapWidth;
-                foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                {
-                    int nx = sx + dx, ny = sy + dy;
-                    int next = TileIndex(nx, ny);
-                    if (nx >= 0 && ny >= 0 && nx < MapWidth && ny < MapHeight
-                        && linked.Contains(mapsegs[1][next]) && seen.Add(next))
-                        open.Enqueue(next);
-                }
             }
         }
         mapsegs[TagPlane][codeTile] = tag;
     }
+
+    /// <summary>
+    /// (x, y) and the linked-things (mapdefs linked-things) joined to it through their
+    /// neighbours on the object plane <paramref name="objects"/>, as tile indexes
+    /// </summary>
+    private List<int> LinkedThingTiles(int x, int y, ushort[] objects)
+    {
+        var linked = GetMapData().LinkedThings;
+        int target = TileIndex(x, y);
+        var tiles = new List<int>();
+        var open = new Queue<int>([target]);
+        var seen = new HashSet<int> { target };
+        while (open.Count > 0)
+        {
+            int spot = open.Dequeue();
+            tiles.Add(spot);
+            int sx = spot % MapWidth, sy = spot / MapWidth;
+            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                int nx = sx + dx, ny = sy + dy;
+                int next = TileIndex(nx, ny);
+                if (nx >= 0 && ny >= 0 && nx < MapWidth && ny < MapHeight && next < objects.Length
+                    && linked.Contains(objects[next]) && seen.Add(next))
+                    open.Enqueue(next);
+            }
+        }
+        return tiles;
+    }
+
+    /// <summary>
+    /// The switches linked to things on another floor (a map-info tag-link naming another floor:
+    /// Blake Stone's barrier switches for another floor's barriers), by the switch's tile: that
+    /// floor (game-info floor-number) and the tile there. Throwing one changes those things as
+    /// that floor is next entered (Gameplay/Hubs.cs).
+    /// </summary>
+    internal Dictionary<int, (int Floor, int X, int Y)> OtherFloorLinks { get; } = [];
+
+    /// <summary>
+    /// A map-info tag-link from the code's tile to (x, y) on another floor: remembered in
+    /// <see cref="OtherFloorLinks"/>, and on a fresh level the code's tile gets a tag of its own
+    /// for that target, so switches linked to the same one flip together
+    /// </summary>
+    private void LinkOtherFloor(int codeTile, int floor, int x, int y, Dictionary<int, ushort> links, bool fresh)
+    {
+        if (x <= 0 || y <= 0 || x >= MapConstants.MaxMapSize - 1 || y >= MapConstants.MaxMapSize - 1)
+            return;
+        OtherFloorLinks[codeTile] = (floor, x, y);
+        if (!fresh)
+            return;     // a restored level has its tags already
+
+        int key = -1 - (floor << 16 | x << 8 | y);      // clear of this floor's tiles
+        if (!links.TryGetValue(key, out var tag))
+            links[key] = tag = (ushort)(FirstLinkTag - links.Values.Distinct().Count());
+        mapsegs[TagPlane][codeTile] = tag;
+    }
+
+    /// <summary>
+    /// The actors on (x, y) and the linked-things joined to it, as the level's map placed them:
+    /// what a tag-link from another floor to that tile works
+    /// </summary>
+    internal List<Entities.Actors.Actor> LinkedThingsAt(int x, int y)
+    {
+        if (x <= 0 || y <= 0 || x >= MapWidth - 1 || y >= MapHeight - 1 || _mapObjects == null)
+            return [];
+        var tiles = LinkedThingTiles(x, y, _mapObjects).ToHashSet();
+        return [.. _actors.Where(a => !a.IsRemoved && InMap(a.TileX, a.TileY) && tiles.Contains(TileIndex(a.TileX, a.TileY)))];
+    }
+
+    // The level's object plane as its map has it (LinkedThingsAt), before anything changes it
+    private ushort[]? _mapObjects;
 
     /// <summary>The floor number (game-info floor-number) of the level loading, for map-info tag-links</summary>
     internal int CurrentFloorNumber { get; private set; }

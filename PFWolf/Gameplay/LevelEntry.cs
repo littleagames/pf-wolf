@@ -49,6 +49,7 @@ internal sealed class LevelEntry(
             levelSetup.SetupGameLevel();
             hubs.InformantTotal = mapManager.GetActors().Count(a => !a.IsRemoved && a is Entities.Actors.Informant);
         }
+        hubs.ApplySwitchedFromElsewhere();      // things switches on other floors have turned on or off
 
         hubs.LevelMap = session.GameState.MapOn;
         hubs.VisitedMaps.Add(session.GameState.MapOn);
@@ -59,6 +60,7 @@ internal sealed class LevelEntry(
     /// <summary>Keeps the level being left, if it's a hub level (GameLoop, after PlayLoop)</summary>
     internal void LeaveLevel()
     {
+        hubs.KeepSwitchedFromElsewhere();      // as its own switches may have left them
         if (hubs.LevelMap == null || !hubs.IsHubMap(hubs.LevelMap))
             return;     // (EnterLevel forgets any exit switch)
 
@@ -175,7 +177,10 @@ internal sealed class LevelEntry(
         movement.Thrust(0, 0);       // settles the player's tile and area
     }
 
-    /// <summary>Remembers the player as they come into the level (GameLoop), for death-restores-level-start</summary>
+    /// <summary>
+    /// Remembers the player as they come into the level (GameLoop), for death-restores-level-start,
+    /// and the things switched from other floors (bstone's barrier table goes back with its gamestate)
+    /// </summary>
     internal void MarkLevelStart()
     {
         using var ms = new MemoryStream();
@@ -189,6 +194,7 @@ internal sealed class LevelEntry(
                 bw.Write(count);
             }
             bw.Write(session.PlayerState.WeaponCharge);
+            hubs.WriteSwitchedFromElsewhere(bw);
         }
         hubs.LevelStart = ms.ToArray();
     }
@@ -221,6 +227,8 @@ internal sealed class LevelEntry(
         for (int i = br.ReadCount(); i > 0; i--)
             inventory[br.ReadString()] = br.ReadInt32();
         int charge = br.ReadInt32();
+        // (a level start kept in a save from before it had them has none: they stay as they are)
+        var switched = br.BaseStream.Position < br.BaseStream.Length ? Hubs.ReadSwitched(br) : null;
 
         player.Lives = session.PlayerState.Lives;
         player.PlayerClass = session.PlayerState.PlayerClass;
@@ -228,6 +236,8 @@ internal sealed class LevelEntry(
         session.PlayerState.CopyStatsFrom(player);
         inventoryManager.Restore(inventory);
         session.PlayerState.WeaponCharge = charge;
+        if (switched != null)
+            hubs.RestoreSwitchedFromElsewhere(switched);
         return true;
     }
 

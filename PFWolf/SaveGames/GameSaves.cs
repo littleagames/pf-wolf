@@ -204,6 +204,9 @@ internal sealed class GameSaves(
         // chain and the timed switches still counting down
         PlayerSaveState.Capture(session.PlayerState, mapManager.GetSavedActors(), TimedSwitches?.Pending ?? [],
             PuzzleSwitches?.States ?? [], Puzzles?.Write(session.PlayerState)).Write(bw);
+
+        // The things switched from other floors (Gameplay/Hubs.cs), last: a version 46 save ends before them
+        hubs.WriteSwitchedFromElsewhere(bw);
     }
 
     /// <summary>The puzzles players work (Gameplay/Puzzles.cs): one open goes into a save</summary>
@@ -225,7 +228,8 @@ internal sealed class GameSaves(
         Entities.Actors.ActorSnapshot? Weapon,
         int WeaponCharge,
         HubState Hubs,
-        PlayerSaveState Extras);
+        PlayerSaveState Extras,
+        Dictionary<Hubs.SwitchedThing, bool> SwitchedFromElsewhere);
 
     internal SaveGameData ReadSaveBody(BinaryReader br)
     {
@@ -248,7 +252,8 @@ internal sealed class GameSaves(
             Weapon: br.ReadBoolean() ? Entities.Actors.ActorSnapshot.Read(br) : null,
             WeaponCharge: br.ReadInt32(),
             Hubs: Hubs.ReadHubState(br),
-            Extras: PlayerSaveState.Read(br));
+            Extras: PlayerSaveState.Read(br),
+            SwitchedFromElsewhere: br.BaseStream.Position < br.BaseStream.Length ? Hubs.ReadSwitched(br) : []);
     }
 
     /// <summary>
@@ -321,6 +326,7 @@ internal sealed class GameSaves(
         DiskFlopAnim(x, y);
         var actors = levelBodies.ApplyLevelBody(data.Body);
         hubs.RestoreHubState(data.Hubs);
+        hubs.RestoreSwitchedFromElsewhere(data.SwitchedFromElsewhere);
         data.Extras.ApplyTo(session.PlayerState, actors);
         TimedSwitches?.Restore(data.Extras.TimedSwitches);
         PuzzleSwitches?.Restore(data.Extras.PuzzleSwitches);

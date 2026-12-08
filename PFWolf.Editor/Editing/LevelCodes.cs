@@ -178,7 +178,7 @@ public static class LevelCodes
 
             case MapInfoCodes.TagLink:
                 return new CodeForm(title,
-                    "A switch on this tile works the tile linked to (and the barriers joined to it). The floor is the floor number the target is on: 255 is this one; the game leaves links to other floors alone.",
+                    "A switch on this tile works the tile linked to (and the barriers joined to it). The floor is the floor number the target is on: 255 is this one; a link to another floor switches the target there, as that floor is next entered.",
                     [new CodeField("Floor", existing ? low : 0xff, 0, 255), .. TargetFields(tiles, existing ? value >> 8 : x, existing ? value & 0xff : y)],
                     PicksTile: true, values => CodeAndValue(values[0], Tile(values[1], values[2])));
 

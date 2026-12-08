@@ -22,6 +22,10 @@ internal sealed class CurrentMapInfo(GameSession session, Func<GameInfoAsset> ga
     /// <summary>A message with the map being played's {floor-text} and {floor} filled in (<see cref="FillFloor"/>)</summary>
     internal string FillFloor(string text, Func<string, string> localize) => FillFloor(text, Map, Default, localize);
 
+    /// <summary>A message with another map's {floor-text} and {floor} filled in (a switch linked to that floor)</summary>
+    internal string FillFloor(string text, string map, Func<string, string> localize) =>
+        FillFloor(text, gameInfo().Maps.TryGetValue(map, out var info) ? info : null, Default, localize);
+
     /// <summary>
     /// <paramref name="text"/> with {floor-text} the map's floor-text (default-map's when it has
     /// none; nothing when neither has), a $language key put through <paramref name="localize"/>,

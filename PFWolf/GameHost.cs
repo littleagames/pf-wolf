@@ -204,10 +204,10 @@ internal static partial class GameHost
         wallSpriteBlocking = new WallSpriteBlocking(MapManager);
         lineOfSight = new LineOfSight(MapManager, doors, Session, WallSpriteBlocksLine);
         LevelAI = new LevelAI(MapManager, lineOfSight, positionalSounds, Session);
+        hubs = new Hubs(GameEngineManager, MapManager, Session);       // before the switch actions, which switch things on other floors
         switchActions = MakeSwitchActions();
         smartSwitches = MakeSmartSwitches();
         destructibleWalls = MakeDestructibleWalls();
-        hubs = new Hubs(GameEngineManager, MapManager, Session);
         projectileActions = MakeProjectileActions();
         lighting = MakeLighting();
         levelBodies = new LevelBodies(MapManager, doors, pushWalls, lighting, LevelAI, Session);

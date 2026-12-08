@@ -25,7 +25,7 @@ public enum ObjectLinkKind
 /// (<see cref="X"/>, <see cref="Y"/>), by the value on (<see cref="ValueX"/>, <see cref="ValueY"/>)
 /// (that tile, or the one east of it), to (<see cref="ToX"/>, <see cref="ToY"/>), x in the
 /// value's high byte and y in its low byte. <see cref="Floor"/> is set when the target is on
-/// another floor of the mission (a tag-link's), which the game leaves alone.
+/// another floor of the mission (a tag-link's), which the game switches as that floor is entered.
 /// </summary>
 public sealed record ObjectLink(ObjectLinkKind Kind, int X, int Y, int ValueX, int ValueY, int ToX, int ToY, int? Floor = null)
 {

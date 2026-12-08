@@ -87,7 +87,7 @@ public class SaveInfoTests
         Assert.That(SaveFile.ReadInfo(path), Is.Null);
     }
 
-    [TestCase(CurrentVersion - 1)]
+    [TestCase(SaveFile.OldestLoadableSaveVersion - 1)]
     [TestCase(CurrentVersion + 1)]
     public void ReadSaveInfo_Skips_Another_Format_Version(int version)
     {
@@ -96,6 +96,17 @@ public class SaveInfoTests
 
         // Act / Assert
         Assert.That(SaveFile.ReadInfo(path), Is.Null);
+    }
+
+    [Test]
+    public void ReadSaveInfo_Reads_The_Oldest_Loadable_Version()
+    {
+        // Arrange: 46, which released betas wrote, still loads (47 only added to the body's end)
+        var path = WriteSave("older.dat", bw => WriteHeader(bw, SampleInfo(), version: SaveFile.OldestLoadableSaveVersion));
+
+        // Act / Assert
+        Assert.That(SaveFile.OldestLoadableSaveVersion, Is.LessThan(CurrentVersion));
+        Assert.That(SaveFile.ReadInfo(path), Is.Not.Null);
     }
 
     [Test]

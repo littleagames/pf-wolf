@@ -79,8 +79,11 @@ internal static class SaveFile
     // 45: a seventh map plane (things' stories); each actor's story (a byte, 0 for the player's),
     //     after its emitters.
     // 46: each actor's shove (knockback: still to come, and off its walk, x and y of each), after its story.
-    internal const int SaveVersion = 46;
-    private const int OldestLoadableSaveVersion = SaveVersion;
+    // 47: the things switched from other floors (Blake Stone's barrier table: a count, then each
+    //     one's map, x, y and on), at the end of the body and of the hub state's level start. A
+    //     46 save has neither and still loads (released betas made them).
+    internal const int SaveVersion = 47;
+    internal const int OldestLoadableSaveVersion = 46;
 
     // Anything claiming more than this is garbage
     private const int MaxThumbnailPixels = 1024 * 1024;

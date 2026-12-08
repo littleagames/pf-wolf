@@ -82,6 +82,7 @@ internal sealed class Hubs(GameEngineManager engine, MapManager mapManager, Game
     /// <summary>A new game: nothing kept, nowhere been</summary>
     internal void ResetHubs()
     {
+        SwitchedFromElsewhere.Clear();
         HubLevels.Clear();
         VisitedMaps.Clear();
         UnlockedMaps.Clear();
@@ -185,6 +186,105 @@ internal sealed class Hubs(GameEngineManager engine, MapManager mapManager, Game
         LevelMap = state.LevelMap ?? session.GameState.MapOn;
         LevelStart = state.LevelStart;
         InformantTotal = state.InformantTotal;
+    }
+
+    /*
+    =============================================================================
+
+                        THINGS SWITCHED FROM ANOTHER FLOOR
+
+    A map-info tag-link naming another floor (Blake Stone's barrier switches, whose F8 code
+    names a floor) links its switch to things on that floor of the cluster. Throwing the switch
+    turns them off if they were on and on if they were off (on until a switch says otherwise),
+    and they're set so each time their floor is entered, fresh or kept: bstone's barrier table,
+    whose barriers follow it (3d_act2.cpp ActivateWallSwitch, UpdateBarrierTable). The switch's
+    A_Message names that floor (SwitchActions). A floor left with them changed from its own
+    switches keeps that, as bstone's one table entry would. Dying puts the table back as it was
+    coming into the level (LevelEntry.MarkLevelStart), as bstone restores its gamestate.
+
+    =============================================================================
+    */
+
+    /// <summary>A thing a switch on another floor works: its map and tile</summary>
+    internal readonly record struct SwitchedThing(string Map, int X, int Y);
+
+    /// <summary>The things switched from another floor, on (true) or off, by their map (game-info's name) and tile</summary>
+    internal readonly Dictionary<SwitchedThing, bool> SwitchedFromElsewhere = [];
+
+    /// <summary>What the switch on (x, y) works on another floor of the cluster, or null when it has no such link</summary>
+    internal SwitchedThing? OtherFloorLink(int x, int y)
+    {
+        if (!mapManager.InMap(x, y) || !mapManager.OtherFloorLinks.TryGetValue(mapManager.TileIndex(x, y), out var link)
+            || ClusterFloorMap(link.Floor) is not { } map)
+            return null;
+        return new SwitchedThing(map, link.X, link.Y);
+    }
+
+    /// <summary>
+    /// The switch on (x, y) thrown: what it works on another floor goes off if it was on, on if
+    /// it was off. False when it has no such link.
+    /// </summary>
+    internal bool SwitchOtherFloor(int x, int y)
+    {
+        if (OtherFloorLink(x, y) is not { } thing)
+            return false;
+        SwitchedFromElsewhere[thing] = !SwitchedFromElsewhere.GetValueOrDefault(thing, true);
+        return true;
+    }
+
+    // The things on the level built from map that switches on other floors work, with their entries
+    List<(SwitchedThing Thing, List<Entities.Actors.Actor> Actors)> SwitchedOn(string? map) =>
+        map == null ? [] : [.. SwitchedFromElsewhere.Keys
+            .Where(thing => thing.Map.Equals(map, StringComparison.OrdinalIgnoreCase))
+            .Select(thing => (thing, mapManager.LinkedThingsAt(thing.X, thing.Y)))];
+
+    /// <summary>The level just entered: its things switched from another floor set on or off as they were last switched</summary>
+    internal void ApplySwitchedFromElsewhere()
+    {
+        foreach (var (thing, actors) in SwitchedOn(session.GameState.MapOn))
+            foreach (var actor in actors)
+                SwitchActions.SetActive(actor, SwitchedFromElsewhere[thing]);
+    }
+
+    /// <summary>The level being left: its things switched from another floor as they are now (its own switches may have changed them)</summary>
+    internal void KeepSwitchedFromElsewhere()
+    {
+        foreach (var (thing, actors) in SwitchedOn(LevelMap))     // (MapOn may name the next map already)
+            if (actors.FirstOrDefault(SwitchActions.CanBeSwitched) is { } actor)
+                SwitchedFromElsewhere[thing] = !SwitchActions.IsInactive(actor);
+    }
+
+    internal void WriteSwitchedFromElsewhere(BinaryWriter bw) => WriteSwitched(bw, SwitchedFromElsewhere);
+
+    internal static void WriteSwitched(BinaryWriter bw, Dictionary<SwitchedThing, bool> switched)
+    {
+        bw.Write(switched.Count);
+        foreach (var (thing, on) in switched)
+        {
+            bw.Write(thing.Map);
+            bw.Write(thing.X);
+            bw.Write(thing.Y);
+            bw.Write(on);
+        }
+    }
+
+    internal static Dictionary<SwitchedThing, bool> ReadSwitched(BinaryReader br)
+    {
+        var switched = new Dictionary<SwitchedThing, bool>();
+        for (int i = br.ReadCount(); i > 0; i--)
+        {
+            var map = br.ReadString();
+            int x = br.ReadInt32(), y = br.ReadInt32();
+            switched[new SwitchedThing(map, x, y)] = br.ReadBoolean();
+        }
+        return switched;
+    }
+
+    internal void RestoreSwitchedFromElsewhere(Dictionary<SwitchedThing, bool> switched)
+    {
+        SwitchedFromElsewhere.Clear();
+        foreach (var (thing, on) in switched)
+            SwitchedFromElsewhere[thing] = on;
     }
 
     /*

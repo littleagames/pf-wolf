@@ -175,8 +175,9 @@ as `maps/MAPnn.wad` in a mod and played with F5. As with Wolf3D, the editor neve
    floors from another run. Phase 4 has to check it.
 2. **Value tiles look like things.** Code that walks the object plane (checks, scatter, magic
    wand, TileRemap) must keep treating the tile after a code as data.
-3. **Cross-floor links.** F8 links to another floor are skipped by the engine. The editor can
-   only show them as "on floor xx" without a line.
+3. **Cross-floor links.** F8 links to another floor switch their barriers as that floor is
+   entered (since 2026-12-08, Gameplay/Hubs.cs). The editor can only show them as "on floor xx"
+   without a line.
 
 ## Follow-ups done (2026-10-22, the user picked these four)
 

@@ -324,6 +324,14 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       messages stay up 300 tics (about 4.3 seconds). In the editor, the actor window keeps a drip's
       random-tics when a frame's edited and saved. Checked headless only
       (BlakeSmallParityGameTests, StateFramesTests).
+- [ ] **(never tried)** Barrier switches for another floor's barriers (B): on mission 1 floor 4
+      (MAP05) the switch at 15,9 says "DEACTIVATING BARRIER / ON FLOOR 7" and the one at 17,11
+      "... ON FLOOR 6"; taking the elevator there, the posts at 30,6..8 on floor 7 (and 34,59..61
+      on floor 6) are dead and can be walked through. Back on floor 4, throwing it again says
+      "ACTIVATING BARRIER ON FLOOR 7" and floor 7's posts crackle again, also when floor 7 was
+      visited in between. Mission 4 floor 2 (MAP48) 51,1 for floor 1's arcs at 54,52, if it can
+      be reached. A save made after the throw keeps it; dying on floor 4 after throwing it leaves
+      floor 7's posts on. Checked headless only (BlakeOtherFloorBarrierGameTests).
 - [ ] **(never tried)** An enemy chasing or patrolling right up against Blake steps aside or
       backs off rather than flickering through every facing on the spot until he moves away
       (STEPBACK actors are now only stopped walking nearer the player). Checked headless only

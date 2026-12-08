@@ -10,8 +10,10 @@
 #   tag-link:              the tile after it holds a tile's x (high byte) and y (low byte); this
 #                          tile and that one (and the linked-things touching it) share a new tag,
 #                          so a switch here acts on them. The code's low byte is the floor
-#                          (game-info floor-number) the target is on: links to other floors wait
-#                          for floors that keep their state.
+#                          (game-info floor-number) the target is on (255 this one). A switch
+#                          linked to another floor's things toggles them there with
+#                          A_ToggleActive, as that floor is next entered (bstone's barrier
+#                          table), and its A_Message's {floor-text} and {floor} are that floor's.
 #   hint:<text>:           a hint (or saying) for the actors that talk: message xx (the code's low
 #                          byte, from 1) of the game's text <text>, about the room it's on (on a
 #                          wall or door, a general one); see Entities/Actors/BlakeMonster.cs

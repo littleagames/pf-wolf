@@ -195,13 +195,20 @@ an actor rolls its first frame as it joins the level; the editor keeps the field
 plays the shortest). Blake's Default message style lasts 300 tics, bstone's DISPLAY_MSG_STD_TIME
 (the 280 was Wolf3D's, copied in with the first Blake messages). BlakeSmallParityGameTests,
 BlakeMessageDurationTests, ActorStateResolverTests, StateFramesTests.
+Barrier switches for another floor's barriers (2026-12-08), Aliens of Gold: a map-info tag-link
+whose floor isn't this one (MapManager.OtherFloorLinks) works bstone's barrier table
+(3d_act2.cpp ActivateWallSwitch, UpdateBarrierTable): A_ToggleActive on such a switch flips that
+floor's entry (Hubs.SwitchedFromElsewhere, by map and tile, on until first thrown), and the
+target's barriers (with the linked-things joined to it) are set to match each time that floor is
+entered, fresh or kept, as bstone's follow the table. Its A_Message's {floor-text} names that
+floor: "DEACTIVATING BARRIER / ON FLOOR 7" from MAP05 15,9 (MAP08 30,6..8), "ON FLOOR 6" from
+17,11 (MAP07 34,59..61); MAP48 51,1 → MAP47 54,52 likewise. A floor left with them changed by its
+own switches keeps that; dying puts the table back as it was coming into the floor (bstone's
+gamestate copy). Saved at the end of the body and of the kept level start: save version 47, and
+46 saves still load (without any). Wolf3D and Spear have no tag-links, unchanged.
+BlakeOtherFloorBarrierGameTests, SaveInfoTests.
 
 **Aliens of Gold only**
-- (checked) Barrier switches for another floor's barriers: the F8 code's floor goes into a
-  global barrier table that floor reads when it loads (3d_game.cpp:2664, 3d_act2.cpp:2667-2773),
-  and the message names that floor. MapManager.LinkTags skips them ("for when floors keep their
-  state"). Real ones: MAP05 15,9 → floor 7 at 30,6; MAP05 17,11 → floor 6 at 34,59; MAP48 51,1 →
-  floor 1 at 54,52 (MAP29/30 link each other but are unused slots).
 - A switch with no F8 code says "WALL SWITCH NOT OPERATIONAL!!" with NOWAYSND and doesn't flip
   (3d_act2.cpp:2724). MAP17 35,61 is one (maybe walled in).
 - Elevator doors drawn in cycling 0xFD on the overhead maps (3d_draw.cpp:1915, known).

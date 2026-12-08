@@ -8,8 +8,9 @@ namespace PFWolf.Gameplay;
 /// <param name="TryApplyInventory">Gives the player an item, so many of it: false if it did nothing</param>
 /// <param name="BonusFlash">The screen's pickup flash, for an item given as if picked up</param>
 /// <param name="Level">The map being played's game-info entry, for a message's {floor-text} and {floor}</param>
+/// <param name="Hubs">The things switched from another floor (Gameplay/Hubs.cs), for switches linked to them</param>
 internal sealed record SwitchHooks(Func<Entities.Actors.Inventory, bool> CouldTakeInventory, Func<Entities.Actors.Inventory, int, bool> TryApplyInventory,
-    Action? BonusFlash = null, CurrentMapInfo? Level = null);
+    Action? BonusFlash = null, CurrentMapInfo? Level = null, Hubs? Hubs = null);
 
 internal sealed class SwitchActions(AudioManager audio, MapManager map, InventoryManager inventory, HudMessageManager messages,
     Doors doors, PushWalls pushWalls, GameSession session, SwitchHooks hooks)
@@ -67,30 +68,32 @@ internal sealed class SwitchActions(AudioManager audio, MapManager map, Inventor
         MapTriggerRegistry.Register("A_Activate", (trigger, _) => SetTaggedActorsState(trigger, "Active"));
         MapTriggerRegistry.Register("A_Deactivate", (trigger, _) => SetTaggedActorsState(trigger, "Inactive"));
         // A_ToggleActive: each tagged actor on its Inactive state (or one named Inactive...,
-        // such as an InactiveIdle it starts off on) goes Active, the rest Inactive
+        // such as an InactiveIdle it starts off on) goes Active, the rest Inactive. A switch
+        // linked to things on another floor (a map-info tag-link naming another floor) toggles
+        // them there, as that floor is next entered (Gameplay/Hubs.cs).
         MapTriggerRegistry.Register("A_ToggleActive", (trigger, _) =>
         {
             bool any = false;
             foreach (var actor in map.TaggedActors(trigger.Tag).ToList())
             {
-                bool inactive = actor.CurrentState?.StateName?.StartsWith("Inactive", StringComparison.Ordinal) == true;
-                var stateName = inactive ? "Active" : "Inactive";
+                var stateName = IsInactive(actor) ? "Active" : "Inactive";
                 if (actor.IsRemoved || !actor.ResolvedStates.TryGetValue(stateName, out var frame))
                     continue;
                 actor.JumpTo(frame);
                 any = true;
             }
-            return any;
+            return hooks.Hubs?.SwitchOtherFloor(trigger.TileX, trigger.TileY) == true || any;
         });
 
         // A_Message("text"[, "style"]): shows a message (a $NAME language key or the text), in
         // the style for locked doors unless one is named. {floor-text} and {floor} in it are the
-        // level's (game-info floor-text, floor-number).
-        MapTriggerRegistry.Register("A_Message", (_, args) =>
+        // level's (game-info floor-text, floor-number); from a switch linked to another floor's
+        // things, that floor's.
+        MapTriggerRegistry.Register("A_Message", (trigger, args) =>
         {
             if (args.Length == 0)
                 return false;
-            messages.Show(Managers.HudMessageKind.Lock, FillFloor(messages.Localize(args[0])), args.ElementAtOrDefault(1));
+            messages.Show(Managers.HudMessageKind.Lock, FillFloor(messages.Localize(args[0]), trigger), args.ElementAtOrDefault(1));
             return true;
         });
         // An actor's fills in its {tag} and counts too (Gameplay/ActorText.cs)
@@ -123,6 +126,28 @@ internal sealed class SwitchActions(AudioManager audio, MapManager map, Inventor
 
     // A message with the level's {floor-text} and {floor} (Gameplay/CurrentMapInfo.cs)
     string FillFloor(string text) => hooks.Level?.FillFloor(text, messages.Localize) ?? text;
+
+    // The same from a switch: one linked to another floor's things names that floor
+    string FillFloor(string text, TriggerActivation trigger) =>
+        hooks.Hubs?.OtherFloorLink(trigger.TileX, trigger.TileY) is { } linked && hooks.Level != null
+            ? hooks.Level.FillFloor(text, linked.Map, messages.Localize)
+            : FillFloor(text);
+
+    /// <summary>Whether an actor is on its Inactive state, or one named Inactive... (an InactiveIdle it starts off on)</summary>
+    internal static bool IsInactive(Entities.Actors.Actor actor) =>
+        actor.CurrentState?.StateName?.StartsWith("Inactive", StringComparison.Ordinal) == true;
+
+    /// <summary>Whether an actor has Active and Inactive states for switches to turn it on and off</summary>
+    internal static bool CanBeSwitched(Entities.Actors.Actor actor) =>
+        actor.ResolvedStates.ContainsKey("Active") && actor.ResolvedStates.ContainsKey("Inactive");
+
+    /// <summary>Turns an actor on (its Active state) or off (Inactive), unless it's that way already or has no such state</summary>
+    internal static void SetActive(Entities.Actors.Actor actor, bool on)
+    {
+        if (actor.IsRemoved || IsInactive(actor) != on || !actor.ResolvedStates.TryGetValue(on ? "Active" : "Inactive", out var frame))
+            return;
+        actor.JumpTo(frame);
+    }
 
     private bool GiveInventoryTrigger(TriggerActivation trigger, string[] args)
     {
