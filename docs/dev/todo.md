@@ -269,10 +269,12 @@ keep-score-in-debug, time, info-message, message, stop-sounds). Unset, Wolf3D's 
 before; Blake's is JAM alone, so MLI and BAT no longer work there, and the shareware has none.
 Not done: Blake's radar energy (no radar of ours), and the next extra life's score isn't reset
 with the score. CheatCodesTests.
+Blake's "Auto Quick Load?" (2026-12-09): game-info quick-load-after-death, asked when the game
+loop comes back after a death with lives left, once the player quick-saved or quick-loaded in
+this game (bstone's pickquick; a new game clears it); yes loads the quicksave. Not in demos or
+with others. Wolf3D never asks. QuickLoadAfterDeathTests.
 
 **Level flow and UI**
-- (checked) "Auto Quick Load?" after a death once the player quick-saved or quick-loaded
-  (3d_game.cpp:3429).
 - Game Switches shows a description line for the highlighted switch ("TOGGLES LIGHT SOURCING IN
   HALLWAYS"..., y 144 AOG / 134 PS; 3d_menu.cpp:2643). Menu items have no such field. Plan
   (user, 2026-11-25): a menudefs item `description` that any pack's menus can use, Wolf3D's

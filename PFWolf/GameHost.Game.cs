@@ -33,7 +33,15 @@ internal static partial class GameHost
         netPlay, gameScripts, hubs, controlPanel, intermissionScreen, highScoresScreen, textPresenter, moviePlayer, Session,
         Settings, new MainGameLoopHooks(on => AutosavePending = on, EnterLevel, LeaveLevel,
             MarkLevelStart, ApplyPendingWarpStart, AlignPlayerInElevator, ShowLevelStartMessage, name => articleReader.ShowText(name),
-            LevelWon, () => hubActions.WarpIn(newLevel: true)));
+            LevelWon, () => hubActions.WarpIn(newLevel: true),
+            () =>
+            {
+                bool asked = false;
+                bool loaded = gameSaves.QuickLoadAfterDeath(question => { asked = true; return menuLoop.Confirm(question, GameConstants.MaxY) != 0; });
+                if (asked && !loaded)
+                    DrawPlayBorder();       // the question's box gone (bstone's DrawPlayBorder after it)
+                return loaded;
+            }));
 
     static PendingMapChange? PendingMapChange { get => mainGameLoop.PendingMapChange; set => mainGameLoop.PendingMapChange = value; }
 

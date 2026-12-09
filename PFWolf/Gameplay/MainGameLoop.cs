@@ -26,6 +26,7 @@ internal record PendingMapChange(string Map, bool KeepPosition, int X, int Y, sh
 /// <param name="ShowText">Shows a text as an article (a map's briefing or debriefing: Ui/ArticleReader.cs)</param>
 /// <param name="LevelWon">A level's finished (its exit, a secret exit or the game won), before the tally: its record and the scripts' game.onlevelend hooks</param>
 /// <param name="WarpIn">Blake Stone's warp in, as a map switched to by a teleporter comes up (Gameplay/HubActions.cs)</param>
+/// <param name="QuickLoadAfterDeath">Asks to load the quicksave after a death, and loads it on yes: true if it did (SaveGames/GameSaves.cs)</param>
 internal sealed record MainGameLoopHooks(
     Action<bool> SetAutosavePending,
     Func<bool> EnterLevel,
@@ -36,7 +37,8 @@ internal sealed record MainGameLoopHooks(
     Action<string> ShowLevelStartMessage,
     Action<string> ShowText,
     Action<PlayState>? LevelWon = null,
-    Action? WarpIn = null);
+    Action? WarpIn = null,
+    Func<bool>? QuickLoadAfterDeath = null);
 
 /// <summary>
 /// The game from its first level to its end (GameLoop): each level entered, played and left,
@@ -145,6 +147,11 @@ internal sealed class MainGameLoop(
         died = false;
         do
         {
+            // Back after dying: game-info quick-load-after-death may load the quicksave instead
+            // (Blake Stone's "Auto Quick Load?"; SaveGames/GameSaves.cs)
+            if (died && hooks.QuickLoadAfterDeath?.Invoke() == true)
+                died = false;
+
             if (!session.LoadedGame)
                 foreach (var p in session.Players) p.Score = p.OldScore;
             else

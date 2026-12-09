@@ -584,6 +584,10 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
       Enter: "YOU CHEATER!" in the info area, a "NOW you're jammin'!!" box; after a key, full
       health, every key card, every weapon, full charge, score 0. Holding M+L+I or B+A+T does
       nothing in Blake (still works in Wolf3D); the AOG shareware has no JAM.
+- [ ] **(never tried)** "Auto Quick Load?" in Blake: start a mission, quick-save (F8), die with
+      lives left: the question shows over the view; Y loads the quicksave and play goes on from
+      it, N restarts the floor as usual (the border clean). Without an F8 or F9 this mission, a
+      death doesn't ask. Wolf3D never asks.
 
 ## 1.10 Planet Strike (PS)
 

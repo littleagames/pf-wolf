@@ -56,6 +56,7 @@ internal sealed class NewGames(
         session.GameState.MapOn = epInfo.StartMap;
         session.GameState.Entrance = "";       // by no entrance in particular: the level's own start
         session.ShowQuickInstructions = true;   // game-info quick-instructions, once its view is up
+        session.QuickSaveUsed = false;          // no quicksave of this game's to offer after a death yet
 
         session.GameChosen = true;
     }

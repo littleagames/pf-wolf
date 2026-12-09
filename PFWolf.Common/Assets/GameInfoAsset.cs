@@ -390,6 +390,13 @@ public record GameInfoAsset : Asset
     public List<CheatCodeInfo>? Cheats { get; init; }
 
     /// <summary>
+    /// Asked after a death with lives left, once the player has quick-saved or quick-loaded in
+    /// this game: yes loads the quicksave (Blake Stone's "Auto Quick Load?", bstone's pickquick);
+    /// never asked when unset
+    /// </summary>
+    public string? QuickLoadAfterDeath { get; init; }
+
+    /// <summary>
     /// Shown when an enemy hurts the player, while the Attack Info setting is on (Blake Stone's
     /// REBA "attacking:"): a $NAME language key or the text, %k the attacker's tag. None when left out.
     /// </summary>

@@ -384,6 +384,7 @@ internal sealed class GameSaves(
             session.LoadedGame = false;
             if (!loaded)
                 return 0;
+            session.QuickSaveUsed = true;
 
             if (settings.ViewSize != 21)
                 playScreen.DrawPlayScreen();
@@ -415,11 +416,38 @@ internal sealed class GameSaves(
         {
             if (!SaveTheGame(QuickSavePath, "$STR_LS_QUICK".ToLanguageText(assets.GetText("en-us")), 0, 0))
                 ShowSaveFailed();
+            else
+                session.QuickSaveUsed = true;
             return 1;
         }
 
         return hooks.RunLoadSaveScreen(true);
     }
+
+    /// <summary>
+    /// After a death with lives left, game-info quick-load-after-death's question (Blake Stone's
+    /// "Auto Quick Load?"), once the player has quick-saved or quick-loaded in this game; yes
+    /// loads the quicksave, as a loaded game the game loop goes on with. True if it was loaded.
+    /// </summary>
+    internal bool QuickLoadAfterDeath(Func<string, bool> confirm)
+    {
+        var question = engine.GetGameInfo().QuickLoadAfterDeath;
+        if (!AsksQuickLoadAfterDeath(question, session.QuickSaveUsed, File.Exists(QuickSavePath),
+                session.DemoPlayback || session.DemoRecord || session.NetGame)
+            || !confirm(question!.ToLanguageText(assets.GetText("en-us"))))
+            return false;
+
+        session.LoadedGame = true;
+        session.ShowQuickInstructions = false;
+        if (LoadTheGame(QuickSavePath, 0, 0))
+            return true;
+        session.LoadedGame = false;
+        return false;
+    }
+
+    /// <summary>Whether a death asks to load the quicksave (QuickLoadAfterDeath)</summary>
+    internal static bool AsksQuickLoadAfterDeath(string? question, bool quickSaveUsed, bool quickSaveExists, bool demoOrNet) =>
+        !string.IsNullOrEmpty(question) && quickSaveUsed && quickSaveExists && !demoOrNet;
 
     /// <summary>What the load/save screen needs from the game</summary>
     internal LoadSaveHooks MakeLoadSaveHooks() => new(

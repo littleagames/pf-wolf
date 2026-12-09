@@ -421,6 +421,10 @@ pause:
   font: 4
   sounds: true
 
+# After a death with lives left, once a quicksave was made or loaded this game (bstone's
+# pickquick): yes loads the quicksave
+quick-load-after-death: "  Auto Quick Load?  "
+
 # The secret cheat code: J, A, M typed, then Enter (bstone's jam_buff; not in the shareware).
 # Wolf3D's MLI and BAT don't work here. Blake's radar isn't one of ours, so its energy isn't given.
 cheats:

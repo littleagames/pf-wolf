@@ -214,6 +214,12 @@ internal sealed class GameSession
     /// </summary>
     internal bool ShowQuickInstructions;
 
+    /// <summary>
+    /// The player quick-saved or quick-loaded in this game (bstone's pickquick): game-info
+    /// quick-load-after-death offers the quicksave after a death. A new game clears it.
+    /// </summary>
+    internal bool QuickSaveUsed;
+
     /// <summary>How the level's going: playing on, died, completed, warped...</summary>
     internal PlayState PlayState;
 
