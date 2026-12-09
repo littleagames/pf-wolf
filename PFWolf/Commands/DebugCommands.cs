@@ -26,7 +26,8 @@ internal sealed class DebugCommands(
     {
         console.Register("overhead", "Shows the raw and filtered map overview.", "overhead", OverheadCommand, Cheat | InLevel);
         console.Register("where", "Shows the player's position and what's at their tile.", "where", WhereCommand, InLevel, aliases: ["pos"]);
-        console.Register("count", "Counts doors and actors.", "count", CountCommand, InLevel);
+        console.Register("count", "Counts doors and actors, and the level's totals (kills, secrets, treasure, points, informants).", "count", CountCommand, InLevel,
+            aliases: ["totals"]);
         console.Register("doors", "Lists the level's doors (tile, state, lock, linked door), or opens or closes the one at a tile.",
             "doors [open|close <tilex> <tiley>]", DoorsCommand, InLevel, complete: (_, i) => i == 0 ? ["open", "close"] : []);
         console.Register("actors", "Lists actors, optionally only those whose name contains the filter.", "actors [filter]", ActorsCommand, InLevel,
@@ -140,6 +141,9 @@ internal sealed class DebugCommands(
         }
         console.Print($"Actors: {actors.Count}  active: {active}");
         console.Print($"Enemies: {enemies}  alive: {alive}");
+        // Blake Stone's map totals (Backspace+K) add the informants
+        if (actors.Count(a => a is Entities.Actors.Informant) is > 0 and var informants)
+            console.Print($"Informants: {informants}  alive: {actors.Count(a => a is Entities.Actors.Informant && a.RuntimeFlags.Has(ObjFlags.Shootable))}");
         console.Print($"Kills: {session.GameState.KillCount}/{session.GameState.KillTotal}  Secrets: {session.GameState.SecretCount}/{session.GameState.SecretTotal}  Treasure: {session.GameState.TreasureCount}/{session.GameState.TreasureTotal}  Points: {session.GameState.PointsCount}/{session.GameState.PointsTotal}");
     }
 

@@ -540,7 +540,7 @@ internal partial record Monster : Actor
         {
             foreach (var pawn in MapManager.Players)
             {
-                if (IsTargetable(pawn) && IsHostileTo(pawn) && CanSee(pawn))
+                if (!World.Session.NoTarget && IsTargetable(pawn) && IsHostileTo(pawn) && CanSee(pawn))
                 {
                     Target = pawn;
                     return true;
@@ -564,8 +564,9 @@ internal partial record Monster : Actor
     // Everyone it could go after: the players, then (with rivals about) the other enemies
     private IEnumerable<Actor> FoeCandidates()
     {
-        foreach (var pawn in MapManager.Players)
-            yield return pawn;
+        if (!World.Session.NoTarget)        // `notarget`: the players aren't seen
+            foreach (var pawn in MapManager.Players)
+                yield return pawn;
         if (!MapManager.HasRivalries)
             yield break;
         foreach (var other in MapManager.Combatants)
@@ -1396,6 +1397,10 @@ internal partial record Monster : Actor
         // A BLIND actor (Blake Stone's volatile material transports, which just go their way)
         // never goes after the player
         if (HasFlag("BLIND"))
+            return false;
+
+        // `notarget` (Blake Stone's PlayerInvisable): nothing notices the player
+        if (World.Session.NoTarget)
             return false;
 
         if (RuntimeFlags.Has(ObjFlags.AttackMode))

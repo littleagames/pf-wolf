@@ -175,6 +175,9 @@ internal sealed class GameSession
     /// <summary>Cheats and debug switches: frame stepping, god mode, walking through walls, endless ammo, the whole map shown</summary>
     internal byte SingleStep, GodMode, NoClip, AmmoCheat, MapReveal;
 
+    /// <summary>`notarget`: enemies don't see or hear the player (Blake Stone's Backspace+D, PlayerInvisable)</summary>
+    internal bool NoTarget;
+
     /// <summary>Extra frames waited each refresh (the bls debug command)</summary>
     internal int ExtraVbls;
 

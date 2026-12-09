@@ -598,6 +598,9 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
       once, with FLOOR and LIVES still there. Wolf3D's bar unchanged.
 - [ ] **(never tried)** Blake presenter `^BE` (briefings, info screens): the beep rings out before
       the text goes on, each one heard on its own rather than overlapping.
+- [ ] **(never tried)** Console `winmission` (cheats on) in Blake AOG and PS, and in Wolf3D:
+      the game ends won, with its victory screens and high score; `unlockfloors` then the
+      elevator/teleporter lets you pick every floor.
 
 ## 1.10 Planet Strike (PS)
 

@@ -292,13 +292,17 @@ session.DebugOk; the bar is redrawn when the debug keys go on). Blake's bar has 
 `^BE` (2026-12-09): the presenter's bell now waits until it has rung (bstone's
 sd_wait_sound_done), palette cycles going on, at most 2 seconds. PresenterBellTests.
 
+Debug keys as commands (2026-12-09): `notarget` (Backspace+D: SightPlayer and CheckSight leave
+the players out; one shot still turns on Blake, unlike bstone's FirstSighting), `unlockfloors`
+(Backspace+U: Hubs.UnlockAllFloors, every floor-number of the level's cluster), `winmission`
+(Backspace+E: PlayState.Victorious) and `count` alias `totals` with the informants (Backspace+K).
+All cheats, any game. BlakeDebugCommandsGameTests (winmission untested).
+
 **Level flow and UI**
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
   names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
 - High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
   9,999,999 drawn in HIGHLIGHT+1 (228).
-- Debug keys with no console command: Backspace+D notarget, +U unlock all floors, +E win the
-  mission (not just the floor), +K map totals (3d_debug.cpp:754-1235).
 - Menus: laid out as bstone's (positions, spacing, cursors checked against 3d_menu.cpp). Game
   Options adds Video and Mods; Game Switches adds the engine's own settings after bstone's four.
   Menu titles may differ from bstone's ("SOUND", "CONTROLS"): the menus are PFWolf's own in part,

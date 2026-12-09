@@ -11,12 +11,14 @@ namespace PFWolf.Commands;
 /// <param name="SetEyeHeight">How high the view is above the floor</param>
 /// <param name="PressUse">The player presses Use once (PlayerUse.PressUse)</param>
 /// <param name="PressButton">Holds a control down for that many frames (InputPolling.PressButton)</param>
+/// <param name="UnlockAllFloors">Opens every floor of the level's cluster in the teleporter: how many weren't (Hubs.UnlockAllFloors)</param>
 internal sealed record CheatCommandsHooks(
     Func<string?> NewGamePlayerClass,
     Action<string?> SetNewGamePlayerClass,
     Action<int> SetEyeHeight,
     Action? PressUse = null,
-    Action<ButtonType, int>? PressButton = null);
+    Action<ButtonType, int>? PressButton = null,
+    Func<int>? UnlockAllFloors = null);
 
 /// <summary>
 /// The cheats (the old Tab debug keys, plus a few new ones): god, NoClip, give, map, exitlevel,
@@ -51,6 +53,12 @@ internal sealed class CheatCommands(
             complete: (_, i) => i == 0 ? engine.GetGameInfo().Maps.Keys : []);
         console.Register("exitlevel", "Completes the current level.", "exitlevel",
             _ => session.PlayState = PlayState.Completed, Cheat | InLevel);
+        console.Register("winmission", "Wins the game outright, not just the level (Blake Stone's Backspace+E).", "winmission",
+            _ => session.PlayState = PlayState.Victorious, Cheat | InLevel);
+        console.Register("notarget", "Enemies don't see or hear you (Blake Stone's Backspace+D).", "notarget [0|1]", NoTargetCommand, Cheat | InLevel,
+            complete: Values("0", "1"));
+        console.Register("unlockfloors", "Opens every floor of this level's mission in the elevator or teleporter (Blake Stone's Backspace+U).",
+            "unlockfloors", _ => console.Print($"{hooks.UnlockAllFloors?.Invoke() ?? 0} floor(s) unlocked"), Cheat | InLevel);
         console.Register("tp", "Teleports to a tile.", "tp <tilex> <tiley> [angle]", TeleportCommand, Cheat | InLevel);
         console.Register("killall", "Kills every enemy on the level, or every one of a class.", "killall [class]", KillAllCommand, Cheat | InLevel);
         console.Register("use", "Presses Use once: opens, pushes, talks to or throws what you face (for scripted tests).", "use",
@@ -105,6 +113,12 @@ internal sealed class CheatCommands(
     {
         session.NoClip = (byte)(Toggle(args, session.NoClip != 0) ? 1 : 0);
         console.Print(session.NoClip != 0 ? "No clipping ON" : "No clipping OFF");
+    }
+
+    internal void NoTargetCommand(string[] args)
+    {
+        session.NoTarget = Toggle(args, session.NoTarget);
+        console.Print(session.NoTarget ? "Player invisible" : "Player visible");
     }
 
     internal void PitchCommand(string[] args)

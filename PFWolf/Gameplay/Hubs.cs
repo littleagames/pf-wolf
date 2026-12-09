@@ -79,6 +79,20 @@ internal sealed class Hubs(GameEngineManager engine, MapManager mapManager, Game
     /// <summary>Whether a floor is open in the teleporter: been on, or unlocked</summary>
     internal bool FloorOpen(string map) => VisitedMaps.Contains(map) || UnlockedMaps.Contains(map);
 
+    /// <summary>
+    /// Every floor of the level's cluster (game-info maps with a floor-number) opened in the
+    /// teleporter (`unlockfloors`, Blake Stone's Backspace+U): how many weren't open
+    /// </summary>
+    internal int UnlockAllFloors()
+    {
+        var cluster = ClusterOf(session.GameState.MapOn);
+        int opened = 0;
+        foreach (var (map, info) in engine.GetGameInfo().Maps)
+            if (info.Cluster == cluster && info.FloorNumber >= 0 && !FloorOpen(map) && UnlockedMaps.Add(map))
+                opened++;
+        return opened;
+    }
+
     /// <summary>A new game: nothing kept, nowhere been</summary>
     internal void ResetHubs()
     {
