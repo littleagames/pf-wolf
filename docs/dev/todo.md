@@ -298,7 +298,7 @@ the players out; one shot still turns on Blake, unlike bstone's FirstSighting), 
 (Backspace+E: PlayState.Victorious) and `count` alias `totals` with the informants (Backspace+K).
 All cheats, any game. BlakeDebugCommandsGameTests (winmission untested).
 
-**Level flow and UI**
+**Level flow and UI** (left as they are, the user's call, 2026-12-09: not to be done)
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
   names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
 - High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
