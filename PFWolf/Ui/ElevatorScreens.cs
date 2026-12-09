@@ -39,10 +39,13 @@ death unlocks the next floor.
 =============================================================================
 */
 
+/// <summary>A seen tile's color (GameHost.RadarTileColor): its tile, the unmapped, floor, door and locked colors, and a door's own colors by name</summary>
+internal delegate string OverheadTileColor(int x, int y, string unmapped, string floor, string door, string locked, Func<string, string?>? named);
+
 /// <summary>What the elevator and teleporter screens need from the rest of the game</summary>
-/// <param name="TileColor">A seen tile's color on the radar (GameHost.RadarTileColor): its tile, then the unmapped, floor, door and locked colors</param>
+/// <param name="TileColor">A seen tile's color on the radar (GameHost.RadarTileColor)</param>
 /// <param name="MapDisplayName">A map's name as it's shown</param>
-internal sealed record ElevatorHooks(Func<int, int, string, string, string, string, string> TileColor, Func<string, string> MapDisplayName);
+internal sealed record ElevatorHooks(OverheadTileColor TileColor, Func<string, string> MapDisplayName);
 
 internal sealed class ElevatorScreens(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     GraphicManager graphics, InventoryManager inventory, MapManager mapManager, MenuDrawing draw, TextPresenter presenter, Hubs hubs,
@@ -361,7 +364,8 @@ internal sealed class ElevatorScreens(GameEngineManager engine, AssetManager ass
 
     /// <summary>
     /// The level as the player has seen it, 64x64 palette colors (north up), in the colors given
-    /// by name (background, unmapped, floor, door, locked); with <paramref name="markThings"/>,
+    /// by name (background, unmapped, floor, door, locked, and any a door's doors.yaml
+    /// overhead-color names, such as Blake Stone's elevator-door); with <paramref name="markThings"/>,
     /// keys lying about (key) and the player (player) too. <paramref name="aroundPlayer"/>: the
     /// 64 tiles about the player instead, turned so the way they face is up (bstone's
     /// ShowOverhead without OV_WHOLE_MAP).
@@ -373,6 +377,8 @@ internal sealed class ElevatorScreens(GameEngineManager engine, AssetManager ass
         string unmapped = Color("unmapped", 82), floor = Color("floor", 85), door = Color("door", 88), locked = Color("locked", 24);
         byte key = byte.Parse(Color("key", 0xf3)), player = byte.Parse(Color("player", 0xf0));
         string? hidden = colors?.ContainsKey("hidden") == true ? Color("hidden", 0) : null;
+        // A door's own color (doors.yaml overhead-color), when these colors name it
+        string? Named(string name) => colors?.TryGetValue(name, out var c) == true ? c.ToString() : null;
 
         var keys = !markThings ? [] : mapManager.GetActors()
             .Where(a => !a.IsRemoved && inventory.FindClass(a.Name, "Key") != null)
@@ -398,7 +404,7 @@ internal sealed class ElevatorScreens(GameEngineManager engine, AssetManager ass
                 if (mapManager.InMap(x, y) && mapManager.Seen[x, y] != SeenFlags.None)
                 {
                     // Open floor in a hidden area (Blake Stone's) shows in its own color
-                    var tile = hooks.TileColor(x, y, unmapped, floor, door, locked);
+                    var tile = hooks.TileColor(x, y, unmapped, floor, door, locked, Named);
                     if (hidden != null && tile == floor && mapManager.IsHiddenArea(x, y))
                         tile = hidden;
                     color = keys.Contains(((byte)x, (byte)y)) ? key : byte.Parse(tile);

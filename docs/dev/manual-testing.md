@@ -431,6 +431,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] Charge packs give 1–8 units, the message says how many.
 - [ ] Elevator panel: the floor's overhead map (seen tiles, keys, Blake); **(never tried)** a
       hidden area in the darker green.
+- [ ] **(never tried)** The elevator doors on the elevator panel's map and the TAB popup shimmer in
+      the cycling color 253, open or shut, as other doors stay plain; Planet Strike's teleporter
+      map shows its doors plain (only the colour choice is unit-tested, RadarTests).
+- [ ] **(never tried)** Ride the elevator off a floor with its door left open, then come back:
+      the door beside the panel is shut and solid, and enemies behind it don't hear you through
+      it (BlakeElevatorDoorGameTests checks the shut door headless, via `map`).
 - [ ] Elevator stats: total points rises with kills and treasure (`count` shows Points).
       **(never tried)** an informant at 97–99% points saying where an enemy or treasure is left.
 - [ ] Flickering lights: on for seconds, then a flicker, its dim frames plain and darker

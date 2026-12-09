@@ -448,6 +448,15 @@ public record GameInfoAsset : Asset
     public bool ActorsDuringTurns { get; init; }
 
     /// <summary>
+    /// Leaving a kept (hub) level, by its elevator, a warp or its exit, shuts the first door on a
+    /// tile diagonal to the player's (north-west, south-west, north-east, then south-east) in the
+    /// level as it's kept, so it's closed coming back: Blake Stone's elevator door (bstone's
+    /// ClearNClose). A door with something standing in it, or blown open, is left as it is. Off
+    /// (as Wolf3D), the level is kept just as it was left.
+    /// </summary>
+    public bool CloseDoorOnLeave { get; init; }
+
+    /// <summary>
     /// A sound the player makes pressing use at a wall (any wall, a switch or panel too, but not a
     /// door), every tic it's held, unless it's still sounding from before: Blake Stone's thud
     /// (bstone's Cmd_Use and HITWALLSND). Unset (as Wolf3D), use at a wall makes no sound.

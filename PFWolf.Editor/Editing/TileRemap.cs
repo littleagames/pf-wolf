@@ -129,7 +129,7 @@ public sealed class TileRemap
     // Everything about a door but its faces and the way it runs
     private static bool LikeDoor(MapTextureTranslation a, MapTextureTranslation b)
         => a.Lock == b.Lock && a.Locks.SequenceEqual(b.Locks) && a.LocksNeeded == b.LocksNeeded && a.LockMessage == b.LockMessage && a.LockMessageStyle == b.LockMessageStyle
-           && a.AutomapColor == b.AutomapColor && a.LockedSound == b.LockedSound && a.OpenSound == b.OpenSound
+           && a.AutomapColor == b.AutomapColor && a.OverheadColor == b.OverheadColor && a.LockedSound == b.LockedSound && a.OpenSound == b.OpenSound
            && a.CloseSound == b.CloseSound && a.TakesKey == b.TakesKey && a.Split == b.Split && a.Link == b.Link && a.ShootThrough == b.ShootThrough
            && a.WrongSideMessage == b.WrongSideMessage && a.WrongSideSound == b.WrongSideSound
            && a.UseMessage == b.UseMessage && a.UnlockMessage == b.UnlockMessage;

@@ -9,12 +9,14 @@ namespace PFWolf.Gameplay;
 /// <param name="WriteLevelBody">The level as it is: its tiles, doors, actors (SaveGames/LevelBodies.cs)</param>
 /// <param name="ReadLevelBody">Reads one back</param>
 /// <param name="ApplyLevelBody">Lays one over the level just built from its map</param>
+/// <param name="CloseDoorOnLeave">With game-info close-door-on-leave, shuts the door diagonal to the player (Doors.ShutDiagonalDoor)</param>
 internal sealed record LevelEntryHooks(
     Action ClearVictoryRun,
     Func<byte[]> CaptureOverhead,
     Action<BinaryWriter> WriteLevelBody,
     Func<BinaryReader, SaveGames.LevelBody> ReadLevelBody,
-    Action<SaveGames.LevelBody> ApplyLevelBody);
+    Action<SaveGames.LevelBody> ApplyLevelBody,
+    Action? CloseDoorOnLeave = null);
 
 /// <summary>
 /// Entering and leaving a level: a hub level kept as it was left and built again as it was
@@ -65,6 +67,7 @@ internal sealed class LevelEntry(
             return;     // (EnterLevel forgets any exit switch)
 
         PutBackExitSwitch();
+        hooks.CloseDoorOnLeave?.Invoke();       // the elevator's door, shut behind the player (bstone's ClearNClose)
 
         hubs.FloorScores[hubs.LevelMap] = hubs.FloorScore();
         hubs.FloorOverheads[hubs.LevelMap] = hooks.CaptureOverhead();

@@ -609,6 +609,15 @@ public record MapTextureTranslation
     public string AutomapColor { get; init; } = "";
 
     /// <summary>
+    /// Doors only: the name of the color the door shows in on an overhead map whose colors list
+    /// that name (the elevator panel's and the TAB popup's, elevator.yaml and game-info
+    /// stats-popup `colors`), open, shut or locked; a map that doesn't list it shows the door as
+    /// any other. Blake Stone's elevator doors are `elevator-door`, which Aliens of Gold's maps
+    /// draw in a palette-cycling color (bstone's ShowOverhead, 0xFD). Empty: none.
+    /// </summary>
+    public string OverheadColor { get; init; } = "";
+
+    /// <summary>
     /// Doors only: the sound when the player tries this door without its <see cref="Lock"/>
     /// item. Empty uses the lock item's `key.lockedsound`.
     /// </summary>

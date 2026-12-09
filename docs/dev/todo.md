@@ -215,11 +215,18 @@ from a smart switch's trigger as well as by hand (bstone's ActivateWallSwitch). 
 any AOG release is MAP17 35,61, used from 36,61. Planet Strike's switches replace blake's whole
 and never refuse (bstone gives every PS switch a barrier code); Wolf3D and the mods' switches
 don't need a link, unchanged. PlayerUseTests, BlakeUnlinkedSwitchGameTests.
-
-**Aliens of Gold only**
-- Elevator doors drawn in cycling 0xFD on the overhead maps (3d_draw.cpp:1915, known).
-- Leaving a floor closes the elevator door diagonal to the player in the kept floor
-  (ClearNClose, 3d_main.cpp:9426, called at 3d_game.cpp:3544).
+Elevator doors on the overhead maps (2026-12-08), Aliens of Gold: doors.yaml `overhead-color:
+elevator-door` on doors 94/95, and `elevator-door: 253` in the elevator panel's and the TAB
+popup's colors, so they show in palette-cycling 253 open, shut or locked (bstone's ShowOverhead
+0xFD, tested before the lock and closed tests). The overheads draw palette indices straight, so
+the cycle shows. Planet Strike's teleporter map doesn't list the name, so its doors show as any
+other (bstone's is_aog); the radar and automap don't use it. RadarTests. Leaving a floor shuts
+the elevator door (2026-12-08), game-info `close-door-on-leave` (blake on, Planet Strike
+inherits, as bstone has no AOG check): leaving a kept floor any way but dying (elevator,
+teleporter, `map` warp, exit) shuts the first door diagonal to the player, NW, SW, NE then SE
+(bstone's ClearNClose, from GameLoop's ex_warped fall-through), unless something stands in it or
+it's blown open. Unlike bstone, a door that was open parts its areas again. Wolf3D off,
+unchanged. CloseDoorOnLeaveSettingTests, BlakeElevatorDoorGameTests.
 
 **Planet Strike only**
 - (checked) The dog-boy mutant (MutantHuman2) fires electro shots, not scan spit

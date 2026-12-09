@@ -314,6 +314,48 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
         }
     }
 
+    // bstone's ClearNClose looks at these, in this order: north-west, south-west, north-east, south-east
+    static readonly (int Dx, int Dy)[] DiagonalTiles = [(-1, -1), (-1, 1), (1, -1), (1, 1)];
+
+    /// <summary>
+    /// Shuts the first door on a tile diagonal to (<paramref name="x"/>, <paramref name="y"/>)
+    /// at once, solid and drawn closed, as a kept level is left (game-info close-door-on-leave:
+    /// Blake Stone's elevator door beside its panel, bstone's ClearNClose). One with something in
+    /// its doorway, or blown open, stays as it is. Unlike bstone, a door that was open parts its
+    /// areas again, so the kept level's enemies don't hear through it shut. True when it shut one.
+    /// </summary>
+    internal bool ShutDiagonalDoor(int x, int y)
+    {
+        foreach (var (dx, dy) in DiagonalTiles)
+        {
+            int tx = x + dx, ty = y + dy;
+            if (!map.InMap(tx, ty) || (map.TileMap[tx, ty] & GameConstants.BitDoor) == 0)
+                continue;
+
+            // The first door found is the one, as bstone's
+            int door = map.TileMap[tx, ty] & ~GameConstants.BitDoor;
+            if (door >= LastDoorObj || DoorObjList[door].Jammed || map.ActorAt[tx, ty] is Actor)
+                return false;
+
+            var d = DoorObjList[door];
+            if (d.Position > 0 && DoorAreas(door) is var (area1, area2))
+            {
+                // open even a little, its areas were joined (DoorOpening): part them as DoorClosing does
+                session.Areas.AreaConnect[area1, area2]--;
+                session.Areas.AreaConnect[area2, area1]--;
+                if (map.Players.Any(pawn => pawn.AreaNumber < map.Floors.NumAreas))
+                    ConnectAreas();
+            }
+            d.Action = DoorAction.Closed;
+            d.Position = 0;
+            d.TicCount = 0;
+            d.Held = false;
+            map.ActorAt[tx, ty] = new Door(door);       // solid
+            return true;
+        }
+        return false;
+    }
+
     /*
     =====================
     =

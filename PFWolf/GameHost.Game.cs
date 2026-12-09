@@ -504,7 +504,12 @@ internal static partial class GameHost
 
     static LevelEntry MakeLevelEntry() => new(MapManager, InventoryManager, hubs, levelSetup, playerMovement, Session,
         new LevelEntryHooks(() => VictoryRunning = false, CaptureOverhead,
-            WriteLevelBody, ReadLevelBody, body => ApplyLevelBody(body)));
+            WriteLevelBody, ReadLevelBody, body => ApplyLevelBody(body),
+            () =>
+            {
+                if (GameEngineManager.GetGameInfo().CloseDoorOnLeave)
+                    doors.ShutDiagonalDoor(Session.Player.TileX, Session.Player.TileY);
+            }));
 
     internal static bool EnterLevel() => levelEntry.EnterLevel();
     internal static void LeaveLevel() => levelEntry.LeaveLevel();

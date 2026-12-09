@@ -1,3 +1,4 @@
+using PFWolf.Assets;
 using PFWolf.Constants;
 using PFWolf.Entities.Actors;
 
@@ -162,5 +163,35 @@ public class RadarTests
         Assert.That(Color(), Is.EqualTo("floor"));
         doors.DoorObjList[0].Action = DoorAction.Closed;
         Assert.That(Color(), Is.EqualTo("door"));
+    }
+
+    [Test]
+    public void A_Door_With_An_Overhead_Color_Shows_In_It_Where_The_Map_Names_It()
+    {
+        // Arrange: an elevator door (doors.yaml overhead-color), locked and shut
+        var map = new MapManager(new Lazy<AssetManager>(() => throw new InvalidOperationException("no assets in this test")), null!, new GameSession(), null)
+        {
+            TileMap = new ushort[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+            ActorAt = new Actor?[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+        };
+        var session = new GameSession();
+        var doors = new Doors(null!, null!, map, null!, null!, session, null!);
+        var radar = new Radar(map, null!, null!, null!, null!, null!, null!, doors, session, new Configuration.GameSettings());
+        map.TileMap[2, 1] = GameConstants.BitDoor | 0;
+        doors.DoorObjList[0] = new DoorObject
+        {
+            Action = DoorAction.Closed, MapLock = "RedCard",
+            Xlat = new MapTextureTranslation { OverheadColor = "elevator-door" },
+        };
+        string Color(Func<string, string?>? named) => radar.RadarTileColor(2, 1, "unmapped", "floor", "door", "locked", named);
+
+        // Act / Assert: as bstone's Aliens of Gold maps, before the lock and closed tests, open or shut
+        Assert.That(Color(name => name == "elevator-door" ? "253" : null), Is.EqualTo("253"));
+        doors.DoorObjList[0].Action = DoorAction.Open;
+        Assert.That(Color(name => name == "elevator-door" ? "253" : null), Is.EqualTo("253"));
+
+        // a map that doesn't name it (Planet Strike's, the radar) shows it as any door
+        Assert.That(Color(_ => null), Is.EqualTo("locked"));
+        Assert.That(Color(null), Is.EqualTo("locked"));
     }
 }

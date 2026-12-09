@@ -191,16 +191,22 @@ internal sealed class Radar(
         return false;
     }
 
-    // What a seen tile shows as: open floor, a door (closed, or locked), or a wall (as unmapped)
-    internal string RadarTileColor(int x, int y, string unmapped, string floor, string door, string locked)
+    /// <summary>
+    /// What a seen tile shows as: open floor, a door (closed, or locked), or a wall (as unmapped).
+    /// <paramref name="named"/>: a door with a doors.yaml overhead-color shows in the color it
+    /// gives for that name, when it gives one (Blake Stone's elevator doors on Aliens of Gold's maps).
+    /// </summary>
+    internal string RadarTileColor(int x, int y, string unmapped, string floor, string door, string locked, Func<string, string?>? named = null)
     {
         int tile = map.TileMap[x, y];
         string color;
         if ((tile & GameConstants.BitDoor) != 0)
         {
             var d = doors.DoorObjList[tile & ~GameConstants.BitDoor];
-            // As bstone: a door with a lock (none once a key has unlocked it) is locked, open or shut
-            color = d.IsLocked ? locked
+            // As bstone: its own color first, whatever its state (the elevator's door), then a
+            // door with a lock (none once a key has unlocked it) is locked, open or shut
+            color = named != null && d.Xlat.OverheadColor is { Length: > 0 } name && named(name) is { } own ? own
+                : d.IsLocked ? locked
                 : d.Action == DoorAction.Closed ? door
                 : floor;
         }

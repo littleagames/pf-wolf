@@ -32,6 +32,10 @@ noise-carries-over: true
 # nothing hurts him meanwhile (bstone's RotateView runs every actor with godmode on)
 actors-during-turns: true
 
+# Leaving a floor shuts the door diagonal to Blake (the elevator's, as he stands at its panel),
+# so it's closed when he comes back (bstone's ClearNClose)
+close-door-on-leave: true
+
 # Use pressed at a wall thuds (a switch, the elevator panel, a food unit too, but not a door),
 # again while it's held once the last one's done (bstone's Cmd_Use and HITWALLSND)
 use-wall-sound: world/hitwall
@@ -147,7 +151,7 @@ stats-popup:
   overhead:
     x: 44
     y: 48
-    colors: { background: 6, unmapped: 6, floor: 85, hidden: 82, door: 88, locked: 24, key: 243, player: 240 }
+    colors: { background: 6, unmapped: 6, floor: 85, hidden: 82, door: 88, locked: 24, elevator-door: 253, key: 243, player: 240 }
   stats: { x: 197, y: 69, font: 2, color: 175 }
 
 signon:

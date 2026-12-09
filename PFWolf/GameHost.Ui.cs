@@ -426,8 +426,8 @@ internal static partial class GameHost
             statusBarDrawing, doors, Session, Settings, currentMapInfo);
 
     internal static void UpdateRadar() => radar.UpdateRadar();
-    static string RadarTileColor(int x, int y, string unmapped, string floor, string door, string locked) =>
-        radar.RadarTileColor(x, y, unmapped, floor, door, locked);
+    static string RadarTileColor(int x, int y, string unmapped, string floor, string door, string locked, Func<string, string?>? named) =>
+        radar.RadarTileColor(x, y, unmapped, floor, door, locked, named);
 
     // ==== HudMessages ============================================================================
 

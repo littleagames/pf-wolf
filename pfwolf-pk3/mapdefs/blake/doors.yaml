@@ -29,6 +29,9 @@
 #                       along the chain; a value that's a door-locks card is its lock instead
 #   shoot-through:      true: shots go through it shut, as sight does through a see-through door
 #                       (one whose faces have clear pixels); projectiles still stop at it
+#   overhead-color:     the name of its color on the overhead maps whose colors list it (the
+#                       elevator panel's, the TAB popup's), open or shut: the elevator doors are
+#                       elevator-door, which Aliens of Gold's maps draw in a cycling color
 doors:
     # Bio-tech door
     '88': { Vertical: true, East: DBIOU2, West: DBIOU2, North: JAMBIO1, South: JAMBIO1, locked: { East: DBIOL2, West: DBIOL2 }, takes-key: true, split: true, link: object-plane, open-sound: doors/htech_open, close-sound: doors/htech_close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
@@ -40,8 +43,8 @@ doors:
     '92': { Vertical: true, East: DPRISNU2, West: DPRISNU2, North: JAMSTEL1, South: JAMSTEL1, locked: { East: DPRISNL2, West: DPRISNL2 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
     '93': { North: DPRISNU1, South: DPRISNU1, East: JAMSTEL2, West: JAMSTEL2, locked: { North: DPRISNL1, South: DPRISNL1 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
     # Elevator door (what it does beyond opening comes with the elevator)
-    '94': { Vertical: true, East: DELEVU2, West: DELEVU2, North: JAMSPCB1, South: JAMSPCB1, locked: { East: DELEVL2, West: DELEVL2 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
-    '95': { North: DELEVU1, South: DELEVU1, East: JAMSPCB2, West: JAMSPCB2, locked: { North: DELEVL1, South: DELEVL1 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
+    '94': { overhead-color: elevator-door, Vertical: true, East: DELEVU2, West: DELEVU2, North: JAMSPCB1, South: JAMSPCB1, locked: { East: DELEVL2, West: DELEVL2 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
+    '95': { overhead-color: elevator-door, North: DELEVU1, South: DELEVU1, East: JAMSPCB2, West: JAMSPCB2, locked: { North: DELEVL1, South: DELEVL1 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
     # High security door
     '96': { Vertical: true, East: DHSECU2, West: DHSECU2, North: JAMSTEL1, South: JAMSTEL1, locked: { East: DHSECL2, West: DHSECL2 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
     '97': { North: DHSECU1, South: DHSECU1, East: JAMSTEL2, West: JAMSTEL2, locked: { North: DHSECL1, South: DHSECL1 }, takes-key: true, split: true, link: object-plane, open-sound: doors/open, close-sound: doors/close, use-message: $BS_DOOROPERATING, unlock-message: $BS_DOORGRANTED }
