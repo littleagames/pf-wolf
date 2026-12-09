@@ -289,12 +289,14 @@ as a level is entered, not loaded) and `debug-text` (in the level name's place w
 session.DebugOk; the bar is redrawn when the debug keys go on). Blake's bar has bstone's
 "-- LOADING --" and "-- DEBUG MODE ENABLED --"; Wolf3D's has no location. StatusBarLocationTextTests.
 
+`^BE` (2026-12-09): the presenter's bell now waits until it has rung (bstone's
+sd_wait_sound_done), palette cycles going on, at most 2 seconds. PresenterBellTests.
+
 **Level flow and UI**
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
   names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
 - High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
   9,999,999 drawn in HIGHLIGHT+1 (228).
-- `^BE` waits for the beep to finish (jm_tp.cpp:2751).
 - Debug keys with no console command: Backspace+D notarget, +U unlock all floors, +E win the
   mission (not just the floor), +K map totals (3d_debug.cpp:754-1235).
 - Menus: laid out as bstone's (positions, spacing, cursors checked against 3d_menu.cpp). Game

@@ -128,6 +128,22 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
     /// </summary>
     internal readonly string?[] DisplayStrings = new string?[1];
 
+    /// <summary>What ^BE rings (bstone's TERM_BEEPSND)</summary>
+    internal const string BellSound = "bs/term_beep";
+
+    /// <summary>The most ^BE waits for its bell, in tics, should the sound not stop</summary>
+    internal const uint BellWaitLimit = 140;
+
+    /// <summary>
+    /// Runs <paramref name="tick"/> while <paramref name="going"/> holds, up to
+    /// <paramref name="limit"/> tics by <paramref name="now"/>
+    /// </summary>
+    internal static void WaitWhile(Func<bool> going, Action tick, Func<uint> now, uint limit)
+    {
+        for (uint start = now(); going() && now() - start < limit;)
+            tick();
+    }
+
     char TpAt(int i) => i >= 0 && i < tptext.Length ? tptext[i] : '\0';
 
     internal Fonts.Font? PresenterFont(int number)
@@ -566,7 +582,15 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
                     break;
 
                 case "BE":
-                    audio.Play("bs/term_beep");
+                    // The bell, and the text waits until it's rung (bstone's sd_wait_sound_done)
+                    audio.Play(BellSound);
+                    video.Update();
+                    WaitWhile(() => audio.IsPlaying(BellSound), () =>
+                    {
+                        if (video.CycleColors())
+                            video.Update();
+                        GameEngineManager.DelayMs(5);
+                    }, GameEngineManager.GetTimeCount, BellWaitLimit);
                     break;
 
                 case "PS":

@@ -596,6 +596,8 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
 - [ ] **(never tried)** Blake top bar: "-- LOADING --" alone on it as a floor is entered (may only
       flash); Backspace+LShift+Alt puts "-- DEBUG MODE ENABLED --" in the floor name's place at
       once, with FLOOR and LIVES still there. Wolf3D's bar unchanged.
+- [ ] **(never tried)** Blake presenter `^BE` (briefings, info screens): the beep rings out before
+      the text goes on, each one heard on its own rather than overlapping.
 
 ## 1.10 Planet Strike (PS)
 
