@@ -90,10 +90,17 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
         switch (scancode)
         {
             case ScanCodes.F1:
-                // Only where the main menu has "Read This!": its help text's pictures are the
-                // Apogee releases' (id's GT v1.4 and Spear made F1 a boss key instead)
-                if (MenuDefs.FindMenuItem(MainMenu, "readthis") != null)
-                    articles.HelpScreens();
+                // The main menu's help item (menudefs `help`), if it has one: Wolf3D's "Read
+                // This!" only in the Apogee releases, whose pictures its help text draws (id's GT
+                // v1.4 and Spear made F1 a boss key instead), shown straight away as id's F1 did;
+                // Blake Stone's "Instructions" (bstone's HelpScreens)
+                if (MenuDefs.FindHelpItem(MainMenu) is { } help)
+                {
+                    if (help.Id == "readthis")
+                        articles.HelpScreens();
+                    else
+                        help.Routine?.Invoke(0);
+                }
                 goto finishup;
             case ScanCodes.F2:
                 hooks.SaveGame(0);
@@ -108,6 +115,10 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
                 goto finishup;
 
             case ScanCodes.F5:
+                // Only where the options menu has Change View: Blake Stone's view is a fixed
+                // size, and its F5 opens the main menu (bstone's US_ControlPanel has no F5)
+                if (assets.GetMenu("options")?.MenuItems.Any(item => item.Id == "changeview") == false)
+                    break;
                 changeView.Run();
                 goto finishup;
 

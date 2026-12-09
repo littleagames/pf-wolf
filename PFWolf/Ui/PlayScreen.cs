@@ -7,7 +7,7 @@ namespace PFWolf.Ui;
 /// <param name="PresenterMessageBox">Shows a presenter.yaml message box script (Ui/TextPresenter.cs)</param>
 /// <param name="MessageBox">Shows text in the menus' message box (game-info menu-message), centered in an area that many lines high</param>
 internal sealed record PlayScreenHooks(
-    Action<string> PresenterMessageBox,
+    Action<string, int?> PresenterMessageBox,
     Action<string, int>? MessageBox = null);
 
 /// <summary>
@@ -341,13 +341,24 @@ internal sealed class PlayScreen(
         DrawPlayScreen();       // the new level's bars, then the view blacked out under the message
         video.BarScaledCoord(0, playArea.PlayAreaTop, video.ScreenWidth, playArea.PlayAreaAndStatusLine, "0");
         using (video.UseUiOriginAboveBottom(playArea.StatusLines))
-            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"));
+            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"), null);
         video.Update();
         if (video.ScreenFaded)
             video.FadeIn();
         input.UserInput(35);
         video.FadeOut();
         DrawPlayScreen();
+        video.Update();
+    }
+
+    /// <summary>
+    /// The pause key's message (game-info pause message) in presenter.yaml's message box, where
+    /// the level-start message shows (bstone's BMAmsg(PAUSED_MSG))
+    /// </summary>
+    internal void ShowPauseMessage(string script, int? font)
+    {
+        using (video.UseUiOriginAboveBottom(playArea.StatusLines))
+            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"), font);
         video.Update();
     }
 
@@ -364,7 +375,7 @@ internal sealed class PlayScreen(
         if (!string.IsNullOrEmpty(topText))
             statusBar.DrawLocationText(topText.ToLanguageText(assets.GetText("en-us")));
         using (video.UseUiOriginAboveBottom(playArea.StatusLines))
-            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"));
+            hooks.PresenterMessageBox(script.Replace("\\r", "\r").Replace("\n", "\r\n"), null);
         video.Update();
         video.FadeIn();
     }

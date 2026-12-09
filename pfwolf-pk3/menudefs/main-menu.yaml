@@ -105,6 +105,7 @@ menu-items:
       short-key: R
       enabled: true
       action: "CP_ReadThis"
+      help: true        # F1 in play shows it; starting a game draws it plainly
       # Only Apogee's releases (their VGAGRAPH layout) have the pictures the help text draws: id's
       # GT v1.4 (wolf3d's files) dropped "Read This!", and Spear has no help screens
       game-packs: [ "wolf3d-shareware", "wolf3d-apogee" ]

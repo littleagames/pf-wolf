@@ -743,6 +743,8 @@ public abstract record MenuItem
     public List<string>? GamePacks { get; set; }
     /// <summary>Drawn in the read-it colors (READCOLOR, READHCOLOR)</summary>
     public bool Highlighted { get; set; }
+    /// <summary>The main menu's help item: F1 in play runs it, and starting or loading a game draws it plainly</summary>
+    public bool Help { get; set; }
 }
 
 public record MenuSwitcher : MenuItem

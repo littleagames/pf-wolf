@@ -1337,6 +1337,24 @@ internal class AudioManager
     }
 
     /// <summary>
+    /// Pauses the sound effects playing, or plays on the ones paused (Blake Stone's pause key:
+    /// bstone's sd_pause_scene_sfx; game-info pause sounds)
+    /// </summary>
+    public void PauseSounds(bool pause)
+    {
+        if (!IsActive)
+            return;
+        foreach (var source in _sources)
+        {
+            AL.GetSource(source, ALGetSourcei.SourceState, out int state);
+            if (pause && (ALSourceState)state == ALSourceState.Playing)
+                AL.SourcePause(source);
+            else if (!pause && (ALSourceState)state == ALSourceState.Paused)
+                AL.SourcePlay(source);
+        }
+    }
+
+    /// <summary>
     /// Pauses or resumes the current music without restarting its sequence.
     /// </summary>
     public void SetPaused(bool isPaused)

@@ -85,7 +85,7 @@ internal static partial class GameHost
     // made in InitServices)
     static TextPresenter textPresenter = null!;
     static ArticleReader articleReader = null!;
-    internal static void PresenterMessageBox(string script) => textPresenter.PresenterMessageBox(script);
+    internal static void PresenterMessageBox(string script, int? font = null) => textPresenter.PresenterMessageBox(script, font);
     internal static void EndText() => articleReader.EndText();
 
     /// <summary>
@@ -551,8 +551,8 @@ internal static partial class GameHost
         InitHighScores();
         GameEngineManager.ReadConfig();
 
-        // Set "Read This" back to standard active
-        FindMenuItem(MainMenu, "readthis")?.Active = 1;
+        // Set the help item ("Read This!", "Instructions") back to standard active
+        FindHelpItem(MainMenu)?.Active = 1;
         MainItems.CurPos = 0;
 
         //

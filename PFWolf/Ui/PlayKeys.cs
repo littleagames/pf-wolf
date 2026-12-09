@@ -19,6 +19,7 @@ namespace PFWolf.Ui;
 /// </param>
 /// <param name="ShowMessage">Shows a message (a $NAME language key) whatever the messages setting: the option keys' (Ui/OptionToggleKeys.cs)</param>
 /// <param name="PuzzleOpen">Whether the player on this machine is working a puzzle (Gameplay/Puzzles.cs): Esc backs out of it then</param>
+/// <param name="ShowPauseMessage">Shows game-info pause's message in the presenter's message box (Ui/PlayScreen.cs)</param>
 internal sealed record PlayKeysHooks(
     Func<bool> NetChatting,
     Action NetChatKeys,
@@ -31,7 +32,8 @@ internal sealed record PlayKeysHooks(
     Action DrawPlayScreen,
     Func<bool, bool>? PopupMap = null,
     Action<string>? ShowMessage = null,
-    Func<bool>? PuzzleOpen = null);
+    Func<bool>? PuzzleOpen = null,
+    Action<string, int?>? ShowPauseMessage = null);
 
 /// <summary>
 /// The keys during play, once a frame (CheckKeys): the console, the automap, console binds,
@@ -238,11 +240,22 @@ internal sealed class PlayKeys(
             engine.SetPaused(true);
         if (engine.IsPaused())
         {
+            // game-info pause: Blake Stone's message box, its sound effects paused too
+            var pause = engine.GetGameInfo().Pause;
             int lastoffs = music.StopMusic();
-            graphics.DrawPic("paused", 16 * 8, 80 - 2 * 8);
-            video.Update();
+            if (pause?.Sounds == true)
+                audio.PauseSounds(true);
+            if (!string.IsNullOrEmpty(pause?.Message) && hooks.ShowPauseMessage != null)
+                hooks.ShowPauseMessage(pause.Message.ToLanguageText(language), pause.Font);
+            else
+            {
+                graphics.DrawPic("paused", 16 * 8, 80 - 2 * 8);
+                video.Update();
+            }
             inputManager.Ack();
             engine.SetPaused(false);
+            if (pause?.Sounds == true)
+                audio.PauseSounds(false);
             music.ContinueMusic(lastoffs);
             inputManager.CenterMouse();
             frame.LastTimeCount = (int)GameEngineManager.GetTimeCount();

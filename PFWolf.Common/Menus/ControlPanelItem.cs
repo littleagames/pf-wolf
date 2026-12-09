@@ -23,6 +23,8 @@ public class ControlPanelItem
     public Func<int, int>? Routine;
     public object? Data = null;
     public string? Id = null;
+    /// <summary>The main menu's help item (menudefs `help`): F1 in play runs it</summary>
+    public bool Help;
     /// <summary>
     /// Key that jumps to this item; 0 means use the first letter of the text
     /// </summary>

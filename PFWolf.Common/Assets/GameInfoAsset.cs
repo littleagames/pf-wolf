@@ -376,6 +376,13 @@ public record GameInfoAsset : Asset
     public QuickInstructionsInfo? QuickInstructions { get; init; }
 
     /// <summary>
+    /// The pause key's screen: a message in presenter.yaml's message box in place of the "paused"
+    /// picture, and the sound effects paused with the music (Blake Stone's "Game Paused / Press
+    /// any key to resume.", bstone's PAUSED_MSG); the picture and music only when unset
+    /// </summary>
+    public PauseInfo? Pause { get; init; }
+
+    /// <summary>
     /// Shown when an enemy hurts the player, while the Attack Info setting is on (Blake Stone's
     /// REBA "attacking:"): a $NAME language key or the text, %k the attacker's tag. None when left out.
     /// </summary>
@@ -526,6 +533,19 @@ public record GameInfoAsset : Asset
     /// Wolf3D window when unset
     /// </summary>
     public MenuMessageInfo? MenuMessage { get; init; }
+}
+
+/// <summary>What the pause key shows and stops (game-info pause)</summary>
+public record PauseInfo
+{
+    /// <summary>A presenter script shown in presenter.yaml's message box in place of the "paused" picture</summary>
+    public string? Message { get; init; }
+
+    /// <summary>The presenter font (presenter.yaml fonts) the message is in; the message box's own when unset</summary>
+    public int? Font { get; init; }
+
+    /// <summary>The sound effects playing stop while paused, and go on after (not only the music)</summary>
+    public bool Sounds { get; init; }
 }
 
 /// <summary>

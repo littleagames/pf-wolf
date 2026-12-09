@@ -99,7 +99,7 @@ internal static partial class GameHost
         NewGame(difficulty, episode, mapInfo!, playerClass);
         StartGame = 1;
         Unlocks.ForgetNews();       // what was unlocked before isn't told on this game's first tally
-        FindMenuItem(MainMenu, "readthis")?.Active = 1;
+        FindHelpItem(MainMenu)?.Active = 1;
     }
 
     // The jukebox (Ui/Jukebox.cs); its songs are loaded from menudefs/ in CheckForEpisodes
@@ -236,6 +236,7 @@ internal static partial class GameHost
 
     private static (ControlPanelItem[] items, ControlPanelMenuInfo info) LoadMenu(string name, short curpos = 0) => menuDefs.LoadMenu(name, curpos);
     internal static ControlPanelItem? FindMenuItem(ControlPanelItem[] items, string id) => MenuDefs.FindMenuItem(items, id);
+    internal static ControlPanelItem? FindHelpItem(ControlPanelItem[] items) => MenuDefs.FindHelpItem(items);
 
     /// <summary>What menudefs' items can do, and the menus built from the game's data</summary>
     private static void RegisterMenuDefs()

@@ -414,6 +414,13 @@ quick-instructions:
   then: QuickInfo2
   tics: 120
 
+# The pause key: this in the message box (presenter font 4) in place of Wolf3D's "paused"
+# picture, the sound effects paused with the music (bstone's PAUSED_MSG, sd_pause_scene_sfx)
+pause:
+  message: "^ST1^CEGame Paused\r^CEPress any key to resume.^XX"
+  font: 4
+  sounds: true
+
 # Who's attacking Blake, in the info area while the Game Switches' REBA Attack Info is on
 attack-message: "$BS_ATTACKING"
 

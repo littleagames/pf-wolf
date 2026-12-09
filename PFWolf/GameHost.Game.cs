@@ -266,7 +266,8 @@ internal static partial class GameHost
             ToggleAutomap, HandleAutomapKey, DrawPlayBorder, DrawPlayBorderSides,
             OpenControlPanel, DrawPlayScreen, PopupMap,
             key => HudMessageManager.Show(HudMessageKind.Other, key),
-            () => puzzles?.LocalPuzzle != null && !Session.DemoRecord));    // a demo keeps no Esc: it backs out of nothing there
+            () => puzzles?.LocalPuzzle != null && !Session.DemoRecord,      // a demo keeps no Esc: it backs out of nothing there
+            (script, font) => playScreen.ShowPauseMessage(script, font)));
 
     // Playing a level, a frame at a time (Gameplay/LevelLoop.cs)
     static LevelLoop levelLoop = null!;     // made in InitServices
@@ -434,7 +435,7 @@ internal static partial class GameHost
                 //
                 // CHANGE "READ THIS!" TO NORMAL COLOR
                 //
-                FindMenuItem(MainMenu, "readthis")?.Active = 1;
+                FindHelpItem(MainMenu)?.Active = 1;
             }))
     {
         TimedSwitches = TimedSwitches,

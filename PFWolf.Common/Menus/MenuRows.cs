@@ -21,6 +21,7 @@ public static class MenuRows
                     routine(mi as MenuSwitcher))
                 {
                     Id = mi.Id,
+                    Help = mi.Help,
                     ShortKey = string.IsNullOrEmpty(mi.ShortKey) ? '\0' : mi.ShortKey[0],
                     Data = (mi as MusicMenuItem)?.Music
                 })

@@ -130,6 +130,10 @@ internal sealed class MenuDefs(AssetManager assets, GameEngineManager engine, Gr
     internal static ControlPanelItem? FindMenuItem(ControlPanelItem[] items, string id)
         => items.FirstOrDefault(item => item.Id == id);
 
+    /// <summary>The menu's help item (menudefs `help`): what F1 runs, drawn plainly once a game's started</summary>
+    internal static ControlPanelItem? FindHelpItem(ControlPanelItem[] items)
+        => items.FirstOrDefault(item => item.Help);
+
     /// <summary>
     /// Id of the chosen item from HandleMenu's result, or null for escape / an item without an id
     /// </summary>

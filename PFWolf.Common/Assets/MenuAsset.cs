@@ -583,6 +583,12 @@ public record MenuItemEntry
     /// <summary>Drawn in the read-it colors (READCOLOR, READHCOLOR), like Wolf3D's "Read This!"</summary>
     public bool Highlighted { get; init; } = false;
 
+    /// <summary>
+    /// The main menu's help item (Wolf3D's "Read This!", Blake Stone's "Instructions"): F1 in
+    /// play runs it, and starting or loading a game draws it plainly again, no longer highlighted
+    /// </summary>
+    public bool Help { get; init; } = false;
+
     /// <summary>The menudefs menu a CP_Menu item opens</summary>
     public string? Menu { get; init; } = null;
 

@@ -18,7 +18,8 @@ components:
 menu-items:
   - { id: "newgame", type: "MenuSwitcher", text: "NEW MISSION", short-key: N, enabled: true, action: "CP_NewGame" }
   - { id: "orderinginfo", type: "MenuSwitcher", text: "ORDERING INFO", short-key: O, enabled: true, highlighted: true, action: "CP_TextScreen", script: "ThankYouText" }
-  - { id: "instructions", type: "MenuSwitcher", text: "INSTRUCTIONS", short-key: I, enabled: true, highlighted: true, action: "CP_TextScreen", script: "HelpText" }
+  # help: F1 in play shows it, and starting or loading a game draws it plainly (bstone's MM_READ_THIS)
+  - { id: "instructions", type: "MenuSwitcher", text: "INSTRUCTIONS", short-key: I, enabled: true, highlighted: true, help: true, action: "CP_TextScreen", script: "HelpText" }
   - { id: "story", type: "MenuSwitcher", text: "STORY", short-key: S, enabled: true, action: "CP_TextScreen", script: "StoryText" }
   - { type: "BlankMenuItem" }
   - { id: "options", type: "MenuSwitcher", text: "GAME OPTIONS", short-key: G, enabled: true, action: "CP_Options" }

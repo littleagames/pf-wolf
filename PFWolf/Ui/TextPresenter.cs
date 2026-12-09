@@ -1213,7 +1213,7 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
     /// Presents a script in presenter.yaml's message box (bstone's BMAmsg), its lines centered up
     /// and down in it. Nothing if the pack has no message box.
     /// </summary>
-    internal void PresenterMessageBox(string script)
+    internal void PresenterMessageBox(string script, int? fontNumber = null)
     {
         if (Presenter.MessageBox is not { } box)
             return;
@@ -1222,7 +1222,7 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
         draw.BevelBox(box.X, box.Y, box.Width, box.Height, box.Hi, box.Med, box.Lo);
         draw.BevelBox(x2, y2, w2, h2, box.Lo, box.Med, box.Hi);
 
-        var font = PresenterFont(box.Font);
+        var font = PresenterFont(fontNumber ?? box.Font);
         int lines = 1 + script.Count(c => c == ReturnCode);
         int height = (font?.Height ?? 8) * lines + 1 + Margin * 2;
 
@@ -1232,7 +1232,7 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
             Script = script,
             X1 = x2 + 1,
             Y1 = y2 + (h2 - height) / 2,
-            Font = box.Font,
+            Font = fontNumber ?? box.Font,
             FontColor = box.TextColor,
             Background = box.Med,
             Light = box.Hi,

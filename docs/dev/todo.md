@@ -255,15 +255,16 @@ barrier switch walls have no open floor beside them, in bstone's data too: they'
 afar (floor triggers 158-160, an enemy's death linked by floor code 79), which already worked.
 PlanetStrikeCannonGameTests, PlanetStrikeDeathsGameTests, PlanetStrikeActorsTests,
 StatusBarIdleGoalTests.
+Blake's pause, F1 and F5 (2026-12-09). The pause key shows game-info `pause`'s `message` in
+presenter.yaml's message box, in its `font` (Blake: bstone's PAUSED_MSG in font 4), in place of
+Wolf3D's "paused" picture, and with `sounds` the sound effects pause with the music
+(AudioManager.PauseSounds; bstone's sd_pause_scene_sfx). The main menu's help item is marked by a
+menudefs item `help` (Wolf3D's "readthis", Blake's "instructions"): F1 in play runs it, and
+starting or loading a game draws it plainly. F5 runs Change View only where the options menu has
+a "changeview" item; Blake's hasn't, so F5 opens the main menu, as bstone's. Wolf3D unchanged.
+BlakeLevelFlowContentTests.
 
 **Level flow and UI**
-- (checked) Pause draws Wolf3D's "paused" pic, which neither Blake pack has, so nothing shows.
-  bstone: PAUSED_MSG box "Game Paused / Press any key to resume." and sounds paused too
-  (3d_play.cpp:689, 951).
-- (checked) F1 in play does nothing: ControlPanel.cs:95 needs a main menu item "readthis",
-  Blake's is "instructions". The same id leaves Instructions highlighted after starting or
-  loading a game (GameHost.cs:555, GameHost.Game.cs:437, GameHost.Ui.cs:102).
-- (checked) F5 always runs Change View; in bstone it just opens the menu.
 - (checked) Wolf3D's MLI and BAT combos work in Blake (PlayKeys.cs:166-232). Blake's JAM cheat is
   missing: every key, health 100, ammo 100, full radar, score 0 (unless debug), +42000 time,
   all weapons, "YOU CHEATER!" info message and a "NOW you're jammin'!!" box (3d_play.cpp:754,

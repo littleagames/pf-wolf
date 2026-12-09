@@ -573,6 +573,13 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
       and v2.1's " 1-800-GAME123".
 - [ ] **(never tried)** Planet Strike's Instructions draw its own Shift key (shape 215, H_KSHIFT;
       it had none before).
+- [ ] **(never tried)** Pause in Blake (AOG and PS): a bevelled box over the view, "Game Paused /
+      Press any key to resume." in the bigger presenter font; the music and any sound playing
+      (a door, an alarm) stop, and go on from where they were after a key. Wolf3D still shows its
+      "PAUSED" picture.
+- [ ] **(never tried)** F1 in play in Blake opens the Instructions; after starting a mission the
+      main menu's INSTRUCTIONS is drawn plainly, no longer highlighted. F5 in play opens the main
+      menu (no Change View). In Wolf3D (Apogee files) F1 still shows Read This!, F5 Change View.
 
 ## 1.10 Planet Strike (PS)
 
