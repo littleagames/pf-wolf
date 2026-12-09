@@ -580,6 +580,10 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
 - [ ] **(never tried)** F1 in play in Blake opens the Instructions; after starting a mission the
       main menu's INSTRUCTIONS is drawn plainly, no longer highlighted. F5 in play opens the main
       menu (no Change View). In Wolf3D (Apogee files) F1 still shows Read This!, F5 Change View.
+- [ ] **(never tried)** The JAM cheat in Blake (registered AOG and PS): hurt, type J, A, M, then
+      Enter: "YOU CHEATER!" in the info area, a "NOW you're jammin'!!" box; after a key, full
+      health, every key card, every weapon, full charge, score 0. Holding M+L+I or B+A+T does
+      nothing in Blake (still works in Wolf3D); the AOG shareware has no JAM.
 
 ## 1.10 Planet Strike (PS)
 

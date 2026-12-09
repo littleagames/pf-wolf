@@ -67,6 +67,98 @@ internal sealed class PlayKeys(
     // till it's let go of
     bool puzzleEscHeld;
 
+    /// <summary>Wolf3D's cheat codes, when game-info has no cheats: MLI and the Keen one, BAT</summary>
+    internal static readonly List<Assets.CheatCodeInfo> DefaultCheats =
+    [
+        new()
+        {
+            Keys = ["M", "L", "I"], Heal = true, AllKeys = true, AllWeapons = true, Ammo = 99, ResetScore = true, Time = 42000,
+            Message = "$STR_CHEATER1\n$STR_CHEATER2\n\n$STR_CHEATER3\n$STR_CHEATER4\n$STR_CHEATER5",
+        },
+        new()
+        {
+            Keys = ["B", "A", "T"],
+            Message = "Commander Keen is also\navailable from Apogee, but\nthen, you already know\nthat - right, Cheatmeister?!",
+        },
+    ];
+
+    // The typed cheat keys so far, the newest last (bstone's jam_buff)
+    readonly List<ScanCodes> typedCheatKeys = [];
+
+    static ScanCodes[] CheatKeys(Assets.CheatCodeInfo cheat) =>
+        [.. cheat.Keys.Select(key => Enum.TryParse<ScanCodes>(key, true, out var code) ? code : ScanCodes.None)];
+
+    // Held: every one of its keys down at once
+    bool HeldCheat(Assets.CheatCodeInfo cheat) =>
+        cheat.Keys.Count > 0 && CheatKeys(cheat).All(key => key != ScanCodes.None && inputManager.IsKeyDown(key));
+
+    // Typed: its keys pressed one after another (a key pressed twice running counts once, and
+    // other keys don't break it, as bstone's), then Enter
+    bool TypedCheat(Assets.CheatCodeInfo cheat, List<InputCode> pressed) =>
+        TypedSequence(typedCheatKeys, CheatKeys(cheat), pressed.Select(input => input.Key), inputManager.IsKeyDown(ScanCodes.Return));
+
+    /// <summary>
+    /// Adds the keys just pressed that are the code's to <paramref name="typed"/> (one pressed
+    /// twice running once), and whether the code's keys were the last typed and Enter is down:
+    /// then <paramref name="typed"/> is cleared
+    /// </summary>
+    internal static bool TypedSequence(List<ScanCodes> typed, ScanCodes[] keys, IEnumerable<ScanCodes> pressed, bool enterDown)
+    {
+        if (keys.Length == 0 || keys.Contains(ScanCodes.None))
+            return false;
+        foreach (var key in pressed.Where(keys.Contains))
+            if (typed.Count == 0 || typed[^1] != key)
+            {
+                typed.Add(key);
+                if (typed.Count > 16)
+                    typed.RemoveAt(0);
+            }
+        if (!enterDown || typed.Count < keys.Length || !typed.TakeLast(keys.Length).SequenceEqual(keys))
+            return false;
+        typed.Clear();
+        return true;
+    }
+
+    /// <summary>What a cheat code does (game-info cheats)</summary>
+    void RunCheat(Assets.CheatCodeInfo cheat, LanguageMetadata? language)
+    {
+        if (cheat.Heal)
+            session.PlayerState.Health = classes.MaxHealth;
+        if (cheat.AllKeys)
+            foreach (var key in inventory.GetClassesDerivedFrom("Key"))     // every key there is (Wolf3D's gold and silver)
+                inventory.Give(key, 1);
+        if (cheat.ResetScore && !(cheat.KeepScoreInDebug && session.DebugOk != 0))
+            session.PlayerState.Score = 0;
+        session.GameState.TimeCount += cheat.Time;
+        // every weapon the player's class may have (vanilla gave the next one up, and its best
+        // weapon brought those below along); the best of them is taken in hand
+        if (cheat.AllWeapons)
+            weapons.GiveAllWeapons(classes.PlayerClassCanPickUp);
+        if (cheat.Ammo > 0)
+            weapons.GiveAllAmmo(cheat.Ammo);
+        weapons.DrawWeapon();
+        statusBar.DrawHealth();
+        statusBar.DrawKeys();
+        weapons.DrawAmmo();
+        statusBar.DrawScore();
+
+        if (!string.IsNullOrEmpty(cheat.InfoMessage))
+            hooks.ShowMessage?.Invoke(cheat.InfoMessage);
+        if (string.IsNullOrEmpty(cheat.Message))
+            return;
+
+        if (cheat.StopSounds)
+            audio.StopAll();
+        draw.Message(string.Join("\n", cheat.Message.Split('\n')
+            .Select(line => line.StartsWith('$') ? line.ToLanguageText(language) : line)), GameConstants.MaxY);
+
+        inputManager.ClearKeysDown();
+        inputManager.Ack();
+
+        if (settings.ViewSize < 18)
+            hooks.DrawPlayBorder();
+    }
+
     internal void CheckKeys()
     {
         var language = assets.GetText("en-us");
@@ -165,38 +257,17 @@ internal sealed class PlayKeys(
         }
 
         //
-        // SECRET CHEAT CODE: 'MLI'
+        // SECRET CHEAT CODES: game-info cheats (Wolf3D's 'MLI' and 'BAT' when unset, Blake
+        // Stone's typed 'JAM')
         //
-        if (inputManager.IsKeyDown(ScanCodes.M) && inputManager.IsKeyDown(ScanCodes.L) && inputManager.IsKeyDown(ScanCodes.I))
+        var cheats = engine.GetGameInfo().Cheats ?? DefaultCheats;
+        foreach (var cheat in cheats)
         {
-            session.PlayerState.Health = classes.MaxHealth;
-            foreach (var key in inventory.GetClassesDerivedFrom("Key"))     // every key there is (Wolf3D's gold and silver)
-                inventory.Give(key, 1);
-            session.PlayerState.Score = 0;
-            session.GameState.TimeCount += (int)42000L;
-            // every weapon the player's class may have (vanilla gave the next one up, and its best
-            // weapon brought those below along); the best of them is taken in hand
-            weapons.GiveAllWeapons(classes.PlayerClassCanPickUp);
-            weapons.GiveAllAmmo(99);
-            weapons.DrawWeapon();
-            statusBar.DrawHealth();
-            statusBar.DrawKeys();
-            weapons.DrawAmmo();
-            statusBar.DrawScore();
-
-            audio.StopAll();
-
-            draw.Message("$STR_CHEATER1".ToLanguageText(language) + "\n" +
-                    "$STR_CHEATER2".ToLanguageText(language) + "\n\n" +
-                    "$STR_CHEATER3".ToLanguageText(language) + "\n" +
-                    "$STR_CHEATER4".ToLanguageText(language) + "\n" +
-                    "$STR_CHEATER5".ToLanguageText(language), GameConstants.MaxY);
-
-            inputManager.ClearKeysDown();
-            inputManager.Ack();
-
-            if (settings.ViewSize < 17)
-                hooks.DrawPlayBorder();
+            if (cheat.Typed ? TypedCheat(cheat, pressedInputs) : HeldCheat(cheat))
+            {
+                RunCheat(cheat, language);
+                break;
+            }
         }
 
         //
@@ -212,25 +283,6 @@ internal sealed class PlayKeys(
 
             hooks.DrawPlayBorderSides();
             session.DebugOk = 1;
-        }
-
-        //
-        // TRYING THE KEEN CHEAT CODE!
-        //
-        if (inputManager.IsKeyDown(ScanCodes.B) && inputManager.IsKeyDown(ScanCodes.A) && inputManager.IsKeyDown(ScanCodes.T))
-        {
-            audio.StopAll();
-
-            draw.Message("Commander Keen is also\n" +
-                        "available from Apogee, but\n" +
-                        "then, you already know\n" +
-                        "that - right, Cheatmeister?!", GameConstants.MaxY);
-
-            inputManager.ClearKeysDown();
-            inputManager.Ack();
-
-            if (settings.ViewSize < 18)
-                hooks.DrawPlayBorder();
         }
 
         //

@@ -263,12 +263,14 @@ menudefs item `help` (Wolf3D's "readthis", Blake's "instructions"): F1 in play r
 starting or loading a game draws it plainly. F5 runs Change View only where the options menu has
 a "changeview" item; Blake's hasn't, so F5 opens the main menu, as bstone's. Wolf3D unchanged.
 BlakeLevelFlowContentTests.
+Blake's JAM cheat (2026-12-09): game-info `cheats`, each code's keys held together or `typed` in
+order then Enter, and what it does (heal, all-keys, all-weapons, ammo, reset-score,
+keep-score-in-debug, time, info-message, message, stop-sounds). Unset, Wolf3D's MLI and BAT, as
+before; Blake's is JAM alone, so MLI and BAT no longer work there, and the shareware has none.
+Not done: Blake's radar energy (no radar of ours), and the next extra life's score isn't reset
+with the score. CheatCodesTests.
 
 **Level flow and UI**
-- (checked) Wolf3D's MLI and BAT combos work in Blake (PlayKeys.cs:166-232). Blake's JAM cheat is
-  missing: every key, health 100, ammo 100, full radar, score 0 (unless debug), +42000 time,
-  all weapons, "YOU CHEATER!" info message and a "NOW you're jammin'!!" box (3d_play.cpp:754,
-  845-905; not in AOG shareware).
 - (checked) "Auto Quick Load?" after a death once the player quick-saved or quick-loaded
   (3d_game.cpp:3429).
 - Game Switches shows a description line for the highlighted switch ("TOGGLES LIGHT SOURCING IN

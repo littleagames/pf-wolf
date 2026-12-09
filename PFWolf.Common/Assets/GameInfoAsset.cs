@@ -383,6 +383,13 @@ public record GameInfoAsset : Asset
     public PauseInfo? Pause { get; init; }
 
     /// <summary>
+    /// The secret cheat codes in play, out of the console: keys held together (Wolf3D's M-L-I
+    /// and B-A-T) or typed in order then Enter (Blake Stone's J-A-M), and what each does. Unset,
+    /// Wolf3D's MLI and BAT; an empty list, none.
+    /// </summary>
+    public List<CheatCodeInfo>? Cheats { get; init; }
+
+    /// <summary>
     /// Shown when an enemy hurts the player, while the Attack Info setting is on (Blake Stone's
     /// REBA "attacking:"): a $NAME language key or the text, %k the attacker's tag. None when left out.
     /// </summary>
@@ -533,6 +540,46 @@ public record GameInfoAsset : Asset
     /// Wolf3D window when unset
     /// </summary>
     public MenuMessageInfo? MenuMessage { get; init; }
+}
+
+/// <summary>A secret cheat code in play (game-info cheats)</summary>
+public record CheatCodeInfo
+{
+    /// <summary>Its keys, by key name ("M", "L", "I")</summary>
+    public List<string> Keys { get; init; } = [];
+
+    /// <summary>Typed one after another, then Enter (bstone's jam_buff), not held down together</summary>
+    public bool Typed { get; init; }
+
+    /// <summary>Health back to the class's most</summary>
+    public bool Heal { get; init; }
+
+    /// <summary>One of every key there is</summary>
+    public bool AllKeys { get; init; }
+
+    /// <summary>Every weapon the player's class can hold, the best taken in hand</summary>
+    public bool AllWeapons { get; init; }
+
+    /// <summary>This much of every kind of ammo (to each kind's most); 0 for none</summary>
+    public int Ammo { get; init; }
+
+    /// <summary>The score back to 0 (the next extra life's score left as it was, as Wolf3D's)</summary>
+    public bool ResetScore { get; init; }
+
+    /// <summary>With reset-score, not while the debug keys are open (bstone's DebugOk)</summary>
+    public bool KeepScoreInDebug { get; init; }
+
+    /// <summary>Tics added to the level's time (the original's 42000: the par time's bonus gone)</summary>
+    public int Time { get; init; }
+
+    /// <summary>A short message among the in-game ones (Blake Stone's info area "YOU CHEATER!")</summary>
+    public string? InfoMessage { get; init; }
+
+    /// <summary>A message box waiting for a key; each line may be a $language key</summary>
+    public string? Message { get; init; }
+
+    /// <summary>The sounds playing stop first, as Wolf3D's did</summary>
+    public bool StopSounds { get; init; } = true;
 }
 
 /// <summary>What the pause key shows and stops (game-info pause)</summary>

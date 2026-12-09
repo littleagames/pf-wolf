@@ -421,6 +421,22 @@ pause:
   font: 4
   sounds: true
 
+# The secret cheat code: J, A, M typed, then Enter (bstone's jam_buff; not in the shareware).
+# Wolf3D's MLI and BAT don't work here. Blake's radar isn't one of ours, so its energy isn't given.
+cheats:
+  - keys: [J, A, M]
+    typed: true
+    heal: true
+    all-keys: true
+    all-weapons: true
+    ammo: 100
+    reset-score: true
+    keep-score-in-debug: true
+    time: 42000
+    info-message: "YOU CHEATER!"
+    message: "NOW you're jammin'!!"
+    stop-sounds: false
+
 # Who's attacking Blake, in the info area while the Game Switches' REBA Attack Info is on
 attack-message: "$BS_ATTACKING"
 
