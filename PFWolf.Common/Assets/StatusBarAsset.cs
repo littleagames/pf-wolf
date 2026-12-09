@@ -260,6 +260,14 @@ public class StatusBarElement
     public string? ReadyText { get; set; }
 
     /// <summary>
+    /// info-area: what's left to do on the floor, added after idle-text while the next floor
+    /// (game-info floor-number + 1 in the level's cluster) isn't open yet: the first entry whose
+    /// floors and item fit is shown, an empty text showing nothing (Planet Strike's "FIND THE
+    /// DETONATOR!", bstone's DisplayNoMoMsgs)
+    /// </summary>
+    public List<StatusBarIdleGoal> IdleGoals { get; set; } = [];
+
+    /// <summary>
     /// message-light: the picture drawn at x, y while the info area shows a message (Blake
     /// Stone's lit message light, bstone's BRI_LIGHTPIC)
     /// </summary>
@@ -345,6 +353,19 @@ public class StatusBarElement
 }
 
 /// <summary>An ammo gauge's colors while fewer than <see cref="Below"/> of its segments are unlit</summary>
+/// <summary>One of the info area's idle-goals: its text, on which floors, and while holding what</summary>
+public class StatusBarIdleGoal
+{
+    /// <summary>Added after the idle-text (a $NAME language key or the text); empty adds nothing</summary>
+    public string Text { get; set; } = "";
+
+    /// <summary>Only on these floors (game-info floor-number); left out, on any</summary>
+    public List<int> Floors { get; set; } = [];
+
+    /// <summary>Only while the player has this inventory item; left out, whatever they have</summary>
+    public string? Item { get; set; }
+}
+
 public class StatusBarGaugeLevel
 {
     /// <summary>

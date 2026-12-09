@@ -47,12 +47,17 @@ AntiPlasmaCannon:
 
 # The cannon's shot (bstone's bfg_shotobj): it flies on until it meets a wall, a solid thing or an
 # enemy, shrinking after about four tiles. An enemy it hits takes 40-167; then it blows up,
-# hurting everything shootable within two tiles for 50-177, and again for 80-334 (not the player).
+# hurting everything shootable within two tiles for 50-177, and again for 80-334, Blake too
+# (bstone's bfg_explosionobj: ExplodeRadius(BFG_DAMAGE, true); he takes blast-player-damage's 20).
+# A door it flies into that's at most half open, unlocked and not one-way is blown open for good
+# (`missile.blastdoor`: bstone's TryBlastDoor), and an arc barrier it hits flickers out
+# (actordefs/planetstrike/barriers.yaml, `struckby`).
 AntiPlasmaShot:
   properties:
     "attackinfo": "$BS_ATTACK_ANTIPLASMA"
     "speed": 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
-    "speed.random": 3584     # up to half as fast again
+    "speed.random": 7168     # up to twice as fast (bstone's SPDPROJ * (1 + rnd / 255))
+    "missile.blastdoor": DoorExplosion
   flags: [bright]
   states:
     Spawn:
@@ -79,7 +84,7 @@ AntiPlasmaShot:
       - sprite: APCS
         frames: [E]
         tics-per-frame: 5
-        action: A_Explode(80, 334, 2, "noise")
+        action: A_Explode(80, 334, 2, "hurtplayer", "noise")
       - sprite: APCS
         frames: [F, G, H, I, J, K, L]
         tics-per-frame: 5

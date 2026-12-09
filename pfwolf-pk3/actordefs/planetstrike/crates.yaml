@@ -1,0 +1,13 @@
+# Planet Strike's crates break without a blast: bstone's KillActor makes a broken crate a deadobj
+# in Planet Strike, where Aliens of Gold's is an explosionobj whose ExplodeRadius hurts what's
+# near (actordefs/blake/crates.yaml). Its frames go faster too, 3 to 10 tics each against 24 and
+# up (bstone rolls one wait for all four frames; here each frame rolls its own). Breaking still
+# alerts enemies and still leaves what the crate hid.
+BlakeCrate:
+  extend: true
+  states:
+    Death:
+      - { sprite: GREN, frames: [F], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
+      - { sprite: GREN, frames: [F], tics-per-frame: 3, random-tics: 8, action: A_DeathScream, modifiers: [bright] }
+      - { sprite: GREN, frames: [G, H, I], tics-per-frame: 3, random-tics: 8, modifiers: [bright] }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }

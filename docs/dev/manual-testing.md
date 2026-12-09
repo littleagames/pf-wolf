@@ -624,6 +624,21 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
 - [ ] Help pages and story: Planet Strike's own pictures (keys 6 and 7, cannon, detonator,
       the story's pictures, the cube animation).
 - [ ] **(partly checked)** A detonator caught in another's blast goes off 20 tics later.
+- [ ] **(never tried)** Planet Strike enemies as bstone's (headless: PlanetStrikeEnemiesGameTests):
+      the dog-boy mutant fires blue electro bolts, not green spit; a cyborg warrior, reptilian
+      warrior or bio-mech guardian leaves a charge pack; a fission detonator's blast kills the
+      enemies round it outright, and still hurts Blake 20.
+- [ ] **(never tried)** Planet Strike's anti-plasma cannon (headless: PlanetStrikeCannonGameTests):
+      a shot into a shut, unlocked door blows it open for good; a shot into an arc barrier makes
+      it flicker out (crackling) and stay out; standing close, its second blast hurts Blake.
+- [ ] **(never tried)** Planet Strike's machines and crates (headless: PlanetStrikeDeathsGameTests):
+      a crate shot to pieces breaks quickly with no blast; a floating bomb or transport blows up
+      in quick frames; with no fission detonator, key 7 says "NO FISSION DETONATOR AVAILABLE."
+      Oozes bubble quicker than Aliens of Gold's, the electro-sphere flickers, the cyborg walks
+      without the servo whir.
+- [ ] **(never tried)** Planet Strike's idle info area (StatusBarIdleGoalTests): standing still
+      on a floor whose next floor is locked, the info area adds "FIND THE DETONATOR!", or
+      "DESTROY SECURITY CUBE!" with a detonator held, or "DESTROY GOLDFIRE!" on floor 19.
 
 ## 1.11 Rendering features
 

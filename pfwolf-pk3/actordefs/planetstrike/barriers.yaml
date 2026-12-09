@@ -8,9 +8,15 @@
 # The off variants start on InactiveIdle, which A_ToggleActive counts as off. The arc and post
 # barriers extend blake's (`extend: true`): only the states given here differ.
 
+#
+# An anti-plasma cannon shot that hits an arc barrier while it's up (`struckby`) knocks it out
+# for good: it flickers 15 times, off 5-20 tics, on 1-8 crackling with bs/elecarcdamage and
+# blocking (its on frames A, B, C, D, A, B, C, D as bstone's temp3 count), then it's left a dead
+# ArcBarrierDead that no switch works (bstone's DamageActor arc_barrierobj case, T_BarrierShutdown).
 ArcBarrier:
   properties:
     "attackinfo": "$BS_ATTACK_ARC"
+    "struckby": AntiPlasmaShot
   extend: true
   states:
     Spawn:
@@ -19,6 +25,39 @@ ArcBarrier:
         tics-per-frame: 4
         modifiers: [bright]
         think: A_ShockNearby(4, 1.375, 16, "bs/elecarcdamage")
+    Struck:
+      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 16, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [B], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [B], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [C], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [C], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 1, random-tics: 8, action: A_BlockTile }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [B], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [B], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [C], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
+      - { sprite: ELCK, frames: [C], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: A_UnblockTile }
+      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: 'A_SpawnThing("ArcBarrierDead")' }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+
+# A knocked-out arc barrier (above): its dead frame, for good
+ArcBarrierDead:
+  states:
+    Spawn:
+      - { sprite: ELCK, frames: [D], tics-per-frame: -1 }
     Inactive:
       - sprite: ELCK
         frames: [D]

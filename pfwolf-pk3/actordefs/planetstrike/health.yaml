@@ -60,15 +60,17 @@ SpiderMutant:
 BreatherBeast:
   extend: true
   properties: { "health.baby": 65, "health.easy": 115, "health.normal": 165, "health.hard": 225 }
+# The cyborg warrior, reptilian warrior (a morphed one too) and bio-mech guardian leave a charge
+# pack in Planet Strike (bstone's KillActor: PlaceItemNearTile(bo_clip2) when is_ps())
 CyborgWarrior:
   extend: true
-  properties: { "health.baby": 70, "health.easy": 100, "health.normal": 150, "health.hard": 200 }
+  properties: { "health.baby": 70, "health.easy": 100, "health.normal": 150, "health.hard": 200, "dropitem": "ChargePack" }
 ReptilianWarrior:
   extend: true
-  properties: { "health.baby": 65, "health.easy": 115, "health.normal": 165, "health.hard": 225 }
+  properties: { "health.baby": 65, "health.easy": 115, "health.normal": 165, "health.hard": 225, "dropitem": "ChargePack" }
 AcidDragon:
   extend: true
   properties: { "health.baby": 60, "health.easy": 100, "health.normal": 150, "health.hard": 200 }
 BioMechGuardian:
   extend: true
-  properties: { "health.baby": 65, "health.easy": 115, "health.normal": 165, "health.hard": 225 }
+  properties: { "health.baby": 65, "health.easy": 115, "health.normal": 165, "health.hard": 225, "dropitem": "ChargePack" }

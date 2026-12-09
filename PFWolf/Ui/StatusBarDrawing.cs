@@ -21,7 +21,9 @@ internal sealed record StatusBarHooks(
     Func<string?>? UseHint = null,
     Func<IEnumerable<(int Left, int Full)>>? HealthBars = null,
     InfoScriptHooks? InfoScripts = null,
-    Func<bool>? HeartbeatSound = null);
+    Func<bool>? HeartbeatSound = null,
+    Func<int>? FloorNumber = null,
+    Func<bool>? NextFloorOpen = null);
 
 /// <summary>
 /// The info area's messages with presenter codes (Ui/TextPresenter.cs THE STATUS BAR'S INFO AREA):
@@ -899,7 +901,8 @@ internal sealed class StatusBarDrawing(
             ShowingReadyText = false;       // the first message ends the ready text for good
         string text = messages.Count > 0
             ? ItemCounts(string.Join("\n", messages.Select(m => m.Text)))
-            : IdleText(ShowingReadyText && !string.IsNullOrEmpty(area.ReadyText) ? area.ReadyText : area.IdleText);
+            : ShowingReadyText && !string.IsNullOrEmpty(area.ReadyText) ? IdleText(area.ReadyText)
+            : IdleText(area.IdleText) + IdleGoalText(area);
 
         // The newest message with presenter codes is shown on its own (Blake Stone's, with its
         // shapes and animation: Ui/TextPresenter.cs), as is idle text with them
@@ -984,6 +987,19 @@ internal sealed class StatusBarDrawing(
 
     // The idle text, with each {Item} the count of that inventory item
     string IdleText(string? idle) => string.IsNullOrEmpty(idle) ? "" : ItemCounts(hudMessages.Localize(idle));
+
+    // The info area's idle-goal for now, while the next floor's still shut (none without a floor)
+    string IdleGoalText(Assets.StatusBarElement area) =>
+        area.IdleGoals.Count == 0 || hooks.FloorNumber == null || hooks.NextFloorOpen?.Invoke() != false ? ""
+        : IdleText(IdleGoal(area.IdleGoals, hooks.FloorNumber(), item => inventory.GetCount(item) > 0));
+
+    /// <summary>
+    /// The first idle-goal whose floors (none: any) hold this floor and whose item (none: any)
+    /// the player has: its text, or null when none fits
+    /// </summary>
+    internal static string? IdleGoal(IEnumerable<Assets.StatusBarIdleGoal> goals, int floor, Func<string, bool> has) =>
+        goals.FirstOrDefault(goal => (goal.Floors.Count == 0 || goal.Floors.Contains(floor))
+            && (string.IsNullOrEmpty(goal.Item) || has(goal.Item)))?.Text;
 
     /// <summary>
     /// Text with each {Item} the count of that inventory item, {Item:00} in a .NET number format

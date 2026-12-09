@@ -379,7 +379,9 @@ internal static partial class GameHost
                     },
                     () => textPresenter.TickInfoScript(),
                     () => textPresenter.ClearInfoScript()),
-                () => Settings.Options.HeartbeatSound));
+                () => Settings.Options.HeartbeatSound,
+                () => hubs.CurrentFloorNumber(),
+                () => hubs.ClusterFloorMap(hubs.CurrentFloorNumber() + 1) is { } next && hubs.FloorOpen(next)));
 
     static void DrawKeys() => statusBarDrawing.DrawKeys();
     static void DrawScore() => statusBarDrawing.DrawScore();

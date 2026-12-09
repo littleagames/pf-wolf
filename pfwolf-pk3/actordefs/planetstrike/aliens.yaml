@@ -79,6 +79,16 @@ MorphedMutantHuman2:
   parent: MutantHuman2
   flags: [~NOSLIDE]
 
+# Planet Strike's mutant human (the "dog boy") fires electro-alien bolts where Aliens of Gold's
+# spits (bstone's T_Shoot: is_ps() ? electroshotobj : scanshotobj)
+MutantHuman2:
+  extend: true
+  states:
+    Attack:
+      - { sprite: MHUM, frames: [H], tics-per-frame: 20 }
+      - { sprite: MHUM, frames: [I], tics-per-frame: 20, action: A_FireProjectile("ElectroShot") }
+      - { sprite: MHUM, frames: [J], tics-per-frame: 10, next-state: Chase }
+
 # Planet Strike's pod eggs hatch far quicker (7 tics a frame to Aliens of Gold's 45)
 PodEgg:
   extend: true

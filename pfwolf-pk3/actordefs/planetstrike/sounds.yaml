@@ -1,0 +1,34 @@
+# Planet Strike's enemy sounds where they differ from Aliens of Gold's (actordefs/blake). Each
+# `extend`s blake's class, changing only these.
+#
+# The alien protector's second death sound is SWATDEATH2SND where Aliens of Gold's is
+# SWATDEATH3SND, and the genetic guard dies with the pod's PODDEATHSND (bstone's A_DeathScream).
+SwatGuard:
+  extend: true
+  properties: { "deathsound": ["bs/swatdie", "bs/swatdeath2"] }
+GeneticGuard:
+  extend: true
+  properties: { "deathsound": "bs/poddeath" }
+
+# The cyborg warrior and bio-mech guardian walk without Aliens of Gold's servo whir (bstone's
+# T_SmartThink plays ROBOT_SERVOSND only in the full Aliens of Gold)
+CyborgWarrior:
+  extend: true
+  states:
+    Chase:
+      - { sprite: CYBW, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { sprite: CYBW, frames: [A], tics-per-frame: 5 }
+      - { sprite: CYBW, frames: [B], tics-per-frame: 8, think: T_Chase }
+      - { sprite: CYBW, frames: [C], tics-per-frame: 10, think: T_Chase }
+      - { sprite: CYBW, frames: [C], tics-per-frame: 5 }
+      - { sprite: CYBW, frames: [D], tics-per-frame: 8, think: T_Chase }
+BioMechGuardian:
+  extend: true
+  states:
+    Chase:
+      - { sprite: BIOM, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { sprite: BIOM, frames: [A], tics-per-frame: 5 }
+      - { sprite: BIOM, frames: [B], tics-per-frame: 8, think: T_Chase }
+      - { sprite: BIOM, frames: [C], tics-per-frame: 10, think: T_Chase }
+      - { sprite: BIOM, frames: [C], tics-per-frame: 5 }
+      - { sprite: BIOM, frames: [D], tics-per-frame: 8, think: T_Chase }

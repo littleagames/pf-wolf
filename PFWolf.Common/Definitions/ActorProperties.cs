@@ -35,6 +35,8 @@ public static class ActorProperties
         Int("health.SKILL", "Its health on a skill: the property a game-info skill's enemy-health names (health.baby, health.easy, health.normal, health.hard)"),
         Int("speed", "How fast it moves, in 1/65536 tile a tic: a monster's walking speed, a projectile's flight. Left out: 512 for an enemy, 1500 for a mover with no health (the Pac-Man ghosts), 0x2000 for an A_SpawnProjectile or A_FireProjectile projectile, 0x1C00 for an A_FireMissile missile"),
         Int("speed.random", "A projectile: up to this much more speed, at random"),
+        Text("missile.blastdoor", "A missile (A_Missile): a door it flies into that's at most half open, unlocked and not one-way is blown open for good, with one of this class put in it (Planet Strike's anti-plasma cannon)", hint: FieldHint.Class),
+        Text("struckby", "A missile of this class (A_Missile) stopped by it sends it to its Struck state, unless it's on a Struck... state already (Planet Strike's arc barriers flicker out to the anti-plasma cannon)", hint: FieldHint.Class),
         Int("spread", "A projectile: aimed up to this many degrees either side, at random"),
         Int("points", "The score for killing it"),
         Text("faction", "The side it's on (factions.yaml), unless a mapdefs thing gives its own", hint: FieldHint.Faction),

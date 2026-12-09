@@ -83,6 +83,7 @@ SpectorDemon:
       - { sprite: SPEC, frames: [J, K, L], tics-per-frame: 25, modifiers: [bright] }
       - { sprite: SPEC, frames: [M], tics-per-frame: -1, modifiers: [bright] }
 
+# (no servo whir as it walks: bstone's T_SmartThink plays it only in the full Aliens of Gold)
 ArmoredStalker:
   parent: FinalBoss
   properties:
@@ -98,10 +99,10 @@ ArmoredStalker:
     Spawn:
       - { sprite: ARST, frames: [A], tics-per-frame: -1, think: T_Stand }
     Chase:
-      - { sprite: ARST, frames: [A], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - { sprite: ARST, frames: [A], tics-per-frame: 10, think: T_Chase }
       - { sprite: ARST, frames: [A], tics-per-frame: 5 }
       - { sprite: ARST, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: ARST, frames: [C], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - { sprite: ARST, frames: [C], tics-per-frame: 10, think: T_Chase }
       - { sprite: ARST, frames: [C], tics-per-frame: 5 }
       - { sprite: ARST, frames: [D], tics-per-frame: 8, think: T_Chase }
     Pain:
@@ -178,6 +179,7 @@ SecurityCube:
 # A dropped fission detonator: it flashes for four seconds, then goes off, blowing open the
 # closed doors around it (A_BlastDoors: bstone's BlastNearDoors) and breaking a security cube
 # within two tiles. Shot, it goes off at once; caught in another blast, 20 tics later, as bstone's.
+# Its blast deals PLASMA_DETONATOR_DAMAGE 500 to enemies; Blake takes blast-player-damage's 20.
 # It doesn't block the way, and isn't on the side of the player who drops it (no "your ally was
 # killed").
 PlasmaDetonatorArmed:
@@ -200,7 +202,7 @@ PlasmaDetonatorArmed:
     Death:
       - { sprite: PEXP, frames: [A], tics-per-frame: 0, action: 'A_BlastDoors("DoorExplosion")' }
       - { sprite: PEXP, frames: [A], tics-per-frame: 4, action: 'A_PlaySound("bs/explode2", "positional")', modifiers: [bright] }
-      - { sprite: PEXP, frames: [B], tics-per-frame: 4, action: 'A_Explode(20, 20, 2, "hurtplayer", "noise")', modifiers: [bright] }
+      - { sprite: PEXP, frames: [B], tics-per-frame: 4, action: 'A_Explode(500, 500, 2, "hurtplayer", "noise")', modifiers: [bright] }
       - { sprite: PEXP, frames: [C, D, E, F, G, H], tics-per-frame: 4, modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 

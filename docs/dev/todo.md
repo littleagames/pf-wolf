@@ -227,34 +227,34 @@ teleporter, `map` warp, exit) shuts the first door diagonal to the player, NW, S
 (bstone's ClearNClose, from GameLoop's ex_warped fall-through), unless something stands in it or
 it's blown open. Unlike bstone, a door that was open parts its areas again. Wolf3D off,
 unchanged. CloseDoorOnLeaveSettingTests, BlakeElevatorDoorGameTests.
-
-**Planet Strike only**
-- (checked) The dog-boy mutant (MutantHuman2) fires electro shots, not scan spit
-  (3d_act2.cpp:5197).
-- (checked) The cyborg warrior, bio-mech guardian and reptilian warrior (morphed ones too) drop a
-  charge pack (3d_state.cpp:1204-1210); planetstrike health.yaml removes BlakeBoss's drop only.
-- (checked) The fission detonator's blast does PLASMA_DETONATOR_DAMAGE 500 to enemies
-  (3d_act2.cpp:252, 2447); ours A_Explode(20, 20, ...). Blake still takes 20.
-- Anti-plasma cannon shots blast open the door they hit (half open or less, unlocked, not
-  one-way; 3d_act2.cpp:6451, TryBlastDoor 3d_act1.cpp:1309), knock out arc barriers for good
-  after 15 flickers with ELECARCDAMAGESND (3d_state.cpp:1444, T_BarrierShutdown 3d_act2.cpp:3251),
-  hurt Blake inside their second blast, and fly up to 2x speed (6195; ours 1.5x).
-- Crates don't explode in PS: they become deadobj at 3+rnd&7 tics a frame, no damage
-  (3d_state.cpp:1035); PS inherits blake crates.yaml's A_Explode and 24 tics.
-- Floating bomb and volatile transport death frames 5 tics in PS, not 20 (3d_state.cpp:1052).
-- Idle info area adds "FIND THE DETONATOR!", "DESTROY SECURITY CUBE!" (detonator held) or
-  "DESTROY GOLDFIRE!" (area 19) while the next area is locked (DisplayNoMoMsgs,
-  3d_agent.cpp:1942).
-- Black2/green2 oozes for codes 277/295/313 and 286/304/322 (3d_game.cpp:1225-1296), and PS
-  oozes animate at 5 or 7 tics a frame against AOG's 30 (3d_act2.cpp:1130-1163). Not checked
-  whether PS maps place those codes.
-- Small: ROBOT_SERVOSND only in full AOG (3d_act2.cpp:2193; PS cyborg, bio-mech and
-  ArmoredStalker play it); genetic guard death = PODDEATHSND and SWAT's second = SWATDEATH2SND
-  (4414, 4478); electro-sphere flickers among 4 random frames, never the same twice (1569); "NO
-  FISSION DETONATOR AVAILABLE" when trying to drop with none (pd_donthaveany).
-- 82 of its 93 barrier switch walls have no open floor beside them, in bstone's data too: they're
-  thrown from afar (floor triggers 158-160, an enemy's death linked by floor code 79), which
-  already works. Nothing to do.
+Three Planet Strike enemy differences (2026-12-09), data only in actordefs/planetstrike: the
+mutant human ("dog boy") fires ElectroShot where Aliens of Gold's spits (an `extend`ed Attack
+state; bstone's T_Shoot, is_ps() ? electroshotobj : scanshotobj), the statue-born one too; the
+cyborg warrior, reptilian warrior (morphed ones too) and bio-mech guardian leave a ChargePack
+(`dropitem`; bstone's KillActor PlaceItemNearTile(bo_clip2) when is_ps()); and the armed fission
+detonator's blast deals 500 (bstone's PLASMA_DETONATOR_DAMAGE; Blake still takes
+blast-player-damage's 20). PlanetStrikeEnemiesGameTests.
+The rest of Planet Strike's differences (2026-12-09). The anti-plasma cannon's shot flies up to
+2x speed (`speed.random`), blows open a door it flies into for good (new property
+`missile.blastdoor`: a class spawned on the door, as TryBlastDoor's door explosion; Missiles.HitSolid),
+and its second blast hurts Blake (blast-player-damage's 20). An arc barrier it hits goes to its
+`Struck` state (new property `struckby`: the missile classes that do it): 15 flickers with
+ELECARCDAMAGESND as T_BarrierShutdown, then ArcBarrierDead for good. Crates break without a blast
+at 3 to 10 tics a frame (crates.yaml); floating bomb and volatile transport death frames take 5
+tics (machines.yaml). The idle info area adds "FIND THE DETONATOR!", "DESTROY SECURITY CUBE!"
+(detonator held) or "DESTROY GOLDFIRE!" (floor 19) while the next floor is locked: statusbar
+info-area `idle-goals` (text, floors, item; the first that fits), any pack's. Oozes animate at 5
+to 7 tics a frame; no Planet Strike map places the black2/green2 codes (277/295/313, 286/304/322),
+so those weren't added. The electro-sphere flickers among its 4 frames, never one twice running;
+the genetic guard dies with PODDEATHSND, the SWAT guard's second with SWATDEATH2SND; the cyborg,
+bio-mech and stalker walk without the servo whir; slot key 7 with no detonator says "NO FISSION
+DETONATOR AVAILABLE." (`inventory.usenone`). Approximations: the crates' and oozes' random tics
+roll per frame (bstone once), the sphere's order is a fixed shuffle, and a barrier switched off
+mid-flicker starts over; the shareware's servo is left as it was. 82 of Planet Strike's 93
+barrier switch walls have no open floor beside them, in bstone's data too: they're thrown from
+afar (floor triggers 158-160, an enemy's death linked by floor code 79), which already worked.
+PlanetStrikeCannonGameTests, PlanetStrikeDeathsGameTests, PlanetStrikeActorsTests,
+StatusBarIdleGoalTests.
 
 **Level flow and UI**
 - (checked) Pause draws Wolf3D's "paused" pic, which neither Blake pack has, so nothing shows.

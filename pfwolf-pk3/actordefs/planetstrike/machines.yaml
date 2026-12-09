@@ -1,0 +1,54 @@
+# Planet Strike's floating bomb and volatile transport blow up faster than Aliens of Gold's
+# (actordefs/blake/machines.yaml): their death frames take 5 tics each, not 20 (bstone's
+# KillActor: InitSmartSpeedAnim(..., is_ps() ? 5 : 20)). Health is in health.yaml.
+#
+# Its oozes bubble faster too: 5 to 7 tics a frame against 30 (bstone's SpawnOffsetObj:
+# is_ps() ? 5 + (US_RndT() & 2) : 30, rolled once there; here each frame rolls 5, 6 or 7).
+# bstone's Planet Strike also has black2 and green2 oozes (object codes 277/295/313 and
+# 286/304/322), but no Planet Strike map places them, so they're left out.
+# The electro-sphere flickers among four frames, never the same one twice running: bstone's
+# T_OfsThink picks one of 4 at random in Planet Strike (3 in Aliens of Gold), the fourth being its
+# ouch frame (ESPR E). Here it's a fixed shuffle of them that never repeats a frame.
+ElectroSphere:
+  extend: true
+  states:
+    Spawn:
+      - { sprite: ESPR, frames: [A, C, E, B, A, E, C, B, E, A, B, C], tics-per-frame: 10, think: T_Bounce }
+    Chase:
+      - { sprite: ESPR, frames: [B, E, A, C, E, B, C, A, E, C, B, A], tics-per-frame: 10, think: T_Bounce }
+
+GreenOoze:
+  extend: true
+  states:
+    Spawn:
+      - { sprite: OOZ1, frames: [A, B], tics-per-frame: 5, random-tics: 3 }
+      - { sprite: OOZ1, frames: [C], tics-per-frame: 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
+
+BlackOoze:
+  extend: true
+  states:
+    Spawn:
+      - { sprite: OOZ2, frames: [A, B], tics-per-frame: 5, random-tics: 3 }
+      - { sprite: OOZ2, frames: [C], tics-per-frame: 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
+
+FloatingBomb:
+  extend: true
+  states:
+    Death:
+      - { sprite: FSCT, frames: [E], tics-per-frame: 5, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: FSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
+      # "attack": it hurts Blake on Novice too (bstone's ExplodeRadius exception)
+      - { sprite: FSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
+      - { sprite: FSCT, frames: [H, I, J, K], tics-per-frame: 5 }
+      - { sprite: FSCT, frames: [L], tics-per-frame: -1 }
+
+VolatileTransport:
+  extend: true
+  states:
+    Death:
+      - { sprite: GSCT, frames: [E], tics-per-frame: 5, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: GSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
+      - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_SpawnThing("GreenOoze", 128)', modifiers: [lighten(7)] }
+      - { sprite: GSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }
+      - { sprite: GSCT, frames: [H, I, J, K, L], tics-per-frame: 5 }
+      - { sprite: GSCT, frames: [M], tics-per-frame: -1 }

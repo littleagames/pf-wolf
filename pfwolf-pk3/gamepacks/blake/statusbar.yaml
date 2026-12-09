@@ -17,7 +17,9 @@
 #   info-area:      where messages in an `anchor: Status` style (hud-messages.yaml) are written:
 #                   pic drawn at box's corner, text from x, y within size [width, height], and
 #                   idle-text while there are none (ready-text in its place as a game starts and
-#                   after a death, until the first message)
+#                   after a death, until the first message); idle-goals adds a line to it
+#                   while the next floor isn't open yet: the first of its { text, floors, item }
+#                   whose floors (game-info floor-number; none, any) and item (held) fit
 #   message-light:  a picture at x, y beside the info area: lit while it shows a message, dim
 #                   with its idle-text, neither (the bar's own picture) with its ready-text
 # Numbers also take prefix, suffix, align (left, right, center), box with box-color, box-pic or

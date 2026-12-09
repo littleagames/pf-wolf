@@ -149,7 +149,7 @@ internal sealed class Missiles(
     /// meeting a wall, a solid thing or something shootable (not the player), it hurts that
     /// min..max and goes to its Death state. With bounce, a wall turns it back off it at half the
     /// speed, with its `bouncesound`, as Midnight Assault's grenade (its Death then comes from its
-    /// states running out: its fuse).
+    /// states running out: its fuse). What stops it can be struck or blasted open too (HitSolid).
     /// </summary>
     internal void Missile(Entities.Actors.Actor ob, string[] args)
     {
@@ -207,6 +207,7 @@ internal sealed class Missiles(
             // a wall: a destructible one its damage type hurts takes it (rolled only then)
             using (ActAsShooter(ob))
                 hooks.MissileHitWall?.Invoke(ob, () => (int)attacks.PlayerDamage(Roll()));
+            HitSolid(ob);
 
             // It bursts where it was, in front of the wall: one faster than its box is wide (a
             // flame) can have moved its middle into the wall's tile, and a burst drawn there sat
@@ -216,6 +217,47 @@ internal sealed class Missiles(
 
         Detonate(ob);
     }
+
+    /// <summary>
+    /// What a missile stopped by something solid does to it besides any damage. A thing in its box
+    /// whose `struckby` names the missile's class goes to its Struck state, unless it's on a
+    /// Struck... state already (Planet Strike's arc barriers flickering out when the anti-plasma
+    /// cannon hits them: bstone's DamageActor, arc_barrierobj). With the missile's
+    /// `missile.blastdoor: Class`, a door it flew into that's at most half open, unlocked and not
+    /// one-way is blown open for good, with one of the class put in it (bstone's TryBlastDoor from
+    /// the cannon's shot).
+    /// </summary>
+    internal void HitSolid(Entities.Actors.Actor ob)
+    {
+        const int PROJSIZE = GameConstants.ProjSize;
+        int xl = (ob.X - PROJSIZE) >> MapConstants.TileShift, xh = (ob.X + PROJSIZE) >> MapConstants.TileShift;
+        int yl = (ob.Y - PROJSIZE) >> MapConstants.TileShift, yh = (ob.Y + PROJSIZE) >> MapConstants.TileShift;
+        string? effect = ob.Properties.TryGetValue("missile.blastdoor", out var e) ? e?.ToString() : null;
+        bool onPlayersStory = ob.Story == 0 || MapManager.StoryAtHeight(map.MiddleHeight(ob)) == map.Story;
+
+        for (int x = xl; x <= xh; x++)
+            for (int y = yl; y <= yh; y++)
+            {
+                if (!map.InMap(x, y))
+                    continue;
+
+                if (!string.IsNullOrEmpty(effect) && onPlayersStory && (map.TileMap[x, y] & GameConstants.BitDoor) != 0)
+                {
+                    int door = map.TileMap[x, y] & ~GameConstants.BitDoor;
+                    if (door < doors.LastDoorObj && doors.BlastDoor(door))
+                        map.SpawnThing(x, y, new Assets.MapActorTranslation { Class = effect }, countKill: false);
+                }
+
+                foreach (var thing in map.GetActors().Where(a => !a.IsRemoved && a.TileX == x && a.TileY == y && IsStruckBy(a, ob)).ToList())
+                    thing.SetState("Struck");
+            }
+    }
+
+    // Whether a missile sets a thing off (its `struckby` names the missile's class) and it can be
+    static bool IsStruckBy(Entities.Actors.Actor thing, Entities.Actors.Actor missile) =>
+        thing.Properties.TryGetValue("struckby", out var by) && string.Equals(by?.ToString(), missile.Name, StringComparison.OrdinalIgnoreCase)
+        && thing.ResolvedStates.ContainsKey("Struck")
+        && thing.CurrentState?.StateName?.StartsWith("Struck", StringComparison.Ordinal) != true;
 
     /// <summary>A missile that's just moved dx, dy goes back to where it was</summary>
     internal static void StepBack(Entities.Actors.Actor ob, int dx, int dy)

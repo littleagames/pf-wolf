@@ -25,6 +25,25 @@ level:
   box: [16, 4, 61, 8]
   box-fill: bar
 
+# The info area as Aliens of Gold's, and while the next area is locked its idle text adds what's
+# left to do: destroy Goldfire on area 20, nothing on 21-24, else find the fission detonator or,
+# holding one, destroy the security cube (bstone's DisplayNoMoMsgs)
+info-area:
+  x: 3
+  y: 3
+  size: [109, 37]
+  pic: InfoArea
+  box: [0, 0]
+  font: BlakeInfo
+  color: "166"
+  idle-text: "$BS_NOMESSAGES"
+  ready-text: "$BS_REBAREADY"
+  idle-goals:
+    - { text: "$PS_GOAL_GOLDFIRE", floors: [19] }
+    - { text: "", floors: [20, 21, 22, 23] }
+    - { text: "$PS_GOAL_CUBE", item: PlasmaDetonator }
+    - { text: "$PS_GOAL_DETONATOR" }
+
 health:
   x: 128
   y: 10
