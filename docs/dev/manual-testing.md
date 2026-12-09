@@ -599,8 +599,12 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
 - [ ] **(never tried)** Blake presenter `^BE` (briefings, info screens): the beep rings out before
       the text goes on, each one heard on its own rather than overlapping.
 - [ ] **(never tried)** Console `winmission` (cheats on) in Blake AOG and PS, and in Wolf3D:
-      the game ends won, with its victory screens and high score; `unlockfloors` then the
-      elevator/teleporter lets you pick every floor.
+      the game ends won, with its victory screens and high score (in Blake, the refusal below
+      instead); `unlockfloors` then the elevator/teleporter lets you pick every floor.
+- [ ] **(never tried)** Blake high scores with the debug keys on (Backspace+LShift+Alt, or
+      `--cheats`): a finished game plays the "no way" sound and goes back to the menu without
+      ranking or showing the high scores. A score over 9,999,999 (`give points` several times)
+      shows in a brighter colour, its ratio too. Names stay as typed. Wolf3D unchanged.
 
 ## 1.10 Planet Strike (PS)
 

@@ -249,6 +249,12 @@ high-scores:
   entry-color: "89"
   entry-background: "2"
   entry-width: 120
+  # bstone's CheckHighScore turns a game played with the debug keys on away (NOWAYSND), and
+  # DrawHighScores shows scores over 9,999,999 in HIGHLIGHT+1. Names stay as typed (no allcaps).
+  refuse-in-debug: true
+  refuse-sound: bs/noway
+  big-score: 9999999
+  big-score-color: "90"
   count: 10
   defaults:
     - { name: "JAM PRODUCTIONS INC." }

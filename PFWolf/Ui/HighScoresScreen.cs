@@ -73,10 +73,11 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
                 ui.TextAt(x, y, style).Print(buffer);
 
             //
-            // score
+            // score: a big one in its own color, the rest of the row with it (bstone's SETFONTCOLOR)
             //
+            var scoreStyle = style with { Color = ScoreColor(layout, s.Score) ?? style.Color };
             buffer = s.Score.ToString();
-            ui.TextAt(layout.ScoreRight - ui.TextWidth(buffer, style.Font), y, style).Print(buffer);
+            ui.TextAt(layout.ScoreRight - ui.TextWidth(buffer, style.Font), y, scoreStyle).Print(buffer);
 
             //
             // ratio
@@ -84,7 +85,7 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
             if (layout.RatioRight > 0)
             {
                 buffer = s.Ratio.ToString();
-                ui.TextAt(layout.RatioRight - ui.TextWidth(buffer, style.Font), y, style).Print(buffer);
+                ui.TextAt(layout.RatioRight - ui.TextWidth(buffer, style.Font), y, scoreStyle).Print(buffer);
             }
         }
 
@@ -138,6 +139,15 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
     internal void CheckHighScore(int score, bool won)
     {
         var gameInfo = engine.GetGameInfo();
+
+        // Check for cheaters (high-scores refuse-in-debug): no ranking, no screen, just the sound
+        if (Refuses(gameInfo.HighScores, session.DebugOk != 0))
+        {
+            if (!string.IsNullOrEmpty(gameInfo.HighScores.RefuseSound))
+                audio.Play(gameInfo.HighScores.RefuseSound);
+            return;
+        }
+
         if (gameInfo.HighScores.Episodes != null)
         {
             audio.PlayMusic(gameInfo.HighScoresMusic ?? "");
@@ -193,6 +203,13 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
             input.UserInput(500);
         }
     }
+
+    /// <summary>Whether a finished game's score is turned away: refuse-in-debug with the debug keys on</summary>
+    internal static bool Refuses(HighScoresInfo layout, bool debugKeys) => layout.RefuseInDebug && debugKeys;
+
+    /// <summary>A score's own color (big-score-color above big-score), or null for the rows' color</summary>
+    internal static string? ScoreColor(HighScoresInfo layout, int score) =>
+        layout.BigScore is { } big && score > big && !string.IsNullOrEmpty(layout.BigScoreColor) ? layout.BigScoreColor : null;
 
     /// <summary>
     /// A finished game's score as the table keeps it, not yet named: the floor it ended on (won

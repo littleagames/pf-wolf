@@ -870,6 +870,24 @@ public record HighScoresInfo
     public int RatioRight { get; init; }
 
     /// <summary>
+    /// A finished game's score isn't ranked while the debug keys are on: refuse-sound plays and
+    /// the high scores aren't shown (Blake Stone's "check for cheaters", bstone's CheckHighScore)
+    /// </summary>
+    public bool RefuseInDebug { get; init; }
+
+    /// <summary>What plays when refuse-in-debug turns a score away; none when unset</summary>
+    public string? RefuseSound { get; init; }
+
+    /// <summary>
+    /// A score above this is drawn in big-score-color, its row's ratio too (Blake Stone's
+    /// HIGHLIGHT+1 over 9,999,999); none when unset
+    /// </summary>
+    public int? BigScore { get; init; }
+
+    /// <summary>The color for scores above big-score</summary>
+    public string? BigScoreColor { get; init; }
+
+    /// <summary>
     /// In place of the score table, a row for each of these episodes with its levels' bests from
     /// records.cfg (Midnight Assault's awards); a finished game then has no name to type, the
     /// screen is just shown

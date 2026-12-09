@@ -298,11 +298,15 @@ the players out; one shot still turns on Blake, unlike bstone's FirstSighting), 
 (Backspace+E: PlayState.Victorious) and `count` alias `totals` with the informants (Backspace+K).
 All cheats, any game. BlakeDebugCommandsGameTests (winmission untested).
 
-**Level flow and UI** (left as they are, the user's call, 2026-12-09: not to be done)
+High-score rules (2026-12-09): game-info high-scores `refuse-in-debug` + `refuse-sound` (a game
+finished with the debug keys on isn't ranked: bs/noway and no high-score screen, as bstone's
+CheckHighScore) and `big-score` + `big-score-color` (scores over 9,999,999 and their ratio in
+HIGHLIGHT+1, "90"), set in blake; Planet Strike and the older releases inherit them. Wolf3D and
+Spear unset. HighScoresRulesTests.
+
+**Level flow and UI** (left as they are, the user's calls)
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
-  names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
-- High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
-  9,999,999 drawn in HIGHLIGHT+1 (228).
+  names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25; names too, 2026-12-09).
 - Menus: laid out as bstone's (positions, spacing, cursors checked against 3d_menu.cpp). Game
   Options adds Video and Mods; Game Switches adds the engine's own settings after bstone's four.
   Menu titles may differ from bstone's ("SOUND", "CONTROLS"): the menus are PFWolf's own in part,
