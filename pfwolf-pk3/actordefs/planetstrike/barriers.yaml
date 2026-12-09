@@ -52,12 +52,6 @@ ArcBarrier:
       - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: A_UnblockTile }
       - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: 'A_SpawnThing("ArcBarrierDead")' }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
-
-# A knocked-out arc barrier (above): its dead frame, for good
-ArcBarrierDead:
-  states:
-    Spawn:
-      - { sprite: ELCK, frames: [D], tics-per-frame: -1 }
     Inactive:
       - sprite: ELCK
         frames: [D]
@@ -68,6 +62,12 @@ ArcBarrierDead:
       - sprite: ELCK
         frames: [D]
         tics-per-frame: -1
+
+# A knocked-out arc barrier (above): its dead frame, for good
+ArcBarrierDead:
+  states:
+    Spawn:
+      - { sprite: ELCK, frames: [D], tics-per-frame: -1 }
 
 ArcBarrierOff:
   parent: ArcBarrier
