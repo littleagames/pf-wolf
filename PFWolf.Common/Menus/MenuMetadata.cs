@@ -66,6 +66,9 @@ public class MenuMetadata
     /// </summary>
     public Assets.MenuSelectionPic? SelectionPic { get; set; }
 
+    /// <summary>Where the highlighted item's description is printed (none when unset)</summary>
+    public Assets.MenuDescriptionLine? DescriptionLine { get; set; }
+
     /// <summary>Where a toggle item's CheckBox goes from its text's left and top (default -24, 3)</summary>
     public Assets.MenuPoint? CheckboxOffset { get; set; }
 
@@ -745,6 +748,8 @@ public abstract record MenuItem
     public bool Highlighted { get; set; }
     /// <summary>The main menu's help item: F1 in play runs it, and starting or loading a game draws it plainly</summary>
     public bool Help { get; set; }
+    /// <summary>What the item does, on the menu's description-line while it's highlighted</summary>
+    public string? Description { get; set; }
 }
 
 public record MenuSwitcher : MenuItem

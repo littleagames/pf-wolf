@@ -177,6 +177,36 @@ public sealed class MenuPainter(IMenuCanvas canvas)
             TextWindow.At(canvas, label.X, label.Y, style).Print(text);
     }
 
+    /// <summary>
+    /// The highlighted item's description on the menu's description-line (bstone's
+    /// DrawSwitchDescription): the line cleared, then the text centered on it; nothing for a menu
+    /// without one
+    /// </summary>
+    public void DrawDescription(ControlPanelMenuInfo info, ControlPanelItem? item)
+    {
+        if (info.DescriptionLine is not { } line)
+            return;
+        if (!string.IsNullOrEmpty(line.Background))
+            canvas.Bar(line.X, line.Y, line.Width, line.Height, line.Background);
+        if (string.IsNullOrEmpty(item?.Description))
+            return;
+        DrawLabel(DescriptionLabel(line, info.Font, item.Description), text => text);
+    }
+
+    /// <summary>A description as the label it's drawn as</summary>
+    public static Label DescriptionLabel(Assets.MenuDescriptionLine line, string? menuFont, string text) => new()
+    {
+        Text = text,
+        X = line.X,
+        Y = line.Y,
+        Width = line.Width,
+        HorizontalOrientation = HorizontalOrientation.Center,
+        Font = line.Font ?? menuFont ?? DefaultMenuFont,
+        Color = line.Color,
+        ShadowColor = line.ShadowColor,
+        Shadow = line.ShadowColor != null ? true : null,
+    };
+
     /// <summary>A label's shadow: its own, none, or null to keep the font's</summary>
     public static FontShadow? LabelShadow(Label label)
     {

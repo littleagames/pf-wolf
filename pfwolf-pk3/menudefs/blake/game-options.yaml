@@ -8,13 +8,15 @@ type: "blake-menu"
 position: { x: 111, y: 53 }
 indent: 0
 row-height: 9
-# Eleven rows fit the terminal with room for the scroll marks above the help line; the rest
-# scroll into view with the cursor
-visible-rows: 11
+# Ten rows fit the terminal above the switch's description line (y 143); the rest scroll into
+# view with the cursor
+visible-rows: 10
 font: "SmallFont"
 item-shadow: "1"
 cursor: { x: 87, y-offset: -1, width: 132, height: 9, color: "82", erase-color: "MENUBACK", flash-tics: 40 }
 checkbox-offset: { x: -16, y: -1 }
+# The highlighted switch's description, as bstone's DrawSwitchDescription (y 143 here)
+description-line: { x: 47, y: 143, width: 236, height: 8, font: "BlakeSmall", color: "83", shadow-color: "1", background: "MENUBACK" }
 components:
   # The LINC screen (game-info menu-backdrop) with its terminal cleared
   - { type: "Background", params: [ { color: "MENUBACK" } ] }
@@ -22,16 +24,16 @@ components:
   - { type: "Label", params: [ { text: "GAME SWITCHES" }, { font: "BlakeTitle" }, { horizontal-orientation: "center" }, { x: 31 }, { width: 244 }, { y: 31 }, { color: "86" }, { shadow-color: "1" } ] }
   - { type: "Label", params: [ { text: "UP/DN SELECTS - ENTER CHOOSES - ESC EXITS" }, { font: "BlakeSmall" }, { horizontal-orientation: "center" }, { x: 47 }, { width: 236 }, { y: 163 }, { color: "83" }, { shadow-color: "1" } ] }
 menu-items:
-  - { id: "lighting", type: "ToggleMenuItem", text: "LIGHTING", short-key: L, enabled: true }
-  - { id: "attackinfo", type: "ToggleMenuItem", text: "REBA ATTACK INFO", short-key: R, enabled: true }
-  - { id: "ceilings", type: "ToggleMenuItem", text: "SHOW CEILINGS", short-key: C, enabled: true }
-  - { id: "floors", type: "ToggleMenuItem", text: "SHOW FLOORS", short-key: F, enabled: true }
-  - { id: "heartbeat", type: "ToggleMenuItem", text: "HEART BEAT SOUND", short-key: E, enabled: true }
-  - { id: "messages", type: "ToggleMenuItem", text: "MESSAGES", short-key: M, enabled: true }
-  - { id: "alwaysrun", type: "ToggleMenuItem", text: "ALWAYS RUN", short-key: U, enabled: true }
-  - { id: "freelook", type: "ToggleMenuItem", text: "LOOK UP AND DOWN", short-key: K, enabled: true }
-  - { id: "weaponbob", type: "ToggleMenuItem", text: "WEAPON BOB", short-key: B, enabled: true }
-  - { id: "weaponbobsway", type: "ToggleMenuItem", text: "BOB SIDE TO SIDE", short-key: D, enabled: true }
-  - { id: "crosshair", type: "ToggleMenuItem", text: "CROSSHAIR", short-key: H, enabled: true }
-  - { id: "autosave", type: "ToggleMenuItem", text: "AUTOSAVE", short-key: S, enabled: true }
-  - { id: "soundmuffling", type: "ToggleMenuItem", text: "MUFFLE THRU DOORS", short-key: O, enabled: true }
+  - { id: "lighting", type: "ToggleMenuItem", text: "LIGHTING", short-key: L, enabled: true, description: "TOGGLES LIGHT SOURCING IN HALLWAYS" }
+  - { id: "attackinfo", type: "ToggleMenuItem", text: "REBA ATTACK INFO", short-key: R, enabled: true, description: "TOGGLES DETAILED ATTACKER INFO" }
+  - { id: "ceilings", type: "ToggleMenuItem", text: "SHOW CEILINGS", short-key: C, enabled: true, description: "TOGGLES CEILING MAPPING" }
+  - { id: "floors", type: "ToggleMenuItem", text: "SHOW FLOORS", short-key: F, enabled: true, description: "TOGGLES FLOOR MAPPING" }
+  - { id: "heartbeat", type: "ToggleMenuItem", text: "HEART BEAT SOUND", short-key: E, enabled: true, description: "TOGGLES HEART BEAT SOUND WITH EKG" }
+  - { id: "messages", type: "ToggleMenuItem", text: "MESSAGES", short-key: M, enabled: true, description: "TOGGLES MESSAGES IN THE INFO AREA" }
+  - { id: "alwaysrun", type: "ToggleMenuItem", text: "ALWAYS RUN", short-key: U, enabled: true, description: "TOGGLES ALWAYS RUN MODE" }
+  - { id: "freelook", type: "ToggleMenuItem", text: "LOOK UP AND DOWN", short-key: K, enabled: true, description: "TOGGLES LOOKING UP AND DOWN" }
+  - { id: "weaponbob", type: "ToggleMenuItem", text: "WEAPON BOB", short-key: B, enabled: true, description: "TOGGLES WEAPON BOBBING" }
+  - { id: "weaponbobsway", type: "ToggleMenuItem", text: "BOB SIDE TO SIDE", short-key: D, enabled: true, description: "WEAPON BOBS SIDE TO SIDE TOO" }
+  - { id: "crosshair", type: "ToggleMenuItem", text: "CROSSHAIR", short-key: H, enabled: true, description: "TOGGLES THE CROSSHAIR" }
+  - { id: "autosave", type: "ToggleMenuItem", text: "AUTOSAVE", short-key: S, enabled: true, description: "SAVES AS EACH FLOOR IS ENTERED" }
+  - { id: "soundmuffling", type: "ToggleMenuItem", text: "MUFFLE THRU DOORS", short-key: O, enabled: true, description: "MUFFLES SOUNDS BEHIND DOORS" }

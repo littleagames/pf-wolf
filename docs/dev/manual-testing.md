@@ -588,6 +588,9 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
       lives left: the question shows over the view; Y loads the quicksave and play goes on from
       it, N restarts the floor as usual (the border clean). Without an F8 or F9 this mission, a
       death doesn't ask. Wolf3D never asks.
+- [ ] **(never tried)** Blake's Game Switches (AOG and PS): under the list, the highlighted switch's
+      description ("TOGGLES LIGHT SOURCING IN HALLWAYS"...), changing as the cursor moves and as
+      the list scrolls; the list's last row clear of it. The editor's menu preview shows it too.
 
 ## 1.10 Planet Strike (PS)
 

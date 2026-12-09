@@ -148,6 +148,13 @@ public record MenuAsset : Asset
     /// </summary>
     public MenuSelectionPic? SelectionPic { get; init; }
 
+    /// <summary>
+    /// Where the highlighted item's description (its menu item's `description`) is printed, and
+    /// in what: a line cleared and written again as the cursor moves (Blake Stone's Game Switches,
+    /// bstone's DrawSwitchDescription). None when unset.
+    /// </summary>
+    public MenuDescriptionLine? DescriptionLine { get; init; }
+
     /// <summary>Where a toggle item's checkbox goes from its text's left and top (default -24, 3)</summary>
     public MenuPoint? CheckboxOffset { get; init; }
 
@@ -506,6 +513,32 @@ public record MenuSelectionPic : MenuPoint
     public string? Color { get; init; }
 }
 
+/// <summary>
+/// "description-line": the line the highlighted item's description goes on, centered between x
+/// and x + width with y its top; the box (width by height) is cleared first when it has a
+/// background
+/// </summary>
+public record MenuDescriptionLine : MenuPoint
+{
+    /// <summary>Its width, from x (default the screen's, 320)</summary>
+    public int Width { get; init; } = 320;
+
+    /// <summary>The cleared box's height, from y (default 8)</summary>
+    public int Height { get; init; } = 8;
+
+    /// <summary>The font (default the menu's own, or LargeFont)</summary>
+    public string? Font { get; init; }
+
+    /// <summary>The text's color (default TEXTCOLOR)</summary>
+    public string Color { get; init; } = "TEXTCOLOR";
+
+    /// <summary>A shadow one pixel right and down in this color; none when unset</summary>
+    public string? ShadowColor { get; init; }
+
+    /// <summary>What the box is cleared to before each description; not cleared when unset</summary>
+    public string? Background { get; init; }
+}
+
 public record ComponentEntry
 {
     /// <summary>
@@ -588,6 +621,12 @@ public record MenuItemEntry
     /// play runs it, and starting or loading a game draws it plainly again, no longer highlighted
     /// </summary>
     public bool Help { get; init; } = false;
+
+    /// <summary>
+    /// What the item does, printed on the menu's description-line while it's highlighted
+    /// (Blake Stone's Game Switches: "TOGGLES LIGHT SOURCING IN HALLWAYS"); text or a $language key
+    /// </summary>
+    public string? Description { get; init; }
 
     /// <summary>The menudefs menu a CP_Menu item opens</summary>
     public string? Menu { get; init; } = null;

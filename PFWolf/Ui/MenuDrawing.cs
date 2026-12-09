@@ -53,6 +53,9 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
     /// <summary>Draws or erases a menu's highlight bar (menudef cursor) behind the item</summary>
     internal void DrawMenuBar(ControlPanelMenuInfo item_i, ControlPanelItem[] items, int which, bool on) => Painter.DrawMenuBar(item_i, items, which, on);
 
+    /// <summary>The highlighted item's description on the menu's description-line (MenuPainter.DrawDescription)</summary>
+    internal void DrawDescription(ControlPanelMenuInfo item_i, ControlPanelItem? item) => Painter.DrawDescription(item_i, item);
+
     internal static string MenuItemColor(ControlPanelItem item, bool hlight) => MenuPainter.MenuItemColor(item, hlight);
 
     internal const int MenuSliderWidth = MenuPainter.MenuSliderWidth;

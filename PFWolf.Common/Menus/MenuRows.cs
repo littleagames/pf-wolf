@@ -22,6 +22,7 @@ public static class MenuRows
                 {
                     Id = mi.Id,
                     Help = mi.Help,
+                    Description = string.IsNullOrEmpty(mi.Description) ? null : translate(mi.Description),
                     ShortKey = string.IsNullOrEmpty(mi.ShortKey) ? '\0' : mi.ShortKey[0],
                     Data = (mi as MusicMenuItem)?.Music
                 })
@@ -66,6 +67,7 @@ public static class MenuRows
             ItemShadow = menu.ItemShadow,
             Cursor = menu.Cursor,
             SelectionPic = menu.SelectionPic,
+            DescriptionLine = menu.DescriptionLine,
             CheckboxX = menu.CheckboxOffset?.X ?? -24,
             CheckboxY = menu.CheckboxOffset?.Y ?? 3,
         };

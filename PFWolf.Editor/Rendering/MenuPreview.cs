@@ -163,6 +163,13 @@ public sealed class MenuPreview
 
         DrawPictures(canvas, painter, name, info, rows, parts);
 
+        // The highlighted row's description, on the menu's description-line (as Ui/MenuLoop.cs draws it)
+        if (info.DescriptionLine is { } line)
+        {
+            painter.DrawDescription(info, info.CurPos >= 0 && info.CurPos < rows.Length ? rows[info.CurPos] : null);
+            parts.Add(new MenuPart(MenuPartKind.Picture, info.CurPos, line.X, line.Y, line.Width, line.Height, "The highlighted row's description"));
+        }
+
         if (menu.StatsPanel is { } panel)
         {
             StatsPanel.Draw(panel, MenuSamples.Stats, painter, Text);

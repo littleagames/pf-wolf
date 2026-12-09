@@ -25,6 +25,8 @@ public class ControlPanelItem
     public string? Id = null;
     /// <summary>The main menu's help item (menudefs `help`): F1 in play runs it</summary>
     public bool Help;
+    /// <summary>What the item does, on the menu's description-line while it's highlighted (menudefs `description`, translated)</summary>
+    public string? Description;
     /// <summary>
     /// Key that jumps to this item; 0 means use the first letter of the text
     /// </summary>
@@ -46,6 +48,9 @@ public class ControlPanelMenuInfo
 
     /// <summary>Where the highlighted item's picture goes; null for the menu's own placement</summary>
     public Assets.MenuSelectionPic? SelectionPic;
+
+    /// <summary>Where the highlighted item's description goes (menudef description-line); null for none</summary>
+    public Assets.MenuDescriptionLine? DescriptionLine;
 
     /// <summary>A toggle item's CheckBox, from its text's left and top</summary>
     public int CheckboxX = -24, CheckboxY = 3;

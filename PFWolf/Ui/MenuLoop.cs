@@ -40,6 +40,18 @@ internal sealed class MenuLoop(MenuDrawing draw, MenuInput menuInput, GraphicMan
         int lastBlinkTime, timer;
         ControlInfo ci;
 
+        // A menu with a description-line shows the highlighted item's description there,
+        // wherever the cursor goes (the menu's own routine after it)
+        if (item_i.DescriptionLine != null)
+        {
+            var own = routine;
+            routine = w =>
+            {
+                draw.DrawDescription(item_i, w >= 0 && w < items.Length ? items[w] : null);
+                own?.Invoke(w);
+            };
+        }
+
         which = item_i.CurPos;
         x = item_i.X & -8;
         basey = item_i.Y - 2;
