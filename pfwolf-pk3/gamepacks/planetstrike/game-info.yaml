@@ -79,6 +79,8 @@ high-scores:
 
 # The control panel's music, in place of each menu's (blake's menudefs play Aliens of Gold's)
 menu-music: LASTLAFF
+# Leaving the control panel fades to grey, not Aliens of Gold's red (bstone's MenuFadeOut: VGA 40,44,44)
+menu-fade-color: "#A2B2B2"
 
 # TAB's popup has only the stats (bstone's PopupAutoMap with its map-in-stats switch off, as it
 # starts), the floor's score a line further down than Aliens of Gold's

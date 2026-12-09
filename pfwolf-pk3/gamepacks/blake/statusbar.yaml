@@ -66,6 +66,9 @@ location:
   align: center
   font: BlakeHud
   color: "175"
+  # In the name's place while a floor loads, and while the debug keys are on (ShadowPrintLocationText)
+  loading-text: "-- LOADING --"
+  debug-text: "-- DEBUG MODE ENABLED --"
 
 # The score in LED digits, top right of the bottom bar, climbing to the score as bstone's
 # UpdateScore counts it up

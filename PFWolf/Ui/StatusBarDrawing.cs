@@ -822,7 +822,25 @@ internal sealed class StatusBarDrawing(
             return;
         var font = element.Font ?? StatusBar.Get("numbers")?.Font;
         if (!string.IsNullOrEmpty(font))
-            DrawStatusText(element, hooks.MapDisplayName(session.GameState.MapOn), font, element.Color ?? "White");
+            DrawStatusText(element, LocationShown(element, session.DebugOk != 0) is { } text ? hudMessages.Localize(text)
+                : hooks.MapDisplayName(session.GameState.MapOn), font, element.Color ?? "White");
+    }
+
+    /// <summary>What the location shows in place of the level's name: its debug-text with the debug keys on, else nothing</summary>
+    internal static string? LocationShown(Assets.StatusBarElement element, bool debugKeys) =>
+        debugKeys && !string.IsNullOrEmpty(element.DebugText) ? element.DebugText : null;
+
+    /// <summary>
+    /// A level loading, on a top bar's location (statusbar.yaml location loading-text): the top
+    /// bar redrawn with only that in the name's place. Nothing for a bar without one (Wolf3D).
+    /// </summary>
+    internal bool DrawLoadingText()
+    {
+        if (StatusBarHidden || StatusBar.Get("location") is not { LoadingText: { Length: > 0 } loading })
+            return false;
+        DrawTopBar();
+        DrawLocationText(hudMessages.Localize(loading));
+        return true;
     }
 
     /// <summary>

@@ -209,7 +209,8 @@ title-sequence:
       seconds: 6
     - high-scores: true
       seconds: 9
-menu-fade-color: "#000000"
+# Leaving the control panel fades to dark red (bstone's MenuFadeOut: VGA 44,0,0 in 10 steps)
+menu-fade-color: "#B20000"
 
 # The control panel (menudefs/blake/): drawn on the LINC screen, with bstone's bevelled
 # message box for its questions

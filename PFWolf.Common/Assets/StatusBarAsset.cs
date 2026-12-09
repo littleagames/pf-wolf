@@ -268,6 +268,18 @@ public class StatusBarElement
     public List<StatusBarIdleGoal> IdleGoals { get; set; } = [];
 
     /// <summary>
+    /// location: shown in place of the level's name, alone on the top bar, while a level loads
+    /// (Blake Stone's "-- LOADING --", bstone's DrawTopInfo(sp_loading)); a $NAME language key or the text
+    /// </summary>
+    public string? LoadingText { get; set; }
+
+    /// <summary>
+    /// location: shown in place of the level's name while the debug keys are on (Blake Stone's
+    /// "-- DEBUG MODE ENABLED --"); a $NAME language key or the text
+    /// </summary>
+    public string? DebugText { get; set; }
+
+    /// <summary>
     /// message-light: the picture drawn at x, y while the info area shows a message (Blake
     /// Stone's lit message light, bstone's BRI_LIGHTPIC)
     /// </summary>

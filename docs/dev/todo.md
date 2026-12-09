@@ -273,6 +273,7 @@ Blake's "Auto Quick Load?" (2026-12-09): game-info quick-load-after-death, asked
 loop comes back after a death with lives left, once the player quick-saved or quick-loaded in
 this game (bstone's pickquick; a new game clears it); yes loads the quicksave. Not in demos or
 with others. Wolf3D never asks. QuickLoadAfterDeathTests.
+
 Game Switches descriptions (2026-12-09, the user's plan of 2026-11-25): a menudefs item
 `description` and a menu `description-line` (x, y, width, height, font, color, shadow-color,
 background), any pack's menus' (MenuPainter.DrawDescription, drawn as the cursor moves; the
@@ -280,15 +281,19 @@ editor's preview too). Blake's and Planet Strike's Game Switches have bstone's f
 ones in the same style for ours, at y 143 / 134, with 10 / 9 rows shown so the list stays above
 it. Wolf3D's menus have none. MenuDescriptionTests.
 
+Menu fade colours (2026-12-09): data only, blake game-info menu-fade-color #B20000 (VGA 44,0,0)
+and planetstrike #A2B2B2 (40,44,44). BlakeLevelFlowContentTests.
+
+Top-bar texts (2026-12-09): statusbar.yaml location `loading-text` (drawn alone on the top bar
+as a level is entered, not loaded) and `debug-text` (in the level name's place while
+session.DebugOk; the bar is redrawn when the debug keys go on). Blake's bar has bstone's
+"-- LOADING --" and "-- DEBUG MODE ENABLED --"; Wolf3D's has no location. StatusBarLocationTextTests.
+
 **Level flow and UI**
-- Menu fades go to VGA 44,0,0 (dark red) in AOG and 40,44,44 (grey) in PS over 10 steps
-  (3d_menu.cpp:6476); blake game-info menu-fade-color is #000000.
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
   names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25).
 - High scores refused with NOWAYSND while debug mode is on (3d_inter.cpp:258); scores over
   9,999,999 drawn in HIGHLIGHT+1 (228).
-- Top bar "-- LOADING --" while a level loads and "-- DEBUG MODE ENABLED --" in place of the floor
-  name (3d_game.cpp:2954-3036).
 - `^BE` waits for the beep to finish (jm_tp.cpp:2751).
 - Debug keys with no console command: Backspace+D notarget, +U unlock all floors, +E win the
   mission (not just the floor), +K map totals (3d_debug.cpp:754-1235).

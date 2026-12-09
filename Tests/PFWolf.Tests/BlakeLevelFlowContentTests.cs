@@ -28,6 +28,15 @@ public class BlakeLevelFlowContentTests
         Assert.That(pause.Sounds, Is.True);
     }
 
+    // bstone's MenuFadeOut: VGA 44,0,0 for Aliens of Gold, 40,44,44 for Planet Strike (6-bit x 255 / 63)
+    [TestCase("blake", "blake-aog", "#B20000")]
+    [TestCase("blake-shareware", "blake-shareware", "#B20000")]
+    [TestCase("planetstrike", "blake-ps", "#A2B2B2")]
+    [TestCase("wolf3d", "wolf3d", "#AE0000")]
+    [TestCase("spear", "spear", "#0000CE")]
+    public void The_Menu_Fades_To_The_Games_Own_Color(string pack, string release, string color) =>
+        Assert.That(Load(pack, release).Load<GameInfoAsset>($"{pack}/game-info").MenuFadeColor, Is.EqualTo(color));
+
     [TestCase("wolf3d", "wolf3d")]
     [TestCase("spear", "spear")]
     public void Wolf3D_Keeps_Its_Paused_Picture(string pack, string release) =>

@@ -163,7 +163,10 @@ internal sealed class MainGameLoop(
             bool warpIn = warped && PendingMapChange?.WarpIn == true && !session.LoadedGame;
             if (!session.LoadedGame)
             {
-                bool kept = hooks.EnterLevel();   // a kept hub level as it was left, or the map afresh (Gameplay/LevelEntry.cs)
+                // A top bar's "-- LOADING --" while the level loads (statusbar.yaml location loading-text)
+                if (statusBar.DrawLoadingText())
+                    video.Update();
+                bool kept = hooks.EnterLevel();  // a kept hub level as it was left, or the map afresh (Gameplay/LevelEntry.cs)
                 ApplyPendingMapChange();
                 hooks.ApplyPendingWarpStart();    // --start's tile, the first time (TitleLoop.ApplyPendingWarpStart)
                 if (!died)

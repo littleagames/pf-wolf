@@ -283,6 +283,14 @@ internal sealed class PlayKeys(
 
             hooks.DrawPlayBorderSides();
             session.DebugOk = 1;
+            if (statusBar.StatusBar.Get("location")?.DebugText != null)
+            {
+                // A top bar's debug-text in the level name's place (Blake Stone): the bar afresh
+                statusBar.DrawTopBar();
+                statusBar.DrawLevel();
+                statusBar.DrawLives();
+                statusBar.DrawLocation();
+            }
         }
 
         //

@@ -591,6 +591,11 @@ The checks above were made on v1.0's files, which `--game blake` now plays as `b
 - [ ] **(never tried)** Blake's Game Switches (AOG and PS): under the list, the highlighted switch's
       description ("TOGGLES LIGHT SOURCING IN HALLWAYS"...), changing as the cursor moves and as
       the list scrolls; the list's last row clear of it. The editor's menu preview shows it too.
+- [ ] **(never tried)** Blake menu fades: leaving the control panel fades through dark red (AOG)
+      or grey (PS), not black.
+- [ ] **(never tried)** Blake top bar: "-- LOADING --" alone on it as a floor is entered (may only
+      flash); Backspace+LShift+Alt puts "-- DEBUG MODE ENABLED --" in the floor name's place at
+      once, with FLOOR and LIVES still there. Wolf3D's bar unchanged.
 
 ## 1.10 Planet Strike (PS)
 
