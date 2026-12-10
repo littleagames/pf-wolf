@@ -357,6 +357,12 @@ public record GameInfoAsset : Asset
     public string? DemoSkill { get; init; }
 
     /// <summary>
+    /// How the game's demos are laid out: "id" (the default; 3 bytes a frame, each frame 4 tics)
+    /// or "jam" (Blake Stone's: 4 bytes a frame, the fourth the frame's tics)
+    /// </summary>
+    public string? DemoFormat { get; init; }
+
+    /// <summary>
     /// A presenter script (presenter.yaml's message box) shown as a level loads, in place of the
     /// "get psyched" picture: Blake Stone's "Get Ready, Blake!"
     /// </summary>

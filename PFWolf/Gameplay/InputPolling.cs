@@ -90,7 +90,9 @@ internal sealed class InputPolling(
         //
         // get timing info for last frame
         //
-        if (session.DemoPlayback || session.DemoRecord)   // demo recording and playback needs to be constant
+        if (session.DemoPlayback && demo.Jam)             // JAM's demos say each frame's tics
+            WaitFixedTics(demo.DemoData[demo.DemoPtr + 3]);
+        else if (session.DemoPlayback || session.DemoRecord)   // demo recording and playback needs to be constant
             WaitFixedTics(GameConstants.DemoTics);
         else if (session.NetGame)                 // and so does playing with others (Networking/NetPlay.cs)
             WaitFixedTics(Networking.NetPlay.NetTics);
@@ -115,8 +117,10 @@ internal sealed class InputPolling(
             LocalCmd.Buttons = demo.DemoData[demo.DemoPtr++];
             LocalCmd.ControlX = (sbyte)demo.DemoData[demo.DemoPtr++] * (int)session.Tics;
             LocalCmd.ControlY = (sbyte)demo.DemoData[demo.DemoPtr++] * (int)session.Tics;
+            if (demo.Jam)
+                demo.DemoPtr++;     // the tics, already taken
 
-            if (demo.DemoPtr + 3 > demo.LastDemoPtr)
+            if (demo.DemoPtr + demo.FrameSize > demo.LastDemoPtr)
                 session.PlayState = PlayState.Completed;   // demo is done: no whole frame left
 
             return;

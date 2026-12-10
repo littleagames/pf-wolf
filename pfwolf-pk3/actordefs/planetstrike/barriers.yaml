@@ -71,6 +71,8 @@ ArcBarrierDead:
 
 ArcBarrierOff:
   parent: ArcBarrier
+  properties:
+    "spawn.rolls": 0       # spawned off, it rolls nothing (bstone's SpawnBarrier)
   states:
     Spawn:
       - sprite: ELCK
@@ -100,6 +102,8 @@ PostBarrier:
 
 PostBarrierOff:
   parent: PostBarrier
+  properties:
+    "spawn.rolls": 0
   states:
     Spawn:
       - sprite: ELCP

@@ -137,6 +137,12 @@ internal sealed class GameSession
     internal bool DemoRecord, DemoPlayback;
 
     /// <summary>
+    /// The demo playing back is one of JAM's (Blake Stone's: DemoBuffer.Jam), whose games always
+    /// started an actor's first frame 1 to tics in, demo or not (bstone's SpawnNewObj)
+    /// </summary>
+    internal bool JamDemo;
+
+    /// <summary>
     /// Whether a player can be gone after: one alive. A lone player always can (dying ends the
     /// level there, and the rest of that frame plays on as it always has).
     /// </summary>

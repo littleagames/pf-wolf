@@ -736,9 +736,9 @@ graphics:
     - Extra3PAL
     - OrderScreen
     - ErrorScreen
-    - BlakeDemo0
-    - BlakeDemo1
-    - BlakeDemo2
+    - Demo0
+    - Demo1
+    - Demo2
     - InformantHints
     - NiceScientistHints
     - MeanScientistHints

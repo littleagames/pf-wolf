@@ -1480,11 +1480,11 @@ graphics:
     - Unknown175
     - Unknown176
     - Unknown177
-    - BlakeDemo0
-    - BlakeDemo1
-    - BlakeDemo2
-    - BlakeDemo4         # no BlakeDemo3 in v3.0
-    - BlakeDemo5
+    - Demo0
+    - Demo1
+    - Demo2
+    - Demo4         # no Demo3 in v3.0
+    - Demo5
     - InformantHints
     - NiceScientistHints
     - MeanScientistHints

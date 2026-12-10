@@ -1700,12 +1700,12 @@ graphics:
     - MUSTEXT    # Planet Strike's (MUSICTEXT)
     - RADARTEXT    # Planet Strike's (RADARTEXT)
     - TICSTEXT    # Planet Strike's (TICSTEXT)
-    - BlakeDemo0    # Planet Strike's (T_DEMO0)
-    - BlakeDemo1    # Planet Strike's (T_DEMO1)
-    - BlakeDemo2    # Planet Strike's (T_DEMO2)
-    - BlakeDemo3    # Planet Strike's (T_DEMO3)
-    - BlakeDemo4    # Planet Strike's (T_DEMO4)
-    - BlakeDemo5    # Planet Strike's (T_DEMO5)
+    - Demo0    # Planet Strike's (T_DEMO0)
+    - Demo1    # Planet Strike's (T_DEMO1)
+    - Demo2    # Planet Strike's (T_DEMO2)
+    - Demo3    # Planet Strike's (T_DEMO3)
+    - Demo4    # Planet Strike's (T_DEMO4)
+    - Demo5    # Planet Strike's (T_DEMO5)
     - InformantHints
     - NiceScientistHints
     - MeanScientistHints

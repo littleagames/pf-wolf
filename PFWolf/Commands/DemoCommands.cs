@@ -121,7 +121,7 @@ internal sealed class DemoCommands(
             // Out of data is the usual end; a demo can also end the level, or the player
             bool played = tracer.Frames > 0;
             var how = !played ? "not-played"
-                : session.PlayState == PlayState.Completed && demo.DemoPtr + 3 > demo.LastDemoPtr ? "out-of-data"
+                : session.PlayState == PlayState.Completed && demo.DemoPtr + demo.FrameSize > demo.LastDemoPtr ? "out-of-data"
                 : session.PlayState.ToString().ToLowerInvariant();
             tracer.End(how, played ? DemoTestReport(demonumber) : "");
             Console.WriteLine($"demotrace {label}: {how}, written to {args[1]}");

@@ -2134,6 +2134,18 @@ internal class MapManager
         if (builtActor == null)
             return null;
 
+        // An enemy starts a random way into its first frame (patrollers out of step), as
+        // SpawnNewObj did, before anything else it rolls (bstone's informant roll and alien
+        // ammo came after); these draws come before play starts, so demos rely on them too
+        short? spawnTics = builtActor is Entities.Actors.Monster || builtActor.Properties.ContainsKey("spawn.tics")
+            ? SpawnTicCount(SpawnFrameTics(builtActor, thing.Patrol != 0))
+            : null;
+
+        // Random numbers the original drew setting it up that ours has no use for (`spawn.rolls`:
+        // Blake Stone's barriers' animation start and speed); demos rely on them being taken
+        for (int roll = builtActor.PropertyInt("spawn.rolls", 0); roll > 0; roll--)
+            session.Random.RndT();
+
         // A random spawner (`spawn.random: [A, B]`) is one of its classes, picked at random
         // (Blake Stone's bio-techs: half of them informants)
         if (builtActor.PropertyStrings("spawn.random") is { Count: > 0 } choices)
@@ -2180,12 +2192,13 @@ internal class MapManager
             builtActor.ArmState(pathState);
             builtActor.Active = ActiveType.Yes;     // a patroller walks wherever the player is
 
-            if (builtActor is Entities.Actors.Monster { StepsBlindOffSpawn: false })
+            if (builtActor is Entities.Actors.Monster { StepsBlindOffSpawn: false } looker)
             {
                 // bstone's SpawnPatrol: distance 0 and a TryWalk, which a wall, a solid thing or
                 // the elevator floor refuses, leaving it on its own tile. That TryWalk waits for
-                // its first T_Path (arriving where it stands, it picks its way), since the tiles
-                // after this one in the scan aren't in place yet
+                // its first T_Path (SpawnWalkPending), since the tiles after this one in the
+                // scan aren't in place yet; refused, it then picks its way
+                looker.SpawnWalkPending = true;
                 builtActor.Distance = 0;
             }
             else
@@ -2279,11 +2292,11 @@ internal class MapManager
             (builtActor as Entities.Actors.Monster)?.OnSpawned(tilex, tiley);
         }
 
-        // An enemy starts a random way into its first frame (patrollers out of step), as
-        // SpawnNewObj did; these draws come before play starts, so demos rely on them too
+        // Its first countdown, rolled above (a frame that holds keeps none)
         if (builtActor is Entities.Actors.Monster spawnedMonster)
         {
-            builtActor.TicCount = SpawnTicCount(builtActor.CurrentState);
+            spawnTics ??= SpawnTicCount(SpawnFrameTics(builtActor, thing.Patrol != 0));
+            builtActor.TicCount = builtActor.CurrentState is { HoldsForever: false, TicTime: > 0 } ? spawnTics.Value : (short)0;
             MarkActorTile(spawnedMonster);      // a patroller's on the tile it's heading for
         }
 
@@ -2339,11 +2352,6 @@ internal class MapManager
         actor.Properties.TryGetValue(key, out var value) ? Convert.ToInt32(value) : fallback;
 
     /// <summary>
-    /// SpawnNewObj's first countdown for a new actor's frame: a random part of the frame's tics
-    /// (none for a frame that holds). Demos keep v1.4's 0 to tics-1, which can end the frame on
-    /// the first tic; otherwise 1 to tics, Wolf4SDL's fix for that (Chris' "moonwalk" fix).
-    /// </summary>
-    /// <summary>
     /// The points a counted enemy adds to the level's points total: its `points`, or for a
     /// sleeper the enemy it becomes (`monster.becomes`), which is the kill (bstone's total_points)
     /// </summary>
@@ -2360,13 +2368,39 @@ internal class MapManager
     internal static int ItemWorth(Entities.Actors.Actor item) =>
         item is Entities.Actors.ScoreItem && item.Properties.TryGetValue("inventory.amount", out var amount) ? Convert.ToInt32(amount) : 0;
 
-    internal short SpawnTicCount(Entities.Actors.ActorStateFrame? frame)
-    {
-        if (frame == null || frame.HoldsForever || frame.TicTime <= 0)
-            return (short)Math.Max(frame?.TicTime ?? 0, (short)0);
+    /// <summary>
+    /// SpawnNewObj's first countdown for a new actor's frame of so many tics: a random part of
+    /// them (none for 0). Wolf3D demos keep v1.4's 0 to tics-1, which can end the frame on the
+    /// first tic; otherwise 1 to tics, Wolf4SDL's fix for that (Chris' "moonwalk" fix), and what
+    /// JAM's games always did
+    /// </summary>
+    internal short SpawnTicCount(Entities.Actors.ActorStateFrame? frame) =>
+        frame == null || frame.HoldsForever ? (short)0 : SpawnTicCount(frame.TicTime);
 
-        var count = session.Random.RndT() % frame.TicTime;
-        return (short)(session.DemoRecord || session.DemoPlayback ? count : count + 1);
+    internal short SpawnTicCount(int tics)
+    {
+        if (tics <= 0)
+            return 0;
+
+        // bstone's Random(): two rolls for more than 255
+        int roll = tics > 255 ? (session.Random.RndT() << 8) + session.Random.RndT() : session.Random.RndT();
+        var count = roll % tics;
+        return (short)((session.DemoRecord || session.DemoPlayback) && !session.JamDemo ? count : count + 1);
+    }
+
+    /// <summary>
+    /// The tics SpawnNewObj rolled a new actor's first countdown from: `spawn.tics` where the
+    /// original's first frame isn't ours (one number, or [standing, patrolling]; Blake Stone's
+    /// turrets, steam pipes and bio-techs), else its first frame's, the Path one's for a
+    /// patroller; none for a frame that holds
+    /// </summary>
+    private static int SpawnFrameTics(Entities.Actors.Actor actor, bool patrol)
+    {
+        var given = actor.PropertyInts("spawn.tics");
+        if (given.Count > 0)
+            return given[patrol && given.Count > 1 ? 1 : 0];
+        var frame = patrol && actor.ResolvedStates.TryGetValue("Path", out var path) ? path : actor.CurrentState;
+        return frame == null || frame.HoldsForever ? 0 : Math.Max((int)frame.TicTime, 0);
     }
 
     // Runtime enemy-to-enemy morph (A_Morph, Monster.Morph): spawns a new enemy already in its
@@ -2867,15 +2901,18 @@ internal class MapManager
     /// </summary>
     private void BarrierTick(Entities.Actors.Actor ob)
     {
-        if (ob.IsRemoved || ob.CurrentState?.StateName?.StartsWith("Inactive", StringComparison.Ordinal) != false
-            || !InMap(ob.TileX, ob.TileY))
+        if (ob.IsRemoved || ob.CurrentState?.StateName is not { } stateName || stateName.StartsWith("Inactive", StringComparison.Ordinal)
+            || stateName == "Struck" || !InMap(ob.TileX, ob.TileY))
             return;
 
+        // bstone rolls for whatever's on its tile, the barrier itself included, so an on barrier
+        // takes a random number every frame (demos rely on it)
+        int roll = session.Random.RndT();
         var grid = GridOf(ob);
         ref var spot = ref grid[ob.TileX, ob.TileY];
         if (spot is ActorMark { Who: var who } && !ReferenceEquals(who, ob) && !who.IsRemoved && IsSolidActor(who))
         {
-            if (session.Random.RndT() < ob.PropertyInt("barrier.chance", 0x7f) && who.RuntimeFlags.Has(ObjFlags.Shootable))
+            if (roll < ob.PropertyInt("barrier.chance", 0x7f) && who.RuntimeFlags.Has(ObjFlags.Shootable))
                 who.Damage((uint)Math.Max(ob.PropertyInt("barrier.damage", 0), 0), ob);
             return;
         }

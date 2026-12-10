@@ -2080,11 +2080,27 @@ internal partial record Monster : Actor
     /// </summary>
     internal virtual bool StepsBlindOffSpawn => true;
 
+    /// <summary>
+    /// A patroller that looks before its first step (StepsBlindOffSpawn false) and hasn't taken
+    /// it yet: bstone's SpawnPatrol TryWalk, put off till it first patrols, when the map's things
+    /// are all in place (MapManager.SpawnThing)
+    /// </summary>
+    internal bool SpawnWalkPending;
+
     internal virtual void Patrol()
     {
         // A STATIONARY actor (Blake Stone's parked transports) stays put
         if (HasFlag("STATIONARY"))
             return;
+
+        // Its spawn's step: on its way to the next tile, or (refused) it picks its way below on
+        // arriving where it stands, as bstone's did. Only refused does it choose (and roll)
+        if (SpawnWalkPending)
+        {
+            SpawnWalkPending = false;
+            if (Dir != ObjDir.NoDir && Distance == 0)
+                TryWalk();
+        }
 
         // A friendly patroller only looks for the player once there's been a noise
         if ((!RuntimeFlags.Has(ObjFlags.Friendly) || World.Session.NoiseHeard) && SightPlayer())

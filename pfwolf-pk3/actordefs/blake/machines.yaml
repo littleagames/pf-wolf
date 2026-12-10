@@ -179,6 +179,7 @@ HangingTurret:
   parent: BlakeMonster
   flags: [NOTSOLID]
   properties:
+    "spawn.tics": 1         # bstone's s_terrot_wait: a roll at spawn (demos rely on it)
     "blast.immune": true
     "attackinfo": "$BS_ATTACK_TURRET"
     "tag": "$BS_TURRET"
@@ -262,6 +263,7 @@ FloatingBombFixed:
   parent: FloatingBomb
   flags: [STATIONARY]
   properties:
+    "spawn.tics": 20        # bstone's s_scout_stand: a roll at spawn (demos rely on it)
     "switched": kill      # a smart switch on its tile sets it off (Gameplay/SmartSwitches.cs)
     "seesound": ""
   states:
@@ -276,6 +278,7 @@ VolatileTransport:
   parent: BlakeEnemy
   flags: [BLIND]
   properties:
+    "spawn.tics": [20, 15]  # bstone's s_scout_stand/s_scout_path1: a roll at spawn (demos rely on it)
     "attackinfo": "$BS_ATTACK_TRANSPORT"
     "tag": "$BS_VOLATILETRANSPORT"
     "health.baby": 17
@@ -375,6 +378,8 @@ SecurityLight:
 # A floor grate (and a wall pipe) that lets off steam now and then while Blake can see it
 SteamGrate:
   parent: BlakeMonster
+  properties:
+    "spawn.tics": 1         # bstone's s_steamgrate: a roll at spawn (demos rely on it)
   states:
     Spawn:
       - { sprite: GRAT, frames: [A], tics-per-frame: -1, think: T_SteamVent }
@@ -385,6 +390,8 @@ SteamGrate:
 
 SteamVentPipe:
   parent: BlakeMonster
+  properties:
+    "spawn.tics": 1
   states:
     Spawn:
       - { sprite: ALCL, frames: [A], tics-per-frame: -1, think: T_SteamVent }

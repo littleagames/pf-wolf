@@ -319,6 +319,9 @@ internal sealed class StatusBarDrawing(
     /// (actordefs player.face) shows that at every health, and its player.facegrin and
     /// player.facedead where it has them, else its face; a power-up's face still comes first.
     /// </summary>
+    /// <summary>Whether there's a face to show at all (Blake Stone's status bar has none)</summary>
+    internal bool HasFace => StatusBar.Get("face") != null || ClassFace("player.face") != null;
+
     internal string? FacePic()
     {
         if (StatusBar.Get("face") is not { } face) return null;

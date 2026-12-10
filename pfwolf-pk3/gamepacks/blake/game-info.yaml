@@ -316,6 +316,12 @@ puzzle-panel:
   text-color: TEXTCOLOR
   dim: 0.35
 
+# JAM's demos (Demo0-5 in the graphics file; the DOS v3.0 exe's attract loop plays them, bstone's
+# doesn't): 4 bytes a frame, the last the frame's tics, recorded on gd_easy (PlayDemo's NewGame +
+# difficulty). The planetstrike and blake-shareware packs build on this one
+demo-format: jam
+demo-skill: SKILLED
+
 skills:
   NOVICE:
     name: "Level 1:\nNovice Agent"

@@ -423,6 +423,8 @@ SwatGuard:
 BioTech:
   properties:
     "spawn.random": [Scientist, Informant]
+    # bstone's s_ofcstand/s_ofcpath1: SpawnNewObj's roll comes before the informant one
+    "spawn.tics": [0, 20]
   states:
     Spawn:
       - sprite: GSCI

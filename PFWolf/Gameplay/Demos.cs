@@ -56,6 +56,7 @@ internal sealed class Demos(
             return;
         demo.DemoData = found;
         demo.DemoPtr = 0;
+        demo.Jam = string.Equals(engine.GetGameInfo().DemoFormat, "jam", StringComparison.OrdinalIgnoreCase);
 
         // id's header: the floor in the first episode (0 = MAP01), a 16-bit length counting the
         // header, and a pad byte. Every demo plays on game-info's demo-skill (the hardest, as id's did).
@@ -69,7 +70,7 @@ internal sealed class Demos(
         length = BitConverter.ToInt16(demo.DemoData, 1);
         demo.DemoPtr = 4;
         demo.LastDemoPtr = Math.Min((int)length, demo.DemoData.Length);   // stop at the data's end if the length overshoots
-        if (demo.LastDemoPtr - demo.DemoPtr < 3)
+        if (demo.LastDemoPtr - demo.DemoPtr < demo.FrameSize)
             return;
 
         hooks.NewGame(hooks.DemoSkill(), new EpisodeInfo { StartMap = mapName }, mapInfo, PlayerClassRules.BasePlayerClass);   // recorded as Player: another class's stats would change how it plays
@@ -80,6 +81,7 @@ internal sealed class Demos(
 
         session.GameChosen = false;
         session.DemoPlayback = true;
+        session.JamDemo = demo.Jam;
 
         hooks.SetupGameLevel();
         hooks.RunLevelHooks("new");       // as when it was recorded (RecordDemo)
@@ -183,6 +185,7 @@ internal sealed class Demos(
         demo.DemoData[0] = (byte)mapIndex;
         demo.DemoPtr = 4;                            // leave space for length
         demo.LastDemoPtr = MaxDemoSize;
+        demo.Jam = session.JamDemo = false;          // recorded in id's format
         session.DemoRecord = true;
     }
 

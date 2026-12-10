@@ -1,4 +1,4 @@
-namespace PFWolf.Definitions;
+﻿namespace PFWolf.Definitions;
 
 /// <summary>
 /// An actordefs property the engine reads (a class's `properties:`): its name, what it holds and
@@ -63,6 +63,8 @@ public static class ActorProperties
         Int("heist.value", "Heist: how far it pulls the rope toward the team that took it; treasure's inventory.amount / 100 when left out"),
         Int("prophunt.health", "A decoration: the most health (1-100) a Prop Hunt prop has looking like it; left out, by its radius (50, up to 100 at 32)"),
         List("spawn.random", "A random spawner: it's one of these classes, picked at random (Blake Stone's bio-techs, half of them informants)", hint: FieldHint.Class),
+        List("spawn.tics", "How far into its first frame it starts: a random 1 to this many tics (Blake Stone's SpawnNewObj roll, for what starts in a state the original doesn't spawn it in), 0 for no roll. A second number is for a patroller. Left out, its first frame's tics (monsters only)", item: FieldType.Integer),
+        Int("spawn.rolls", "Random numbers the original game drew setting it up that this one has no use for (Blake Stone's barriers' animation start and speed); demos rely on them being taken", "0"),
         Text("blocktile", "A marker thing: monsters (every monster) or bosses (BOSS actors) can't walk onto its tile, or players (on foot: one riding a vehicle can), or all (monsters and players on foot); it's never placed itself"),
         Int("barrier.damage", "A barrier (Blake Stone's arc and post barriers): while it's on (not in an Inactive state), what's alive in its tile is hurt this much now and then, and once nothing is, its tile is blocked again"),
         Int("barrier.chance", "A barrier: the chance in 256 a tic it hurts what's in its tile (barrier.damage)", "127"),

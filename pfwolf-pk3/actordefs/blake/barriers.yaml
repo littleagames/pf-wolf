@@ -6,10 +6,13 @@
 # The arc barrier also shocks a player within 1.375 tiles of it now and then: a 1 in 16 chance
 # each tic, for 4 points.
 #
-# Switched on with an enemy in it (bstone's DoActor, FL_BARRIER), either kind hurts it for 500, a
-# 127 in 256 chance a tic, and blocks its tile again once it's dead or gone (barrier.damage).
+# Each on barrier takes a random number every frame (bstone's DoActor rolls for whatever's on its
+# tile, the barrier itself included). Switched on with an enemy in it (FL_BARRIER), either kind
+# hurts it for 500 on a roll under 127, and blocks its tile again once it's dead or gone
+# (barrier.damage).
 ArcBarrier:
   properties:
+    "spawn.rolls": 2       # bstone's InitSmartSpeedAnim: start frame and speed (demos rely on them)
     "attackinfo": "$BS_ATTACK_ARC"
     "barrier.damage": 500
   radius: 32
@@ -38,6 +41,7 @@ ArcBarrier:
 
 PostBarrier:
   properties:
+    "spawn.rolls": 2
     "barrier.damage": 500
   radius: 32
   flags: [SOLID]

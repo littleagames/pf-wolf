@@ -87,6 +87,10 @@ internal sealed class PlayerStats(
         else if (statusBar.Grinning)
             return;
 
+        // No face, no rolls: Blake Stone's demos need its random numbers left alone
+        if (!statusBar.HasFace)
+            return;
+
         PlayerState.FaceCount += (int)session.Tics;
         if (PlayerState.FaceCount > session.Random.RndT())
         {
