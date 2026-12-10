@@ -36,7 +36,9 @@ public class BlakeBlastFlashGameTests
         Assert.That(flashes, Is.Not.Empty, Log(output));
         Assert.That(flashes.Select(f => f.At).Distinct(), Is.EqualTo(new[] { "34,54" }), Log(output));
         Assert.That(flashes.Max(f => f.Count), Is.EqualTo(1), Log(output));
-        Assert.That(flashes.Select(f => f.Tic).Distinct().Count(), Is.InRange(10, 20), "it lasts a few tics (14 here; its frames add up to 17): " + Log(output));
+        // 6 tics, then four frames of 1 to 8 tics at random (bstone's SpawnFlash: rnd & 7), so 10
+        // to 38 tics; counted here in frames, a tic or more each
+        Assert.That(flashes.Select(f => f.Tic).Distinct().Count(), Is.InRange(4, 40), "it lasts a few tics: " + Log(output));
     }
 
     [Test]

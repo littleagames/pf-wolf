@@ -84,7 +84,6 @@ internal sealed class Projectiles(
     {
         const int PROJSIZE = GameConstants.ProjSize;
         int xl, yl, xh, yh, x, y;
-        Actor? check;
 
         xl = (ob.X - PROJSIZE) >> MapConstants.TileShift;
         yl = (ob.Y - PROJSIZE) >> MapConstants.TileShift;
@@ -113,26 +112,40 @@ internal sealed class Projectiles(
             {
                 if (!map.InMap(x, y))
                     return false;                   // the map's edge: as solid as a wall
-                check = map.ActorAt[x, y];
-                if (check is null or ActorMark)     // enemies are hit by the projectile's own check
-                    continue;
-
-                // a wall sprite only blocks along its panel, unless it lets projectiles through
-                if (check is WallSpriteBlocker)
-                {
-                    if (hooks.WallSpriteHit(x, y, x, y, ob.X, ob.Y, PROJSIZE) != null)
-                        return false;
-                    continue;
-                }
-
-                // a diagonal only blocks on its solid side of the face
-                if (map.WallShapes[x, y] is var shape and not WallShape.Square
-                    && !Diagonals.BoxHitsDiagonal(shape, x, y, ob.X, ob.Y, PROJSIZE))
-                    continue;
-
-                return false;
+                if (TileStops(ob, x, y))
+                    return false;
             }
 
+        return true;
+    }
+
+    /// <summary>
+    /// Whether what's on a tile (on the player's story) its box touches stops a projectile: a
+    /// wall, a door, a solid static, a wall sprite's panel, a diagonal's solid side. Enemies
+    /// aren't: they're hit by the projectile's own check. With staticsByCentre a solid static
+    /// stops it only once its middle is in the static's tile (bstone's ProjectileTryMove: within
+    /// PROJCHECKSIZE of the static's centre each way)
+    /// </summary>
+    internal bool TileStops(Entities.Actors.Actor ob, int x, int y, bool staticsByCentre = false)
+    {
+        const int PROJSIZE = GameConstants.ProjSize;
+        const long HALF = MapConstants.TileGlobal / 2;
+        var check = map.ActorAt[x, y];
+        if (check is null or ActorMark)
+            return false;
+
+        // a wall sprite only blocks along its panel, unless it lets projectiles through
+        if (check is WallSpriteBlocker)
+            return hooks.WallSpriteHit(x, y, x, y, ob.X, ob.Y, PROJSIZE) != null;
+
+        // a diagonal only blocks on its solid side of the face
+        if (map.WallShapes[x, y] is var shape and not WallShape.Square
+            && !Diagonals.BoxHitsDiagonal(shape, x, y, ob.X, ob.Y, PROJSIZE))
+            return false;
+
+        if (staticsByCentre && check is BlockingActor and not TileBlocker)
+            return Math.Abs(((long)x << MapConstants.TileShift) + HALF - ob.X) < HALF
+                && Math.Abs(((long)y << MapConstants.TileShift) + HALF - ob.Y) < HALF;
         return true;
     }
 

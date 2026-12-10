@@ -367,7 +367,7 @@ ProjectionGenerator:
       - { sprite: EXDE, frames: [C], tics-per-frame: 7, action: A_CountRemaining("$BS_GENERATORSLEFT"), modifiers: [lighten(explosion)] }
       - { sprite: EXDE, frames: [D], tics-per-frame: 7, modifiers: [lighten(explosion)] }
       - { sprite: EXDE, frames: [E], tics-per-frame: 0, action: A_CountRemaining("$BS_GENERATORSLEFT"), modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [E], tics-per-frame: 7, action: 'A_Explode(35, 50, 2, "hurtplayer")', modifiers: [lighten(explosion)] }
+      - { sprite: EXDE, frames: [E], tics-per-frame: 7, action: 'A_Explode(35, 50, 2, "hurtplayer", "modulo")', modifiers: [lighten(explosion)] }   # 35 + (rnd & 15)
       - { sprite: EXDE, frames: [F, G, H, I], tics-per-frame: 7, next-state: Dead, modifiers: [lighten(explosion)] }
     # Its wreck, sparking; with it the last, the level is won
     Dead:

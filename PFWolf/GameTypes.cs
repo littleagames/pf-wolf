@@ -314,6 +314,13 @@ internal class BlockingActor: Actor
 {
 }
 
+// A barrier's tile while it's on (A_BlockTile, barrier.damage): it blocks as a solid static's
+// does, but a missile's stopped by it as by a solid thing (bstone's barriers were actors), not
+// only once its middle's in the tile (Projectiles.TileStops). A loaded game has it as a static's.
+internal sealed class TileBlocker: BlockingActor
+{
+}
+
 // A wall sprite's tile (Rendering/WallSprites.cs): enemies keep out of all of it, as they do a
 // solid static's, while the player and projectiles are only stopped by the panel itself.
 internal class WallSpriteBlocker: BlockingActor

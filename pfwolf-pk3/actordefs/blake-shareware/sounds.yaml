@@ -32,3 +32,6 @@ VolatileTransport:
 BlakeCrate:
   extend: true
   properties: { "deathsound": "bs/explode1" }
+PlasmaGrenade:
+  extend: true
+  properties: { "blastsound": "bs/explode1" }

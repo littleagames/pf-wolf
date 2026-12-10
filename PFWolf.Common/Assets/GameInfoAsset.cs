@@ -510,8 +510,22 @@ public record GameInfoAsset : Asset
     /// A blast (A_Explode) spreads through a door that's opening or closing, as through an open
     /// one; only a shut door stops it: Blake Stone's way (bstone's ExplodeFill takes any door
     /// that isn't fully closed as open). Off (the default), only an open door lets it through.
+    /// On, a blast going off on a door's tile, open or not, does nothing, as one in a wall
+    /// (bstone's ExplodeRadius gave up on any tile its tilemap held, doors' too), and it spreads
+    /// as bstone's ExplodeFill: depth first (east, west, south, north), hurting on each tile the
+    /// player standing there, else the one thing the tile holds.
     /// </summary>
     public bool BlastsThroughMovingDoors { get; init; }
+
+    /// <summary>
+    /// A player's missile (A_Missile) flies its frame's tics one at a time, and is stopped at the
+    /// first step whose box (ProjSize either way) touches a wall or the tile a solid thing holds:
+    /// a shootable one it hurts, any other it just bursts on. Blake Stone's way (bstone's
+    /// ProjectileTryMove for the grenade and the anti-plasma cannon's shot), so a fast missile
+    /// can't step over an enemy between frames. Off (the default), it moves the whole frame at
+    /// once and hits what's within half a projectile's size of where it ends up.
+    /// </summary>
+    public bool MissilesStepEachTic { get; init; }
 
     /// <summary>
     /// A class spawned on each shootable thing a blast (A_Explode) hurts, where it stands: Blake

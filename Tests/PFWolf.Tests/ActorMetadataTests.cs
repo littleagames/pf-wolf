@@ -359,4 +359,66 @@ public class ActorMetadataTests
         Assert.That(seen.Take(2), Is.EqualTo(new[] { ("A", 5), ("B", 15) }));
         Assert.That(seen[2].Item1, Is.EqualTo("C"));
     }
+
+    private const string SmartBlast = """
+        Thing:
+          states:
+            Spawn:
+              - { sprite: THNG, frames: [A], tics-per-frame: -1 }
+            Death:
+              - { sprite: THNG, frames: [B, C, D], tics-per-frame: 4, smart-anim: true }
+              - { sprite: THNG, frames: [E], tics-per-frame: -1 }
+        """;
+
+    [Test]
+    public void An_Anim_Delay_Takes_The_Place_Of_Each_Smart_Anim_Frames_Own_Tics()
+    {
+        // Arrange: a grenade's blast rolled 9 (bstone's InitSmartSpeedAnim 3 + (rnd & 7))
+        var metadata = ActorDefs.Metadata(SmartBlast);
+        var thing = metadata.CreateActor("Thing", metadata.Actors["Thing"]);
+        thing.AnimDelay = 9;
+
+        // Act
+        thing.SetState("Death");
+        var first = thing.SmartCount;
+        for (int tic = 0; tic < 10; tic++)
+            thing.SmartTicks(1);
+
+        // Assert: 9, not the frame's 4; ten tics later (9 counted down, then the tic after) on to C, 9 again
+        Assert.That(first, Is.EqualTo(9));
+        Assert.That((thing.CurrentState!.FrameLetter, thing.SmartCount), Is.EqualTo(("C", 9)));
+    }
+
+    [Test]
+    public void Without_An_Anim_Delay_A_Smart_Anim_Frame_Keeps_Its_Own_Tics()
+    {
+        var metadata = ActorDefs.Metadata(SmartBlast);
+        var thing = metadata.CreateActor("Thing", metadata.Actors["Thing"]);
+
+        thing.SetState("Death");
+
+        Assert.That(thing.AnimDelay, Is.EqualTo(-1));
+        Assert.That(thing.SmartCount, Is.EqualTo(4));
+    }
+
+    [TestCase((short)-1)]
+    [TestCase((short)0)]
+    [TestCase((short)10)]
+    public void A_Saved_Smart_Anim_Frame_Keeps_Its_Countdown_And_Its_Anim_Delay(short delay)
+    {
+        // Arrange: part way through a frame
+        var metadata = ActorDefs.Metadata(SmartBlast);
+        var thing = metadata.CreateActor("Thing", metadata.Actors["Thing"]);
+        thing.AnimDelay = delay;
+        thing.SetState("Death");
+        thing.SmartTicks(1);
+        var copy = metadata.CreateActor("Thing", metadata.Actors["Thing"]);
+
+        // Act
+        ActorSnapshot.Capture(thing).ApplyTo(copy);
+
+        // Assert
+        Assert.That((copy.CurrentState!.FrameLetter, copy.SmartCount, copy.AnimDelay),
+            Is.EqualTo((thing.CurrentState!.FrameLetter, thing.SmartCount, delay)));
+    }
 }

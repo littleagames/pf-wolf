@@ -299,6 +299,18 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       one crate or transport beside a floating bomb or another transport sets them off one after
       another; a grenade bursting just as a door starts to open (or closes) hurts what's on the
       far side, where a shut door still stops it. Checked headless only (BlakeBlastRulesGameTests).
+- [ ] **(never tried)** Grenades hit what they fly through (B and PS; game-info
+      missiles-step-each-tic): in Aliens of Gold's demo 1 (floor 9) the PDU's grenades burst on
+      Goldfire and hurt him, rather than flying past; in play, a grenade thrown past the edge of an
+      enemy's tile bursts on it, and one thrown at a broken canister bursts on it. Checked headless
+      only (BlakeGrenadeHitsGameTests).
+- [ ] **(never tried)** Grenades blow up as bstone's (B): in Aliens of Gold's demos 0 and 1
+      Blake lives to the end of the demo (demo 1: Goldfire goes down); a grenade that hits
+      something shows the orange explosion (EXPL) and its blast hurts what's round it at once, not
+      a moment later; one that meets nothing blows up about eight tiles out with the grenade's own
+      burst (GREN E-I); one flying past a lamp or plant beside its path flies on unless it goes
+      right through the middle of that tile; a grenade bursting in an open doorway hurts nothing.
+      Saving mid-explosion and loading keeps its speed. The shareware plays one explosion sound.
 - [ ] **(never tried)** Blast flashes and explosion noise (B and PS; game-info blast-flash): each
       enemy or crate a blast hurts shows a small bright burst on it for a moment; a floating bomb,
       transport or armed detonator caught in one doesn't (they blow up instead), nor does a PS

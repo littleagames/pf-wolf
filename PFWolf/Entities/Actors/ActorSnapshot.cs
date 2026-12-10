@@ -59,8 +59,11 @@ internal sealed record ActorSnapshot
             IsPlayer = actor is PlayerPawn,
             StateName = stateName,
             StateFrame = stateFrame,
-            // a smart-anim frame's TicCount is always 1: it keeps the frame's countdown instead, plus one
-            TicCount = actor.CurrentState is { SmartAnim: true } ? (short)(actor.SmartCount + 1) : actor.TicCount,
+            // a smart-anim frame's TicCount is always 1: it keeps the frame's countdown instead, plus
+            // one, and A_AnimDelay's delay plus one in the high byte (0, none: saves from before it)
+            TicCount = actor.CurrentState is { SmartAnim: true }
+                ? (short)(Math.Clamp(actor.AnimDelay + 1, 0, 127) << 8 | Math.Clamp(actor.SmartCount + 1, 0, 255))
+                : actor.TicCount,
             Active = actor.Active,
             Dir = actor.Dir,
             Angle = actor.Angle,
@@ -108,7 +111,7 @@ internal sealed record ActorSnapshot
         actor.CurrentState = FindState(actor, StateName, StateFrame) ?? actor.CurrentState;
         actor.TicCount = TicCount;
         if (actor.CurrentState is { SmartAnim: true })
-            (actor.SmartCount, actor.TicCount) = ((short)Math.Max(TicCount - 1, 0), 1);
+            (actor.SmartCount, actor.AnimDelay, actor.TicCount) = ((short)Math.Max((TicCount & 0xff) - 1, 0), (short)((TicCount >> 8 & 0x7f) - 1), 1);
         actor.Active = Active;
         actor.Dir = Dir;
         actor.Angle = Angle;

@@ -304,6 +304,41 @@ CheckHighScore) and `big-score` + `big-score-color` (scores over 9,999,999 and t
 HIGHLIGHT+1, "90"), set in blake; Planet Strike and the older releases inherit them. Wolf3D and
 Spear unset. HighScoresRulesTests.
 
+Grenades hit what they fly through (2026-12-10; the user saw PDU grenades pass through Goldfire
+in AOG demo 1, floor 9 = MAP10, where the DOS game's hit him): game-info `missiles-step-each-tic`
+(blake on, Planet Strike inherits, Wolf3D off). A_Missile flies the frame's tics one at a time and
+stops at the first step whose box (ProjSize either way) touches a wall or a tile a solid thing
+holds (ActorMark): a shootable one takes the hit, any other (a KEEPSOLID canister) it just bursts
+on. That's bstone's ProjectileTryMove (per tic, by actorat). Before, it moved the whole frame (~1
+tile at 7-8 tics) and checked distance at the end, so it stepped over enemies. BlakeGrenadeHitsGameTests.
+Demo 4 (the DOS-checked one) has no grenades and is unchanged.
+
+The grenade matched to bstone after that (2026-12-10, same day): its random numbers are drawn
+as bstone's grenadeobj in the same order, and it blows up in the same think it hits.
+- Thrown: `spawn.rolls: 1` (SpawnNewObj's countdown, now taken in MapManager.SpawnAtActor), the
+  speed, then the angle (`spread.mask: 3`: +1 - (rnd & 3), wrapped as bstone's <= 0 / > 359).
+- Flight: `missile.range: 8` (Chebyshev tiles from the thrower's tile, kept in Temp1/Temp2) ends
+  in its Expire state (GREN E-I, `3 + (rnd & 3)` a frame); a hit ends in Death (EXPL A-E,
+  `3 + (rnd & 7)`). Stepping a tic at a time, the first tile in its box (row by row) decides:
+  a solid thing, a wall, or a solid static only once its middle's in the static's tile
+  (Projectiles.TileStops staticsByCentre; barriers' TileBlocker tiles still stop it by the box).
+- Rolls: A_Missile / A_Explode `"modulo"` (min + rnd % range: 40 + (rnd & 0x7F), 50 + (rnd &
+  0x7F); the generator's blast 35 + (rnd & 15) too); A_AnimDelay(base, mask) rolls the explosion
+  speed once for all its smart-anim frames (Actor.AnimDelay, saved in the snapshot's TicCount
+  high byte); A_ActorSound("blastsound") rolls the explode1/explode2 pick (bstone's
+  A_DeathScream; the shareware has one sound).
+- Blasts with blasts-through-moving-doors (blake): ExplodeRadius does nothing centred on a door's
+  tile, open or not; ExplodeFill's depth-first order (E, W, S, N), the player on a tile else the
+  one actor the tile holds (ActorMark); each flash (BlastFlash) draws its two numbers there and
+  then (spawn.rolls + A_AnimDelay(0, 7), Missiles.BlastHit runs its 0-tic frames at once).
+- Result: demos 0 and 1 now play to the end with Blake alive (0: score 32125; 1: Goldfire,
+  1008 health, goes down at frame 524, score 22100, health 32); 2, 4 and 5 unchanged. Not
+  checked against DOS (the dbx recipe in memory could).
+Grenade gaps still left: the speed roll is `7168 + rnd*3584/256` where bstone's is `SPDPROJ *
+(1 + 0.5*rnd/255)` (and DOS v3.0's fixed-point form is unknown); its flight picture follows time,
+not bstone's distance table (grenade_shapes); Planet Strike's anti-plasma shot (bfg_shotobj) has
+none of this. The BlastFlash's first frame is a plain 6 tics, where bstone's is a 5-tic smart wait.
+
 **Level flow and UI** (left as they are, the user's calls)
 - High-score names typed in capitals (allcaps, 3d_inter.cpp:305). bstone does the same for save
   names (3d_menu.cpp:3229), but ours stay as typed (user's call, 2026-11-25; names too, 2026-12-09).

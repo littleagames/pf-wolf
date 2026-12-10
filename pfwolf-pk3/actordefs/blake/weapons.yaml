@@ -206,7 +206,7 @@ PlasmaDischargeUnit:
         frames: [C]
         tics-per-frame: 6
         modifiers: [bright]
-        action: A_FireMissile("PlasmaGrenade", 1)
+        action: A_FireMissile("PlasmaGrenade")    # its spread.mask turns it -2 to +1 degrees
       - sprite: PDUG
         frames: [D]
         tics-per-frame: 6

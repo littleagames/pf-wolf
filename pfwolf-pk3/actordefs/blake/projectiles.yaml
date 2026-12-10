@@ -1,44 +1,59 @@
-# The plasma discharge unit's grenade, as bstone's grenadeobj: it flies about eight tiles (its
-# picture changing as it arcs), and meeting a wall, a solid thing or an enemy on the way, or at the
-# end of its flight, it blows up. An enemy it hits takes 40-167; the blast hurts everything
-# shootable within two tiles for 50-177 (not the player).
+# The plasma discharge unit's grenade, as bstone's grenadeobj: it flies eight tiles from where
+# it was thrown (its picture changing as it arcs), and meeting a wall, a solid thing or an enemy
+# on the way, or at the end of its flight, it blows up there and then. An enemy it hits takes
+# 40-167; the blast hurts everything shootable within two tiles for 50-177 (not the player).
+# Its random numbers are drawn as bstone's were, in its order: thrown, SpawnNewObj's countdown
+# (spawn.rolls), the speed, then the angle (spread.mask: -2 to +1 degrees); blowing up, the hit
+# (40 + (rnd & 127): "modulo"), the explosion's speed (A_AnimDelay), its sound, the blast
+# (50 + (rnd & 127)) and its sound again. Flown out, no hit and a slower explosion.
 PlasmaGrenade:
   properties:
     "attackinfo": "$BS_ATTACK_BLAST"
     "speed": 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
     "speed.random": 3584     # up to half as fast again
+    "spread.mask": 3
+    "spawn.rolls": 1
+    "missile.range": 8
+    "blastsound": ["bs/explode1", "bs/explode2"]
   flags: [bright]
   states:
     Spawn:
       - sprite: GREN
-        frames: [C, C, B, A, B, B, C, D]
+        frames: [C, C, B, A, B, B, C]
         tics-per-frame: 8
-        think: A_Missile(40, 167)
-        next-state: Death
+        think: A_Missile(40, 167, "modulo")
+      - sprite: GREN
+        frames: [D]
+        tics-per-frame: -1
+        think: A_Missile(40, 167, "modulo")
+    # It's hit something: the explosion's frames each last 3 + (rnd & 7) tics
     Death:
-      - sprite: GREN
-        frames: [E]
-        tics-per-frame: 0
-        action: A_PlaySound("bs/explode1", "positional")
-      - sprite: GREN
-        frames: [E]
-        tics-per-frame: 4
-        action: A_Explode(50, 177, 2)
-      - sprite: GREN
-        frames: [F, G, H, I]
-        tics-per-frame: 4
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
-        action: A_Remove
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: "A_AnimDelay(3, 7)", modifiers: [bright] }
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_ActorSound("blastsound"), modifiers: [bright] }
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: 'A_Explode(50, 177, 2, "modulo")', modifiers: [bright] }
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_ActorSound("blastsound"), modifiers: [bright] }
+      - { sprite: EXPL, frames: [A, B, C, D, E], tics-per-frame: 4, smart-anim: true, modifiers: [bright] }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+    # Flown its eight tiles: 3 + (rnd & 3) tics a frame
+    Expire:
+      - { sprite: GREN, frames: [E], tics-per-frame: 0, action: "A_AnimDelay(3, 3)", modifiers: [bright] }
+      - { sprite: GREN, frames: [E], tics-per-frame: 0, action: 'A_Explode(50, 177, 2, "modulo")', modifiers: [bright] }
+      - { sprite: GREN, frames: [E], tics-per-frame: 0, action: A_ActorSound("blastsound"), modifiers: [bright] }
+      - { sprite: GREN, frames: [E, F, G, H, I], tics-per-frame: 4, smart-anim: true, modifiers: [bright] }
+      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
 
 # A small burst on each thing a blast hurts (bstone's SpawnFlash; game-info blast-flash), never
-# shaded, that alerts enemies as it comes, as every bstone SpawnCusExplosion does. bstone shows its
-# first frame 5 tics and each after 1-8 at random (the same for all three); this, 4.
+# shaded, that alerts enemies as it comes, as every bstone SpawnCusExplosion does. Its random
+# numbers are drawn as the blast hurts that thing (Missiles.BlastHit runs its 0-tic frames then):
+# SpawnNewObj's countdown (spawn.rolls), then how long each frame after the first lasts, rnd & 7
+# (A_AnimDelay). Its first frame lasts as bstone's 5-tic wait.
 BlastFlash:
+  properties:
+    "spawn.rolls": 1
   states:
     Spawn:
+      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: "A_AnimDelay(0, 7)", modifiers: [bright] }
       - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
-      - { sprite: EXPL, frames: [A], tics-per-frame: 5, modifiers: [bright] }
-      - { sprite: EXPL, frames: [B, C, D], tics-per-frame: 4, modifiers: [bright] }
+      - { sprite: EXPL, frames: [A], tics-per-frame: 6, modifiers: [bright] }
+      - { sprite: EXPL, frames: [B, C, D, E], tics-per-frame: 4, smart-anim: true, modifiers: [bright] }
       - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }

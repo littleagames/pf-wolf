@@ -2476,6 +2476,11 @@ internal class MapManager
         builtActor.Faction = factionManager.Value.InheritedFaction(builtActor, source);
         builtActor.Translation = TranslationManager.ClassTranslation(builtActor);
 
+        // `spawn.rolls`: random numbers the original drew making it that ours has no use for
+        // (bstone's SpawnNewObj countdown for a grenade, or a blast's flash)
+        for (int roll = builtActor.PropertyInt("spawn.rolls", 0); roll > 0; roll--)
+            session.Random.RndT();
+
         _actors.AddLast(builtActor);
         ActorsVersion++;
         ActorAdded?.Invoke(builtActor);
@@ -2964,7 +2969,7 @@ internal class MapManager
             return;
         }
         if (spot is null or ActorMark)
-            spot = new BlockingActor();
+            spot = new TileBlocker();
     }
 
     /*

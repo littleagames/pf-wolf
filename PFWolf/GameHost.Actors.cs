@@ -123,6 +123,24 @@ internal static partial class GameHost
         ActorActionRegistry.Register("A_DeathScream", DeathScream);
         ActorActionRegistry.Register("A_ActiveSound", ActiveSound);
         ActorActionRegistry.Register("A_PlaySound", PlaySound);
+        // A_ActorSound("blastsound"): the actor's sound property of that name, from where it is (one
+        // of a list at random, as its deathsound): a Blake Stone grenade's blast sound, which the
+        // shareware gives one of in place of two
+        ActorActionRegistry.Register("A_ActorSound", (Entities.Actors.Actor ob, string[] args) =>
+        {
+            if (args.ElementAtOrDefault(0)?.Trim() is { Length: > 0 } key)
+                PlayActorSound(ob, key);
+        });
+        // A_AnimDelay(base[, mask]): the actor's smart-anim frames from here on each last base +
+        // (a random number & mask) tics, rolled once now (bstone's InitSmartSpeedAnim, as a grenade
+        // blows up: 3 + (US_RndT() & 7)); A_AnimDelay(-1) gives them their own tics back
+        ActorActionRegistry.Register("A_AnimDelay", (Entities.Actors.Actor ob, string[] args) =>
+        {
+            int delay = int.TryParse(args.ElementAtOrDefault(0)?.Trim(), out var b) ? b : -1;
+            if (delay >= 0 && int.TryParse(args.ElementAtOrDefault(1)?.Trim(), out var mask) && mask > 0)
+                delay += Session.Random.RndT() & mask;
+            ob.AnimDelay = (short)Math.Clamp(delay, -1, 125);
+        });
         // A_Taunt("a", "b", ...): one of the sounds at random, as the acting player's (heard from
         // where they stand by everyone else: a Prop Hunt prop's fire, actordefs prophunt.yaml)
         ActorActionRegistry.Register("A_Taunt", (Entities.Actors.Actor _, string[] sounds) =>
@@ -715,7 +733,9 @@ internal static partial class GameHost
                 () => CurrentSkill.BlastDamageTaken,
                 () => GameEngineManager.GetGameInfo().BlastPlayerDamage,
                 () => GameEngineManager.GetGameInfo().BlastsThroughMovingDoors,
-                () => GameEngineManager.GetGameInfo().BlastFlash));
+                () => GameEngineManager.GetGameInfo().BlastFlash,
+                () => GameEngineManager.GetGameInfo().MissilesStepEachTic,
+                (ob, x, y) => projectiles.TileStops(ob, x, y, staticsByCentre: true)));
 
     static void RegisterMissileActions() => (missiles ??= MakeMissiles()).Register();
 

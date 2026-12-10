@@ -206,10 +206,17 @@ internal record Actor : Thinker
     /// <summary>What's left of a smart-anim frame's delay (ActorStateFrame.SmartAnim)</summary>
     internal short SmartCount;
 
+    /// <summary>
+    /// A_AnimDelay's delay for the actor's smart-anim frames from then on, in place of each
+    /// frame's own tics (below 0 for theirs): bstone's InitSmartSpeedAnim rolled one for a whole
+    /// animation (a grenade's blast). Saved with the frame's countdown (ActorSnapshot).
+    /// </summary>
+    internal short AnimDelay = -1;
+
     // A smart-anim frame keeps TicCount above 0, so AdvanceFrames leaves it be: SmartTicks ends it
     private void ArmSmart(ActorStateFrame frame)
     {
-        SmartCount = frame.TicTime;
+        SmartCount = AnimDelay >= 0 ? AnimDelay : frame.TicTime;
         TicCount = 1;
     }
 

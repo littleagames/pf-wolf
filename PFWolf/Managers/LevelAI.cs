@@ -182,7 +182,7 @@ internal sealed class LevelAI(MapManager map, LineOfSight lineOfSight, Positiona
     /// one with a solid static (bstone refuses only a living actor there, so an alien can come out
     /// on a pillar); never a wall, door or wall sprite. Living actors are checked apart.
     /// </summary>
-    internal static bool OutletTileOpen(PFWolf.Actor? at) => at is null || at.GetType() == typeof(BlockingActor);
+    internal static bool OutletTileOpen(PFWolf.Actor? at) => at is null || at.GetType() == typeof(BlockingActor) || at is TileBlocker;
 
     private void TickOutlets()
     {

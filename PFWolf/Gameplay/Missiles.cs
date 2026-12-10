@@ -13,8 +13,10 @@ namespace PFWolf.Gameplay;
 /// <param name="ClearLine3D">Whether a line in 3D (global coordinates, heights in texels from the ground) is clear (LineOfSight.CheckLine3D); a blast reaches other stories along one</param>
 /// <param name="SkillBlastDamageTaken">The skill's blast-damage-taken: how much of a blast that isn't an attack a player takes (none given: all of it)</param>
 /// <param name="BlastPlayerDamage">game-info blast-player-damage: what a player in any blast takes, whatever the blast deals (0 or none given: the blast's own)</param>
-/// <param name="BlastsThroughMovingDoors">game-info blasts-through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one)</param>
+/// <param name="BlastsThroughMovingDoors">game-info blasts-through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one), and does nothing going off on a door's tile</param>
 /// <param name="BlastFlash">game-info blast-flash: the class spawned on each thing a blast hurts (none given or empty: no flash)</param>
+/// <param name="MissilesStepEachTic">game-info missiles-step-each-tic: whether a missile flies its tics one at a time, stopped by the tiles solid things hold (none given: the whole frame at once)</param>
+/// <param name="TileStopsMissile">Whether what's on a tile a missile flying a tic at a time touches stops it, a solid static only once its middle's in that tile (Projectiles.TileStops; none given: ProjectileTryMove for the whole box)</param>
 internal sealed record MissileHooks(
     Func<Entities.Actors.Actor, bool> ProjectileTryMove,
     Action<string, Entities.Actors.Actor> PlaySoundAt,
@@ -25,7 +27,9 @@ internal sealed record MissileHooks(
     Func<double>? SkillBlastDamageTaken = null,
     Func<int>? BlastPlayerDamage = null,
     Func<bool>? BlastsThroughMovingDoors = null,
-    Func<string?>? BlastFlash = null);
+    Func<string?>? BlastFlash = null,
+    Func<bool>? MissilesStepEachTic = null,
+    Func<Entities.Actors.Actor, int, int, bool>? TileStopsMissile = null);
 
 /// <summary>
 /// The player's weapons can throw missiles (A_FireMissile) that fly until they hit a wall, a
@@ -62,7 +66,8 @@ internal sealed class Missiles(
     /// them, if there's ammo (and charge) for it. The missile's `speed` is in 1/65536 tile a tic,
     /// and `speed.random` adds up to that much more at random. With "power" it's thrown as hard
     /// as the throw was cooked (A_HoldCharge): that share of its speed, a quarter at least
-    /// (Midnight Assault's GrenadeAttack), and the cooking starts again.
+    /// (Midnight Assault's GrenadeAttack), and the cooking starts again. The missile's
+    /// `spawn.rolls` and `spread.mask` draw its random numbers as Blake Stone's grenade did.
     /// </summary>
     internal void FireMissile(Entities.Actors.Actor weapon, string[] args)
     {
@@ -80,10 +85,27 @@ internal sealed class Missiles(
         if (missile == null)
             return;
 
+        // `spread.mask: M` (bstone's grenade): the speed's rolled first, then the angle, turned
+        // M/2 - (a random number & M) degrees, and wrapped as bstone did (0 or less: 359 more,
+        // over 359: 359 less). Else the angle first, up to spread degrees either way, then the speed
         int spread = args.Length > 1 && int.TryParse(args[1], out var s) ? Math.Max(s, 0) : 0;
-        int angle = player.Angle + (spread > 0 ? session.Random.RndT() % (2 * spread + 1) - spread : 0);
-        missile.Angle = (short)((angle % ANGLES + ANGLES) % ANGLES);
-        missile.Speed = ReadMissileSpeed(missile);
+        if (missile.PropertyInt("spread.mask", 0) is > 0 and var mask)
+        {
+            missile.Speed = ReadMissileSpeed(missile);
+            int turned = player.Angle + mask / 2 - (session.Random.RndT() & mask);
+            turned = turned <= 0 ? turned + 359 : turned > 359 ? turned - 359 : turned;
+            missile.Angle = (short)((turned % ANGLES + ANGLES) % ANGLES);
+        }
+        else
+        {
+            int angle = player.Angle + (spread > 0 ? session.Random.RndT() % (2 * spread + 1) - spread : 0);
+            missile.Angle = (short)((angle % ANGLES + ANGLES) % ANGLES);
+            missile.Speed = ReadMissileSpeed(missile);
+        }
+
+        // where it's thrown from, for its `missile.range` (A_Missile)
+        if (missile.PropertyInt("missile.range", 0) > 0)
+            (missile.Temp1, missile.Temp2) = (player.TileX, player.TileY);
         // Its height in the air, and how fast that rises (`z`, `zspeed`: Missiles.Fall)
         missile.Z = PropertyDouble(missile, "z", 0);
         missile.ZSpeed = PropertyDouble(missile, "zspeed", 0);
@@ -150,6 +172,9 @@ internal sealed class Missiles(
     /// min..max and goes to its Death state. With bounce, a wall turns it back off it at half the
     /// speed, with its `bouncesound`, as Midnight Assault's grenade (its Death then comes from its
     /// states running out: its fuse). What stops it can be struck or blasted open too (HitSolid).
+    /// With "modulo" the damage is min plus a random number's remainder by the range's size
+    /// (DamageRoll). With `missile.range: N` it goes to its Expire state (else Death) N tiles from
+    /// the thrower's tile.
     /// </summary>
     internal void Missile(Entities.Actors.Actor ob, string[] args)
     {
@@ -162,22 +187,56 @@ internal sealed class Missiles(
             (ob.Z, ob.ZSpeed) = Fall(ob.Z, ob.ZSpeed, gravity, PropertyDouble(ob, "zfloor", 0), (int)session.Tics);
         int story = ob.Story == 0 ? map.Story : MapManager.StoryAtHeight(map.MiddleHeight(ob));
 
-        int speed = (int)(ob.Speed * session.Tics);
+        // one not thrown (summoned) flies its missile.range from where it first moves (no thrower
+        // stands on 0,0: it's the map's edge)
+        if (ob.Temp1 == 0 && ob.Temp2 == 0 && ob.PropertyInt("missile.range", 0) > 0)
+            (ob.Temp1, ob.Temp2) = (ob.TileX, ob.TileY);
+
+        // With game-info missiles-step-each-tic (Blake Stone) it flies the frame's tics a tic at a
+        // time, each step checked (bstone's ProjectileTryMove), so a fast one can't pass over an
+        // enemy between frames; else the whole frame's flight at once
+        bool stepped = hooks.MissilesStepEachTic?.Invoke() == true;
+        int steps = stepped ? Math.Max((int)session.Tics, 1) : 1;
+        int speed = (int)(ob.Speed * (stepped ? 1 : session.Tics));
         int dx = MathUtils.FixedMul(speed, TrigTables.CosTable[ob.Angle]);
         int dy = -MathUtils.FixedMul(speed, TrigTables.SinTable[ob.Angle]);
-        ob.X += dx;
-        ob.Y += dy;
-        ob.TileX = (byte)(ob.X >> MapConstants.TileShift);
-        ob.TileY = (byte)(ob.Y >> MapConstants.TileShift);
 
         Entities.Actors.Actor? victim = null;
-        bool blocked = !hooks.ProjectileTryMove(ob);
-        if (blocked && args.Skip(2).Any(a => a.Trim().Equals("bounce", StringComparison.OrdinalIgnoreCase)))
+        bool blocked = false, onSolidThing = false;
+        for (int step = 0; step < steps; step++)
+        {
+            ob.X += dx;
+            ob.Y += dy;
+            ob.TileX = (byte)(ob.X >> MapConstants.TileShift);
+            ob.TileY = (byte)(ob.Y >> MapConstants.TileShift);
+            if (!stepped)
+            {
+                blocked = !hooks.ProjectileTryMove(ob);
+                break;
+            }
+
+            // the first tile its box touches that stops it: a solid thing's (a shootable one takes
+            // the hit, any other, a broken canister, it just bursts on), or a wall's
+            (var thing, blocked) = StepStop(ob, story);
+            if (thing != null)
+            {
+                if (thing.RuntimeFlags.Has(ObjFlags.Shootable))
+                    victim = thing;
+                else
+                    onSolidThing = true;
+                break;
+            }
+            if (blocked || (victim = story == map.Story ? RivalHitBy(ob) : null) != null)
+                break;
+        }
+
+        var options = args.Skip(2).Select(a => a.Trim()).ToList();
+        if (blocked && options.Any(a => a.Equals("bounce", StringComparison.OrdinalIgnoreCase)))
         {
             Bounce(ob, dx, dy);
             return;
         }
-        if (!blocked)
+        if (!blocked && !stepped)
         {
             // the player's side's (factions.yaml) it flies past: no friendly fire. So it does a
             // NOTSOLID thing (Blake Stone's hanging turrets, electro-spheres, an armed detonator:
@@ -186,13 +245,21 @@ internal sealed class Missiles(
                 .FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && !factions.IsAlly(ob, a) && map.StoryOf(a) == story
                     && !a.HasFlag("NOTSOLID"))
                 ?? (story == map.Story ? RivalHitBy(ob) : null);
-            if (victim == null)
-                return;
+        }
+        if (!blocked && !onSolidThing && victim == null)
+        {
+            // `missile.range: N` (bstone's grenade): flown N tiles from the thrower's tile (either
+            // way, FireMissile keeps it in Temp1 and Temp2), it goes to its Expire state (else Death)
+            if (ob.PropertyInt("missile.range", 0) is > 0 and var range
+                && Math.Max(Math.Abs(ob.TileX - ob.Temp1), Math.Abs(ob.TileY - ob.Temp2)) >= range)
+                Detonate(ob, ob.ResolvedStates.ContainsKey("Expire") ? "Expire" : "Death");
+            return;
         }
 
         int min = args.Length > 0 && int.TryParse(args[0], out var a0) ? a0 : 0;
         int max = args.Length > 1 && int.TryParse(args[1], out var a1) ? a1 : min;
-        int Roll() => max > min ? min + session.Random.RndT() * (max - min + 1) / 256 : min;
+        bool modulo = options.Any(a => a.Equals("modulo", StringComparison.OrdinalIgnoreCase));
+        int Roll() => DamageRoll(min, max, modulo);
         if (victim != null)
         {
             int damage = Roll();
@@ -202,6 +269,8 @@ internal sealed class Missiles(
                 HurtByMissile(victim, attacks.PlayerDamage(damage), ob);
             }
         }
+        else if (onSolidThing)
+            HitSolid(ob);
         else
         {
             // a wall: a destructible one its damage type hurts takes it (rolled only then)
@@ -211,11 +280,76 @@ internal sealed class Missiles(
 
             // It bursts where it was, in front of the wall: one faster than its box is wide (a
             // flame) can have moved its middle into the wall's tile, and a burst drawn there sat
-            // in the wall, or (in the map's edge) had the sprites read off the map
-            StepBack(ob, dx, dy);
+            // in the wall, or (in the map's edge) had the sprites read off the map. One flying a
+            // tic at a time stays where its box met the wall, even with its middle in the wall (as
+            // bstone's: its blast then goes off in the wall, which does nothing), unless it's off
+            // the map
+            if (!stepped || !map.InMap(ob.TileX, ob.TileY))
+                StepBack(ob, dx, dy);
         }
 
         Detonate(ob);
+    }
+
+    /// <summary>
+    /// A damage roll of min to max from one random number: scaled across the range (Wolf3D's
+    /// way), or with modulo its remainder by the range's size (bstone's 40 + (US_RndT() &amp; 0x7F)
+    /// for a range of 128)
+    /// </summary>
+    internal int DamageRoll(int min, int max, bool modulo) =>
+        max <= min ? min
+        : modulo ? min + session.Random.RndT() % (max - min + 1)
+        : min + session.Random.RndT() * (max - min + 1) / 256;
+
+    /// <summary>
+    /// What stops a missile flying a tic at a time in this tic's step: the first tile its box
+    /// touches, row by row, holding a solid thing (not its thrower's or its side's), or a wall,
+    /// door or solid static (a static only once its middle's in that tile), as bstone's
+    /// ProjectileTryMove. Off the player's story, things first and then the walls.
+    /// </summary>
+    private (Entities.Actors.Monster? Thing, bool Blocked) StepStop(Entities.Actors.Actor ob, int story)
+    {
+        if (story != map.Story || hooks.TileStopsMissile == null)
+            return SolidThingHit(ob, story) is { } hit ? (hit, false) : (null, !hooks.ProjectileTryMove(ob));
+
+        const int PROJSIZE = GameConstants.ProjSize;
+        int xl = (ob.X - PROJSIZE) >> MapConstants.TileShift, yl = (ob.Y - PROJSIZE) >> MapConstants.TileShift;
+        int xh = (ob.X + PROJSIZE) >> MapConstants.TileShift, yh = (ob.Y + PROJSIZE) >> MapConstants.TileShift;
+        for (int y = yl; y <= yh; y++)
+            for (int x = xl; x <= xh; x++)
+            {
+                if (!map.InMap(x, y))
+                    return (null, true);
+                if (map.ActorAt[x, y] is ActorMark { Who: var who })
+                {
+                    if (IsSolidRival(ob, who))
+                        return (who, false);
+                }
+                else if (hooks.TileStopsMissile(ob, x, y))
+                    return (null, true);
+            }
+        return (null, false);
+    }
+
+    // A thing a missile stops on: solid, not its thrower or one of the thrower's side
+    bool IsSolidRival(Entities.Actors.Actor ob, Entities.Actors.Monster who) =>
+        !ReferenceEquals(who, ob.Shooter) && !who.IsRemoved && MapManager.IsSolidActor(who) && !factions.IsAlly(ob, who);
+
+    /// <summary>
+    /// The solid thing (not the missile's thrower, nor one of its side) holding a tile the
+    /// missile's box (ProjSize either way) touches, on the story it flies in, if any: bstone's
+    /// ProjectileTryMove, which goes by the tiles actors hold (actorat), not by how near they are
+    /// </summary>
+    internal Entities.Actors.Monster? SolidThingHit(Entities.Actors.Actor ob, int story)
+    {
+        const int PROJSIZE = GameConstants.ProjSize;
+        int xl = (ob.X - PROJSIZE) >> MapConstants.TileShift, yl = (ob.Y - PROJSIZE) >> MapConstants.TileShift;
+        int xh = (ob.X + PROJSIZE) >> MapConstants.TileShift, yh = (ob.Y + PROJSIZE) >> MapConstants.TileShift;
+        for (int y = yl; y <= yh; y++)
+            for (int x = xl; x <= xh; x++)
+                if (map.InMap(x, y) && map.ActorOn(x, y, story) is ActorMark { Who: var who } && IsSolidRival(ob, who))
+                    return who;
+        return null;
     }
 
     /// <summary>
@@ -336,17 +470,17 @@ internal sealed class Missiles(
             monster.Damage(damage, missile);
     }
 
-    /// <summary>Sends a missile to its Death state (with its deathsound), or takes it away if it has none</summary>
-    internal void Detonate(Entities.Actors.Actor ob)
+    /// <summary>Sends a missile to its Death state, or another (with its deathsound), or takes it away if it has no such state</summary>
+    internal void Detonate(Entities.Actors.Actor ob, string state = "Death")
     {
-        if (!ob.ResolvedStates.ContainsKey("Death"))
+        if (!ob.ResolvedStates.ContainsKey(state))
         {
             map.MarkForRemoval(ob);
             return;
         }
         if (ob.Properties.TryGetValue("deathsound", out var sound) && sound is string name)
             hooks.PlaySoundAt(name, ob);
-        ob.SetState("Death");
+        ob.SetState(state);
     }
 
     /// <summary>
@@ -370,7 +504,8 @@ internal sealed class Missiles(
     /// game-info blast-flash spawns its class on each thing the blast hurts (bstone's SpawnFlash),
     /// not on a cloaked one or one with `blast.noflash`. With "noise" the blast alerts enemies as a
     /// shot does, even when it hurts nothing or goes off in a wall (bstone's MakeAlertNoise after
-    /// an explosion's ExplodeRadius).
+    /// an explosion's ExplodeRadius). With "modulo" the damage is min plus a random number's
+    /// remainder by the range's size (bstone's 50 + (US_RndT() &amp; 0x7f)), as A_Missile's.
     /// </summary>
     /// <summary>The damage type a blast deals when its source gives none (A_Explode)</summary>
     internal const string BlastDamageType = "Blast";
@@ -387,7 +522,7 @@ internal sealed class Missiles(
             : Math.Max(hooks.SkillBlastDamageTaken?.Invoke() ?? 1, 0);
         int playerMax = options.Select(a => a.StartsWith("playermax:", StringComparison.OrdinalIgnoreCase)
             && int.TryParse(a["playermax:".Length..], out var cap) ? cap : -1).FirstOrDefault(cap => cap >= 0, int.MaxValue);
-        int damage = max > min ? min + session.Random.RndT() * (max - min + 1) / 256 : min;
+        int damage = DamageRoll(min, max, options.Any(a => a.Equals("modulo", StringComparison.OrdinalIgnoreCase)));
 
         // "noise": heard whatever it reaches, even going off in a wall (bstone's explosions call
         // MakeAlertNoise after ExplodeRadius, which gives up on a blast in a wall)
@@ -411,8 +546,12 @@ internal sealed class Missiles(
         int PlayerHit(Entities.Actors.PlayerPawn pawn) => DamageTo(pawn) is > 0 and var reach
             ? (int)(Math.Min(playerDamage > 0 ? playerDamage : reach, playerMax) * playerShare) : 0;
 
+        // One going off in a wall does nothing; with blasts-through-moving-doors (bstone's
+        // ExplodeRadius, which gave up on any tile its tilemap held) nor does one on a door's tile,
+        // open or not
         int cx = ob.TileX, cy = ob.TileY;
-        if (Solid(cx, cy))
+        if (Solid(cx, cy) || band == map.Story && hooks.BlastsThroughMovingDoors?.Invoke() == true
+            && map.InMap(cx, cy) && (map.TileMap[cx, cy] & GameConstants.BitDoor) != 0)
             return;
 
         BreakThingsNear(ob, cx, cy, band);
@@ -423,23 +562,74 @@ internal sealed class Missiles(
                 || ReferenceEquals(pawn, shooter) || session.AreRivals(shooter.State, pawn.State))).ToList();
         using var _ = ActAsShooter(ob);
 
+        // With blasts-through-moving-doors, as bstone's ExplodeFill: tile by tile depth first (east,
+        // west, south, north), on each the player if they're in it, else the one thing on it the
+        // tile holds (actorat). Else breadth first, everything shootable on each tile, the players too
+        bool bstoneFill = band == map.Story && hooks.BlastsThroughMovingDoors?.Invoke() == true;
         var seen = new HashSet<(int, int)> { (cx, cy) };
-        var open = new Queue<(int X, int Y)>();
         var walls = new List<(int X, int Y)>();     // the walls it reaches, each hit once it's spread
-        open.Enqueue((cx, cy));
-        while (open.Count > 0)
-        {
-            var (x, y) = open.Dequeue();
+        var wallSeen = new HashSet<(int, int)>();
+        (int X, int Y)[] ways = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
+        // whether the blast spreads on to a tile next to one it's reached (a wall it reaches is kept)
+        bool SpreadsTo(int nx, int ny)
+        {
+            if (Math.Abs(nx - cx) > radius || Math.Abs(ny - cy) > radius || !map.InMap(nx, ny))
+                return false;
+            if (!Solid(nx, ny))
+                return true;
+            if (band == map.Story && map.ActorAt[nx, ny] is Wall && wallSeen.Add((nx, ny)))
+                walls.Add((nx, ny));
+            return false;
+        }
+
+        if (bstoneFill)
+        {
+            void Fill(int x, int y)
+            {
+                HitTile(x, y);
+                foreach (var (dx, dy) in ways)
+                    if (!seen.Contains((x + dx, y + dy)) && SpreadsTo(x + dx, y + dy))
+                    {
+                        seen.Add((x + dx, y + dy));
+                        Fill(x + dx, y + dy);
+                    }
+            }
+            Fill(cx, cy);
+        }
+        else
+        {
+            var open = new Queue<(int X, int Y)>();
+            open.Enqueue((cx, cy));
+            while (open.Count > 0)
+            {
+                var (x, y) = open.Dequeue();
+                HitTile(x, y);
+                foreach (var (dx, dy) in ways)
+                    if (!seen.Contains((x + dx, y + dy)) && SpreadsTo(x + dx, y + dy))
+                    {
+                        seen.Add((x + dx, y + dy));
+                        open.Enqueue((x + dx, y + dy));
+                    }
+            }
+        }
+
+        // What the blast does on a tile it reaches
+        void HitTile(int x, int y)
+        {
             // a player's blast leaves their side's be (no friendly fire). A blast whose source
             // gives no damagetype deals Blast, for a Death.Blast state (Planet Strike's detonator,
             // set off by another's blast a moment later)
-            foreach (var target in map.ShootableActorsAt(x, y).Where(t => map.StoryOf(t) == band).ToList())
+            var inTile = blasted.Where(p => p.TileX == x && p.TileY == y && band == map.Story).ToList();
+            List<Entities.Actors.Monster> targets = !bstoneFill ? map.ShootableActorsAt(x, y).Where(t => map.StoryOf(t) == band).ToList()
+                : inTile.Count == 0 && map.ActorAt[x, y] is ActorMark { Who: { IsRemoved: false } who }
+                    && who.RuntimeFlags.Has(ObjFlags.Shootable) ? [who] : [];
+            foreach (var target in targets)
                 if (!ReferenceEquals(target, ob) && !(shooter != null && factions.IsAlly(shooter, target))
                     && DamageTo(target) is > 0 and var hit)
                     BlastHit(target, hit);
 
-            foreach (var pawn in blasted.Where(p => p.TileX == x && p.TileY == y && band == map.Story))
+            foreach (var pawn in inTile)
                 if (PlayerHit(pawn) is > 0 and var hit)
                     HurtByMissile(pawn, shooter != null ? attacks.PlayerDamage(hit) : (uint)hit, ob);
 
@@ -449,22 +639,6 @@ internal sealed class Missiles(
                 && a.Properties.TryGetValue("monster.blastedby", out var by) && string.Equals(by?.ToString(), ob.Name, StringComparison.OrdinalIgnoreCase)
                 && a.CurrentState?.StateName != "Death").ToList())
                 target.SetState("Death");
-
-            foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-            {
-                int nx = x + dx, ny = y + dy;
-                if (Math.Abs(nx - cx) > radius || Math.Abs(ny - cy) > radius
-                    || !map.InMap(nx, ny)
-                    || !seen.Add((nx, ny)))
-                    continue;
-                if (Solid(nx, ny))
-                {
-                    if (band == map.Story && map.ActorAt[nx, ny] is Wall)
-                        walls.Add((nx, ny));
-                    continue;
-                }
-                open.Enqueue((nx, ny));
-            }
         }
 
         // Things on the other stories (the players too, off the blast's), along a clear line
@@ -497,8 +671,11 @@ internal sealed class Missiles(
             // game-info blast-flash: a small burst where it stands (bstone's SpawnFlash), not on a
             // cloaked one (Planet Strike's) or one with blast.noflash (bstone's floating bombs,
             // transports and armed detonators, which ExplodeFill deals with apart)
-            if (hooks.BlastFlash?.Invoke() is { Length: > 0 } flash && ShowsBlastFlash(target))
-                map.SpawnAtActor(flash, target);
+            // Its first 0-tic frames run there and then, so the random numbers it draws (its
+            // spawn.rolls, an A_AnimDelay) come in the blast, before the damage, as bstone's
+            if (hooks.BlastFlash?.Invoke() is { Length: > 0 } flash && ShowsBlastFlash(target)
+                && map.SpawnAtActor(flash, target) is { CurrentState: { TicTime: 0 } first } spawned)
+                spawned.SetState(first);
             bool typed = target.BlowType == null && !ob.Properties.ContainsKey("damagetype");
             if (typed)
                 target.BlowType = BlastDamageType;
@@ -600,7 +777,7 @@ internal sealed class Missiles(
     {
         var grid = map.GridOf(ob);      // on its own story
         if (grid[ob.TileX, ob.TileY] == null)
-            grid[ob.TileX, ob.TileY] = new BlockingActor();
+            grid[ob.TileX, ob.TileY] = new TileBlocker();
     }
 
     /// <summary>A_UnblockTile: the actor's tile no longer blocks (if a solid thing was all that blocked it)</summary>

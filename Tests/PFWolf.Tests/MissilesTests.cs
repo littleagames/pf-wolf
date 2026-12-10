@@ -85,6 +85,40 @@ public class MissilesTests
     }
 
     [Test]
+    public void Missiles_Step_Each_Tic_Is_Off_Unless_Set()
+    {
+        Assert.That(new PFWolf.Assets.GameInfoAsset().MissilesStepEachTic, Is.False);
+        var info = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<PFWolf.Assets.GameInfoAsset>("missiles-step-each-tic: true\n");
+        Assert.That(info.MissilesStepEachTic, Is.True);
+    }
+
+    [Test]
+    public void A_Modulo_Damage_Roll_Is_Min_Plus_The_Random_Numbers_Low_Bits()
+    {
+        // Arrange: the same random numbers, drawn again
+        var again = new GameSession();
+        var expected = Enumerable.Range(0, 300).Select(_ => 40 + (again.Random.RndT() & 0x7f)).ToList();
+
+        // Act: bstone's grenade hit, 40 + (US_RndT() & 0x7F)
+        var rolls = Enumerable.Range(0, 300).Select(_ => _missiles.DamageRoll(40, 167, modulo: true)).ToList();
+
+        // Assert
+        Assert.That(rolls, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void A_Scaled_Damage_Roll_Spreads_The_Random_Number_Across_The_Range()
+    {
+        var again = new GameSession();
+        var expected = Enumerable.Range(0, 300).Select(_ => 40 + again.Random.RndT() * 128 / 256).ToList();
+
+        var rolls = Enumerable.Range(0, 300).Select(_ => _missiles.DamageRoll(40, 167, modulo: false)).ToList();
+
+        Assert.That(rolls, Is.EqualTo(expected));
+        Assert.That(_missiles.DamageRoll(20, 20, modulo: true), Is.EqualTo(20));
+    }
+
+    [Test]
     public void A_Missile_Without_A_Speed_Flies_At_The_Default()
     {
         Assert.That(_missiles.ReadMissileSpeed(Thing()), Is.EqualTo(0x1c00));
@@ -227,7 +261,7 @@ public class MissilesTests
 
         // Act / Assert
         _missiles.BlockTile(barrier);
-        Assert.That(_map.ActorAt[5, 6], Is.TypeOf<BlockingActor>());
+        Assert.That(_map.ActorAt[5, 6], Is.TypeOf<TileBlocker>());     // blocks as a solid thing, not a static (a missile's box)
         _missiles.UnblockTile(barrier);
         Assert.That(_map.ActorAt[5, 6], Is.Null);
     }

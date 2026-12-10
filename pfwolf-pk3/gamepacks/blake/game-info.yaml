@@ -52,6 +52,11 @@ blasts-through-moving-doors: true
 # ...and each thing a blast hurts shows a small burst (bstone's SpawnFlash; actordefs/blake/projectiles.yaml)
 blast-flash: BlastFlash
 
+# The PDU's grenade (and Planet Strike's anti-plasma shot) flies a tic at a time and stops on the
+# tile a solid thing holds, as bstone's ProjectileTryMove: moving a whole frame at once it could
+# pass over an enemy (Goldfire in demo 1, floor 9) between frames
+missiles-step-each-tic: true
+
 # An extra life every 400,000 points (bstone's EXTRAPOINTS), up to 4 (player.maxlives)
 extra-life-score: 400000
 
