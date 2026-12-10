@@ -61,6 +61,9 @@ internal sealed class SpriteDrawing(
         actor.ResolvedStates.ContainsKey("Chase") || actor.Active == ActiveType.Yes
         || actor is Monster && !WallSprites.IsWallSprite(actor);
 
+    /// <summary>The sprite drawn over the view while a demo plays or records (id's "DEMO")</summary>
+    private const string DemoSprite = "DEMOA0";
+
     /*
 ========================
 =
@@ -527,7 +530,9 @@ internal sealed class SpriteDrawing(
 
         hooks.DrawCrosshair?.Invoke();
 
-        if ((session.DemoPlayback || session.DemoRecord))
-            scaler.SimpleScaleShape(render.ViewWidth / 2, "DEMOA0", render.ViewHeight + 1);
+        // id's "DEMO" over the view while a demo plays or records; a game without that sprite
+        // (Blake Stone's never drew one) shows none
+        if ((session.DemoPlayback || session.DemoRecord) && hooks.SpriteExists(DemoSprite))
+            scaler.SimpleScaleShape(render.ViewWidth / 2, DemoSprite, render.ViewHeight + 1);
     }
 }

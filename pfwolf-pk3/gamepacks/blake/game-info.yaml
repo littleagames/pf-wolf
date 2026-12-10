@@ -193,8 +193,8 @@ title-sequence:
       seconds: 2
       fade-to: "#9C0000"
 
-  # Until a key is pressed (bstone's DemoLoop): the title, the credits on the menu screen, then
-  # the high scores
+  # Until a key is pressed (bstone's DemoLoop): the title, the credits on the menu screen, the
+  # high scores, then the next of JAM's demos (the DOS v3.0 exe plays them; bstone never does)
   loop:
     - pics: [{ pic: Title }]
       palette: Extra3PAL
@@ -213,6 +213,7 @@ title-sequence:
       seconds: 6
     - high-scores: true
       seconds: 9
+    - demo: true
 # Leaving the control panel fades to dark red (bstone's MenuFadeOut: VGA 44,0,0 in 10 steps)
 menu-fade-color: "#B20000"
 

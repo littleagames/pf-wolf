@@ -165,6 +165,19 @@ public class TitleSequenceTests
     }
 
     [Test]
+    public void Aliens_Of_Golds_Loop_Ends_In_A_Demo_And_Planet_Strikes_Has_None()
+    {
+        // Act
+        var aog = ReadPack("blake").TitleSequence.Loop;
+        var ps = ReadPack("blake", "planetstrike").TitleSequence.Loop;
+
+        // Assert: the title, the credits, the high scores, then a demo, as DOS v3.0's attract loop
+        Assert.That(aog.Select(screen => (FirstPic(screen), screen.HighScores, screen.Demo)),
+            Is.EqualTo(new[] { ("Title", false, false), ("LincScreen", false, false), (null, true, false), (null, false, true) }));
+        Assert.That(ps.Any(screen => screen.Demo), Is.False);
+    }
+
+    [Test]
     public void Planet_Strikes_Title_Finishes_Its_Fizzle_On_A_Key()
     {
         // Act
