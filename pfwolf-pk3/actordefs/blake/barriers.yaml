@@ -23,7 +23,7 @@ ArcBarrier:
         frames: [A, B, C]
         tics-per-frame: 20
         modifiers: [bright]
-        think: A_ShockNearby(4, 1.375, 16, "bs/elecarcdamage")
+        think: A_ShockNearby(4, 1.375, 16, "bs/elecarcdamage", 1)   # each tic, as AOG v3.0
     Active:
       - sprite: ELCK
         frames: [A]

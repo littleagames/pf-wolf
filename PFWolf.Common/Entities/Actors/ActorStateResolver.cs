@@ -41,6 +41,7 @@ public static class ActorStateResolver
                             TicTime = ToTicTime(frameData.TicsPerFrame),
                             // only on a frame that counts down: 0 ends at once, -1 holds for good
                             RandomTics = frameData.TicsPerFrame > 0 ? (short)Math.Min(frameData.RandomTics, short.MaxValue) : (short)0,
+                            SmartAnim = frameData.TicsPerFrame > 0 && frameData.SmartAnim,
                             Modifiers = frameData.Modifiers,
                             Light = frameData.Light,
                             Particles = frameData.Particles,

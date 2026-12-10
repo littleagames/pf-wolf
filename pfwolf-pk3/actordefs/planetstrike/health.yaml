@@ -5,11 +5,21 @@
 RentACop:
   extend: true
   properties: { "health.baby": 4, "health.easy": 9, "health.normal": 25, "health.hard": 38 }
+  # Its death as Planet Strike's source has it (Aliens of Gold v3.0's is quicker)
+  states:
+    Death:
+      - { sprite: RENT, frames: [J], tics-per-frame: 17, think: T_BlowBack, action: A_DeathScream }
+      - { sprite: RENT, frames: [K], tics-per-frame: 21, think: T_BlowBack }
+      - { sprite: RENT, frames: [L], tics-per-frame: 16, think: T_BlowBack }
+      - { sprite: RENT, frames: [M], tics-per-frame: 13, think: T_BlowBack }
+      - { sprite: RENT, frames: [N], tics-per-frame: -1 }
 HangingTurret:
   extend: true
   properties: { "health.baby": 4, "health.easy": 9, "health.normal": 23, "health.hard": 28 }
 Scientist:
   extend: true
+  # Planet Strike's SightPlayer doesn't let one notice Blake just for being on screen
+  flags: [~NOTICEWHENSEEN]
   properties: { "health.baby": 4, "health.easy": 9, "health.normal": 23, "health.hard": 28 }
 PodAlien:
   extend: true

@@ -30,8 +30,9 @@ public class PlanetStrikeActorsTests
     [TestCase("VolatileTransportFixed")]
     public void A_Machines_Death_Frames_Take_5_Tics_In_Planet_Strike(string machine)
     {
-        Assert.That(Death("planetstrike", "blake-ps", machine).Where(frame => frame.TicTime > 0).Select(frame => frame.TicTime), Has.All.EqualTo(5));
-        Assert.That(Death("blake", "blake-aog", machine).Where(frame => frame.TicTime > 0).Select(frame => frame.TicTime), Has.All.EqualTo(20));
+        Assert.That(Death("planetstrike", "blake-ps", machine).Where(frame => frame.TicTime > 0).Select(frame => (frame.TicTime, frame.SmartAnim)), Has.All.EqualTo(((short)5, false)));
+        // Aliens of Gold's: DOS smart animations, 30 a frame counted down a tic at a time (smart-anim)
+        Assert.That(Death("blake", "blake-aog", machine).Where(frame => frame.TicTime > 0).Select(frame => (frame.TicTime, frame.SmartAnim)), Has.All.EqualTo(((short)30, true)));
     }
 
     [TestCase("GreenOoze")]

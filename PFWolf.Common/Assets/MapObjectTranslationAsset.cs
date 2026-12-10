@@ -207,6 +207,14 @@ public record MapFloorsTranslation
     public List<int>? MonsterKeepOut { get; set; }
 
     /// <summary>
+    /// Areas (counted from 0) whose tiles take the area of the first neighbouring tile that has
+    /// another (straight neighbours first, then diagonals), or area 0 with none: Blake Stone's
+    /// elevator floor, area 0 (bstone's GetAreaNumber, whose ValidAreaTile skips AREATILE). A door
+    /// beside one joins the area past it, and a thing standing on one counts as in that area.
+    /// </summary>
+    public List<int>? AreasFromNeighbours { get; set; }
+
+    /// <summary>
     /// Floor codes that set off a trigger action (MapTriggerRegistry, e.g. A_VictoryRun) when
     /// the player steps onto them: Blake Stone's way out
     /// </summary>

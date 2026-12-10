@@ -59,7 +59,8 @@ internal sealed record ActorSnapshot
             IsPlayer = actor is PlayerPawn,
             StateName = stateName,
             StateFrame = stateFrame,
-            TicCount = actor.TicCount,
+            // a smart-anim frame's TicCount is always 1: it keeps the frame's countdown instead, plus one
+            TicCount = actor.CurrentState is { SmartAnim: true } ? (short)(actor.SmartCount + 1) : actor.TicCount,
             Active = actor.Active,
             Dir = actor.Dir,
             Angle = actor.Angle,
@@ -104,7 +105,10 @@ internal sealed record ActorSnapshot
     /// <summary>Copies the saved runtime state onto a freshly created actor of the same class.</summary>
     public void ApplyTo(Actor actor)
     {
-        actor.CurrentState = FindState(actor, StateName, StateFrame) ?? actor.CurrentState;        actor.TicCount = TicCount;
+        actor.CurrentState = FindState(actor, StateName, StateFrame) ?? actor.CurrentState;
+        actor.TicCount = TicCount;
+        if (actor.CurrentState is { SmartAnim: true })
+            (actor.SmartCount, actor.TicCount) = ((short)Math.Max(TicCount - 1, 0), 1);
         actor.Active = Active;
         actor.Dir = Dir;
         actor.Angle = Angle;

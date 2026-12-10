@@ -346,6 +346,8 @@ internal partial record BlakeMonster
             Temp2 = (short)(NextRandom() << 3);
             SetState("Release");
         }
+        else
+            Temp2 -= (short)Tics;     // bstone's T_SteamObj counts down twice a tic while it's seen (demos rely on it)
     }
 
     /// <summary>A_HurtPlayerHere(damage[, chance]): the player standing on the actor's tile is hurt, chance times in 256 (ooze)</summary>

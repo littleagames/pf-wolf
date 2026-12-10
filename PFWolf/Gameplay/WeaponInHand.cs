@@ -240,7 +240,14 @@ internal sealed class WeaponInHand(
                 session.PlayerInput.SetHeld(ButtonType.Attack, true);   // refused: not asked again until fire's let go
         }
 
+        // Blake Stone's T_Attack: one attack frame a tic (not while ready, switching or reloading)
+        sprite.OneFramePerTic = session.WeaponFramePerTic && !IsWeaponReady() && !IsSwitching(sprite) && !IsReloading(sprite);
         map.DoActor(sprite, session.Tics);
+
+        // Back on Ready, time the attack still owed is dropped, as bstone's T_Attack drops it
+        // going back to T_Player (and a count left on 0 would hold Ready for good)
+        if (sprite.OneFramePerTic && sprite.TicCount <= 0 && IsWeaponReady() && sprite.CurrentState is { TicTime: > 0 } ready)
+            sprite.TicCount = (short)ready.TicTime;
     }
 
     /// <summary>

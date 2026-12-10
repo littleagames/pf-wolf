@@ -47,10 +47,11 @@ public class BlakeMachinesGameTests
     }
 
     [Test]
-    public void A_Steam_Grate_In_View_Lets_Off_Steam_After_Four_Seconds()
+    public void A_Steam_Grate_In_View_Lets_Off_Steam_After_Two_Seconds()
     {
-        // Act: seen from the start, its first wait is 4 seconds (240 tics); steaming lasts 73
-        var output = Play("summon SteamGrate 0 34 54; wait 200; actors; wait 70; actors");
+        // Act: seen from the start, its first wait is 240, counted down twice a tic while it's
+        // seen (DOS's T_SteamObj, as JAM demo 4 shows), so 120 tics; steaming lasts 73
+        var output = Play("summon SteamGrate 0 34 54; wait 90; actors; wait 60; actors");
 
         // Assert: it never hurts (bstone's doesn't either)
         var grate = ActorsAt(output, "SteamGrate", 34, 54);

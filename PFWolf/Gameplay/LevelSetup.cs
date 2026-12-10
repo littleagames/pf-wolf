@@ -50,6 +50,7 @@ internal sealed class LevelSetup(
         session.NoShots = false;                    // the weapon can fire (A_PlayerFire)
         session.NoiseLastTic = false;               // no noise carried over from the last level
         session.NoiseCarriesOver = engine.GetGameInfo().NoiseCarriesOver;
+        session.WeaponFramePerTic = engine.GetGameInfo().WeaponFramePerTic;
         session.ActorsDuringTurns = engine.GetGameInfo().ActorsDuringTurns;
         session.TurningUnhurt = false;
         session.AlarmPending = false;               // nor an alarm (A_Alarm)

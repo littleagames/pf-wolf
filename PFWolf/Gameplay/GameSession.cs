@@ -196,8 +196,15 @@ internal sealed class GameSession
     /// <summary>Enemies hear last tic's noise too (game-info noise-carries-over, Blake Stone), whatever their place in the actor list</summary>
     internal bool NoiseCarriesOver;
 
-    /// <summary>A noise an enemy in the players' areas hears now: this tic's, or with noise-carries-over last tic's</summary>
-    internal bool NoiseHeard => MadeNoise || NoiseCarriesOver && NoiseLastTic;
+    /// <summary>The weapon in hand ends at most one timed frame a tic (game-info weapon-frame-per-tic, Blake Stone)</summary>
+    internal bool WeaponFramePerTic;
+
+    /// <summary>
+    /// A noise an enemy in the players' areas hears now: this tic's, or with noise-carries-over
+    /// last tic's. Not in demos: the DOS games cleared the noise before the actors' turn each
+    /// frame, and the demos depend on that.
+    /// </summary>
+    internal bool NoiseHeard => MadeNoise || NoiseCarriesOver && NoiseLastTic && !(DemoPlayback || DemoRecord);
 
     /// <summary>The other actors go on while the view turns by itself (game-info actors-during-turns, Blake Stone): MapManager.ActorsWhileTurning</summary>
     internal bool ActorsDuringTurns;

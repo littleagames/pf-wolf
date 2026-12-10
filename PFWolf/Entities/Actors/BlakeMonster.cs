@@ -15,9 +15,6 @@ namespace PFWolf.Entities.Actors;
 /// </summary>
 internal partial record BlakeMonster : Monster
 {
-    /// <summary>Blake Stone's actors keep thinking out of the player's areas (their own wake-up rules apply)</summary>
-    internal override bool SleepsOutOfReach => false;
-
     /// <summary>Facing a diagonal it sees all round, as bstone's CheckSight (it only checks the four straight ways)</summary>
     private protected override bool ChecksDiagonalFacing => false;
 

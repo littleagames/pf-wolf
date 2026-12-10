@@ -20,11 +20,13 @@ public class SpriteDrawnAsActorTests
     }
 
     [Test]
-    public void ABlakeMachineWithNoChaseStaysAStatic()
+    public void ABlakeMachineWithNoChaseIsDrawnAsAnActorToo()
     {
+        // Aliens of Gold v3.0 draws every actor in objlist as one (the 9-tile check), so a steam
+        // vent asleep is seen, and wakes, as DOS's does: JAM demo 4's vents fire on time by it
         var vent = new BlakeMonster { Name = "SteamGrate" };
 
-        Assert.That(SpriteDrawing.DrawnAsActor(vent), Is.False);
+        Assert.That(SpriteDrawing.DrawnAsActor(vent), Is.True);
     }
 
     [Test]

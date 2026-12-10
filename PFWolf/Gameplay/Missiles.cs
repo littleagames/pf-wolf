@@ -612,18 +612,32 @@ internal sealed class Missiles(
     }
 
     /// <summary>
-    /// A_ShockNearby(damage, distance, chance[, "sound"]): a think for something that zaps the
-    /// player within distance tiles of it (each way): each tic it's run, a chance in 256 of a
-    /// shock for damage, with the sound from where it is.
+    /// A_ShockNearby(damage, distance, chance[, "sound"[, pertic]]): a think for something that
+    /// zaps the player within distance tiles of it (each way): each time it's run (each tic of
+    /// the frame with pertic 1), a chance in 256 of a shock for damage, with the sound from where
+    /// it is.
     /// </summary>
     internal void ShockNearby(Entities.Actors.Actor ob, string[] args)
+    {
+        // As the original's DoActor: a think only runs for something that's been on screen or
+        // whose area joins the player's (the DOS games' T_SmartThought; bstone runs it always)
+        var areaByPlayer = session.Areas.AreaByPlayer;      // one for each of the level's areas
+        if (ob.Active == ActiveType.No && ob.AreaNumber < areaByPlayer.Length && areaByPlayer[ob.AreaNumber] == 0)
+            return;
+        // Aliens of Gold ran T_SmartThought as the action of a 1-tic state, so once for every tic
+        // of the frame; Planet Strike as its think, once a frame. Demos rely on the count
+        int times = args.Length > 4 && args[4] == "1" ? Math.Max(1, (int)session.Tics) : 1;
+        for (int i = 0; i < times; i++)
+            ShockOnce(ob, args);
+    }
+
+    private void ShockOnce(Entities.Actors.Actor ob, string[] args)
     {
         int damage = args.Length > 0 && int.TryParse(args[0], out var d) ? d : 0;
         double distance = args.Length > 1 && double.TryParse(args[1], System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var r) ? r : 1;
         int chance = args.Length > 2 && int.TryParse(args[2], out var c) ? c : 16;
-        // The roll comes first, every frame wherever the player is (bstone's T_SmartThought):
-        // demos rely on it
+        // The roll comes first, wherever the player is
         if (damage <= 0 || session.Random.RndT() >= chance || session.PlayState == PlayState.Died)
             return;
 

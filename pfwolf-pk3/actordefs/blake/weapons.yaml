@@ -1,7 +1,9 @@
 # Blake Stone's weapons, timed as bstone's attackinfo table (3d_agent.cpp) has them: each frame's
-# tics, and the shot at the end of C. Hitscan shots use Blake Stone's damage: a random 0-255
-# divided by 2 within 2 tiles, else by 4 (A_GunAttack(2, 4, 4)). The energy weapons share one
-# supply of charge units (items.yaml ChargeUnit); picking one up gives 6 of them.
+# tics, and the shot at the end of C. Hitscan shots use Aliens of Gold v3.0's damage: a random
+# 0-255 divided by 4 within 2 tiles, else by 6 (A_GunAttack(4, 6, 6), as its executable has it;
+# Planet Strike's, and so bstone's, divide by 2 and 4: actordefs/planetstrike/weapons.yaml). The
+# energy weapons share one supply of charge units (items.yaml ChargeUnit); picking one up gives 6
+# of them.
 BlakeWeapon:
   parent: "Weapon"
 
@@ -32,7 +34,7 @@ AutoChargePistol:
         frames: [C]
         tics-per-frame: 6
         modifiers: [bright]
-        action: A_GunAttack(2, 4, 4)
+        action: A_GunAttack(4, 6, 6)
       - sprite: ACPG
         frames: [D, E]
         tics-per-frame: 6
@@ -78,7 +80,7 @@ SlowFireProtector:
         frames: [C]
         tics-per-frame: 6
         modifiers: [bright]
-        action: A_GunAttack(2, 4, 4)
+        action: A_GunAttack(4, 6, 6)
       - sprite: SFPG
         frames: [D, E]
         tics-per-frame: 6
@@ -117,7 +119,7 @@ RapidAssaultWeapon:
         frames: [C]
         tics-per-frame: 6
         modifiers: [bright]
-        action: A_GunAttack(2, 4, 4)
+        action: A_GunAttack(4, 6, 6)
       - sprite: RAWG
         frames: [D]
         tics-per-frame: 5
@@ -160,7 +162,7 @@ DualNeutronDisruptor:
         frames: [C]
         tics-per-frame: 6
         modifiers: [bright]
-        action: A_GunAttack(2, 4, 4)
+        action: A_GunAttack(4, 6, 6)
       - sprite: DNDG
         frames: [D]
         tics-per-frame: 3

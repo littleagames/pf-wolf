@@ -27,6 +27,10 @@ areas-mark-player: true
 # in DOS play they were up and after him almost at once.
 noise-carries-over: true
 
+# The weapon in hand ends at most one attack frame each tic (bstone's T_Attack checks its count
+# once, where Wolf3D's loops), so a long tic doesn't bring a shot sooner. Demos rely on it.
+weapon-frame-per-tic: true
+
 # While Blake's view turns by itself (dying and turning to face his killer, warping out, turning
 # toward the shuttle) the enemies go on: they chase, shoot and walk about, their shots fly, and
 # nothing hurts him meanwhile (bstone's RotateView runs every actor with godmode on)

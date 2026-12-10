@@ -185,6 +185,12 @@ internal record Actor : Thinker
     private ActorStateFrame? _pendingJump;
 
     /// <summary>
+    /// AdvanceFrames ends at most one timed frame each call, leaving any time still owed (a
+    /// negative TicCount) for the next: the weapon in hand with game-info weapon-frame-per-tic
+    /// </summary>
+    internal bool OneFramePerTic;
+
+    /// <summary>
     /// Puts the actor on <paramref name="frame"/> and arms its countdown, without running
     /// anything. A 0-tic frame armed this way is ended by DoActor on the actor's next tic;
     /// used when spawning, where no actions should run yet.
@@ -193,6 +199,41 @@ internal record Actor : Thinker
     {
         CurrentState = frame;
         TicCount = Math.Max(EnterTics(frame), (short)0);
+        if (frame.SmartAnim)
+            ArmSmart(frame);
+    }
+
+    /// <summary>What's left of a smart-anim frame's delay (ActorStateFrame.SmartAnim)</summary>
+    internal short SmartCount;
+
+    // A smart-anim frame keeps TicCount above 0, so AdvanceFrames leaves it be: SmartTicks ends it
+    private void ArmSmart(ActorStateFrame frame)
+    {
+        SmartCount = frame.TicTime;
+        TicCount = 1;
+    }
+
+    /// <summary>
+    /// A frame's tics on a smart-anim frame, as DOS Blake Stone's AnimateOfsObj ran as the action
+    /// of a 1-tic state, once a tic: while the delay lasts each tic takes the frame's whole tics
+    /// off it (down to 0); the tic after it's run out, the frame ends (its Action, then Next). At
+    /// 5 tics a frame a 30-tic delay is 7 tics: Aliens of Gold's dying floating bomb blows up two
+    /// frames after it's shot, where JAM demo 4 has it.
+    /// </summary>
+    internal void SmartTicks(uint tics)
+    {
+        for (uint tic = 0; tic < tics && CurrentState is { SmartAnim: true }; tic++)
+        {
+            if (SmartCount > 0)
+            {
+                SmartCount = (short)(SmartCount < tics ? 0 : SmartCount - tics);
+                continue;
+            }
+            TicCount = 0;
+            AdvanceFrames();
+            if (IsRemoved)
+                return;
+        }
     }
 
     /// <summary>
@@ -280,6 +321,18 @@ internal record Actor : Thinker
                     return;
                 }
                 TicCount += EnterTics(next);
+
+                // A smart-anim frame counts down in SmartTicks, a tic at a time
+                if (next.SmartAnim)
+                {
+                    ArmSmart(next);
+                    return;
+                }
+
+                // One timed frame a tic (the weapon in hand with game-info weapon-frame-per-tic):
+                // time still owed waits for the next tic
+                if (OneFramePerTic && next.TicTime > 0)
+                    return;
             }
         }
         finally

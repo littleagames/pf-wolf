@@ -8,6 +8,9 @@
 #                takes a neighbouring area's code (-1 for none)
 #   secret-exit: flipping the elevator switch while standing on this code goes to the secret
 #                level (-1 for none). It can be one of the area codes, as it is in Wolf3D.
+#   areas-from-neighbours: areas (from 0) whose tiles count as in the first neighbouring tile's
+#                area (straight neighbours, then diagonals), or area 0 with none, as Blake
+#                Stone's area 0 does (none in Wolf3D)
 #
 # A mod's floors.yaml merges over this one value by value.
 floors:

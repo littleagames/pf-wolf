@@ -219,7 +219,9 @@ HangingTurretFixed:
 # -----------------------------------------------------------------------
 FloatingBomb:
   parent: BlakeEnemy
-  flags: [CHASEDIR]
+  # NOTICEWHENSEEN: Aliens of Gold v3.0's SightPlayer lets it notice Blake once it's on screen
+  # (Planet Strike's doesn't: actordefs/planetstrike/machines.yaml)
+  flags: [CHASEDIR, NOTICEWHENSEEN]
   properties:
     "attackinfo": "$BS_ATTACK_DRONE"
     "tag": "$BS_FLOATINGBOMB"
@@ -252,11 +254,17 @@ FloatingBomb:
     Attack:
       - { sprite: FSCT, frames: [A], tics-per-frame: 0, action: A_SelfDestruct }
     Death:
-      - { sprite: FSCT, frames: [E], tics-per-frame: 20, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: FSCT, frames: [F], tics-per-frame: 20, modifiers: [lighten(20)] }
-      # "attack": it hurts Blake on Novice too (bstone's ExplodeRadius exception)
-      - { sprite: FSCT, frames: [G], tics-per-frame: 20, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
-      - { sprite: FSCT, frames: [H, I, J, K], tics-per-frame: 20 }
+      # bstone's KillActor screams as it dies, not when the first frame's done
+      - { sprite: FSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      # A DOS smart animation, 30 a frame counted down a tic at a time (smart-anim; Aliens of
+      # Gold v3.0's memory in JAM demo 4: it blows up two frames after it's shot, at 5 tics a frame)
+      - { sprite: FSCT, frames: [E], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(explosion)] }
+      - { sprite: FSCT, frames: [F], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(20)] }
+      # It blows up as frame G shows (bstone's curframe 2). "attack": it hurts Blake on Novice
+      # too (bstone's ExplodeRadius exception)
+      - { sprite: FSCT, frames: [G], tics-per-frame: 0, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
+      - { sprite: FSCT, frames: [G], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(7)] }
+      - { sprite: FSCT, frames: [H, I, J, K], tics-per-frame: 30, smart-anim: true }
       - { sprite: FSCT, frames: [L], tics-per-frame: -1 }
 
 FloatingBombFixed:
@@ -306,11 +314,16 @@ VolatileTransport:
     Chase:
       - { sprite: GSCT, frames: [A], tics-per-frame: 15, think: T_Path }
     Death:
-      - { sprite: GSCT, frames: [E], tics-per-frame: 20, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: GSCT, frames: [F], tics-per-frame: 20, modifiers: [lighten(20)] }
+      # bstone's KillActor screams as it dies, not when the first frame's done
+      - { sprite: GSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      # A DOS smart animation as the floating bomb's (its 30 is the bomb's, not checked against DOS)
+      - { sprite: GSCT, frames: [E], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(explosion)] }
+      - { sprite: GSCT, frames: [F], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(20)] }
+      # As frame G shows (bstone's curframe 2): perhaps ooze, then the blast
       - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_SpawnThing("GreenOoze", 128)', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [G], tics-per-frame: 20, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [H, I, J, K, L], tics-per-frame: 20 }
+      - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }
+      - { sprite: GSCT, frames: [G], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(7)] }
+      - { sprite: GSCT, frames: [H, I, J, K, L], tics-per-frame: 30, smart-anim: true }
       - { sprite: GSCT, frames: [M], tics-per-frame: -1 }
 
 VolatileTransportFixed:

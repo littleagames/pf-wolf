@@ -1,6 +1,37 @@
 # Planet Strike's anti-plasma cannon (bstone's wp_bfg_cannon), beside the weapons it shares with
 # Aliens of Gold (actordefs/blake/weapons.yaml).
 
+# The shared hitscan weapons hit harder than Aliens of Gold v3.0's: a random 0-255 divided by 2
+# within 2 tiles, else by 4 (bstone's GunAttack, from Planet Strike's source)
+AutoChargePistol:
+  extend: true
+  states:
+    Fire:
+      - { sprite: ACPG, frames: [B], tics-per-frame: 6 }
+      - { sprite: ACPG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
+      - { sprite: ACPG, frames: [D, E], tics-per-frame: 6, next-state: Ready }
+SlowFireProtector:
+  extend: true
+  states:
+    Fire:
+      - { sprite: SFPG, frames: [B], tics-per-frame: 6 }
+      - { sprite: SFPG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
+      - { sprite: SFPG, frames: [D, E], tics-per-frame: 6, next-state: Ready }
+RapidAssaultWeapon:
+  extend: true
+  states:
+    Hold:
+      - { sprite: RAWG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
+      - { sprite: RAWG, frames: [D], tics-per-frame: 5, action: A_ReFire }
+      - { sprite: RAWG, frames: [E], tics-per-frame: 5, next-state: Ready }
+DualNeutronDisruptor:
+  extend: true
+  states:
+    Hold:
+      - { sprite: DNDG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
+      - { sprite: DNDG, frames: [D], tics-per-frame: 3, action: A_ReFire }
+      - { sprite: DNDG, frames: [E], tics-per-frame: 3, next-state: Ready }
+
 # Fires an anti-plasma shot for 8 charge units; holding fire, one every 12 tics
 AntiPlasmaCannon:
   parent: "BlakeEnergyWeapon"

@@ -330,7 +330,9 @@ PodAlien:
       - { sprite: PODA, frames: [J], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
       - { sprite: PODA, frames: [K], tics-per-frame: 30, next-state: Chase }
     Death:
-      - { sprite: PODA, frames: [P], tics-per-frame: 60, action: A_DeathScream }
+      # bstone's KillActor screams as it dies, not when the first frame's done
+      - { sprite: PODA, frames: [P], tics-per-frame: 0, action: A_DeathScream }
+      - { sprite: PODA, frames: [P], tics-per-frame: 60 }
       - { sprite: PODA, frames: [Q], tics-per-frame: 30 }
       - { sprite: PODA, frames: [R], tics-per-frame: -1 }
 

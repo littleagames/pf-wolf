@@ -168,9 +168,10 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
         return 0;
     }
 
-    // A tile's area from its floor code, or null when the code isn't an area's
+    // A tile's area from its floor code, or null when the code isn't an area's, or is one that
+    // takes a neighbour's (floors areas-from-neighbours: bstone's ValidAreaTile skips AREATILE)
     int? AreaCodeAt(int x, int y) =>
-        map.FloorCode(x, y) is var code && map.ValidArea(code) ? code - map.Floors.AreaTile : null;
+        map.FloorCode(x, y) is var code && map.ValidArea(code) && !map.TakesNeighbourArea(code) ? code - map.Floors.AreaTile : null;
 
     /// <summary>
     /// Marks a wall beside a door (BitWall) so it's drawn with the door-side texture. Only a wall

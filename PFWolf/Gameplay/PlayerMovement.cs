@@ -317,7 +317,7 @@ internal sealed class PlayerMovement(
         var areatile = map.FloorCode(player.TileX, player.TileY);
         if (map.ValidArea(areatile))
         {
-            player.AreaNumber = (byte)(areatile - map.Floors.AreaTile);
+            player.AreaNumber = map.AreaOfCode(player.TileX, player.TileY, areatile);
 
             // Into an area no open door joins to theirs (another floor code with no door
             // between, or a teleport's far end): with game-info areas-follow-player, the areas

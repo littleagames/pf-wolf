@@ -110,19 +110,21 @@ RentACop:
         frames: [E]
         tics-per-frame: 8
         think: T_Chase
+    # Aliens of Gold v3.0's tics, as its executable has them (bstone has Planet Strike's 17, 21,
+    # 16: actordefs/planetstrike/health.yaml). Demos rely on when the scream rolls
     Death:
       - sprite: RENT
         frames: [J]
-        tics-per-frame: 17
+        tics-per-frame: 12
         think: T_BlowBack
         action: A_DeathScream
       - sprite: RENT
         frames: [K]
-        tics-per-frame: 21
+        tics-per-frame: 13
         think: T_BlowBack
       - sprite: RENT
         frames: [L]
-        tics-per-frame: 16
+        tics-per-frame: 14
         think: T_BlowBack
       - sprite: RENT
         frames: [M]
@@ -433,7 +435,9 @@ BioTech:
 
 Scientist:
   parent: BlakeEnemy
-  flags: [SMART, FRIENDLY, RANDOMTURN, TALKATIVE]
+  # NOTICEWHENSEEN: an armed one notices Blake once it's on screen in Aliens of Gold v3.0
+  # (not in Planet Strike: actordefs/planetstrike/health.yaml)
+  flags: [SMART, FRIENDLY, RANDOMTURN, TALKATIVE, NOTICEWHENSEEN]
   properties:
     "attackinfo": "$BS_ATTACK_SCIENTIST"
     "tag": "$BS_SCIENTIST"

@@ -332,4 +332,31 @@ public class ActorMetadataTests
         // Act / Assert
         Assert.That(metadata.Actors["New"].Radius, Is.EqualTo(10));
     }
+
+    [Test]
+    public void A_Smart_Anim_Frame_Loses_The_Frames_Tics_Every_Tic_And_Ends_The_Tic_After()
+    {
+        // Arrange: Aliens of Gold's dying floating bomb, 30 a frame (DOS AnimateOfsObj, once a tic)
+        var metadata = ActorDefs.Metadata("""
+            Thing:
+              states:
+                Spawn:
+                  - { sprite: THNG, frames: [A, B], tics-per-frame: 30, smart-anim: true }
+                  - { sprite: THNG, frames: [C], tics-per-frame: -1 }
+            """);
+        var thing = metadata.CreateActor("Thing", metadata.Actors["Thing"]);
+        thing.SetState("Spawn");
+
+        // Act: three frames of 5 tics
+        var seen = new List<(string, int)>();
+        for (int frame = 0; frame < 3; frame++)
+        {
+            thing.SmartTicks(5);
+            seen.Add((thing.CurrentState!.FrameLetter, thing.SmartCount));
+        }
+
+        // Assert: 30 down to 5; then 0, on to B, and down to 15; then down to 0 and on to C
+        Assert.That(seen.Take(2), Is.EqualTo(new[] { ("A", 5), ("B", 15) }));
+        Assert.That(seen[2].Item1, Is.EqualTo("C"));
+    }
 }

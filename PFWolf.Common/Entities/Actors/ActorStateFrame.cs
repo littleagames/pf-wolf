@@ -19,6 +19,12 @@ public class ActorStateFrame
     // rolled from the game's random numbers (Actor.EnterTics); 0 for a fixed count. The editor's
     // preview (StatePlayer) plays the shortest.
     public short RandomTics { get; init; }
+
+    // `smart-anim: true`: TicTime is a DOS Blake Stone smart-animation delay. Its DOS
+    // AnimateOfsObj was the action of a 1-tic state, so it ran once a tic, each time taking the
+    // whole frame's tics off the delay and moving on the tic after it reached 0 (Actor.SmartTicks).
+    // bstone runs it once a frame, far slower. The editor's preview plays TicTime.
+    public bool SmartAnim { get; init; }
     public List<string> Modifiers { get; init; } = [];
 
     // The "bright" modifier (or lighten(bright)): the frame is drawn at full light, unshaded

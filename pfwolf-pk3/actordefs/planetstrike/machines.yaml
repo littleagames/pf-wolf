@@ -33,9 +33,12 @@ BlackOoze:
 
 FloatingBomb:
   extend: true
+  # Planet Strike's SightPlayer doesn't let it notice Blake just for being on screen
+  flags: [~NOTICEWHENSEEN]
   states:
     Death:
-      - { sprite: FSCT, frames: [E], tics-per-frame: 5, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: FSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: FSCT, frames: [E], tics-per-frame: 5, modifiers: [lighten(explosion)] }
       - { sprite: FSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
       # "attack": it hurts Blake on Novice too (bstone's ExplodeRadius exception)
       - { sprite: FSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
@@ -46,7 +49,8 @@ VolatileTransport:
   extend: true
   states:
     Death:
-      - { sprite: GSCT, frames: [E], tics-per-frame: 5, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: GSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { sprite: GSCT, frames: [E], tics-per-frame: 5, modifiers: [lighten(explosion)] }
       - { sprite: GSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
       - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_SpawnThing("GreenOoze", 128)', modifiers: [lighten(7)] }
       - { sprite: GSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }

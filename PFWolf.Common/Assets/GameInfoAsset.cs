@@ -466,6 +466,14 @@ public record GameInfoAsset : Asset
     public bool NoiseCarriesOver { get; init; }
 
     /// <summary>
+    /// The weapon in hand ends at most one of its timed frames each tic, however many tics the
+    /// tic took (Blake Stone's T_Attack: `if`, where Wolf3D's has `while`), so time left over
+    /// carries into the next tic and a slow machine's shots come no sooner. Off, a long tic can
+    /// end several frames at once, firing as soon as the time's up.
+    /// </summary>
+    public bool WeaponFramePerTic { get; init; }
+
+    /// <summary>
     /// While the view turns by itself -- the player dying and turning to face their killer, a
     /// warp out turning away from the teleporter, the victory run's turn toward the way out --
     /// every other actor goes on thinking (enemies chase and shoot, projectiles fly), and the

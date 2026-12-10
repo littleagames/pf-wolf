@@ -1403,6 +1403,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] Record a demo (hold Tab leaving the title), play it back with `playdemo`.
 - [ ] A mod's `demos/` demo plays by name; title loop cycles DEMO0–9.
 - [ ] Demos stay in the classic loop with uncapped frames on.
+- [ ] **(never tried)** B attract loop: demo 4 (MAP09) plays to its end like DOS v3.0's (score
+  9650, Blake alive); demos 0, 1, 2 play through too.
+- [ ] **(never tried)** B: shoot a floating bomb at normal speed: it blows up about a tenth of a
+  second later (DOS's smart animation), its death frames play out, and a save made while it's
+  dying loads with it still dying. A volatile transport the same, sometimes spilling ooze.
+- [ ] **(never tried)** B: charge packs dropped by enemies give 1 to 8 units (the pickup message
+  says how many).
 
 ## 1.17 Console sweep
 

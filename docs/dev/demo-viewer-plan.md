@@ -66,7 +66,7 @@ opening/saving .dmo through the dialogs.
 ```
 pfwolf-demotrace 1
 demo <label> map <MAP##> frames <n>
-f <frame> <tics>
+f <frame> <tics> <rnd>                                        (rnd: the random table's index after the frame)
 p <x> <y> <angle> <health> <score> <weapon>
 a <id> <class> <x> <y> <angle> <hp> <state> <sprite+frame>    (new or changed)
 r <id>                                                        (removed)

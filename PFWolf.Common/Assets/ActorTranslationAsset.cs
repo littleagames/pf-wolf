@@ -167,6 +167,12 @@ public class ActorStatesData : StateData
     /// </summary>
     public int RandomTics { get; internal set; }
 
+    /// <summary>
+    /// `smart-anim: true`: tics-per-frame is a DOS Blake Stone smart-animation delay rather than
+    /// a plain count (ActorStateFrame.SmartAnim)
+    /// </summary>
+    public bool SmartAnim { get; internal set; }
+
     public List<string> Modifiers { get; internal set; } = [];
     public StateLight? Light { get; internal set; }
 

@@ -117,8 +117,9 @@ internal sealed class Pickups(
         var bounds = item.PropertyInts("inventory.randomamount");
         if (bounds.Count != 2 || bounds[1] < bounds[0])
             return amount;
-        // One roll spread across the range, as bstone's 1 + (US_RndT() & 7) for 1 to 8
+        // One roll taken modulo the range's size, as bstone's 1 + (US_RndT() & 7) for 1 to 8 (the
+        // roll's low bits, not its top ones: the JAM demos pick up charge packs, and DOS gives this)
         int span = bounds[1] - bounds[0] + 1;
-        return bounds[0] + session.Random.RndT() * span / 256;
+        return bounds[0] + session.Random.RndT() % span;
     }
 }

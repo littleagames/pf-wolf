@@ -57,7 +57,8 @@ internal sealed class DemoTracer(MapManager map, Doors doors, PushWalls pushWall
         if (_writer is not { } w || !session.DemoPlayback)
             return;
 
-        w.WriteLine($"f {N(_frame)} {N((int)session.Tics)}");
+        // The random table's index after the frame, to line a demo up against the original's
+        w.WriteLine($"f {N(_frame)} {N((int)session.Tics)} {N(session.Random.RndIndex)}");
         var pawn = session.Player;
         var state = session.PlayerState;
         w.WriteLine($"p {N(pawn.X)} {N(pawn.Y)} {N(pawn.Angle)} {N(state.Health)} {N(state.Score)} {Word(state.Weapon)}");

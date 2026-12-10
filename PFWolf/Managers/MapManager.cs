@@ -19,6 +19,9 @@ internal sealed record FloorCodes(int AreaTile, int NumAreas, int AmbushTile, in
     /// <summary>Areas (from 0) enemies never walk onto, nor off once on them (MapFloorsTranslation.MonsterKeepOut)</summary>
     public IReadOnlySet<int> MonsterKeepOut { get; init; } = new HashSet<int>();
 
+    /// <summary>Areas (from 0) whose tiles take a neighbouring tile's area (MapFloorsTranslation.AreasFromNeighbours)</summary>
+    public IReadOnlySet<int> AreasFromNeighbours { get; init; } = new HashSet<int>();
+
     /// <summary>
     /// No floor codes at all (mapdefs with no floors, as in a new stand-alone game): no tile is
     /// an area, so every enemy hears and wakes as though it were in the player's area
@@ -43,6 +46,7 @@ internal sealed record FloorCodes(int AreaTile, int NumAreas, int AmbushTile, in
             Triggers = floors.Triggers ?? new Dictionary<int, string>(),
             ActorCodes = floors.ActorCodes ?? new Dictionary<int, Assets.MapActorCodeTranslation>(),
             MonsterKeepOut = (floors.MonsterKeepOut ?? []).ToHashSet(),
+            AreasFromNeighbours = (floors.AreasFromNeighbours ?? []).ToHashSet(),
         };
     }
 
@@ -1079,6 +1083,8 @@ internal class MapManager
     /// </summary>
     internal byte SpawnArea(int x, int y)
     {
+        if (InMap(x, y) && TakesNeighbourArea(FloorCode(x, y)))
+            return NeighbourArea(x, y);
         foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (0, -1), (0, 1), (-1, 0) })
         {
             int tx = x + dx, ty = y + dy;
@@ -2570,6 +2576,38 @@ internal class MapManager
 
     internal bool ValidArea(int x) => (x) >= Floors.AreaTile && (x) < (Floors.AreaTile + Floors.NumAreas);
 
+    /// <summary>
+    /// Whether a floor code is an area whose tiles take a neighbour's (floors areas-from-neighbours:
+    /// Blake Stone's elevator floor)
+    /// </summary>
+    internal bool TakesNeighbourArea(int code) =>
+        Floors.AreasFromNeighbours.Count > 0 && ValidArea(code) && Floors.AreasFromNeighbours.Contains(code - Floors.AreaTile);
+
+    // bstone's xy_offset: the straight neighbours, then the diagonals
+    private static readonly (int X, int Y)[] NeighbourOrder = [(0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, 1), (-1, 1), (1, -1)];
+
+    /// <summary>
+    /// The area of a tile in one of the areas-from-neighbours areas (bstone's GetAreaNumber): the
+    /// first neighbouring tile's with an area of its own, else area 0
+    /// </summary>
+    internal byte NeighbourArea(int x, int y)
+    {
+        foreach (var (dx, dy) in NeighbourOrder)
+        {
+            int tx = x + dx, ty = y + dy;
+            if (InMap(tx, ty) && FloorCode(tx, ty) is var code && ValidArea(code) && !TakesNeighbourArea(code))
+                return (byte)(code - Floors.AreaTile);
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// The area a thing on a tile with an area code is in: the code's, or for an
+    /// areas-from-neighbours one, a neighbour's (<see cref="NeighbourArea"/>)
+    /// </summary>
+    internal byte AreaOfCode(int x, int y, int code) =>
+        TakesNeighbourArea(code) ? NeighbourArea(x, y) : (byte)(code - Floors.AreaTile);
+
     /// <summary>The area on a tile, or -1 for none (off the map, or a floor code that isn't an area)</summary>
     internal int AreaAt(int x, int y)
     {
@@ -2866,8 +2904,17 @@ internal class MapManager
         // Mirrors vanilla DoActor (WL_PLAY.C): a frame that holds forever (-1) only
         // runs its Think each tic; Next is never consulted again. So does one with no countdown
         // at all, as the original's TicCount 0: a demo's spawn can leave a patroller that way
-        // (SpawnTicCount), walking on its first frame until it changes state.
-        if (!state.HoldsForever && !(ob.TicCount == 0 && state.TicTime > 0))
+        // (SpawnTicCount), walking on its first frame until it changes state. One that ends a frame
+        // a tic (Actor.OneFramePerTic) can be left on 0 with its time all used: it goes on.
+        if (state.SmartAnim)
+        {
+            // DOS Blake Stone's smart animations count down a tic at a time (Actor.SmartTicks)
+            ob.SmartTicks(tics);
+            if (ob.IsRemoved)
+                return;
+            state = ob.CurrentState ?? state;
+        }
+        else if (!state.HoldsForever && !(ob.TicCount == 0 && state.TicTime > 0 && !ob.OneFramePerTic))
         {
             ob.TicCount -= (short)tics;
             ob.AdvanceFrames();

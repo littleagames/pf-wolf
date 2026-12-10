@@ -51,14 +51,15 @@ internal sealed class SpriteDrawing(
     /// <summary>
     /// Whether an actor is drawn where it really is (TransformActor), as vanilla drew everything
     /// in its objlist, rather than in the middle of its tile as a static: anything with a Chase
-    /// or awake, and any Wolf3D-style Monster, even one with no Chase (the Pac-Man ghosts walk
-    /// in their Spawn state, and drawn as statics they'd jump a tile ahead of themselves). Blake
-    /// Stone's machines (steam vents, lights, barriers) have no Chase and stay put, so they're
-    /// still drawn as statics.
+    /// or awake, and any Monster, even one with no Chase (the Pac-Man ghosts walk in their Spawn
+    /// state, and drawn as statics they'd jump a tile ahead of themselves). Blake Stone's machines
+    /// (steam vents, lights, barriers) are too: they're in its objlist, so they count as seen
+    /// from a neighbouring tile and wake once seen, as the DOS game's did (demos rely on it).
+    /// Panels (wall sprites) keep their own drawing.
     /// </summary>
     internal static bool DrawnAsActor(Entities.Actors.Actor actor) =>
         actor.ResolvedStates.ContainsKey("Chase") || actor.Active == ActiveType.Yes
-        || actor is Monster and not BlakeMonster;
+        || actor is Monster && !WallSprites.IsWallSprite(actor);
 
     /*
 ========================

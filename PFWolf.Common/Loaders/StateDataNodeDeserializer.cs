@@ -70,6 +70,9 @@ public class StateDataNodeDeserializer : INodeDeserializer
         if (fields.TryGetValue("randomtics", out var randomTics))
             data.RandomTics = Math.Max(Convert.ToInt32(randomTics), 0);
 
+        if (fields.TryGetValue("smartanim", out var smartAnim))
+            data.SmartAnim = smartAnim is bool b ? b : bool.TryParse(smartAnim?.ToString(), out var parsed) && parsed;
+
         if (fields.TryGetValue("modifiers", out var modifiers))
             data.Modifiers = ToStringList(modifiers);
 
