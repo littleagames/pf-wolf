@@ -13,16 +13,24 @@ internal sealed class ViewSetup(
     PlayScreen playScreen,
     RenderState render,
     PlayArea screenArea,
-    Configuration.GameSettings settings)
+    Configuration.GameSettings settings,
+    Func<int>? minViewSize = null)
 {
     // Radians to fine angles (FineAngles a turn)
     const float RadToInt = GameConstants.FineAngles / 2 / GameConstants.Pi;
 
     /// <summary>
-    /// The view sizes there are: with a status bar drawn over the view (overlay), none smaller
+    /// The view sizes there are: none smaller than game-info min-view-size (Blake Stone's view
+    /// always filled the screen's width), nor, with a status bar drawn over the view (overlay),
     /// than the play area (20), as Midnight Assault's view always filled the screen
     /// </summary>
-    internal int AllowedViewSize(int width) => screenArea.OverlayBar ? Math.Max(width, 20) : width;
+    internal int AllowedViewSize(int width)
+    {
+        int min = Math.Min(minViewSize?.Invoke() ?? 0, 21);
+        if (screenArea.OverlayBar)
+            min = Math.Max(min, 20);
+        return Math.Max(width, min);
+    }
 
     internal void NewViewSize(int width)
     {

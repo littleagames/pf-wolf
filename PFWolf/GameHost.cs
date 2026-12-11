@@ -245,7 +245,8 @@ internal static partial class GameHost
         playerClassRules = new PlayerClassRules(GameEngineManager, InventoryManager, Session);
         playerWeapons = MakePlayerWeapons();
         playScreen = MakePlayScreen();
-        viewSetup = new ViewSetup(_videoManager, playScreen, Render, playArea, Settings);
+        viewSetup = new ViewSetup(_videoManager, playScreen, Render, playArea, Settings,
+            () => GameEngineManager.GetGameInfo().MinViewSize);
         consoleDrawing = new ConsoleDrawing(_videoManager, _graphicManager, _fontManager, _consoleManager, playScreen, statusBarDrawing, playArea);
         debugCommands = new DebugCommands(_consoleManager, GameEngineManager, _videoManager, MapManager, doors, frameRefresh, debugScreens,
             playScreen, Render, consoleTargets, Session,
@@ -336,7 +337,7 @@ internal static partial class GameHost
         elevatorScreens = new ElevatorScreens(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, _graphicManager,
             InventoryManager, MapManager, menuDrawing, textPresenter, hubs, Session, new ElevatorHooks(RadarTileColor, GetMapDisplayName));
         changeViewScreen = new ChangeViewScreen(AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop, menuInput, ui,
-            Settings, Session, new ChangeViewHooks(ShowViewSize, NewViewSize));
+            Settings, Session, new ChangeViewHooks(ShowViewSize, NewViewSize, () => viewSetup.AllowedViewSize(4)));
         optionsMenu = new OptionsMenu(_videoManager, menuDrawing, menuLoop, menuInput, menuDefs);
         gameOptionsMenu = new GameOptionsMenu(_videoManager, HudMessageManager, Settings.Options, menuDrawing, menuLoop, menuInput, menuDefs);
         playerDeath = MakePlayerDeath();

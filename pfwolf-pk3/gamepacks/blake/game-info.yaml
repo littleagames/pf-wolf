@@ -21,6 +21,10 @@ default-map:
 # until a door opens or closes (bstone's Thrust). Without it they'd stand blind and still.
 areas-mark-player: true
 
+# The view always fills the screen's width above the status bar (bstone's fixed viewsize 20): a
+# smaller size from the config, or from Change View, is taken as this
+min-view-size: 20
+
 # Gunfire is heard through the next tic too, by every enemy in a joined area. In bstone (and so
 # the DOS code) a shot is heard only by enemies that think after the shooter that tic, so a
 # rent-a-cop placed earlier on the map patrols on, deaf to its neighbours shooting at Blake;

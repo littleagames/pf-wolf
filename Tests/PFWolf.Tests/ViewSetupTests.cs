@@ -67,6 +67,29 @@ public class ViewSetupTests
     }
 
     [Test]
+    public void A_Game_Min_View_Size_Widens_A_Smaller_One_To_It()
+    {
+        // Arrange: Blake Stone's view always fills the width (game-info min-view-size 20)
+        var video = new VideoManager(new Lazy<AssetManager>(() => throw new InvalidOperationException("no assets in this test")))
+        {
+            ScreenWidth = 1920, ScreenHeight = 1080,
+        };
+        var bar = new StatusBarDrawing(null!, null, null!, null!, null!, null!, null!, null!, new GameSession(),
+            new Configuration.GameSettings(), new StatusBarHooks(map => map, (text, _, _) => [text]));
+        var setup = new ViewSetup(video, null!, _render, new PlayArea(video, bar), _settings, () => 20);
+
+        // Act: the default config's 19
+        setup.NewViewSize(19);
+
+        // Assert
+        Assert.That(_settings.ViewSize, Is.EqualTo(20));
+        Assert.That(_render.ViewWidth, Is.EqualTo(1920));
+        Assert.That(setup.AllowedViewSize(21), Is.EqualTo(21));
+        Assert.That(_setup.AllowedViewSize(19), Is.EqualTo(19), "no minimum without one");
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("min-view-size: 20\n").MinViewSize, Is.EqualTo(20));
+    }
+
+    [Test]
     public void View_Widths_Are_Whole_Sixteens_And_Heights_Even()
     {
         _setup.SetViewSize(1000, 601);

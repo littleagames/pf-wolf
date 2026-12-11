@@ -466,6 +466,14 @@ public record GameInfoAsset : Asset
     public bool NoiseCarriesOver { get; init; }
 
     /// <summary>
+    /// The smallest view size there is (4 to 21, as Change View counts them; 20 = the full
+    /// width above the status bar): a smaller one, from the config or Change View, is taken as
+    /// this. Blake Stone sets 20, as its view always filled the screen's width (bstone's
+    /// viewsize = 20). 0 (unset) leaves every size, down to 4.
+    /// </summary>
+    public int MinViewSize { get; init; }
+
+    /// <summary>
     /// The weapon in hand ends at most one of its timed frames each tic, however many tics the
     /// tic took (Blake Stone's T_Attack: `if`, where Wolf3D's has `while`), so time left over
     /// carries into the next tic and a slow machine's shots come no sooner. Off, a long tic can

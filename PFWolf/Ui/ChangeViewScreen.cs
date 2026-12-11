@@ -5,9 +5,11 @@ namespace PFWolf.Ui;
 /// <summary>What the view size screen needs from the renderer</summary>
 /// <param name="ShowViewSize">Draws the view's outline at a size</param>
 /// <param name="NewViewSize">Sets the view to a size</param>
+/// <param name="MinViewSize">The smallest size the view may have (4 unless the game or its status bar says more)</param>
 internal sealed record ChangeViewHooks(
     Action<int> ShowViewSize,
-    Action<int> NewViewSize);
+    Action<int> NewViewSize,
+    Func<int>? MinViewSize = null);
 
 /// <summary>The Change View screen (F5): the view made bigger or smaller, up to full screen</summary>
 internal sealed class ChangeViewScreen(AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
@@ -33,8 +35,7 @@ internal sealed class ChangeViewScreen(AssetManager assets, InputManager input, 
                 case Direction.South:
                 case Direction.West:
                     newview--;
-                    if (newview < 4)
-                        newview = 4;
+                    newview = Math.Max(newview, hooks.MinViewSize?.Invoke() ?? 4);
                     if (newview >= 19) DrawChangeView(newview);
                     else hooks.ShowViewSize(newview);
                     video.Update();
