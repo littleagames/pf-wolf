@@ -957,8 +957,8 @@ internal sealed class WallPosts(
     /// counted from the player's floor (story 0, the player's; below it negative). The player's
     /// story is drawn from lower (a door's jamb), the others from upper. A texture covers a story
     /// per 64 texels of its height, from the ground up, and repeats above that. half is half a
-    /// story's height in pixels; lowerofs and UpperOfs are the column to draw, times 64, as the
-    /// trace finds it across a tile. Each texel is remapped through shade from shadeofs (a light
+    /// story's height in pixels; lowerofs and UpperOfs are where the trace met the tile, 0 to 4,095
+    /// across it (TextureColumn turns that into the texture's column). Each texel is remapped through shade from shadeofs (a light
     /// row and fade step, see WL_SHADE.cs). scrollrow moves the texels that many down (a
     /// scroller's, Rendering/Scrollers.cs). Only rows cliptop to clipbottom are drawn.
     /// </summary>
@@ -1090,9 +1090,11 @@ internal sealed class WallPosts(
         }
     }
 
-    // Where the column the trace found (0 to 63, times 64) starts in the texture's pixels
+    // Where the column the trace found starts in the texture's pixels: ofs is 0 to 4,095 across the
+    // tile (GameConstants.FineMask), so every column of a texture wider than 64 shows. For a
+    // 64-wide one that's ofs >> 6, the column vanilla took.
     internal static int TextureColumn(TextureAsset texture, int ofs) =>
-        (ofs >> GameConstants.TextureShift) * texture.Width / GameConstants.TextureSize * texture.Height;
+        (int)((long)(ofs & GameConstants.FineMask) * texture.Width >> GameConstants.FineBits) * texture.Height;
 
     /*
     ====================
@@ -1142,9 +1144,10 @@ internal sealed class WallPosts(
         ? render.XTileStep == 1 ? "west" : "east"
         : render.YTileStep == 1 ? "north" : "south";
 
+    // Where along (a fixed-point x or y) is across its tile, as a post's ofs (GameConstants.FineMask)
     internal static int LintelColumn(int along, bool flip)
     {
-        int texture = (along >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
-        return flip ? GameConstants.TextureMask - texture : texture;
+        int texture = (along >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
+        return flip ? GameConstants.FineMask - texture : texture;
     }
 }

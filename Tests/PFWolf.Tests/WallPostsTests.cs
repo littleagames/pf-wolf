@@ -84,12 +84,27 @@ public class WallPostsTests
     }
 
     [TestCase(0, false, 0)]
-    [TestCase(0x8000, false, 32 * 64)]      // half way across a tile: column 32 (times 64, as post offsets are)
-    [TestCase(0x8000, true, 31 * 64)]       // mirrored
-    [TestCase(Tile + 0x4000, false, 16 * 64)]   // only the part within its tile counts
+    [TestCase(0x8000, false, 2048)]         // half way across a tile: 2,048 of 4,096 (64-texel column 32)
+    [TestCase(0x8000, true, 2047)]          // mirrored: column 31
+    [TestCase(Tile + 0x4000, false, 1024)]  // only the part within its tile counts
+    [TestCase(0x8010, false, 2049)]         // finer than a 64th of the tile
     public void A_Lintels_Column_Is_Where_The_Trace_Meets_The_Door(int along, bool flip, int column)
     {
         Assert.That(WallPosts.LintelColumn(along, flip), Is.EqualTo(column));
+    }
+
+    [TestCase(64, 0, 0)]
+    [TestCase(64, 63, 0)]                   // a 64-wide texture: the column vanilla took, ofs >> 6
+    [TestCase(64, 64, 1)]
+    [TestCase(64, 4095, 63)]
+    [TestCase(128, 32, 1)]                  // 128 wide: every column, not every other one
+    [TestCase(128, 4095, 127)]
+    [TestCase(256, 16, 1)]
+    [TestCase(96, 4095, 95)]                // any width
+    public void A_Texture_Column_Takes_Every_Column_Of_A_Wide_Texture(int width, int ofs, int column)
+    {
+        var texture = new TextureAsset { Width = width, Height = 64, RawData = new byte[width * 64] };
+        Assert.That(WallPosts.TextureColumn(texture, ofs), Is.EqualTo(column * 64));
     }
 
     [Test]

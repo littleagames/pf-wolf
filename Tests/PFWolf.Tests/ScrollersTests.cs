@@ -114,6 +114,8 @@ public class ScrollersTests
         Assert.That(_scrollers.Column(1, 1, 10 << GameConstants.TextureShift), Is.EqualTo(7 << GameConstants.TextureShift));
         Assert.That(_scrollers.Column(1, 1, 1 << GameConstants.TextureShift), Is.EqualTo(62 << GameConstants.TextureShift));
         Assert.That(_scrollers.Column(2, 1, 10 << GameConstants.TextureShift), Is.EqualTo(10 << GameConstants.TextureShift));
+        // where the trace met the face within the column is kept, for textures wider than 64
+        Assert.That(_scrollers.Column(1, 1, (1 << GameConstants.TextureShift) + 17), Is.EqualTo((62 << GameConstants.TextureShift) + 17));
     }
 
     [Test]

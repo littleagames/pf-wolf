@@ -78,6 +78,14 @@ internal static class GameConstants
     internal const int TextureSize = (1 << TextureShift);
     internal const int TextureMask = (TextureSize * (TextureSize - 1));
 
+    // Where a trace meets a wall across its tile, as the renderer keeps it (a post's "ofs"):
+    // 4,096 places, the intercept's top 12 fraction bits. Its top 6 bits are the 64-texel column
+    // (ofs & TextureMask, as vanilla kept it); the rest let a texture wider than 64 show every
+    // column (WallPosts.TextureColumn). docs/dev/hires-textures-plan.md
+    internal const int FineBits = 16 - Fixed2TexShift;
+    internal const int FineSize = 1 << FineBits;
+    internal const int FineMask = FineSize - 1;
+
     internal const int North = 0;
     internal const int East = 1;
     internal const int South = 2;

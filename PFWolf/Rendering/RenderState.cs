@@ -45,7 +45,7 @@ internal sealed class RenderState
 
     internal int PostX;
     internal TextureAsset PostSource;   // the texture of the post ScalePost draws
-    internal int PostOfs;               // its column, times 64 (as the texture's across a tile)
+    internal int PostOfs;               // where across the tile it was hit, 0 to 4,095 (GameConstants.FineMask)
     internal TextureAsset? UpperSource; // stories above the first, if not PostSource (door lintels)
     internal int UpperOfs;
     internal int ScrollRow;             // texels down its scroller has moved it (Rendering/Scrollers.cs)
