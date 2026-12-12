@@ -86,6 +86,13 @@ internal static class GameConstants
     internal const int FineSize = 1 << FineBits;
     internal const int FineMask = FineSize - 1;
 
+    // How far up a wall a screen row is, as the renderer steps it: in 256ths of a story (4 a
+    // 64-texel row), so a texture with more rows a story (TextureAsset.StoryTexels, up to 256)
+    // shows each of them. A 64-texel texture's row is that >> 2, the row vanilla stepped to.
+    internal const int StoryFineShift = 8;
+    internal const int StoryFine = 1 << StoryFineShift;
+    internal const int StoryFinePerTexel = StoryFine / TextureSize;
+
     internal const int North = 0;
     internal const int East = 1;
     internal const int South = 2;

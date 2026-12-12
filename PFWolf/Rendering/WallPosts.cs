@@ -692,6 +692,7 @@ internal sealed class WallPosts(
 
             byte[]? data = texture?.RawData;
             int width = texture?.Width ?? 0, height = texture?.Height ?? 0;
+            int storytexels = texture?.StoryTexels ?? GameConstants.TextureSize;     // a wall texture's bottom story is laid flat
 
             bool perTile = up && texture == null;   // a floor: each tile's own floor flat
             // the ground below the player's floor: a tile's flats ground (MapManager.GroundFlat) in
@@ -729,7 +730,9 @@ internal sealed class WallPosts(
 
                 int u = (int)(px >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
                 int v = (int)(py >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
-                int row = flat || height < GameConstants.TextureSize ? v * height / GameConstants.TextureSize : height - GameConstants.TextureSize + v;
+                int row = flat || height < storytexels
+                    ? v * height / GameConstants.TextureSize
+                    : height - storytexels + v * storytexels / GameConstants.TextureSize;
                 byte pixel = data[u * width / GameConstants.TextureSize * height + row];
                 if (flat && pixel == SkyAndFlats.FlatMask)
                 {
@@ -956,10 +959,11 @@ internal sealed class WallPosts(
     /// Draws one screen column of a wall: stories firststory up to (not including) stories,
     /// counted from the player's floor (story 0, the player's; below it negative). The player's
     /// story is drawn from lower (a door's jamb), the others from upper. A texture covers a story
-    /// per 64 texels of its height, from the ground up, and repeats above that. half is half a
-    /// story's height in pixels; lowerofs and UpperOfs are where the trace met the tile, 0 to 4,095
-    /// across it (TextureColumn turns that into the texture's column). Each texel is remapped through shade from shadeofs (a light
-    /// row and fade step, see WL_SHADE.cs). scrollrow moves the texels that many down (a
+    /// per StoryTexels rows of its height (64 but for a wide one), from the ground up, and
+    /// repeats above that. half is half a story's height in pixels; lowerofs and UpperOfs are
+    /// where the trace met the tile, 0 to 4,095 across it (TextureColumn turns that into the
+    /// texture's column). Each texel is remapped through shade from shadeofs (a light row and
+    /// fade step, see WL_SHADE.cs). scrollrow moves the texels that many 64ths of a story down (a
     /// scroller's, Rendering/Scrollers.cs). Only rows cliptop to clipbottom are drawn.
     /// </summary>
     internal void DrawPost(int x, int half, int firststory, int stories, TextureAsset lower, int lowerofs, TextureAsset upper, int upperofs,
@@ -968,8 +972,9 @@ internal sealed class WallPosts(
         if (half <= 0) half = 100;
 
         //
-        // row k up from the floor line shows texel k * 32 / half up the wall; step that
-        // along as whole texels (t) plus a remainder, so it matches the old ScalePost exactly
+        // row k up from the floor line is k * 128 / half 256ths of a story up the wall; step that
+        // along as whole 256ths (t) plus a remainder. A 64-texel texture's row is t >> 2, which
+        // matches the old ScalePost exactly (floor(floor(4a) / 4) = floor(a))
         //
         int floor = FloorRow(half);
         int bottom = floor - 1 - firststory * 2 * half;
@@ -980,14 +985,15 @@ internal sealed class WallPosts(
         render.Cover(x, top, y);
         WriteDepth(x, top, y, half);
 
-        long num = (long)(bottom - y) * (GameConstants.TextureSize / 2);
-        long t = num / half + firststory * GameConstants.TextureSize;   // texels up from the player's floor
+        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long t = num / half + firststory * GameConstants.StoryFine;     // 256ths of a story up from the player's floor
         long rem = num % half;
-        long zbase = render.ZBase + scrollrow;                          // where the texture repeats from: the ground
+        long zbase = (render.ZBase + scrollrow) * (long)GameConstants.StoryFinePerTexel;   // where the texture repeats from: the ground
         int pitch = (int)video.BufferPitch;
 
         byte[] lowerdata = lower.RawData, upperdata = upper.RawData;
         int lowerheight = lower.Height, upperheight = upper.Height;
+        int lowerstory = lower.StoryTexels, upperstory = upper.StoryTexels;
         int lowercolumn = TextureColumn(lower, lowerofs), uppercolumn = TextureColumn(upper, upperofs);
         int above = skyAndFlats.CeilingClips ? RowAtHalf(half, render.CeilingStory) : int.MinValue;     // rows over the ceiling's height
 
@@ -995,23 +1001,23 @@ internal sealed class WallPosts(
         {
             byte* dest = (byte*)render.VbufPtr + render.ScreenOfs + x;
             byte col = 0;
-            long colt = -1;             // the t col is for
+            long colt = long.MinValue;  // the t col is for
             for (; y >= top; y--)
             {
                 if (!CeilingOver(x, y, above, dest, pitch))     // else the ceiling's in front
                 {
                     if (t != colt)
                     {
-                        long s = t + zbase;         // the texel up the wall (that's moved down to here)
-                        col = shade[shadeofs + ((ulong)t < GameConstants.TextureSize
-                            ? lowerdata[lowercolumn + lowerheight - 1 - Wrap(s, lowerheight)]
-                            : upperdata[uppercolumn + upperheight - 1 - Wrap(s, upperheight)])];
+                        long s = t + zbase;         // how far up the wall (that's moved down to here)
+                        col = shade[shadeofs + ((ulong)t < GameConstants.StoryFine
+                            ? lowerdata[lowercolumn + lowerheight - 1 - Wrap(TexelRow(s, lowerstory), lowerheight)]
+                            : upperdata[uppercolumn + upperheight - 1 - Wrap(TexelRow(s, upperstory), upperheight)])];
                         colt = t;
                     }
                     dest[y * pitch] = col;
                 }
 
-                rem += GameConstants.TextureSize / 2;
+                rem += GameConstants.StoryFine / 2;
                 while (rem >= half)
                 {
                     rem -= half;
@@ -1031,6 +1037,12 @@ internal sealed class WallPosts(
     }
 
     /// <summary>
+    /// The texel row (from the bottom, not wrapped) s 256ths of a story up shows, for a texture
+    /// with storytexels rows a story; rounded down, below 0 too. For 64, s >> 2.
+    /// </summary>
+    internal static long TexelRow(long s, int storytexels) => (s * storytexels) >> GameConstants.StoryFineShift;
+
+    /// <summary>
     /// Draws one screen column of a wall patch over the wall post just drawn (DrawPost), its
     /// texels laid out the same way: from the floor of story <paramref name="story"/> (1 up from
     /// the ground) for as many stories as the patch is tall, or (story 0) on every story of the
@@ -1042,9 +1054,9 @@ internal sealed class WallPosts(
     {
         if (half <= 0) half = 100;
 
-        int height = patch.Height;
+        int height = patch.Height, storytexels = patch.StoryTexels;
         int first = story == 0 ? firststory : story - map.Story;
-        int last = story == 0 ? stories : Math.Min(stories, first + (height + GameConstants.TextureSize - 1) / GameConstants.TextureSize);
+        int last = story == 0 ? stories : Math.Min(stories, first + (height + storytexels - 1) / storytexels);
         if (first >= last || first < firststory)
             return;                     // on a story the wall doesn't reach
 
@@ -1057,10 +1069,10 @@ internal sealed class WallPosts(
 
         // texels up from the patch's bottom, stepped as DrawPost steps the wall's; on every story
         // it repeats from the floor up, so under the floor it's in step with the stories above
-        long num = (long)(bottom - y) * (GameConstants.TextureSize / 2);
-        long t = num / half;
+        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long t = num / half;            // 256ths of a story up from the patch's bottom
         long rem = num % half;
-        long phase = story == 0 ? (long)first * GameConstants.TextureSize + render.ZBase : 0;
+        long phase = story == 0 ? (long)first * GameConstants.StoryFine + render.ZBase * (long)GameConstants.StoryFinePerTexel : 0;
         int pitch = (int)video.BufferPitch;
 
         byte[] data = patch.RawData;
@@ -1072,7 +1084,7 @@ internal sealed class WallPosts(
             byte* dest = (byte*)render.VbufPtr + render.ScreenOfs + x;
             for (; y >= top; y--)
             {
-                long row = story == 0 ? Wrap(t + phase, height) : t;
+                long row = story == 0 ? Wrap(TexelRow(t + phase, storytexels), height) : TexelRow(t, storytexels);
                 if (row < height && !(y < above && skyAndFlats.CeilingHides(x, y, out _)))     // not where DrawPost drew the ceiling
                 {
                     byte pixel = data[column + height - 1 - (int)row];
@@ -1080,7 +1092,7 @@ internal sealed class WallPosts(
                         dest[y * pitch] = shade[shadeofs + pixel];
                 }
 
-                rem += GameConstants.TextureSize / 2;
+                rem += GameConstants.StoryFine / 2;
                 while (rem >= half)
                 {
                     rem -= half;

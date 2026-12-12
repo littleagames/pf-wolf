@@ -3,7 +3,7 @@
 A 128x128 (or 256x256) texture in a pack's `textures/` or `flats/` should draw as a sharper
 one-story wall, not as a squeezed two-story one.
 
-Status (on `feature/hires-textures`): phase 0 done; phases 1-3 to do.
+Status (on `feature/hires-textures`): phases 0 and 1 done; phases 2-3 to do.
 
 ## What happens today
 
@@ -126,6 +126,12 @@ grid, movement, collision, eye height.
    `SeeThroughPosts`, `DrawPatch`, `DrawUnderside`, `BottomStory`. Unit tests: a 128x128
    texture is one story, every texel row and column hit at close range; 64x128 is still two
    stories; mixed lower and upper scales on one post. Screenshots identical as in phase 0.
+   *Done 2026-12-11.* `GameConstants.StoryFine` (256ths of a story) and `WallPosts.TexelRow`;
+   `DrawPost`, `DrawPatch`, `SeeThroughPosts`, `DrawUnderside` (wall textures laid flat) and
+   `BottomStory` use `StoryTexels`. A texture shorter than its `StoryTexels` (128x64) is part
+   of a story and repeats up it. The same 63 shots match the old build's. Pixel tests in
+   WallPostDrawingTests. `DrawPost` also no longer leaves its first row black when the trace
+   starts exactly one step under the floor (its "nothing cached yet" mark was -1, a real step).
 2. **Flats.** Fine `u`, `v` in `DrawFlats`, `FlatTexel`, caps. Tests in SkyAndFlatsTests
    with a 128x128 flat. `perf` on a flats-heavy level (flats-performance timings) to check the
    fast path didn't slow.
