@@ -21,94 +21,50 @@ Guard:
   parent: Monster
   states:
     Spawn: # s_grdstand / T_Stand
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: -1
+      - frame: GARD A -1
         think: T_Stand
     Path: # s_grdpath1..4 / T_Path
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 20
+      - frame: GARD B 20
         think: T_Path
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: GARD
-        frames: [C]
-        tics-per-frame: 15
+      - GARD B 5
+      - frame: GARD C 15
         think: T_Path
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 20
+      - frame: GARD D 20
         think: T_Path
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: GARD
-        frames: [E]
-        tics-per-frame: 15
+      - GARD D 5
+      - frame: GARD E 15
         think: T_Path
     # Pain has two variants (s_grdpain / s_grdpain1); Monster.Damage picks
     # Pain with odd hitpoints left, Pain1 with even. Both just fall into Chase.
     Pain:
-      - sprite: GARD
-        frames: [I]
-        tics-per-frame: 10
+      - frame: GARD I 10
         next-state: Chase
     Pain1:
-      - sprite: GARD
-        frames: [J]
-        tics-per-frame: 10
+      - frame: GARD J 10
         next-state: Chase
     Attack: # s_grdshoot1..3 / T_Shoot
-      - sprite: GARD
-        frames: [F]
-        tics-per-frame: 20
-      - sprite: GARD
-        frames: [G]
-        tics-per-frame: 20
+      - GARD F 20
+      - frame: GARD G 20
         action: T_Shoot
-      - sprite: GARD
-        frames: [H]
-        tics-per-frame: 20
+      - frame: GARD H 20
         next-state: Chase
     Chase: # s_grdchase1..4 / T_Chase
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 10
+      - frame: GARD B 10
         think: T_Chase
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: GARD
-        frames: [C]
-        tics-per-frame: 8
+      - GARD B 3
+      - frame: GARD C 8
         think: T_Chase
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 10
+      - frame: GARD D 10
         think: T_Chase
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: GARD
-        frames: [E]
-        tics-per-frame: 8
+      - GARD D 3
+      - frame: GARD E 8
         think: T_Chase
     Death: # s_grddie1..4 / A_DeathScream
-      - sprite: GARD
-        frames: [K]
-        tics-per-frame: 15
+      - frame: GARD K 15
         action: A_DeathScream
-      - sprite: GARD
-        frames: [L]
-        tics-per-frame: 15
-      - sprite: GARD
-        frames: [M]
-        tics-per-frame: 15
-      - sprite: GARD
-        frames: [N]
-        tics-per-frame: -1
+      - GARD L 15
+      - GARD M 15
+      - GARD N -1
   properties:
     "tag": "Guard"
     "obituary": "$OB_GUARD"
@@ -129,95 +85,49 @@ Officer:
   parent: Monster
   states:
     Spawn: # s_ofcstand / T_Stand
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: -1
+      - frame: OFFI A -1
         think: T_Stand
     Path: # s_ofcpath1..4 / T_Path
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 20
+      - frame: OFFI B 20
         think: T_Path
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: OFFI
-        frames: [C]
-        tics-per-frame: 15
+      - OFFI B 5
+      - frame: OFFI C 15
         think: T_Path
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 20
+      - frame: OFFI D 20
         think: T_Path
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: OFFI
-        frames: [E]
-        tics-per-frame: 15
+      - OFFI D 5
+      - frame: OFFI E 15
         think: T_Path
     Pain: # s_ofcpain
-      - sprite: OFFI
-        frames: [I]
-        tics-per-frame: 10
+      - frame: OFFI I 10
         next-state: Chase
     Pain1: # s_ofcpain1
-      - sprite: OFFI
-        frames: [J]
-        tics-per-frame: 10
+      - frame: OFFI J 10
         next-state: Chase
     Attack: # s_ofcshoot1..3 / T_Shoot
-      - sprite: OFFI
-        frames: [F]
-        tics-per-frame: 6
-      - sprite: OFFI
-        frames: [G]
-        tics-per-frame: 20
+      - OFFI F 6
+      - frame: OFFI G 20
         action: T_Shoot
-      - sprite: OFFI
-        frames: [H]
-        tics-per-frame: 10
+      - frame: OFFI H 10
         next-state: Chase
     Chase: # s_ofcchase1..4 / T_Chase
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 10
+      - frame: OFFI B 10
         think: T_Chase
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: OFFI
-        frames: [C]
-        tics-per-frame: 8
+      - OFFI B 3
+      - frame: OFFI C 8
         think: T_Chase
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 10
+      - frame: OFFI D 10
         think: T_Chase
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: OFFI
-        frames: [E]
-        tics-per-frame: 8
+      - OFFI D 3
+      - frame: OFFI E 8
         think: T_Chase
     Death: # s_ofcdie1..5 / A_DeathScream
-      - sprite: OFFI
-        frames: [K]
-        tics-per-frame: 11
+      - frame: OFFI K 11
         action: A_DeathScream
-      - sprite: OFFI
-        frames: [L]
-        tics-per-frame: 11
-      - sprite: OFFI
-        frames: [M]
-        tics-per-frame: 11
-      - sprite: OFFI
-        frames: [N]
-        tics-per-frame: 11
-      - sprite: OFFI
-        frames: [O]
-        tics-per-frame: -1
+      - OFFI L 11
+      - OFFI M 11
+      - OFFI N 11
+      - OFFI O -1
   properties:
     "tag": "Officer"
     "obituary": "$OB_OFFICER"
@@ -243,42 +153,24 @@ SS:
     # rendering both: W is a static feet-together idle stance, A is a
     # mid-stride walk pose.
     Spawn: # s_ssstand / T_Stand
-      - sprite: SSWV
-        frames: [W]
-        tics-per-frame: -1
+      - frame: SSWV W -1
         think: T_Stand
     Path: # s_sspath1..4 / T_Path
-      - sprite: SSWV
-        frames: [A]
-        tics-per-frame: 20
+      - frame: SSWV A 20
         think: T_Path
-      - sprite: SSWV
-        frames: [A]
-        tics-per-frame: 5
-      - sprite: SSWV
-        frames: [B]
-        tics-per-frame: 15
+      - SSWV A 5
+      - frame: SSWV B 15
         think: T_Path
-      - sprite: SSWV
-        frames: [C]
-        tics-per-frame: 20
+      - frame: SSWV C 20
         think: T_Path
-      - sprite: SSWV
-        frames: [C]
-        tics-per-frame: 5
-      - sprite: SSWV
-        frames: [D]
-        tics-per-frame: 15
+      - SSWV C 5
+      - frame: SSWV D 15
         think: T_Path
     Pain: # s_sspain
-      - sprite: SSWV
-        frames: [I]
-        tics-per-frame: 10
+      - frame: SSWV I 10
         next-state: Chase
     Pain1: # s_sspain1
-      - sprite: SSWV
-        frames: [H]
-        tics-per-frame: 10
+      - frame: SSWV H 10
         next-state: Chase
     # SS unload a long 9-frame burst (s_ssshoot1..9) instead of one shot.
     # Only 3 distinct single-view sprites exist (E/F/G) for this: E is the
@@ -287,75 +179,37 @@ SS:
     # the burst -- matching Guard/Mutant's pattern of the calc frame being
     # drawn without a flash and the following frame carrying the flash.
     Attack:
-      - sprite: SSWV
-        frames: [E]
-        tics-per-frame: 20
-      - sprite: SSWV
-        frames: [F]
-        tics-per-frame: 20
+      - SSWV E 20
+      - frame: SSWV F 20
         action: T_Shoot
-      - sprite: SSWV
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: SSWV
-        frames: [F]
-        tics-per-frame: 10
+      - SSWV G 10
+      - frame: SSWV F 10
         action: T_Shoot
-      - sprite: SSWV
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: SSWV
-        frames: [F]
-        tics-per-frame: 10
+      - SSWV G 10
+      - frame: SSWV F 10
         action: T_Shoot
-      - sprite: SSWV
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: SSWV
-        frames: [F]
-        tics-per-frame: 10
+      - SSWV G 10
+      - frame: SSWV F 10
         action: T_Shoot
-      - sprite: SSWV
-        frames: [G]
-        tics-per-frame: 10
+      - frame: SSWV G 10
         next-state: Chase
     Chase: # s_sschase1..4 / T_Chase
-      - sprite: SSWV
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SSWV A 10
         think: T_Chase
-      - sprite: SSWV
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: SSWV
-        frames: [B]
-        tics-per-frame: 8
+      - SSWV A 3
+      - frame: SSWV B 8
         think: T_Chase
-      - sprite: SSWV
-        frames: [C]
-        tics-per-frame: 10
+      - frame: SSWV C 10
         think: T_Chase
-      - sprite: SSWV
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: SSWV
-        frames: [D]
-        tics-per-frame: 8
+      - SSWV C 3
+      - frame: SSWV D 8
         think: T_Chase
     Death: # s_ssdie1..4 / A_DeathScream
-      - sprite: SSWV
-        frames: [J]
-        tics-per-frame: 15
+      - frame: SSWV J 15
         action: A_DeathScream
-      - sprite: SSWV
-        frames: [K]
-        tics-per-frame: 15
-      - sprite: SSWV
-        frames: [L]
-        tics-per-frame: 15
-      - sprite: SSWV
-        frames: [M]
-        tics-per-frame: -1
+      - SSWV K 15
+      - SSWV L 15
+      - SSWV M -1
   properties:
     "tag": "SS Guard"
     "obituary": "$OB_SS"
@@ -382,103 +236,55 @@ Mutant:
   parent: Monster
   states:
     Spawn: # s_mutstand / T_Stand
-      - sprite: MTNT
-        frames: [A]
-        tics-per-frame: -1
+      - frame: MTNT A -1
         think: T_Stand
     Path: # s_mutpath1..4 / T_Path
-      - sprite: MTNT
-        frames: [B]
-        tics-per-frame: 20
+      - frame: MTNT B 20
         think: T_Path
-      - sprite: MTNT
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: MTNT
-        frames: [C]
-        tics-per-frame: 15
+      - MTNT B 5
+      - frame: MTNT C 15
         think: T_Path
-      - sprite: MTNT
-        frames: [D]
-        tics-per-frame: 20
+      - frame: MTNT D 20
         think: T_Path
-      - sprite: MTNT
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: MTNT
-        frames: [E]
-        tics-per-frame: 15
+      - MTNT D 5
+      - frame: MTNT E 15
         think: T_Path
     Pain: # s_mutpain
-      - sprite: MTNT
-        frames: [J]
-        tics-per-frame: 10
+      - frame: MTNT J 10
         next-state: Chase
     Pain1: # s_mutpain1
-      - sprite: MTNT
-        frames: [K]
-        tics-per-frame: 10
+      - frame: MTNT K 10
         next-state: Chase
     # Mutant fires twice in one attack cycle (s_mutshoot1..4). Confirmed by
     # rendering: F/H show no muzzle flash (T_Shoot's hit-calc frames), G/I
     # show the chest flash (Mutant fires from its chest) on the following
     # frame -- same calc-then-flash pairing as Guard/SS.
     Attack:
-      - sprite: MTNT
-        frames: [F]
-        tics-per-frame: 6
+      - frame: MTNT F 6
         action: T_Shoot
-      - sprite: MTNT
-        frames: [G]
-        tics-per-frame: 20
-      - sprite: MTNT
-        frames: [H]
-        tics-per-frame: 10
+      - MTNT G 20
+      - frame: MTNT H 10
         action: T_Shoot
-      - sprite: MTNT
-        frames: [I]
-        tics-per-frame: 20
+      - frame: MTNT I 20
         next-state: Chase
     Chase: # s_mutchase1..4 / T_Chase
-      - sprite: MTNT
-        frames: [B]
-        tics-per-frame: 10
+      - frame: MTNT B 10
         think: T_Chase
-      - sprite: MTNT
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: MTNT
-        frames: [C]
-        tics-per-frame: 8
+      - MTNT B 3
+      - frame: MTNT C 8
         think: T_Chase
-      - sprite: MTNT
-        frames: [D]
-        tics-per-frame: 10
+      - frame: MTNT D 10
         think: T_Chase
-      - sprite: MTNT
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: MTNT
-        frames: [E]
-        tics-per-frame: 8
+      - MTNT D 3
+      - frame: MTNT E 8
         think: T_Chase
     Death: # s_mutdie1..5 / A_DeathScream
-      - sprite: MTNT
-        frames: [L]
-        tics-per-frame: 7
+      - frame: MTNT L 7
         action: A_DeathScream
-      - sprite: MTNT
-        frames: [M]
-        tics-per-frame: 7
-      - sprite: MTNT
-        frames: [N]
-        tics-per-frame: 7
-      - sprite: MTNT
-        frames: [O]
-        tics-per-frame: 7
-      - sprite: MTNT
-        frames: [P]
-        tics-per-frame: -1
+      - MTNT M 7
+      - MTNT N 7
+      - MTNT O 7
+      - MTNT P -1
   properties:
     "tag": "Mutant"
     "obituary": "$OB_MUTANT"
@@ -502,96 +308,52 @@ Dog:
   flags: [NODOORS] # vanilla's TryWalk: dogs never open doors (CHECKDIAG, not CHECKSIDE)
   states:
     Spawn: # no C state (see the top): the first walk frame, standing
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: -1
+      - frame: DOGY A -1
         think: T_Stand
     Path: # s_dogpath1..4 / T_Path
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 20
+      - frame: DOGY A 20
         think: T_Path
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 5
-      - sprite: DOGY
-        frames: [B]
-        tics-per-frame: 15
+      - DOGY A 5
+      - frame: DOGY B 15
         think: T_Path
-      - sprite: DOGY
-        frames: [C]
-        tics-per-frame: 20
+      - frame: DOGY C 20
         think: T_Path
-      - sprite: DOGY
-        frames: [C]
-        tics-per-frame: 5
-      - sprite: DOGY
-        frames: [D]
-        tics-per-frame: 15
+      - DOGY C 5
+      - frame: DOGY D 15
         think: T_Path
     # No Pain state: dogs have 1 hitpoint, so any hit is fatal.
     # The bite: the leap (E), the bite (F), the landing (G), the leap again, then the first
     # walk frame (A) before chasing on. id drew that last one from the front; A turns with the
     # dog, which faces the player as it bites.
     Attack: # s_dogjump1..5 / T_Bite
-      - sprite: DOGY
-        frames: [E]
-        tics-per-frame: 10
-      - sprite: DOGY
-        frames: [F]
-        tics-per-frame: 10
+      - DOGY E 10
+      - frame: DOGY F 10
         action: T_Bite
-      - sprite: DOGY
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: DOGY
-        frames: [E]
-        tics-per-frame: 10
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 10
+      - DOGY G 10
+      - DOGY E 10
+      - frame: DOGY A 10
         next-state: Chase
     Chase: # s_dogchase1..4 / T_DogChase (lunges into Attack at bite range)
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 10
+      - frame: DOGY A 10
         think: T_DogChase
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: DOGY
-        frames: [B]
-        tics-per-frame: 8
+      - DOGY A 3
+      - frame: DOGY B 8
         think: T_DogChase
-      - sprite: DOGY
-        frames: [C]
-        tics-per-frame: 10
+      - frame: DOGY C 10
         think: T_DogChase
-      - sprite: DOGY
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: DOGY
-        frames: [D]
-        tics-per-frame: 8
+      - DOGY C 3
+      - frame: DOGY D 8
         think: T_DogChase
     Death: # s_dogdie1..3 + s_dogdead / A_DeathScream
-      - sprite: DOGY
-        frames: [H]
-        tics-per-frame: 15
+      - frame: DOGY H 15
         action: A_DeathScream
-      - sprite: DOGY
-        frames: [I]
-        tics-per-frame: 15
-      - sprite: DOGY
-        frames: [J]
-        tics-per-frame: 15
+      - DOGY I 15
+      - frame: DOGY J 15
         next-state: Dead
     # s_dogdead goes round itself every 15 tics rather than holding (which
     # demo playback depends on)
     Dead: # s_dogdead
-      - sprite: DOGY
-        frames: [K]
-        tics-per-frame: 15
+      - frame: DOGY K 15
         next-state: Dead
   properties:
     "tag": "Dog"
@@ -617,6 +379,4 @@ Dog:
 DeadGuard:
   states:
     Spawn: # s_grddie4
-      - sprite: GARD
-        frames: [N]
-        tics-per-frame: -1
+      - GARD N -1

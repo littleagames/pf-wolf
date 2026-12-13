@@ -7,30 +7,30 @@ AutoChargePistol:
   extend: true
   states:
     Fire:
-      - { sprite: ACPG, frames: [B], tics-per-frame: 6 }
-      - { sprite: ACPG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
-      - { sprite: ACPG, frames: [D, E], tics-per-frame: 6, next-state: Ready }
+      - ACPG B 6
+      - { frame: ACPG C 6 bright, action: "A_GunAttack(2, 4, 4)" }
+      - { frame: ACPG DE 6, next-state: Ready }
 SlowFireProtector:
   extend: true
   states:
     Fire:
-      - { sprite: SFPG, frames: [B], tics-per-frame: 6 }
-      - { sprite: SFPG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
-      - { sprite: SFPG, frames: [D, E], tics-per-frame: 6, next-state: Ready }
+      - SFPG B 6
+      - { frame: SFPG C 6 bright, action: "A_GunAttack(2, 4, 4)" }
+      - { frame: SFPG DE 6, next-state: Ready }
 RapidAssaultWeapon:
   extend: true
   states:
     Hold:
-      - { sprite: RAWG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
-      - { sprite: RAWG, frames: [D], tics-per-frame: 5, action: A_ReFire }
-      - { sprite: RAWG, frames: [E], tics-per-frame: 5, next-state: Ready }
+      - { frame: RAWG C 6 bright, action: "A_GunAttack(2, 4, 4)" }
+      - { frame: RAWG D 5, action: A_ReFire }
+      - { frame: RAWG E 5, next-state: Ready }
 DualNeutronDisruptor:
   extend: true
   states:
     Hold:
-      - { sprite: DNDG, frames: [C], tics-per-frame: 6, modifiers: [bright], action: "A_GunAttack(2, 4, 4)" }
-      - { sprite: DNDG, frames: [D], tics-per-frame: 3, action: A_ReFire }
-      - { sprite: DNDG, frames: [E], tics-per-frame: 3, next-state: Ready }
+      - { frame: DNDG C 6 bright, action: "A_GunAttack(2, 4, 4)" }
+      - { frame: DNDG D 3, action: A_ReFire }
+      - { frame: DNDG E 3, next-state: Ready }
 
 # Fires an anti-plasma shot for 8 charge units; holding fire, one every 12 tics
 AntiPlasmaCannon:
@@ -47,33 +47,20 @@ AntiPlasmaCannon:
     "attacksound": "bs/atkioncannon"
   states:
     Spawn:
-      - sprite: APCP
-        frames: [A]
-        tics-per-frame: -1
+      - APCP A -1
     Ready:
-      - sprite: APCG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: APCG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: APCG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: APCG B 6
         next-state: Hold
     Hold:
-      - sprite: APCG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: APCG C 6 bright
         action: A_FireMissile("AntiPlasmaShot", 1)
-      - sprite: APCG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: APCG D 6
         action: A_ReFire
-      - sprite: APCG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: APCG E 6
         next-state: Ready
 
 # The cannon's shot (bstone's bfg_shotobj): it flies on until it meets a wall, a solid thing or an
@@ -92,34 +79,20 @@ AntiPlasmaShot:
   flags: [bright]
   states:
     Spawn:
-      - sprite: APCS
-        frames: [B]
-        tics-per-frame: 36
+      - frame: APCS B 36
         think: A_Missile(40, 167)
         next-state: Flight
     Flight:
-      - sprite: APCS
-        frames: [C]
-        tics-per-frame: 70
+      - frame: APCS C 70
         think: A_Missile(40, 167)
         next-state: Flight
     Death:
-      - sprite: APCS
-        frames: [E]
-        tics-per-frame: 0
+      - frame: APCS E 0
         action: A_PlaySound("bs/explode1", "positional")
-      - sprite: APCS
-        frames: [E]
-        tics-per-frame: 0
+      - frame: APCS E 0
         action: A_Explode(50, 177, 2)
-      - sprite: APCS
-        frames: [E]
-        tics-per-frame: 5
+      - frame: APCS E 5
         action: A_Explode(80, 334, 2, "hurtplayer", "noise")
-      - sprite: APCS
-        frames: [F, G, H, I, J, K, L]
-        tics-per-frame: 5
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - APCS FGHIJKL 5
+      - frame: TNT1 A 0
         action: A_Remove

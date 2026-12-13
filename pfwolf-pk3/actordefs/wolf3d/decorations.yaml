@@ -6,17 +6,13 @@ Puddle:
   flags: [NODISGUISE]     # flat on the floor: no Prop Hunt prop looks like it
   states:
     Spawn:
-      - sprite: WATR
-        frames: [A]
-        tics-per-frame: -1
+      - WATR A -1
 
 Puddle2:
   parent: Puddle
   states:
     Spawn:
-      - sprite: WTR2
-        frames: [A]
-        tics-per-frame: -1
+      - WTR2 A -1
 
 OilDrum:
   radius: 32
@@ -25,17 +21,13 @@ OilDrum:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: DRUM
-        frames: [A]
-        tics-per-frame: -1
+      - DRUM A -1
 
 HorizontalOilDrum:
   parent: OilDrum
   states:
     Spawn:
-      - sprite: HDRM
-        frames: [A]
-        tics-per-frame: -1
+      - HDRM A -1
 
 TableWithChairs:
   radius: 32
@@ -44,17 +36,13 @@ TableWithChairs:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: TCHR
-        frames: [A]
-        tics-per-frame: -1
+      - TCHR A -1
 
 TableWithChairs2:
   parent: TableWithChairs
   states:
     Spawn:
-      - sprite: TCR2
-        frames: [A]
-        tics-per-frame: -1
+      - TCR2 A -1
 
 # Lamps and chandeliers give off light. Any actor can, with the light.* properties (in the docs'
 # Actor properties reference), and a state's `light:` changes it while the actor is on that
@@ -68,19 +56,13 @@ FloorLamp:
     "light.radius": 2.5
   states:
     Spawn:
-      - sprite: FLMP
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - FLMP A -1 bright
 
 TallFloorLamp:
   parent: FloorLamp
   states:
     Spawn:
-      - sprite: LMP2
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - LMP2 A -1 bright
 
 Chandelier:
   properties:
@@ -89,19 +71,13 @@ Chandelier:
     "light.radius": 3
   states:
     Spawn:
-      - sprite: CHAN
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - CHAN A -1 bright
 
 Chandelier2:
   parent: Chandelier
   states:
     Spawn:
-      - sprite: CHN2
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - CHN2 A -1 bright
 
 # A light a switch turns on and off (walls.yaml switch actions A_Activate / A_Deactivate on
 # its tile's tag): Active shows it, Inactive hides it (TNT1 draws nothing). It starts on;
@@ -110,24 +86,17 @@ SwitchLight:
   parent: Chandelier
   states:
     Active:
-      - sprite: CHAN
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - CHAN A -1 bright
     Inactive:
-      - sprite: TNT1
-        frames: [A]
+      - frame: TNT1 A -1
         light: none
-        tics-per-frame: -1
 
 SwitchLightOff:
   parent: SwitchLight
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
+      - frame: TNT1 A -1
         light: none
-        tics-per-frame: -1
 
 HangingSkeleton:
   radius: 32
@@ -136,17 +105,13 @@ HangingSkeleton:
     "prophunt.health": 60
   states:
     Spawn:
-      - sprite: HANG
-        frames: [A]
-        tics-per-frame: -1
+      - HANG A -1
 
 HangingSkeleton2:
   parent: HangingSkeleton
   states:
     Spawn:
-      - sprite: HNG2
-        frames: [A]
-        tics-per-frame: -1
+      - HNG2 A -1
 
 WhiteColumn:
   radius: 32
@@ -155,17 +120,13 @@ WhiteColumn:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: COLU
-        frames: [A]
-        tics-per-frame: -1
+      - COLU A -1
 
 CrackedColumn:
   parent: WhiteColumn
   states:
     Spawn:
-      - sprite: COL3
-        frames: [A]
-        tics-per-frame: -1
+      - COL3 A -1
 
 GreenPlant:
   radius: 32
@@ -174,34 +135,26 @@ GreenPlant:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: PLNT
-        frames: [A]
-        tics-per-frame: -1
+      - PLNT A -1
 
 GreenPlant2:
   parent: GreenPlant
   states:
     Spawn:
-      - sprite: PNT2
-        frames: [A]
-        tics-per-frame: -1
+      - PNT2 A -1
 
 Skeleton:
   properties:
     "prophunt.health": 40
   states:
     Spawn:
-      - sprite: SKEL
-        frames: [A]
-        tics-per-frame: -1
+      - SKEL A -1
 
 Skeleton2:
   parent: Skeleton
   states:
     Spawn:
-      - sprite: SKL2
-        frames: [A]
-        tics-per-frame: -1
+      - SKL2 A -1
 
 Sink:
   radius: 32
@@ -210,9 +163,7 @@ Sink:
     "prophunt.health": 60
   states:
     Spawn:
-      - sprite: SINK
-        frames: [A]
-        tics-per-frame: -1
+      - SINK A -1
 
 BrownPlant:
   radius: 32
@@ -221,17 +172,13 @@ BrownPlant:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: BPNT
-        frames: [A]
-        tics-per-frame: -1
+      - BPNT A -1
 
 BrownPlant2:
   parent: BrownPlant
   states:
     Spawn:
-      - sprite: BPL2
-        frames: [A]
-        tics-per-frame: -1
+      - BPL2 A -1
 
 Vase:
   radius: 32
@@ -240,17 +187,13 @@ Vase:
     "prophunt.health": 35
   states:
     Spawn:
-      - sprite: VASE
-        frames: [A]
-        tics-per-frame: -1
+      - VASE A -1
 
 Vase2:
   parent: Vase
   states:
     Spawn:
-      - sprite: VAS2
-        frames: [A]
-        tics-per-frame: -1
+      - VAS2 A -1
 
 Table:
   radius: 32
@@ -259,46 +202,33 @@ Table:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: TABL
-        frames: [A]
-        tics-per-frame: -1
+      - TABL A -1
 
 MetalTable:
   parent: Table
   states:
     Spawn:
-      - sprite: MTBL
-        frames: [A]
-        tics-per-frame: -1
+      - MTBL A -1
 
 CeilingLight:
   properties:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: GLMP
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: 10
+      - GLMP A 10 bright
 
 CeilingLight2:
   parent: CeilingLight
   states:
     Spawn:
-      - sprite: GLP2
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - GLP2 A -1 bright
 
 RedCeilingLight:
   properties:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: RLMP
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - RLMP A -1 bright
 
 Utensils:
   radius: 32
@@ -306,9 +236,7 @@ Utensils:
     "prophunt.health": 40
   states:
     Spawn:
-      - sprite: POT1
-        frames: [A]
-        tics-per-frame: -1
+      - POT1 A -1
 
 Armor:
   radius: 32
@@ -317,17 +245,13 @@ Armor:
     "prophunt.health": 90
   states:
     Spawn:
-      - sprite: ARMR
-        frames: [A]
-        tics-per-frame: -1
+      - ARMR A -1
 
 Armor2:
   parent: Armor
   states:
     Spawn:
-      - sprite: ARM2
-        frames: [A]
-        tics-per-frame: -1
+      - ARM2 A -1
 
 EmptyCage:
   radius: 32
@@ -336,17 +260,13 @@ EmptyCage:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG1
-        frames: [A]
-        tics-per-frame: -1
+      - CAG1 A -1
 
 EmptyCage2:
   parent: EmptyCage
   states:
     Spawn:
-      - sprite: CAG6
-        frames: [A]
-        tics-per-frame: -1
+      - CAG6 A -1
 
 CageWithSkeleton:
   radius: 32
@@ -355,35 +275,27 @@ CageWithSkeleton:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG2
-        frames: [A]
-        tics-per-frame: -1
+      - CAG2 A -1
 
 BrokenCage:
   parent: CageWithSkeleton
   states:
     Spawn:
-      - sprite: CAG7
-        frames: [A]
-        tics-per-frame: -1
+      - CAG7 A -1
 
 Bones:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON1
-        frames: [A]
-        tics-per-frame: -1
+      - BON1 A -1
 
 Bones5:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON5
-        frames: [A]
-        tics-per-frame: -1
+      - BON5 A -1
 
 Bed:
   radius: 32
@@ -392,9 +304,7 @@ Bed:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: BUNK
-        frames: [A]
-        tics-per-frame: -1
+      - BUNK A -1
 
 Basket:
   radius: 32
@@ -402,9 +312,7 @@ Basket:
     "prophunt.health": 40
   states:
     Spawn:
-      - sprite: BASK
-        frames: [A]
-        tics-per-frame: -1
+      - BASK A -1
 
 DeadRat:
   parent: Basket
@@ -412,9 +320,7 @@ DeadRat:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: DRAT
-        frames: [A]
-        tics-per-frame: -1
+      - DRAT A -1
 
 Barrel:
   radius: 32
@@ -423,18 +329,14 @@ Barrel:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: BARL
-        frames: [A]
-        tics-per-frame: -1
+      - BARL A -1
 
 HorizontalBarrel:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON1
-        frames: [A]
-        tics-per-frame: -1
+      - BON1 A -1
 
 WellWithWater:
   radius: 32
@@ -443,17 +345,13 @@ WellWithWater:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: WEL1
-        frames: [A]
-        tics-per-frame: -1
+      - WEL1 A -1
 
 WellWithWater2:
   parent: WellWithWater
   states:
     Spawn:
-      - sprite: WEL4
-        frames: [A]
-        tics-per-frame: -1
+      - WEL4 A -1
 
 Well:
   radius: 32
@@ -462,17 +360,13 @@ Well:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: WEL2
-        frames: [A]
-        tics-per-frame: -1
+      - WEL2 A -1
 
 Well2:
   parent: Well
   states:
     Spawn:
-      - sprite: WEL5
-        frames: [A]
-        tics-per-frame: -1
+      - WEL5 A -1
 
 Flag:
   radius: 32
@@ -481,9 +375,7 @@ Flag:
     "prophunt.health": 70
   states:
     Spawn:
-      - sprite: FLAG
-        frames: [A]
-        tics-per-frame: -1
+      - FLAG A -1
 
 TeslaCoil:
   parent: Flag
@@ -491,9 +383,7 @@ TeslaCoil:
     "prophunt.health": 90
   states:
     Spawn:
-      - sprite: COIL
-        frames: [A]
-        tics-per-frame: -1
+      - COIL A -1
 
 Aardwolf:
   radius: 32
@@ -502,35 +392,27 @@ Aardwolf:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: AARD
-        frames: [A]
-        tics-per-frame: -1
+      - AARD A -1
 
 Bones2:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON2
-        frames: [A]
-        tics-per-frame: -1
+      - BON2 A -1
 
 Bones6:
   parent: Bones2
   states:
     Spawn:
-      - sprite: BON6
-        frames: [A]
-        tics-per-frame: -1
+      - BON6 A -1
 
 Bones3:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON3
-        frames: [A]
-        tics-per-frame: -1
+      - BON3 A -1
 
 BareLightBulb:
   parent: Bones3
@@ -538,18 +420,14 @@ BareLightBulb:
     "prophunt.health": 30
   states:
     Spawn:
-      - sprite: BULB
-        frames: [A]
-        tics-per-frame: -1
+      - BULB A -1
 
 Bones4:
   properties:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: BON4
-        frames: [A]
-        tics-per-frame: -1
+      - BON4 A -1
 
 GreenSlime:
   parent: Bones4
@@ -557,9 +435,7 @@ GreenSlime:
     "prophunt.health": 25
   states:
     Spawn:
-      - sprite: SLIM
-        frames: [A]
-        tics-per-frame: -1
+      - SLIM A -1
 
 UtensilsBlue:
   radius: 32
@@ -567,9 +443,7 @@ UtensilsBlue:
     "prophunt.health": 40
   states:
     Spawn:
-      - sprite: POT2
-        frames: [A]
-        tics-per-frame: -1
+      - POT2 A -1
 
 Stove:
   radius: 32
@@ -578,9 +452,7 @@ Stove:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: STOV
-        frames: [A]
-        tics-per-frame: -1
+      - STOV A -1
 
 Rack:
   radius: 32
@@ -589,18 +461,14 @@ Rack:
     "prophunt.health": 70
   states:
     Spawn:
-      - sprite: RACK
-        frames: [A]
-        tics-per-frame: -1
+      - RACK A -1
 
 Vine:
   properties:
     "prophunt.health": 30
   states:
     Spawn:
-      - sprite: VINE
-        frames: [A]
-        tics-per-frame: -1
+      - VINE A -1
 
 Bubbles:
   parent: Vine
@@ -608,9 +476,7 @@ Bubbles:
     "prophunt.health": 30
   states:
     Spawn:
-      - sprite: BUBL
-        frames: [A]
-        tics-per-frame: -1
+      - BUBL A -1
 
 TruckRear:
   radius: 32
@@ -619,9 +485,7 @@ TruckRear:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: TRUK
-        frames: [A]
-        tics-per-frame: -1
+      - TRUK A -1
 
 BJWasHere:
   parent: TruckRear
@@ -629,9 +493,7 @@ BJWasHere:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: BJWH
-        frames: [A]
-        tics-per-frame: -1
+      - BJWH A -1
 
 CageWithSkulls:
   radius: 32
@@ -640,17 +502,13 @@ CageWithSkulls:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG4
-        frames: [A]
-        tics-per-frame: -1
+      - CAG4 A -1
 
 CageWithRat:
   parent: CageWithSkulls
   states:
     Spawn:
-      - sprite: CAG8
-        frames: [A]
-        tics-per-frame: -1
+      - CAG8 A -1
 
 CageWithGore:
   radius: 32
@@ -659,17 +517,13 @@ CageWithGore:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG3
-        frames: [A]
-        tics-per-frame: -1
+      - CAG3 A -1
 
 CageWithGore2:
   parent: CageWithGore
   states:
     Spawn:
-      - sprite: CAG5
-        frames: [A]
-        tics-per-frame: -1
+      - CAG5 A -1
 
 Skewer:
   radius: 32
@@ -678,9 +532,7 @@ Skewer:
     "prophunt.health": 60
   states:
     Spawn:
-      - sprite: SKWR
-        frames: [A]
-        tics-per-frame: -1
+      - SKWR A -1
 
 SkullPile:
   parent: Skewer
@@ -688,9 +540,7 @@ SkullPile:
     "prophunt.health": 70
   states:
     Spawn:
-      - sprite: SKPI
-        frames: [A]
-        tics-per-frame: -1
+      - SKPI A -1
 
 CowCarcass:
   radius: 32
@@ -699,9 +549,7 @@ CowCarcass:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: COWC
-        frames: [A]
-        tics-per-frame: -1
+      - COWC A -1
 
 ChemicalTable:
   parent: CowCarcass
@@ -709,9 +557,7 @@ ChemicalTable:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: CHEM
-        frames: [A]
-        tics-per-frame: -1
+      - CHEM A -1
 
 WellWithBlood:
   radius: 32
@@ -720,9 +566,7 @@ WellWithBlood:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: WEL3
-        frames: [A]
-        tics-per-frame: -1
+      - WEL3 A -1
 
 NuclearBarrel:
   parent: WellWithBlood
@@ -730,9 +574,7 @@ NuclearBarrel:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: NUKE
-        frames: [A]
-        tics-per-frame: -1
+      - NUKE A -1
 
 SatanStatue:
   radius: 32
@@ -741,17 +583,13 @@ SatanStatue:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: STAT
-        frames: [A]
-        tics-per-frame: -1
+      - STAT A -1
 
 BlueColumn:
   parent: SatanStatue
   states:
     Spawn:
-      - sprite: COL4
-        frames: [A]
-        tics-per-frame: -1
+      - COL4 A -1
 
 BrownColumn:
   radius: 32
@@ -760,14 +598,10 @@ BrownColumn:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: COL2
-        frames: [A]
-        tics-per-frame: -1
+      - COL2 A -1
 
 DevilStatue:
   parent: BrownColumn
   states:
     Spawn:
-      - sprite: STT2
-        frames: [A]
-        tics-per-frame: -1
+      - STT2 A -1

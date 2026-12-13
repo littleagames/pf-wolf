@@ -26,14 +26,10 @@ PropHands:
     "weapon.selectionorder": 9000
   states:
     Ready:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 1
+      - frame: TNT1 A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 140
+      - frame: TNT1 A 140
         action: A_Taunt("guard/sight", "ss/sight", "officer/sight", "dog/sight", "hans/sight", "misc/yeah", "misc/slurpie")
         next-state: Ready

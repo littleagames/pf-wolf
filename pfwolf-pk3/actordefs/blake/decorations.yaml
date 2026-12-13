@@ -9,9 +9,7 @@ ContainmentCanister:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CCAN
-        frames: [A]
-        tics-per-frame: -1
+      - CCAN A -1
 
 # Lunch table
 LunchTable:
@@ -19,9 +17,7 @@ LunchTable:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: LUNT
-        frames: [A]
-        tics-per-frame: -1
+      - LUNT A -1
 
 # Floor lamp
 FloorLamp:
@@ -31,9 +27,7 @@ FloorLamp:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: FLRL
-        frames: [A]
-        tics-per-frame: -1
+      - FLRL A -1
 
 # Lab table
 LabTable:
@@ -41,9 +35,7 @@ LabTable:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: LABT
-        frames: [A]
-        tics-per-frame: -1
+      - LABT A -1
 
 # Pillar
 Pillar:
@@ -51,25 +43,19 @@ Pillar:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: PILR
-        frames: [A]
-        tics-per-frame: -1
+      - PILR A -1
 
 # Blood puddle
 BloodPuddle:
   states:
     Spawn:
-      - sprite: BPUD
-        frames: [A]
-        tics-per-frame: -1
+      - BPUD A -1
 
 # Yellow puddle
 PissPuddle:
   states:
     Spawn:
-      - sprite: PISS
-        frames: [A]
-        tics-per-frame: -1
+      - PISS A -1
 
 # Ficus tree
 FicusTree:
@@ -77,17 +63,13 @@ FicusTree:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: FICS
-        frames: [A]
-        tics-per-frame: -1
+      - FICS A -1
 
 # Half-eaten corpse
 HalfEatenCorpse:
   states:
     Spawn:
-      - sprite: HFEC
-        frames: [A]
-        tics-per-frame: -1
+      - HFEC A -1
 
 # Water fountain
 WaterFountain:
@@ -95,9 +77,7 @@ WaterFountain:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: WFNT
-        frames: [A]
-        tics-per-frame: -1
+      - WFNT A -1
 
 # Plant
 Plant1:
@@ -105,9 +85,7 @@ Plant1:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: PLT1
-        frames: [A]
-        tics-per-frame: -1
+      - PLT1 A -1
 
 # Vase
 Vase:
@@ -115,9 +93,7 @@ Vase:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BVSE
-        frames: [A]
-        tics-per-frame: -1
+      - BVSE A -1
 
 # Table
 GeneralTable:
@@ -125,9 +101,7 @@ GeneralTable:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GENT
-        frames: [A]
-        tics-per-frame: -1
+      - GENT A -1
 
 # Ceiling light
 CeilingLight:
@@ -135,9 +109,7 @@ CeilingLight:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: CLT1
-        frames: [A]
-        tics-per-frame: -1
+      - CLT1 A -1
 
 # Chair
 GeneralChair:
@@ -145,9 +117,7 @@ GeneralChair:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GENC
-        frames: [A]
-        tics-per-frame: -1
+      - GENC A -1
 
 # Kitchen trash
 KitchenTrash:
@@ -155,17 +125,13 @@ KitchenTrash:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: KTRH
-        frames: [A]
-        tics-per-frame: -1
+      - KTRH A -1
 
 # Office trash
 OfficeTrash:
   states:
     Spawn:
-      - sprite: OTRH
-        frames: [A]
-        tics-per-frame: -1
+      - OTRH A -1
 
 # Plant
 Plant2:
@@ -173,9 +139,7 @@ Plant2:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: PLT2
-        frames: [A]
-        tics-per-frame: -1
+      - PLT2 A -1
 
 # Gurney
 Gurney:
@@ -183,9 +147,7 @@ Gurney:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GURN
-        frames: [A]
-        tics-per-frame: -1
+      - GURN A -1
 
 # Indirect half-sphere light
 IndirectHalfSphere:
@@ -193,25 +155,19 @@ IndirectHalfSphere:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: IDHS
-        frames: [A]
-        tics-per-frame: -1
+      - IDHS A -1
 
 # Exit sign
 ExitSign:
   states:
     Spawn:
-      - sprite: EXIT
-        frames: [A]
-        tics-per-frame: -1
+      - EXIT A -1
 
 # Transporter
 Transporter:
   states:
     Spawn:
-      - sprite: TNSP
-        frames: [A]
-        tics-per-frame: -1
+      - TNSP A -1
 
 # Body can
 BodyCan:
@@ -219,9 +175,7 @@ BodyCan:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BDYC
-        frames: [A]
-        tics-per-frame: -1
+      - BDYC A -1
 
 # Statue
 Statue:
@@ -229,9 +183,7 @@ Statue:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: MSTT
-        frames: [A]
-        tics-per-frame: -1
+      - MSTT A -1
 
 # Office desk
 OfficeDesk:
@@ -239,9 +191,7 @@ OfficeDesk:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: ODSK
-        frames: [A]
-        tics-per-frame: -1
+      - ODSK A -1
 
 # Office chair
 OfficeChair:
@@ -249,9 +199,7 @@ OfficeChair:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: OCHR
-        frames: [A]
-        tics-per-frame: -1
+      - OCHR A -1
 
 # Security desk
 SecurityDesk:
@@ -259,33 +207,25 @@ SecurityDesk:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: SDSK
-        frames: [A]
-        tics-per-frame: -1
+      - SDSK A -1
 
 # Empty water bowl
 EmptyWaterBowl:
   states:
     Spawn:
-      - sprite: WBWL
-        frames: [B]
-        tics-per-frame: -1
+      - WBWL B -1
 
 # Chicken bone
 ChickenBone:
   states:
     Spawn:
-      - sprite: CKLG
-        frames: [B]
-        tics-per-frame: -1
+      - CKLG B -1
 
 # Ham bone
 HamBone:
   states:
     Spawn:
-      - sprite: HAMM
-        frames: [B]
-        tics-per-frame: -1
+      - HAMM B -1
 
 # Video game machine
 VideoGameMachine:
@@ -293,9 +233,7 @@ VideoGameMachine:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: IDSL
-        frames: [A]
-        tics-per-frame: -1
+      - IDSL A -1
 
 # Gurney mutant
 GurneyMutantStatic:
@@ -303,9 +241,7 @@ GurneyMutantStatic:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: MGUR
-        frames: [A]
-        tics-per-frame: -1
+      - MGUR A -1
 
 # Large alien canister
 LargeCanisterStatic:
@@ -313,9 +249,7 @@ LargeCanisterStatic:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CNTA
-        frames: [A]
-        tics-per-frame: -1
+      - CNTA A -1
 
 # Small alien canister
 SmallCanisterStatic:
@@ -323,9 +257,7 @@ SmallCanisterStatic:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CNSA
-        frames: [A]
-        tics-per-frame: -1
+      - CNSA A -1
 
 # Empty gurney
 EmptyGurney:
@@ -333,9 +265,7 @@ EmptyGurney:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: MGUR
-        frames: [E]
-        tics-per-frame: -1
+      - MGUR E -1
 
 # Empty large canister
 EmptyLargeCanister:
@@ -343,9 +273,7 @@ EmptyLargeCanister:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CNTA
-        frames: [E]
-        tics-per-frame: -1
+      - CNTA E -1
 
 # Empty small canister
 EmptySmallCanister:
@@ -353,41 +281,31 @@ EmptySmallCanister:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CNSA
-        frames: [E]
-        tics-per-frame: -1
+      - CNSA E -1
 
 # Dead scientist
 DeadScientist:
   states:
     Spawn:
-      - sprite: GSCI
-        frames: [O]
-        tics-per-frame: -1
+      - GSCI O -1
 
 # Air vent
 AirVent:
   states:
     Spawn:
-      - sprite: AVNT
-        frames: [A]
-        tics-per-frame: -1
+      - AVNT A -1
 
 # Floor grate
 FloorGrate:
   states:
     Spawn:
-      - sprite: GRAT
-        frames: [A]
-        tics-per-frame: -1
+      - GRAT A -1
 
 # Steam pipe
 SteamPipe:
   states:
     Spawn:
-      - sprite: ALCL
-        frames: [A]
-        tics-per-frame: -1
+      - ALCL A -1
 
 # Greek post
 GreekPost:
@@ -395,9 +313,7 @@ GreekPost:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GRPS
-        frames: [A]
-        tics-per-frame: -1
+      - GRPS A -1
 
 # Red/blue post
 RedBluePost:
@@ -405,9 +321,7 @@ RedBluePost:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BLPS
-        frames: [A]
-        tics-per-frame: -1
+      - BLPS A -1
 
 # Red hi-tech post
 HiTechPost:
@@ -415,9 +329,7 @@ HiTechPost:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: HTPS
-        frames: [A]
-        tics-per-frame: -1
+      - HTPS A -1
 
 # Ceiling lamp
 CeilingLamp2:
@@ -425,9 +337,7 @@ CeilingLamp2:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: CLT2
-        frames: [A]
-        tics-per-frame: -1
+      - CLT2 A -1
 
 # Ceiling lamp
 CeilingLamp3:
@@ -435,25 +345,19 @@ CeilingLamp3:
     "lighten": partial-bright
   states:
     Spawn:
-      - sprite: CLT3
-        frames: [A]
-        tics-per-frame: -1
+      - CLT3 A -1
 
 # Body parts
 BodyParts:
   states:
     Spawn:
-      - sprite: BDYP
-        frames: [A]
-        tics-per-frame: -1
+      - BDYP A -1
 
 # Operating room lamp
 OperatingLamp:
   states:
     Spawn:
-      - sprite: ORLP
-        frames: [A]
-        tics-per-frame: -1
+      - ORLP A -1
 
 # Office sink
 OfficeSink:
@@ -461,9 +365,7 @@ OfficeSink:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: OSNK
-        frames: [A]
-        tics-per-frame: -1
+      - OSNK A -1
 
 # Crate
 Crate1:
@@ -471,9 +373,7 @@ Crate1:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CRT1
-        frames: [A]
-        tics-per-frame: -1
+      - CRT1 A -1
 
 # Crate
 Crate2:
@@ -481,9 +381,7 @@ Crate2:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CRT2
-        frames: [B]
-        tics-per-frame: -1
+      - CRT2 B -1
 
 # Crate
 Crate3:
@@ -491,9 +389,7 @@ Crate3:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: CRT3
-        frames: [C]
-        tics-per-frame: -1
+      - CRT3 C -1
 
 # Table
 Table:
@@ -501,9 +397,7 @@ Table:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: STBL
-        frames: [A]
-        tics-per-frame: -1
+      - STBL A -1
 
 # Chair
 Chair:
@@ -511,9 +405,7 @@ Chair:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: SCHR
-        frames: [A]
-        tics-per-frame: -1
+      - SCHR A -1
 
 # Stool
 Stool:
@@ -521,187 +413,141 @@ Stool:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: SSTL
-        frames: [A]
-        tics-per-frame: -1
+      - SSTL A -1
 
 # Gore
 Gore:
   states:
     Spawn:
-      - sprite: BDYG
-        frames: [A]
-        tics-per-frame: -1
+      - BDYG A -1
 
 Static68:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BRPS
-        frames: [A]
-        tics-per-frame: -1
+      - BRPS A -1
 
 Static69:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GRP2
-        frames: [A]
-        tics-per-frame: -1
+      - GRP2 A -1
 
 Static70:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GNPS
-        frames: [A]
-        tics-per-frame: -1
+      - GNPS A -1
 
 Static71:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: TDCL
-        frames: [A]
-        tics-per-frame: -1
+      - TDCL A -1
 
 Static72:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: SDCL
-        frames: [A]
-        tics-per-frame: -1
+      - SDCL A -1
 
 # Debris
 Debris1:
   states:
     Spawn:
-      - sprite: DBR1
-        frames: [A]
-        tics-per-frame: -1
+      - DBR1 A -1
 
 # Debris
 Debris2:
   states:
     Spawn:
-      - sprite: DBR2
-        frames: [A]
-        tics-per-frame: -1
+      - DBR2 A -1
 
 # Debris
 Debris3:
   states:
     Spawn:
-      - sprite: DBR3
-        frames: [A]
-        tics-per-frame: -1
+      - DBR3 A -1
 
 # Debris
 Debris4:
   states:
     Spawn:
-      - sprite: DBR4
-        frames: [A]
-        tics-per-frame: -1
+      - DBR4 A -1
 
 # Dead sector patrol
 DeadSectorPatrol:
   states:
     Spawn:
-      - sprite: RENT
-        frames: [N]
-        tics-per-frame: -1
+      - RENT N -1
 
 # Dead star sentinel
 DeadStarSentinel:
   states:
     Spawn:
-      - sprite: PROG
-        frames: [O]
-        tics-per-frame: -1
+      - PROG O -1
 
 # Dead star trooper
 DeadStarTrooper:
   states:
     Spawn:
-      - sprite: SWAT
-        frames: [S]
-        tics-per-frame: -1
+      - SWAT S -1
 
 # Dead ground scout
 DeadGroundScout:
   states:
     Spawn:
-      - sprite: GSCT
-        frames: [M]
-        tics-per-frame: -1
+      - GSCT M -1
 
 # Dead floating scout
 DeadFloatingScout:
   states:
     Spawn:
-      - sprite: FSCT
-        frames: [L]
-        tics-per-frame: -1
+      - FSCT L -1
 
 # Dead mech sentinel
 DeadMechSentinel:
   states:
     Spawn:
-      - sprite: MSEN
-        frames: [M]
-        tics-per-frame: -1
+      - MSEN M -1
 
 # Dead mutant human
 DeadMutantHuman:
   states:
     Spawn:
-      - sprite: MHUM
-        frames: [P]
-        tics-per-frame: -1
+      - MHUM P -1
 
 # Dead large canister alien
 DeadLargeCanisterAlien:
   states:
     Spawn:
-      - sprite: CNTA
-        frames: [U]
-        tics-per-frame: -1
+      - CNTA U -1
 
 # Dead small canister alien
 DeadSmallCanisterAlien:
   states:
     Spawn:
-      - sprite: CNSA
-        frames: [U]
-        tics-per-frame: -1
+      - CNSA U -1
 
 # Dead gurney mutant
 DeadGurneyMutant:
   states:
     Spawn:
-      - sprite: MGUR
-        frames: [R]
-        tics-per-frame: -1
+      - MGUR R -1
 
 # Dead turret
 DeadTurret:
   states:
     Spawn:
-      - sprite: TURR
-        frames: [H]
-        tics-per-frame: -1
+      - TURR H -1
 
 # Dead pod alien
 DeadPodAlien:
   states:
     Spawn:
-      - sprite: PODA
-        frames: [R]
-        tics-per-frame: -1
+      - PODA R -1

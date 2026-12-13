@@ -20,54 +20,47 @@ ArcBarrier:
   extend: true
   states:
     Spawn:
-      - sprite: ELCK
-        frames: [A, B, C]
-        tics-per-frame: 4
-        modifiers: [bright]
+      - frame: ELCK ABC 4 bright
         think: A_ShockNearby(4, 1.375, 16, "bs/elecarcdamage")
     Struck:
-      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 16, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [B], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [B], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [C], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [C], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 1, random-tics: 8, action: A_BlockTile }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [A], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [B], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [B], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [C], tics-per-frame: 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")', modifiers: [bright] }
-      - { sprite: ELCK, frames: [C], tics-per-frame: 1, random-tics: 8, action: A_BlockTile, modifiers: [bright] }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 5, random-tics: 16, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: A_UnblockTile }
-      - { sprite: ELCK, frames: [D], tics-per-frame: 0, action: 'A_SpawnThing("ArcBarrierDead")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: ELCK A 1 bright, random-tics: 16 }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK A 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK A 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK B 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK B 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK C 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK C 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK D 0, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK D 1, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK A 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK A 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK B 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK B 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK C 0 bright, action: 'A_PlaySound("bs/elecarcdamage", "positional")' }
+      - { frame: ELCK C 1 bright, random-tics: 8, action: A_BlockTile }
+      - { frame: ELCK D 5, random-tics: 16, action: A_UnblockTile }
+      - { frame: ELCK D 0, action: A_UnblockTile }
+      - { frame: ELCK D 0, action: 'A_SpawnThing("ArcBarrierDead")' }
+      - { frame: TNT1 A 0, action: A_Remove }
     Inactive:
-      - sprite: ELCK
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCK D 0
         action: A_UnblockTile
         next-state: InactiveIdle
     InactiveIdle:
-      - sprite: ELCK
-        frames: [D]
-        tics-per-frame: -1
+      - ELCK D -1
 
 # A knocked-out arc barrier (above): its dead frame, for good
 ArcBarrierDead:
   states:
     Spawn:
-      - { sprite: ELCK, frames: [D], tics-per-frame: -1 }
+      - ELCK D -1
 
 ArcBarrierOff:
   parent: ArcBarrier
@@ -75,9 +68,7 @@ ArcBarrierOff:
     "spawn.rolls": 0       # spawned off, it rolls nothing (bstone's SpawnBarrier)
   states:
     Spawn:
-      - sprite: ELCK
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCK D 0
         action: A_UnblockTile
         next-state: InactiveIdle
 
@@ -85,20 +76,13 @@ PostBarrier:
   extend: true
   states:
     Spawn:
-      - sprite: ELCP
-        frames: [A, B, C]
-        tics-per-frame: 4
-        modifiers: [bright]
+      - ELCP ABC 4 bright
     Inactive:
-      - sprite: ELCP
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCP D 0
         action: A_UnblockTile
         next-state: InactiveIdle
     InactiveIdle:
-      - sprite: ELCP
-        frames: [D]
-        tics-per-frame: -1
+      - ELCP D -1
 
 PostBarrierOff:
   parent: PostBarrier
@@ -106,9 +90,7 @@ PostBarrierOff:
     "spawn.rolls": 0
   states:
     Spawn:
-      - sprite: ELCP
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCP D 0
         action: A_UnblockTile
         next-state: InactiveIdle
 
@@ -122,86 +104,50 @@ VSpikeBarrier:
   states:
     # Up; with no switch to work it, it cycles
     Spawn:
-      - sprite: VSPK
-        frames: [H]
-        tics-per-frame: -1
+      - frame: VSPK H -1
         think: A_JumpIfUntagged("CycleUp")
     Active:
-      - sprite: VSPK
-        frames: [B, C]
-        tics-per-frame: 7
+      - frame: VSPK BC 7
         think: A_HoldNearPlayer(2)
-      - sprite: VSPK
-        frames: [D]
-        tics-per-frame: 7
+      - frame: VSPK D 7
         action: A_BlockTile
         think: A_HoldNearPlayer(2)
-      - sprite: VSPK
-        frames: [E, F, G]
-        tics-per-frame: 7
+      - frame: VSPK EFG 7
         think: A_HoldNearPlayer(2)
-      - sprite: VSPK
-        frames: [H]
-        tics-per-frame: -1
+      - VSPK H -1
     Inactive:
-      - sprite: VSPK
-        frames: [G, F, E, D]
-        tics-per-frame: 7
-      - sprite: VSPK
-        frames: [C]
-        tics-per-frame: 7
+      - VSPK GFED 7
+      - frame: VSPK C 7
         action: A_UnblockTile
-      - sprite: VSPK
-        frames: [B]
-        tics-per-frame: 7
+      - frame: VSPK B 7
         next-state: InactiveIdle
     InactiveIdle:
-      - sprite: VSPK
-        frames: [A]
-        tics-per-frame: -1
+      - frame: VSPK A -1
         think: A_JumpIfUntagged("Cycle")
     # Cycling: down 90 tics, up, up 90 tics, down
     Cycle:
-      - sprite: VSPK
-        frames: [A]
-        tics-per-frame: 90
-      - sprite: VSPK
-        frames: [B, C]
-        tics-per-frame: 7
+      - VSPK A 90
+      - frame: VSPK BC 7
         think: A_HoldNearPlayer(2)
-      - sprite: VSPK
-        frames: [D]
-        tics-per-frame: 7
+      - frame: VSPK D 7
         action: A_BlockTile
         think: A_HoldNearPlayer(2)
-      - sprite: VSPK
-        frames: [E, F, G]
-        tics-per-frame: 7
+      - frame: VSPK EFG 7
         think: A_HoldNearPlayer(2)
         next-state: CycleUp
     CycleUp:
-      - sprite: VSPK
-        frames: [H]
-        tics-per-frame: 90
-      - sprite: VSPK
-        frames: [G, F, E, D]
-        tics-per-frame: 7
-      - sprite: VSPK
-        frames: [C]
-        tics-per-frame: 7
+      - VSPK H 90
+      - VSPK GFED 7
+      - frame: VSPK C 7
         action: A_UnblockTile
-      - sprite: VSPK
-        frames: [B]
-        tics-per-frame: 7
+      - frame: VSPK B 7
         next-state: Cycle
 
 VSpikeBarrierOff:
   parent: VSpikeBarrier
   states:
     Spawn:
-      - sprite: VSPK
-        frames: [A]
-        tics-per-frame: 0
+      - frame: VSPK A 0
         action: A_UnblockTile
         next-state: InactiveIdle
 
@@ -210,9 +156,7 @@ VSpikeCycle:
   parent: VSpikeBarrier
   states:
     Spawn:
-      - sprite: VSPK
-        frames: [A]
-        tics-per-frame: 0
+      - frame: VSPK A 0
         action: A_UnblockTile
         next-state: Cycle
 
@@ -226,86 +170,50 @@ VPostBarrier:
   states:
     # Up; with no switch to work it, it cycles
     Spawn:
-      - sprite: VPST
-        frames: [H]
-        tics-per-frame: -1
+      - frame: VPST H -1
         think: A_JumpIfUntagged("CycleUp")
     Active:
-      - sprite: VPST
-        frames: [B, C]
-        tics-per-frame: 7
+      - frame: VPST BC 7
         think: A_HoldNearPlayer(2)
-      - sprite: VPST
-        frames: [D]
-        tics-per-frame: 7
+      - frame: VPST D 7
         action: A_BlockTile
         think: A_HoldNearPlayer(2)
-      - sprite: VPST
-        frames: [E, F, G]
-        tics-per-frame: 7
+      - frame: VPST EFG 7
         think: A_HoldNearPlayer(2)
-      - sprite: VPST
-        frames: [H]
-        tics-per-frame: -1
+      - VPST H -1
     Inactive:
-      - sprite: VPST
-        frames: [G, F, E, D]
-        tics-per-frame: 7
-      - sprite: VPST
-        frames: [C]
-        tics-per-frame: 7
+      - VPST GFED 7
+      - frame: VPST C 7
         action: A_UnblockTile
-      - sprite: VPST
-        frames: [B]
-        tics-per-frame: 7
+      - frame: VPST B 7
         next-state: InactiveIdle
     InactiveIdle:
-      - sprite: VPST
-        frames: [A]
-        tics-per-frame: -1
+      - frame: VPST A -1
         think: A_JumpIfUntagged("Cycle")
     # Cycling: down 90 tics, up, up 90 tics, down
     Cycle:
-      - sprite: VPST
-        frames: [A]
-        tics-per-frame: 90
-      - sprite: VPST
-        frames: [B, C]
-        tics-per-frame: 7
+      - VPST A 90
+      - frame: VPST BC 7
         think: A_HoldNearPlayer(2)
-      - sprite: VPST
-        frames: [D]
-        tics-per-frame: 7
+      - frame: VPST D 7
         action: A_BlockTile
         think: A_HoldNearPlayer(2)
-      - sprite: VPST
-        frames: [E, F, G]
-        tics-per-frame: 7
+      - frame: VPST EFG 7
         think: A_HoldNearPlayer(2)
         next-state: CycleUp
     CycleUp:
-      - sprite: VPST
-        frames: [H]
-        tics-per-frame: 90
-      - sprite: VPST
-        frames: [G, F, E, D]
-        tics-per-frame: 7
-      - sprite: VPST
-        frames: [C]
-        tics-per-frame: 7
+      - VPST H 90
+      - VPST GFED 7
+      - frame: VPST C 7
         action: A_UnblockTile
-      - sprite: VPST
-        frames: [B]
-        tics-per-frame: 7
+      - frame: VPST B 7
         next-state: Cycle
 
 VPostBarrierOff:
   parent: VPostBarrier
   states:
     Spawn:
-      - sprite: VPST
-        frames: [A]
-        tics-per-frame: 0
+      - frame: VPST A 0
         action: A_UnblockTile
         next-state: InactiveIdle
 
@@ -314,8 +222,6 @@ VPostCycle:
   parent: VPostBarrier
   states:
     Spawn:
-      - sprite: VPST
-        frames: [A]
-        tics-per-frame: 0
+      - frame: VPST A 0
         action: A_UnblockTile
         next-state: Cycle

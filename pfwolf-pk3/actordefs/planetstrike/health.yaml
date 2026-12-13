@@ -8,11 +8,11 @@ RentACop:
   # Its death as Planet Strike's source has it (Aliens of Gold v3.0's is quicker)
   states:
     Death:
-      - { sprite: RENT, frames: [J], tics-per-frame: 17, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: RENT, frames: [K], tics-per-frame: 21, think: T_BlowBack }
-      - { sprite: RENT, frames: [L], tics-per-frame: 16, think: T_BlowBack }
-      - { sprite: RENT, frames: [M], tics-per-frame: 13, think: T_BlowBack }
-      - { sprite: RENT, frames: [N], tics-per-frame: -1 }
+      - { frame: RENT J 17, think: T_BlowBack, action: A_DeathScream }
+      - { frame: RENT K 21, think: T_BlowBack }
+      - { frame: RENT L 16, think: T_BlowBack }
+      - { frame: RENT M 13, think: T_BlowBack }
+      - RENT N -1
 HangingTurret:
   extend: true
   properties: { "health.baby": 4, "health.easy": 9, "health.normal": 23, "health.hard": 28 }

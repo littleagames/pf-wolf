@@ -112,8 +112,7 @@ from pfwolf.pk3's
 [`actordefs/wolf3d/guards.yaml`](../../../pfwolf-pk3/actordefs/wolf3d/guards.yaml), with one
 action added: four frames of the `GARD` sprite (`GARD K 15` is frame `K`), 15 tics each (70 tics
 make a second), the last held for good (`-1`). The first frame's `A_DeathScream` is his cry; the
-second's is yours. ([Actor states](../actor-states) explains these lines, and the longer way
-guards.yaml writes the same frames.)
+second's is yours. ([Actor states](../actor-states) explains these lines.)
 
 Restart the game, and shoot an elite guard: *Elite guard down: 6 left*.
 

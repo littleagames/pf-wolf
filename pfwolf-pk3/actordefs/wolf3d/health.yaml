@@ -2,9 +2,7 @@ DogFood:
   parent: Health
   states:
     Spawn:
-      - sprite: ALPO
-        frames: [A]
-        tics-per-frame: -1
+      - ALPO A -1
   properties:
     "inventory.amount": 4
     "inventory.pickupsound": "misc/dogfood_pkup"
@@ -14,17 +12,13 @@ DogFood2:
   parent: DogFood
   states:
     Spawn:
-      - sprite: ALP2
-        frames: [A]
-        tics-per-frame: -1
+      - ALP2 A -1
       
 Food:
   parent: Health
   states:
     Spawn:
-      - sprite: FOOD
-        frames: [A]
-        tics-per-frame: -1
+      - FOOD A -1
   properties:
     "inventory.amount": 10
     "inventory.pickupmessage": "$GOTFOOD"
@@ -33,17 +27,13 @@ Food2:
   parent: Food
   states:
     Spawn:
-      - sprite: FOD2
-        frames: [A]
-        tics-per-frame: -1
+      - FOD2 A -1
       
 FirstAidKit:
   parent: Health
   states:
     Spawn:
-      - sprite: MEDI
-        frames: [A]
-        tics-per-frame: -1
+      - MEDI A -1
   properties:
       "inventory.amount": 25
       "inventory.pickupsound": "misc/medkit_pkup"
@@ -53,9 +43,7 @@ FirstAidKit2:
   parent: FirstAidKit
   states:
     Spawn:
-      - sprite: MED2
-        frames: [A]
-        tics-per-frame: -1
+      - MED2 A -1
 
 ExtraLifeHealth:
   parent: Health
@@ -73,30 +61,20 @@ ExtraLife:
     - bright
   states:
     Spawn:
-      - sprite: ONUP
-        frames: [A]
-        tics-per-frame: -1
+      - ONUP A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_GiveExtraMan
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_GiveInventory("Clip", 25)
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_GiveInventory("ExtraLifeHealth")
 
 ExtraLifePill:
   parent: ExtraLife
   states:
     Spawn:
-      - sprite: PILL
-        frames: [A]
-        tics-per-frame: -1
+      - PILL A -1
   flags:
     - bright
 
@@ -109,9 +87,7 @@ PoolOfBlood:
     inventory.pickupmessage: "$GOTBLOOD"
   states:
     Spawn:
-      - sprite: BLUD
-        frames: [A]
-        tics-per-frame: -1
+      - BLUD A -1
 
 PoolOfBlood2:
   parent: PoolOfBlood
@@ -119,9 +95,7 @@ PoolOfBlood2:
     inventory.pickupsound: "misc/slurpie2"
   states:
     Spawn:
-      - sprite: BLD2
-        frames: [A]
-        tics-per-frame: -1
+      - BLD2 A -1
 
 Gibs:
   parent: Health
@@ -132,9 +106,7 @@ Gibs:
     inventory.pickupmessage: "$GOTGIBS"
   states:
     Spawn:
-      - sprite: GIBS
-        frames: [A]
-        tics-per-frame: -1
+      - GIBS A -1
 
 Gibs2:
   parent: Gibs
@@ -142,6 +114,4 @@ Gibs2:
     inventory.pickupsound: "misc/slurpie2"
   states:
     Spawn:
-      - sprite: GIB2
-        frames: [A]
-        tics-per-frame: -1
+      - GIB2 A -1

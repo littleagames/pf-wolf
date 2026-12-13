@@ -9,12 +9,10 @@ BlakeVictory:
   flags: [NOTSOLID]
   states:
     Spawn:
-      - { sprite: BLKE, frames: [A, B, C, D], tics-per-frame: 8, think: T_VictoryRun }
+      - { frame: BLKE ABCD 8, think: T_VictoryRun }
 
 PatrolPoint:
   flags: [PATROLPOINT]
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1

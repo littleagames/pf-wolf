@@ -6,21 +6,13 @@ HeavyRocket:
   flags: [PROJECTILE]
   states:
     Spawn:
-      - sprite: HRCK
-        frames: [A]
-        tics-per-frame: 3
+      - frame: HRCK A 3
         think: A_Projectile(30, 61)
         action: A_SpawnThing("HeavySmoke")
     Death: # s_hboom1..3
-      - sprite: HBOM
-        frames: [A]
-        tics-per-frame: 6
-      - sprite: HBOM
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: HBOM
-        frames: [C]
-        tics-per-frame: 6
+      - HBOM A 6
+      - HBOM B 6
+      - frame: HBOM C 6
         action: A_Remove
   properties:
     "attacksound": "knight/missile"
@@ -29,18 +21,10 @@ HeavyRocket:
 HeavySmoke: # s_hsmoke1..4
   states:
     Spawn:
-      - sprite: HSMK
-        frames: [A]
-        tics-per-frame: 6 # legacy A_Smoke started each puff at ticcount 6, not s_hsmoke1's 3
-      - sprite: HSMK
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: HSMK
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: HSMK
-        frames: [D]
-        tics-per-frame: 3
+      - HSMK A 6 # legacy A_Smoke started each puff at ticcount 6, not s_hsmoke1's 3
+      - HSMK B 3
+      - HSMK C 3
+      - frame: HSMK D 3
         action: A_Remove
 
 # The Angel of Death's sparks (s_spark1..4): vanish against a wall.
@@ -48,21 +32,13 @@ Spark:
   flags: [PROJECTILE]
   states:
     Spawn:
-      - sprite: SPRK
-        frames: [A]
-        tics-per-frame: 6
+      - frame: SPRK A 6
         think: A_Projectile(30, 61)
-      - sprite: SPRK
-        frames: [B]
-        tics-per-frame: 6
+      - frame: SPRK B 6
         think: A_Projectile(30, 61)
-      - sprite: SPRK
-        frames: [C]
-        tics-per-frame: 6
+      - frame: SPRK C 6
         think: A_Projectile(30, 61)
-      - sprite: SPRK
-        frames: [D]
-        tics-per-frame: 6
+      - frame: SPRK D 6
         think: A_Projectile(30, 61)
   properties:
     "attacksound": "angel/attack"

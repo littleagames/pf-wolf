@@ -5,35 +5,19 @@
 Player:
   states:
     Spawn:
-      - sprite: PLMP
-        frames: [A]
-        tics-per-frame: -1
+      - PLMP A -1
     See:
-      - sprite: PLMP
-        frames: [B, C, D, E]
-        tics-per-frame: 8
+      - PLMP BCDE 8
     Missile:
-      - sprite: PLMP
-        frames: [F, G, H, I]
-        tics-per-frame: 5
+      - PLMP FGHI 5
     Pain:
-      - sprite: PLMP
-        frames: [J]
-        tics-per-frame: 10
+      - PLMP J 10
     Pain1:
-      - sprite: PLMP
-        frames: [K]
-        tics-per-frame: 10
+      - PLMP K 10
     Death:
-      - sprite: PLMP
-        frames: [J, K]
-        tics-per-frame: 10
-      - sprite: PLAY
-        frames: [L, M, N]
-        tics-per-frame: 10
-      - sprite: PLAY
-        frames: [O]
-        tics-per-frame: -1
+      - PLMP JK 10
+      - PLAY LMN 10
+      - PLAY O -1
   properties:
     "tag": "B.J. Blazkowicz"
     "deathsound": "player/death"

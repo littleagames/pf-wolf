@@ -26,27 +26,27 @@ GiantStalker:
     "dropitem": "ChargePack"
   states:
     Spawn:
-      - { sprite: STLK, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: STLK A -1, think: T_Stand }
     Chase:
-      - { sprite: STLK, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: STLK, frames: [A], tics-per-frame: 5 }
-      - { sprite: STLK, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: STLK, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: STLK, frames: [C], tics-per-frame: 5 }
-      - { sprite: STLK, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: STLK A 10, think: T_Chase }
+      - STLK A 5
+      - { frame: STLK B 8, think: T_Chase }
+      - { frame: STLK C 10, think: T_Chase }
+      - STLK C 5
+      - { frame: STLK D 8, think: T_Chase }
     Pain:
-      - { sprite: STLK, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: STLK H 15, next-state: Chase }
     Attack:
-      - { sprite: STLK, frames: [E], tics-per-frame: 10 }
-      - { sprite: STLK, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: STLK, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - STLK E 10
+      - { frame: STLK F 10, action: T_Shoot }
+      - { frame: STLK G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: STLK, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: STLK, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: STLK, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: STLK, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: STLK, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: STLK, frames: [M], tics-per-frame: -1 }
+      - { frame: STLK H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: STLK I 20, think: T_BlowBack }
+      - { frame: STLK J 22, think: T_BlowBack }
+      - { frame: STLK K 20, think: T_BlowBack }
+      - { frame: STLK L 18, think: T_BlowBack }
+      - STLK M -1
 
 SpectorDemon:
   parent: FinalBoss
@@ -63,25 +63,25 @@ SpectorDemon:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: SPEC, frames: [A], tics-per-frame: -1, think: T_Stand, modifiers: [bright] }
+      - { frame: SPEC A -1 bright, think: T_Stand }
     Chase:
-      - { sprite: SPEC, frames: [A], tics-per-frame: 10, think: T_Chase, modifiers: [bright] }
-      - { sprite: SPEC, frames: [A], tics-per-frame: 5, modifiers: [bright] }
-      - { sprite: SPEC, frames: [B], tics-per-frame: 8, think: T_Chase, modifiers: [bright] }
-      - { sprite: SPEC, frames: [C], tics-per-frame: 10, think: T_Chase, modifiers: [bright] }
-      - { sprite: SPEC, frames: [C], tics-per-frame: 5, modifiers: [bright] }
-      - { sprite: SPEC, frames: [D], tics-per-frame: 8, think: T_Chase, modifiers: [bright] }
+      - { frame: SPEC A 10 bright, think: T_Chase }
+      - SPEC A 5 bright
+      - { frame: SPEC B 8 bright, think: T_Chase }
+      - { frame: SPEC C 10 bright, think: T_Chase }
+      - SPEC C 5 bright
+      - { frame: SPEC D 8 bright, think: T_Chase }
     Pain:
-      - { sprite: SPEC, frames: [H], tics-per-frame: 15, next-state: Chase, modifiers: [bright] }
+      - { frame: SPEC H 15 bright, next-state: Chase }
     Attack:
-      - { sprite: SPEC, frames: [E], tics-per-frame: 10, modifiers: [bright] }
-      - { sprite: SPEC, frames: [F], tics-per-frame: 10, action: A_FireProjectile("SpectorShot"), modifiers: [bright] }
-      - { sprite: SPEC, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [bright] }
+      - SPEC E 10 bright
+      - { frame: SPEC F 10 bright, action: A_FireProjectile("SpectorShot") }
+      - { frame: SPEC G 10 bright, next-state: Chase }
     # Fades away, 25 tics a frame
     Death:
-      - { sprite: SPEC, frames: [I], tics-per-frame: 25, action: A_DeathScream, modifiers: [bright] }
-      - { sprite: SPEC, frames: [J, K, L], tics-per-frame: 25, modifiers: [bright] }
-      - { sprite: SPEC, frames: [M], tics-per-frame: -1, modifiers: [bright] }
+      - { frame: SPEC I 25 bright, action: A_DeathScream }
+      - SPEC JKL 25 bright
+      - SPEC M -1 bright
 
 # (no servo whir as it walks: bstone's T_SmartThink plays it only in the full Aliens of Gold)
 ArmoredStalker:
@@ -97,27 +97,27 @@ ArmoredStalker:
     "deathsound": "bs/dogboydeath"
   states:
     Spawn:
-      - { sprite: ARST, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: ARST A -1, think: T_Stand }
     Chase:
-      - { sprite: ARST, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: ARST, frames: [A], tics-per-frame: 5 }
-      - { sprite: ARST, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: ARST, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: ARST, frames: [C], tics-per-frame: 5 }
-      - { sprite: ARST, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: ARST A 10, think: T_Chase }
+      - ARST A 5
+      - { frame: ARST B 8, think: T_Chase }
+      - { frame: ARST C 10, think: T_Chase }
+      - ARST C 5
+      - { frame: ARST D 8, think: T_Chase }
     Pain:
-      - { sprite: ARST, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: ARST H 15, next-state: Chase }
     Attack:
-      - { sprite: ARST, frames: [E], tics-per-frame: 10 }
-      - { sprite: ARST, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: ARST, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - ARST E 10
+      - { frame: ARST F 10, action: T_Shoot }
+      - { frame: ARST G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: ARST, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: ARST, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: ARST, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: ARST, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: ARST, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: ARST, frames: [M], tics-per-frame: -1 }
+      - { frame: ARST H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: ARST I 20, think: T_BlowBack }
+      - { frame: ARST J 22, think: T_BlowBack }
+      - { frame: ARST K 20, think: T_BlowBack }
+      - { frame: ARST L 18, think: T_BlowBack }
+      - ARST M -1
 
 CrawlerBeast:
   parent: FinalBoss
@@ -134,27 +134,27 @@ CrawlerBeast:
     "deathsound": "bs/lcandeath"
   states:
     Spawn:
-      - { sprite: CRWL, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: CRWL A -1, think: T_Stand }
     Chase:
-      - { sprite: CRWL, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CRWL, frames: [A], tics-per-frame: 5 }
-      - { sprite: CRWL, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: CRWL, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CRWL, frames: [C], tics-per-frame: 5 }
-      - { sprite: CRWL, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: CRWL A 10, think: T_Chase }
+      - CRWL A 5
+      - { frame: CRWL B 8, think: T_Chase }
+      - { frame: CRWL C 10, think: T_Chase }
+      - CRWL C 5
+      - { frame: CRWL D 8, think: T_Chase }
     Pain:
-      - { sprite: CRWL, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: CRWL H 15, next-state: Chase }
     Attack:
-      - { sprite: CRWL, frames: [E], tics-per-frame: 10 }
-      - { sprite: CRWL, frames: [F], tics-per-frame: 10, action: A_FireProjectile("CrawlerShot") }
-      - { sprite: CRWL, frames: [G], tics-per-frame: 10, next-state: Chase }
+      - CRWL E 10
+      - { frame: CRWL F 10, action: A_FireProjectile("CrawlerShot") }
+      - { frame: CRWL G 10, next-state: Chase }
     Death:
-      - { sprite: CRWL, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: CRWL, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CRWL, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: CRWL, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CRWL, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: CRWL, frames: [M], tics-per-frame: -1 }
+      - { frame: CRWL H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: CRWL I 20, think: T_BlowBack }
+      - { frame: CRWL J 22, think: T_BlowBack }
+      - { frame: CRWL K 20, think: T_BlowBack }
+      - { frame: CRWL L 18, think: T_BlowBack }
+      - CRWL M -1
 
 # The security cube (bstone's rotating cube, 177, in Aliens of Gold's projection generator's
 # place): it turns, lit as a lamp, and can't be shot. Only a fission detonator's blast breaks
@@ -168,13 +168,13 @@ SecurityCube:
     "lighten": partial-bright
   states:
     Spawn:
-      - { sprite: CUBE, frames: [A, B, C, D, E, F, G, H, I, J], tics-per-frame: 5 }
+      - CUBE ABCDEFGHIJ 5
     Death:
-      - { sprite: CUBE, frames: [K], tics-per-frame: 5, action: 'A_PlaySound("bs/explode1", "positional")', modifiers: [lighten(explosion)] }
-      - { sprite: CUBE, frames: [L, M, N, O, P, Q, R], tics-per-frame: 5, modifiers: [lighten(explosion)] }
-      - { sprite: CUBE, frames: [S], tics-per-frame: 0, action: A_UnblockTile }
-      - { sprite: CUBE, frames: [S], tics-per-frame: 0, action: A_UnlockFloor }
-      - { sprite: CUBE, frames: [S], tics-per-frame: -1 }
+      - { frame: CUBE K 5 lighten(explosion), action: 'A_PlaySound("bs/explode1", "positional")' }
+      - CUBE LMNOPQR 5 lighten(explosion)
+      - { frame: CUBE S 0, action: A_UnblockTile }
+      - { frame: CUBE S 0, action: A_UnlockFloor }
+      - CUBE S -1
 
 # A dropped fission detonator: it flashes for four seconds, then goes off, blowing open the
 # closed doors around it (A_BlastDoors: bstone's BlastNearDoors) and breaking a security cube
@@ -192,32 +192,32 @@ PlasmaDetonatorArmed:
     "blast.noflash": true     # with no blast-flash on it, as bstone's
   states:
     Spawn:
-      - { sprite: DBOM, frames: [A, B, A, B, A, B, A, B, A, B, A, B], tics-per-frame: 20 }
-      - { sprite: DBOM, frames: [B], tics-per-frame: 0, action: A_SelfDestruct }
+      - DBOM ABABABABABAB 20
+      - { frame: DBOM B 0, action: A_SelfDestruct }
     # (only so it can be shot)
     Chase:
-      - { sprite: DBOM, frames: [A], tics-per-frame: -1 }
+      - DBOM A -1
     Death.Blast:
-      - { sprite: DBOM, frames: [B], tics-per-frame: 20, next-state: Death }
+      - { frame: DBOM B 20, next-state: Death }
     Death:
-      - { sprite: PEXP, frames: [A], tics-per-frame: 0, action: 'A_BlastDoors("DoorExplosion")' }
-      - { sprite: PEXP, frames: [A], tics-per-frame: 4, action: 'A_PlaySound("bs/explode2", "positional")', modifiers: [bright] }
-      - { sprite: PEXP, frames: [B], tics-per-frame: 4, action: 'A_Explode(500, 500, 2, "hurtplayer", "noise")', modifiers: [bright] }
-      - { sprite: PEXP, frames: [C, D, E, F, G, H], tics-per-frame: 4, modifiers: [bright] }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: PEXP A 0, action: 'A_BlastDoors("DoorExplosion")' }
+      - { frame: PEXP A 4 bright, action: 'A_PlaySound("bs/explode2", "positional")' }
+      - { frame: PEXP B 4 bright, action: 'A_Explode(500, 500, 2, "hurtplayer", "noise")' }
+      - PEXP CDEFGH 4 bright
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # A door blown open by a detonator (bstone's doorexplodeobj): a small explosion in the doorway
 # that leaves rubble half the time, and alerts enemies as it comes (bstone's SpawnCusExplosion)
 DoorExplosion:
   states:
     Spawn:
-      - { sprite: EXPL, frames: [A], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
-      - { sprite: EXPL, frames: [A, B, C, D], tics-per-frame: 3, modifiers: [bright] }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_Jump(128, "Rubble")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: EXPL A 0 bright, action: A_MakeNoise }
+      - EXPL ABCD 3 bright
+      - { frame: TNT1 A 0, action: 'A_Jump(128, "Rubble")' }
+      - { frame: TNT1 A 0, action: A_Remove }
     Rubble:
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnThing("DoorRubble")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: TNT1 A 0, action: 'A_SpawnThing("DoorRubble")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # Goldfire, with no gold card to leave. Shot down on the last floor (Goldfire's Lair), he taps
 # his wrist and morphs instead of warping out (bstone's gold_morphingobj), and comes on as
@@ -233,12 +233,12 @@ Goldfire:
     "monster.floordeath": 19
   states:
     FloorDeath:
-      - { sprite: DGLD, frames: [J], tics-per-frame: 0, action: 'A_PlayerFire("off")' }
-      - { sprite: DGLD, frames: [J], tics-per-frame: 60, action: A_WarpSitesOff }
-      - { sprite: DGLD, frames: [Q, R, S, T, U, V, W, X], tics-per-frame: 10 }
-      - { sprite: DGLD, frames: [X], tics-per-frame: 0, action: 'A_PlayerFire("on")' }
-      - { sprite: DGLD, frames: [X], tics-per-frame: 0, action: 'A_SpawnEnemy("GoldfireMorphed", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: DGLD J 0, action: 'A_PlayerFire("off")' }
+      - { frame: DGLD J 60, action: A_WarpSitesOff }
+      - DGLD QRSTUVWX 10
+      - { frame: DGLD X 0, action: 'A_PlayerFire("on")' }
+      - { frame: DGLD X 0, action: 'A_SpawnEnemy("GoldfireMorphed", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # Goldfire morphed (bstone's gold_morphobj): four times as fast, and his plasma comes in a
 # stream, now and then fanned out six wider (more often once he's below 500). Killing him wins
@@ -258,25 +258,25 @@ GoldfireMorphed:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: MGLD, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: MGLD A -1, think: T_Stand }
     Chase:
-      - { sprite: MGLD, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MGLD, frames: [B], tics-per-frame: 8 }
-      - { sprite: MGLD, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MGLD, frames: [D], tics-per-frame: 8 }
+      - { frame: MGLD A 10, think: T_Chase }
+      - MGLD B 8
+      - { frame: MGLD C 10, think: T_Chase }
+      - MGLD D 8
     Pain:
-      - { sprite: MGLD, frames: [I], tics-per-frame: 25, next-state: Chase }
+      - { frame: MGLD I 25, next-state: Chase }
     # The third frame fires every tic it's up (a think, as bstone's s_mgold_shoot3)
     Attack:
-      - { sprite: MGLD, frames: [E], tics-per-frame: 10 }
-      - { sprite: MGLD, frames: [F], tics-per-frame: 20 }
-      - { sprite: MGLD, frames: [G], tics-per-frame: 14, think: 'A_FireSpread("SpectorShot", 63, 500, 127, 24, 16, 8)' }
-      - { sprite: MGLD, frames: [H], tics-per-frame: 12, next-state: Chase }
+      - MGLD E 10
+      - MGLD F 20
+      - { frame: MGLD G 14, think: 'A_FireSpread("SpectorShot", 63, 500, 127, 24, 16, 8)' }
+      - { frame: MGLD H 12, next-state: Chase }
     Death:
-      - { sprite: MGLD, frames: [J], tics-per-frame: 25, action: A_DeathScream }
-      - { sprite: MGLD, frames: [K, L, M], tics-per-frame: 25 }
-      - { sprite: MGLD, frames: [N], tics-per-frame: 25, action: A_Victory }
-      - { sprite: MGLD, frames: [N], tics-per-frame: -1 }
+      - { frame: MGLD J 25, action: A_DeathScream }
+      - MGLD KLM 25
+      - { frame: MGLD N 25, action: A_Victory }
+      - MGLD N -1
 
 # A Goldfire spawn site he comes at straight away (bstone's 141)
 GoldfireSiteNow:
@@ -289,10 +289,10 @@ CrawlerShot:
   parent: SpiderShot
   states:
     Spawn:
-      - { sprite: SPT4, frames: [A, C, B], tics-per-frame: 2, think: "A_Projectile(0, 15)" }
+      - { frame: SPT4 ACB 2, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: SPT4, frames: [D, E, F], tics-per-frame: 5 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - SPT4 DEF 5
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # The spector demon's plasma (and the morphed Goldfire's): 0-15, unshaded
 SpectorShot:
@@ -301,7 +301,7 @@ SpectorShot:
     "attacksound": "bs/electshot"
   states:
     Spawn:
-      - { sprite: MSHT, frames: [A, B, C], tics-per-frame: 2, think: "A_Projectile(0, 15)" }
+      - { frame: MSHT ABC 2, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: MSHT, frames: [D, E, F], tics-per-frame: 5 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - MSHT DEF 5
+      - { frame: TNT1 A 0, action: A_Remove }

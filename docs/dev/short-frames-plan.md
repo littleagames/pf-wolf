@@ -11,7 +11,10 @@ Phases 0–2 committed b5a45120. Phase 3 done: actor-states.md leads with the sh
 weapons.md and the first-script / new-weapon tutorials use it, two manual-testing items (ede738ee). Phase 4 done: the example mods' actordefs written short
 (233 entries in 25 files, 75 of them bare lines) by a one-off line-based converter that kept the
 comments and `next-state` fields and refused any file whose classes wouldn't resolve the same.
-multiplayer-pk3 converted too (67 entries in 3 files, the user's call); pfwolf-pk3 stays long.
+multiplayer-pk3 converted too (67 entries in 3 files, the user's call), and then pfwolf-pk3
+(1,622 entries in 43 files; the three Planet Strike files with `!remove` checked with those lines
+left out of both sides). All the repository's actordefs are short now; StateFramesTests still
+writes every shipped state out in full and short to check both.
 The actor window's Write states short does a class's own states (bbd37e98).
 
 ## Goal

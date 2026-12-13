@@ -10,9 +10,7 @@ WoodFence:
   flags: [WALLSPRITE, WALLSPRITE.SHOOTTHROUGH]
   states:
     Spawn:
-      - sprite: FENC
-        frames: [A]
-        tics-per-frame: -1
+      - FENC A -1
 
 # The same fence on the tile edge its front faces, to run along a room's border.
 WoodFenceEdge:
@@ -24,9 +22,7 @@ WoodGate:
   flags: [WALLSPRITE]
   states:
     Spawn:
-      - sprite: GATE
-        frames: [A]
-        tics-per-frame: -1
+      - GATE A -1
 
 WoodGateEdge:
   parent: WoodGate

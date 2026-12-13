@@ -21,23 +21,14 @@ AutoChargePistol:
     "attacksound": "bs/atkautocharge"
   states:
     Ready:
-      - sprite: ACPG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ACPG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: ACPG
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: ACPG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - ACPG B 6
+      - frame: ACPG C 6 bright
         action: A_GunAttack(4, 6, 6)
-      - sprite: ACPG
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: ACPG DE 6
         next-state: Ready
 
 BlakeEnergyWeapon:
@@ -63,27 +54,16 @@ SlowFireProtector:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: SFPP
-        frames: [A]
-        tics-per-frame: -1
+      - SFPP A -1
     Ready:
-      - sprite: SFPG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: SFPG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: SFPG
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: SFPG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - SFPG B 6
+      - frame: SFPG C 6 bright
         action: A_GunAttack(4, 6, 6)
-      - sprite: SFPG
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: SFPG DE 6
         next-state: Ready
 
 # Holding fire: a shot every 11 tics
@@ -100,33 +80,20 @@ RapidAssaultWeapon:
     "attacksound": "bs/atkburstrifle"
   states:
     Spawn:
-      - sprite: RAWP
-        frames: [A]
-        tics-per-frame: -1
+      - RAWP A -1
     Ready:
-      - sprite: RAWG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: RAWG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: RAWG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: RAWG B 6
         next-state: Hold
     Hold:
-      - sprite: RAWG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: RAWG C 6 bright
         action: A_GunAttack(4, 6, 6)
-      - sprite: RAWG
-        frames: [D]
-        tics-per-frame: 5
+      - frame: RAWG D 5
         action: A_ReFire
-      - sprite: RAWG
-        frames: [E]
-        tics-per-frame: 5
+      - frame: RAWG E 5
         next-state: Ready
 
 # Holding fire: a shot every 9 tics
@@ -143,33 +110,20 @@ DualNeutronDisruptor:
     "attacksound": "bs/atkioncannon"
   states:
     Spawn:
-      - sprite: DNDP
-        frames: [A]
-        tics-per-frame: -1
+      - DNDP A -1
     Ready:
-      - sprite: DNDG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: DNDG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: DNDG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: DNDG B 6
         next-state: Hold
     Hold:
-      - sprite: DNDG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: DNDG C 6 bright
         action: A_GunAttack(4, 6, 6)
-      - sprite: DNDG
-        frames: [D]
-        tics-per-frame: 3
+      - frame: DNDG D 3
         action: A_ReFire
-      - sprite: DNDG
-        frames: [E]
-        tics-per-frame: 3
+      - frame: DNDG E 3
         next-state: Ready
 
 # Throws a plasma grenade (projectiles.yaml) for 4 charge units; holding fire, one every 12 tics
@@ -187,31 +141,18 @@ PlasmaDischargeUnit:
     "attacksound": "bs/atkgrenade"
   states:
     Spawn:
-      - sprite: PDUP
-        frames: [A]
-        tics-per-frame: -1
+      - PDUP A -1
     Ready:
-      - sprite: PDUG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: PDUG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: PDUG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: PDUG B 6
         next-state: Hold
     Hold:
-      - sprite: PDUG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: PDUG C 6 bright
         action: A_FireMissile("PlasmaGrenade")    # its spread.mask turns it -2 to +1 degrees
-      - sprite: PDUG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: PDUG D 6
         action: A_ReFire
-      - sprite: PDUG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: PDUG E 6
         next-state: Ready

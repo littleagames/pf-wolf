@@ -7,7 +7,7 @@ BlakeCrate:
   extend: true
   states:
     Death:
-      - { sprite: GREN, frames: [F], tics-per-frame: 0, action: A_MakeNoise, modifiers: [bright] }
-      - { sprite: GREN, frames: [F], tics-per-frame: 3, random-tics: 8, action: A_DeathScream, modifiers: [bright] }
-      - { sprite: GREN, frames: [G, H, I], tics-per-frame: 3, random-tics: 8, modifiers: [bright] }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: GREN F 0 bright, action: A_MakeNoise }
+      - { frame: GREN F 3 bright, random-tics: 8, action: A_DeathScream }
+      - { frame: GREN GHI 3 bright, random-tics: 8 }
+      - { frame: TNT1 A 0, action: A_Remove }

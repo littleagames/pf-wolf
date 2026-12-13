@@ -42,31 +42,31 @@ GeneticGuard:
     "dropitem": "ChargePack"
   states:
     Spawn:
-      - { sprite: GENG, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: GENG A -1, think: T_Stand }
     Chase:
-      - { sprite: GENG, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: GENG, frames: [A], tics-per-frame: 5 }
-      - { sprite: GENG, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: GENG, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: GENG, frames: [C], tics-per-frame: 5 }
-      - { sprite: GENG, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: GENG A 10, think: T_Chase }
+      - GENG A 5
+      - { frame: GENG B 8, think: T_Chase }
+      - { frame: GENG C 10, think: T_Chase }
+      - GENG C 5
+      - { frame: GENG D 8, think: T_Chase }
     Pain:
-      - { sprite: GENG, frames: [L], tics-per-frame: 15, next-state: Chase }
+      - { frame: GENG L 15, next-state: Chase }
     Attack:
-      - { sprite: GENG, frames: [I], tics-per-frame: 20 }
-      - { sprite: GENG, frames: [J], tics-per-frame: 20, action: T_Shoot }
-      - { sprite: GENG, frames: [K], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - GENG I 20
+      - { frame: GENG J 20, action: T_Shoot }
+      - { frame: GENG K 10 lighten(muzzle-flash), next-state: Chase }
     Melee:
-      - { sprite: GENG, frames: [E], tics-per-frame: 20 }
-      - { sprite: GENG, frames: [F], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
-      - { sprite: GENG, frames: [H], tics-per-frame: 30, next-state: Chase }
+      - GENG E 20
+      - { frame: GENG F 20, action: "A_Melee(220, 1, 31)" }
+      - { frame: GENG H 30, next-state: Chase }
     Death:
-      - { sprite: GENG, frames: [L], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: GENG, frames: [M], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: GENG, frames: [N], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: GENG, frames: [O], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: GENG, frames: [P], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: GENG, frames: [Q], tics-per-frame: -1 }
+      - { frame: GENG L 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: GENG M 20, think: T_BlowBack }
+      - { frame: GENG N 22, think: T_BlowBack }
+      - { frame: GENG O 20, think: T_BlowBack }
+      - { frame: GENG P 18, think: T_BlowBack }
+      - GENG Q -1
 
 # -----------------------------------------------------------------------
 # Mutant human (the "blue boy"): shoots; blows up dying, leaving a charge pack
@@ -88,27 +88,27 @@ MutantHuman1:
     "dropitem": "ChargePack"
   states:
     Spawn:
-      - { sprite: MSEN, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: MSEN A -1, think: T_Stand }
     Chase:
-      - { sprite: MSEN, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MSEN, frames: [A], tics-per-frame: 5 }
-      - { sprite: MSEN, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: MSEN, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MSEN, frames: [C], tics-per-frame: 5 }
-      - { sprite: MSEN, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: MSEN A 10, think: T_Chase }
+      - MSEN A 5
+      - { frame: MSEN B 8, think: T_Chase }
+      - { frame: MSEN C 10, think: T_Chase }
+      - MSEN C 5
+      - { frame: MSEN D 8, think: T_Chase }
     Pain:
-      - { sprite: MSEN, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: MSEN H 15, next-state: Chase }
     Attack:
-      - { sprite: MSEN, frames: [E], tics-per-frame: 10 }
-      - { sprite: MSEN, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: MSEN, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - MSEN E 10
+      - { frame: MSEN F 10, action: T_Shoot }
+      - { frame: MSEN G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: MSEN, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: MSEN, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MSEN, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: MSEN, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MSEN, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: MSEN, frames: [M], tics-per-frame: -1 }
+      - { frame: MSEN H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: MSEN I 20, think: T_BlowBack }
+      - { frame: MSEN J 22, think: T_BlowBack }
+      - { frame: MSEN K 20, think: T_BlowBack }
+      - { frame: MSEN L 18, think: T_BlowBack }
+      - MSEN M -1
 
 # -----------------------------------------------------------------------
 # Mutant human (the "dog boy"): spits, and punches up close
@@ -130,31 +130,31 @@ MutantHuman2:
     "deathsound": "bs/dogboydeath"
   states:
     Spawn:
-      - { sprite: MHUM, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: MHUM A -1, think: T_Stand }
     Chase:
-      - { sprite: MHUM, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MHUM, frames: [A], tics-per-frame: 5 }
-      - { sprite: MHUM, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: MHUM, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MHUM, frames: [C], tics-per-frame: 5 }
-      - { sprite: MHUM, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: MHUM A 10, think: T_Chase }
+      - MHUM A 5
+      - { frame: MHUM B 8, think: T_Chase }
+      - { frame: MHUM C 10, think: T_Chase }
+      - MHUM C 5
+      - { frame: MHUM D 8, think: T_Chase }
     Pain:
-      - { sprite: MHUM, frames: [K], tics-per-frame: 15, next-state: Chase }
+      - { frame: MHUM K 15, next-state: Chase }
     Attack:
-      - { sprite: MHUM, frames: [H], tics-per-frame: 20 }
-      - { sprite: MHUM, frames: [I], tics-per-frame: 20, action: A_FireProjectile("ScanSpit") }
-      - { sprite: MHUM, frames: [J], tics-per-frame: 10, next-state: Chase }
+      - MHUM H 20
+      - { frame: MHUM I 20, action: A_FireProjectile("ScanSpit") }
+      - { frame: MHUM J 10, next-state: Chase }
     Melee:
-      - { sprite: MHUM, frames: [E], tics-per-frame: 20 }
-      - { sprite: MHUM, frames: [F], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
-      - { sprite: MHUM, frames: [G], tics-per-frame: 30, next-state: Chase }
+      - MHUM E 20
+      - { frame: MHUM F 20, action: "A_Melee(220, 1, 31)" }
+      - { frame: MHUM G 30, next-state: Chase }
     Death:
-      - { sprite: MHUM, frames: [K], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: MHUM, frames: [L], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MHUM, frames: [M], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: MHUM, frames: [N], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MHUM, frames: [O], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: MHUM, frames: [P], tics-per-frame: -1 }
+      - { frame: MHUM K 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: MHUM L 20, think: T_BlowBack }
+      - { frame: MHUM M 22, think: T_BlowBack }
+      - { frame: MHUM N 20, think: T_BlowBack }
+      - { frame: MHUM O 18, think: T_BlowBack }
+      - MHUM P -1
 
 # -----------------------------------------------------------------------
 # Canister aliens: spit, and claw up close. Each also comes asleep in its canister (below),
@@ -176,31 +176,31 @@ ScanAlien:
     "deathsound": "bs/scandeath"
   states:
     Spawn:
-      - { sprite: CNSA, frames: [F], tics-per-frame: -1, think: T_Stand }
+      - { frame: CNSA F -1, think: T_Stand }
     Chase:
-      - { sprite: CNSA, frames: [F], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CNSA, frames: [F], tics-per-frame: 5 }
-      - { sprite: CNSA, frames: [G], tics-per-frame: 8, think: T_Chase }
-      - { sprite: CNSA, frames: [H], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CNSA, frames: [H], tics-per-frame: 5 }
-      - { sprite: CNSA, frames: [I], tics-per-frame: 8, think: T_Chase }
+      - { frame: CNSA F 10, think: T_Chase }
+      - CNSA F 5
+      - { frame: CNSA G 8, think: T_Chase }
+      - { frame: CNSA H 10, think: T_Chase }
+      - CNSA H 5
+      - { frame: CNSA I 8, think: T_Chase }
     Pain:
-      - { sprite: CNSA, frames: [P], tics-per-frame: 15, next-state: Chase }
+      - { frame: CNSA P 15, next-state: Chase }
     Attack:
-      - { sprite: CNSA, frames: [M], tics-per-frame: 20 }
-      - { sprite: CNSA, frames: [N], tics-per-frame: 20, action: A_FireProjectile("ScanSpit") }
-      - { sprite: CNSA, frames: [O], tics-per-frame: 10, next-state: Chase }
+      - CNSA M 20
+      - { frame: CNSA N 20, action: A_FireProjectile("ScanSpit") }
+      - { frame: CNSA O 10, next-state: Chase }
     Melee:
-      - { sprite: CNSA, frames: [J], tics-per-frame: 20 }
-      - { sprite: CNSA, frames: [K], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
-      - { sprite: CNSA, frames: [L], tics-per-frame: 30, next-state: Chase }
+      - CNSA J 20
+      - { frame: CNSA K 20, action: "A_Melee(220, 1, 31)" }
+      - { frame: CNSA L 30, next-state: Chase }
     Death:
-      - { sprite: CNSA, frames: [P], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: CNSA, frames: [Q], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CNSA, frames: [R], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: CNSA, frames: [S], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CNSA, frames: [T], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: CNSA, frames: [U], tics-per-frame: -1 }
+      - { frame: CNSA P 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: CNSA Q 20, think: T_BlowBack }
+      - { frame: CNSA R 22, think: T_BlowBack }
+      - { frame: CNSA S 20, think: T_BlowBack }
+      - { frame: CNSA T 18, think: T_BlowBack }
+      - CNSA U -1
 
 LcanAlien:
   parent: BlakeAlien
@@ -219,31 +219,31 @@ LcanAlien:
     "deathsound": "bs/lcandeath"
   states:
     Spawn:
-      - { sprite: CNTA, frames: [F], tics-per-frame: -1, think: T_Stand }
+      - { frame: CNTA F -1, think: T_Stand }
     Chase:
-      - { sprite: CNTA, frames: [F], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CNTA, frames: [F], tics-per-frame: 5 }
-      - { sprite: CNTA, frames: [G], tics-per-frame: 8, think: T_Chase }
-      - { sprite: CNTA, frames: [H], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CNTA, frames: [H], tics-per-frame: 5 }
-      - { sprite: CNTA, frames: [I], tics-per-frame: 8, think: T_Chase }
+      - { frame: CNTA F 10, think: T_Chase }
+      - CNTA F 5
+      - { frame: CNTA G 8, think: T_Chase }
+      - { frame: CNTA H 10, think: T_Chase }
+      - CNTA H 5
+      - { frame: CNTA I 8, think: T_Chase }
     Pain:
-      - { sprite: CNTA, frames: [P], tics-per-frame: 15, next-state: Chase }
+      - { frame: CNTA P 15, next-state: Chase }
     Attack:
-      - { sprite: CNTA, frames: [M], tics-per-frame: 20 }
-      - { sprite: CNTA, frames: [N], tics-per-frame: 20, action: A_FireProjectile("LcanSpit") }
-      - { sprite: CNTA, frames: [O], tics-per-frame: 10, next-state: Chase }
+      - CNTA M 20
+      - { frame: CNTA N 20, action: A_FireProjectile("LcanSpit") }
+      - { frame: CNTA O 10, next-state: Chase }
     Melee:
-      - { sprite: CNTA, frames: [J], tics-per-frame: 20 }
-      - { sprite: CNTA, frames: [K], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
-      - { sprite: CNTA, frames: [L], tics-per-frame: 30, next-state: Chase }
+      - CNTA J 20
+      - { frame: CNTA K 20, action: "A_Melee(220, 1, 31)" }
+      - { frame: CNTA L 30, next-state: Chase }
     Death:
-      - { sprite: CNTA, frames: [P], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: CNTA, frames: [Q], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CNTA, frames: [R], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: CNTA, frames: [S], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CNTA, frames: [T], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: CNTA, frames: [U], tics-per-frame: -1 }
+      - { frame: CNTA P 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: CNTA Q 20, think: T_BlowBack }
+      - { frame: CNTA R 22, think: T_BlowBack }
+      - { frame: CNTA S 20, think: T_BlowBack }
+      - { frame: CNTA T 18, think: T_BlowBack }
+      - CNTA U -1
 
 # -----------------------------------------------------------------------
 # Gurney mutant: shoots; leaves a slow fire protector or a charge pack. It also comes asleep on
@@ -268,27 +268,27 @@ GurneyMutant:
     "dropitem": "ChargePack"
   states:
     Spawn:
-      - { sprite: MGUR, frames: [F], tics-per-frame: -1, think: T_Stand }
+      - { frame: MGUR F -1, think: T_Stand }
     Chase:
-      - { sprite: MGUR, frames: [F], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MGUR, frames: [F], tics-per-frame: 5 }
-      - { sprite: MGUR, frames: [G], tics-per-frame: 8, think: T_Chase }
-      - { sprite: MGUR, frames: [H], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MGUR, frames: [H], tics-per-frame: 5 }
-      - { sprite: MGUR, frames: [I], tics-per-frame: 8, think: T_Chase }
+      - { frame: MGUR F 10, think: T_Chase }
+      - MGUR F 5
+      - { frame: MGUR G 8, think: T_Chase }
+      - { frame: MGUR H 10, think: T_Chase }
+      - MGUR H 5
+      - { frame: MGUR I 8, think: T_Chase }
     Pain:
-      - { sprite: MGUR, frames: [M], tics-per-frame: 15, next-state: Chase }
+      - { frame: MGUR M 15, next-state: Chase }
     Attack:
-      - { sprite: MGUR, frames: [J], tics-per-frame: 10 }
-      - { sprite: MGUR, frames: [K], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: MGUR, frames: [L], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - MGUR J 10
+      - { frame: MGUR K 10, action: T_Shoot }
+      - { frame: MGUR L 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: MGUR, frames: [M], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: MGUR, frames: [N], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MGUR, frames: [O], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: MGUR, frames: [P], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MGUR, frames: [Q], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: MGUR, frames: [R], tics-per-frame: -1 }
+      - { frame: MGUR M 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: MGUR N 20, think: T_BlowBack }
+      - { frame: MGUR O 22, think: T_BlowBack }
+      - { frame: MGUR P 20, think: T_BlowBack }
+      - { frame: MGUR Q 18, think: T_BlowBack }
+      - MGUR R -1
 
 # -----------------------------------------------------------------------
 # P.O.D. alien: hatches from its egg (below); spits, and claws up close
@@ -310,31 +310,31 @@ PodAlien:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: PODA, frames: [E], tics-per-frame: -1, think: T_Stand }
+      - { frame: PODA E -1, think: T_Stand }
     Chase:
-      - { sprite: PODA, frames: [E], tics-per-frame: 10, think: T_Chase }
-      - { sprite: PODA, frames: [E], tics-per-frame: 5 }
-      - { sprite: PODA, frames: [F], tics-per-frame: 8, think: T_Chase }
-      - { sprite: PODA, frames: [G], tics-per-frame: 10, think: T_Chase }
-      - { sprite: PODA, frames: [G], tics-per-frame: 5 }
-      - { sprite: PODA, frames: [H], tics-per-frame: 8, think: T_Chase }
+      - { frame: PODA E 10, think: T_Chase }
+      - PODA E 5
+      - { frame: PODA F 8, think: T_Chase }
+      - { frame: PODA G 10, think: T_Chase }
+      - PODA G 5
+      - { frame: PODA H 8, think: T_Chase }
     Pain:
-      - { sprite: PODA, frames: [O], tics-per-frame: 11, next-state: Chase }
+      - { frame: PODA O 11, next-state: Chase }
     Attack:
-      - { sprite: PODA, frames: [L], tics-per-frame: 8 }
-      - { sprite: PODA, frames: [M], tics-per-frame: 8 }
-      - { sprite: PODA, frames: [N], tics-per-frame: 8, action: A_FireProjectile("PodSpit"), next-state: Chase }
+      - PODA L 8
+      - PODA M 8
+      - { frame: PODA N 8, action: A_FireProjectile("PodSpit"), next-state: Chase }
     Melee:
-      - { sprite: PODA, frames: [I], tics-per-frame: 8 }
-      - { sprite: PODA, frames: [J], tics-per-frame: 8 }
-      - { sprite: PODA, frames: [J], tics-per-frame: 20, action: "A_Melee(220, 1, 31)" }
-      - { sprite: PODA, frames: [K], tics-per-frame: 30, next-state: Chase }
+      - PODA I 8
+      - PODA J 8
+      - { frame: PODA J 20, action: "A_Melee(220, 1, 31)" }
+      - { frame: PODA K 30, next-state: Chase }
     Death:
       # bstone's KillActor screams as it dies, not when the first frame's done
-      - { sprite: PODA, frames: [P], tics-per-frame: 0, action: A_DeathScream }
-      - { sprite: PODA, frames: [P], tics-per-frame: 60 }
-      - { sprite: PODA, frames: [Q], tics-per-frame: 30 }
-      - { sprite: PODA, frames: [R], tics-per-frame: -1 }
+      - { frame: PODA P 0, action: A_DeathScream }
+      - PODA P 60
+      - PODA Q 30
+      - PODA R -1
 
 # -----------------------------------------------------------------------
 # Sleepers: each counts as the enemy it becomes (monster.becomes). A canister shot open lets
@@ -355,15 +355,15 @@ ScanCanister:
     "deathsound": "bs/scanbreak"
   states:
     Spawn:
-      - { sprite: CNSA, frames: [A], tics-per-frame: -1 }
+      - CNSA A -1
     # (only so it can be shot)
     Chase:
-      - { sprite: CNSA, frames: [A], tics-per-frame: -1 }
+      - CNSA A -1
     Death:
-      - { sprite: CNSA, frames: [B], tics-per-frame: 30, action: A_DeathScream }
-      - { sprite: CNSA, frames: [C, D], tics-per-frame: 30 }
-      - { sprite: CNSA, frames: [E], tics-per-frame: 0, action: A_SpawnEnemy("ScanAlien") }
-      - { sprite: CNSA, frames: [E], tics-per-frame: -1 }
+      - { frame: CNSA B 30, action: A_DeathScream }
+      - CNSA CD 30
+      - { frame: CNSA E 0, action: A_SpawnEnemy("ScanAlien") }
+      - CNSA E -1
 
 LcanCanister:
   parent: ScanCanister
@@ -373,14 +373,14 @@ LcanCanister:
     "deathsound": "bs/lcanbreak"
   states:
     Spawn:
-      - { sprite: CNTA, frames: [A], tics-per-frame: -1 }
+      - CNTA A -1
     Chase:
-      - { sprite: CNTA, frames: [A], tics-per-frame: -1 }
+      - CNTA A -1
     Death:
-      - { sprite: CNTA, frames: [B], tics-per-frame: 30, action: A_DeathScream }
-      - { sprite: CNTA, frames: [C, D], tics-per-frame: 30 }
-      - { sprite: CNTA, frames: [E], tics-per-frame: 0, action: A_SpawnEnemy("LcanAlien") }
-      - { sprite: CNTA, frames: [E], tics-per-frame: -1 }
+      - { frame: CNTA B 30, action: A_DeathScream }
+      - CNTA CD 30
+      - { frame: CNTA E 0, action: A_SpawnEnemy("LcanAlien") }
+      - CNTA E -1
 
 GurneySleeper:
   parent: BlakeMonster
@@ -393,15 +393,15 @@ GurneySleeper:
     "monster.wakeprotected": true
   states:
     Spawn:
-      - { sprite: MGUR, frames: [A], tics-per-frame: -1, think: T_WaitToWake }
+      - { frame: MGUR A -1, think: T_WaitToWake }
     Chase:
-      - { sprite: MGUR, frames: [A], tics-per-frame: -1 }
+      - MGUR A -1
     Wake:
-      - { sprite: MGUR, frames: [B], tics-per-frame: 0, next-state: Death }
+      - { frame: MGUR B 0, next-state: Death }
     Death:
-      - { sprite: MGUR, frames: [B, C, D], tics-per-frame: 30 }
-      - { sprite: MGUR, frames: [E], tics-per-frame: 0, action: A_SpawnEnemy("GurneyMutant") }
-      - { sprite: MGUR, frames: [E], tics-per-frame: -1 }
+      - MGUR BCD 30
+      - { frame: MGUR E 0, action: A_SpawnEnemy("GurneyMutant") }
+      - MGUR E -1
 
 PodEgg:
   parent: BlakeMonster
@@ -414,16 +414,16 @@ PodEgg:
     "monster.wakedelay": [5, 24]
   states:
     Spawn:
-      - { sprite: PODA, frames: [A], tics-per-frame: -1, think: T_WaitToWake }
+      - { frame: PODA A -1, think: T_WaitToWake }
     Chase:
-      - { sprite: PODA, frames: [A], tics-per-frame: -1 }
+      - PODA A -1
     Wake:
-      - { sprite: PODA, frames: [B], tics-per-frame: 0, next-state: Death }
+      - { frame: PODA B 0, next-state: Death }
     Death:
-      - { sprite: PODA, frames: [B], tics-per-frame: 45, action: 'A_PlaySound("bs/podhatch", "positional")' }
-      - { sprite: PODA, frames: [C, D], tics-per-frame: 45 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("PodAlien", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: PODA B 45, action: 'A_PlaySound("bs/podhatch", "positional")' }
+      - PODA CD 45
+      - { frame: TNT1 A 0, action: 'A_SpawnEnemy("PodAlien", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # An egg that never hatches (bstone's, below a pod egg's skill): just there in the way
 PodEggDud:
@@ -431,7 +431,7 @@ PodEggDud:
   flags: [SOLID]
   states:
     Spawn:
-      - { sprite: PODA, frames: [A], tics-per-frame: -1 }
+      - PODA A -1
 
 # -----------------------------------------------------------------------
 # Their shots: they burst on a wall or on Blake, for 0-15, or harmlessly on a solid thing in the
@@ -446,19 +446,19 @@ ScanSpit:
     "attacksound": "bs/spitattack"
   states:
     Spawn:
-      - { sprite: SPT1, frames: [A, B, C], tics-per-frame: 10, think: "A_Projectile(0, 15)" }
+      - { frame: SPT1 ABC 10, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: SPT1, frames: [D, E, F], tics-per-frame: 8 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - SPT1 DEF 8
+      - { frame: TNT1 A 0, action: A_Remove }
 
 LcanSpit:
   parent: ScanSpit
   states:
     Spawn:
-      - { sprite: SPT3, frames: [A, B, C], tics-per-frame: 10, think: "A_Projectile(0, 15)" }
+      - { frame: SPT3 ABC 10, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: SPT3, frames: [D, E, F], tics-per-frame: 8 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - SPT3 DEF 8
+      - { frame: TNT1 A 0, action: A_Remove }
 
 PodSpit:
   parent: LcanSpit

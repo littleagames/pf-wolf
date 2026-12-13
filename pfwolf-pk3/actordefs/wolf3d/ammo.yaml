@@ -2,9 +2,7 @@ Clip:
   parent: Ammo
   states:
     Spawn:
-      - sprite: CLIP
-        frames: [A]
-        tics-per-frame: -1
+      - CLIP A -1
   properties:
     # Variants (ClipBox, BlueClip, ...) inherit this, so they all fill the one Clip stack.
     "inventory.type": Clip
@@ -22,9 +20,7 @@ ClipBox:
   parent: Clip
   states:
     Spawn:
-      - sprite: AMMO
-        frames: [A]
-        tics-per-frame: -1
+      - AMMO A -1
   properties:
     "inventory.pickupsound": "misc/ammobox_pkup"
     "inventory.amount": 25
@@ -33,13 +29,9 @@ BlueClip:
   parent: Clip
   states:
     Spawn:
-      - sprite: CLP2
-        frames: [A]
-        tics-per-frame: -1
+      - CLP2 A -1
 ClipBox2:
   parent: ClipBox
   states:
     Spawn:
-      - sprite: AMO2
-        frames: [A]
-        tics-per-frame: -1
+      - AMO2 A -1

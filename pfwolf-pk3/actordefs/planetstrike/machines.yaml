@@ -13,23 +13,23 @@ ElectroSphere:
   extend: true
   states:
     Spawn:
-      - { sprite: ESPR, frames: [A, C, E, B, A, E, C, B, E, A, B, C], tics-per-frame: 10, think: T_Bounce }
+      - { frame: ESPR ACEBAECBEABC 10, think: T_Bounce }
     Chase:
-      - { sprite: ESPR, frames: [B, E, A, C, E, B, C, A, E, C, B, A], tics-per-frame: 10, think: T_Bounce }
+      - { frame: ESPR BEACEBCAECBA 10, think: T_Bounce }
 
 GreenOoze:
   extend: true
   states:
     Spawn:
-      - { sprite: OOZ1, frames: [A, B], tics-per-frame: 5, random-tics: 3 }
-      - { sprite: OOZ1, frames: [C], tics-per-frame: 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
+      - { frame: OOZ1 AB 5, random-tics: 3 }
+      - { frame: OOZ1 C 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
 
 BlackOoze:
   extend: true
   states:
     Spawn:
-      - { sprite: OOZ2, frames: [A, B], tics-per-frame: 5, random-tics: 3 }
-      - { sprite: OOZ2, frames: [C], tics-per-frame: 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
+      - { frame: OOZ2 AB 5, random-tics: 3 }
+      - { frame: OOZ2 C 5, random-tics: 3, think: "A_HurtPlayerHere(4, 32)" }
 
 FloatingBomb:
   extend: true
@@ -37,22 +37,22 @@ FloatingBomb:
   flags: [~NOTICEWHENSEEN]
   states:
     Death:
-      - { sprite: FSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: FSCT, frames: [E], tics-per-frame: 5, modifiers: [lighten(explosion)] }
-      - { sprite: FSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
+      - { frame: FSCT E 0 lighten(explosion), action: A_DeathScream }
+      - FSCT E 5 lighten(explosion)
+      - FSCT F 5 lighten(20)
       # "attack": it hurts Blake on Novice too (bstone's ExplodeRadius exception)
-      - { sprite: FSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
-      - { sprite: FSCT, frames: [H, I, J, K], tics-per-frame: 5 }
-      - { sprite: FSCT, frames: [L], tics-per-frame: -1 }
+      - { frame: FSCT G 5 lighten(7), action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")' }
+      - FSCT HIJK 5
+      - FSCT L -1
 
 VolatileTransport:
   extend: true
   states:
     Death:
-      - { sprite: GSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: GSCT, frames: [E], tics-per-frame: 5, modifiers: [lighten(explosion)] }
-      - { sprite: GSCT, frames: [F], tics-per-frame: 5, modifiers: [lighten(20)] }
-      - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_SpawnThing("GreenOoze", 128)', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [G], tics-per-frame: 5, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [H, I, J, K, L], tics-per-frame: 5 }
-      - { sprite: GSCT, frames: [M], tics-per-frame: -1 }
+      - { frame: GSCT E 0 lighten(explosion), action: A_DeathScream }
+      - GSCT E 5 lighten(explosion)
+      - GSCT F 5 lighten(20)
+      - { frame: GSCT G 0 lighten(7), action: 'A_SpawnThing("GreenOoze", 128)' }
+      - { frame: GSCT G 5 lighten(7), action: 'A_Explode(20, 20, 2, "hurtplayer")' }
+      - GSCT HIJKL 5
+      - GSCT M -1

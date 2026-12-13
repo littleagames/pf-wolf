@@ -7,106 +7,80 @@ StaticVSpike:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: VSPK
-        frames: [H]
-        tics-per-frame: -1
+      - VSPK H -1
 
 StaticVPost:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: VPST
-        frames: [H]
-        tics-per-frame: -1
+      - VPST H -1
 
 # "OPEN" (the gold card's slot in Aliens of Gold)
 YellowBox:
   states:
     Spawn:
-      - sprite: YBOX
-        frames: [A]
-        tics-per-frame: -1
+      - YBOX A -1
 
 BronzePost:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BRPS
-        frames: [A]
-        tics-per-frame: -1
+      - BRPS A -1
 
 GreekPost2:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: GRP2
-        frames: [A]
-        tics-per-frame: -1
+      - GRP2 A -1
 
 DoorRubble:
   states:
     Spawn:
-      - sprite: RUBL
-        frames: [A]
-        tics-per-frame: -1
+      - RUBL A -1
 
 BonsaiTree:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BONZ
-        frames: [A]
-        tics-per-frame: -1
+      - BONZ A -1
 
 TerrariumPottedPlant:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: POTP
-        frames: [A]
-        tics-per-frame: -1
+      - POTP A -1
 
 TerrariumTubedPlant:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: TUBP
-        frames: [A]
-        tics-per-frame: -1
+      - TUBP A -1
 
 HiTechTableAndChairs:
   radius: 32
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: HTCH
-        frames: [A]
-        tics-per-frame: -1
+      - HTCH A -1
 
 # Aliens of Gold's guards, dead (raw-data-map DAOG: PS's guards took the RENT/PROG/SWAT names)
 DeadAogRentACop:
   states:
     Spawn:
-      - sprite: DAOG
-        frames: [A]
-        tics-per-frame: -1
+      - DAOG A -1
 
 DeadAogProGuard:
   states:
     Spawn:
-      - sprite: DAOG
-        frames: [B]
-        tics-per-frame: -1
+      - DAOG B -1
 
 DeadAogSwatGuard:
   states:
     Spawn:
-      - sprite: DAOG
-        frames: [C]
-        tics-per-frame: -1
+      - DAOG C -1

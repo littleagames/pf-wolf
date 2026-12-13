@@ -16,17 +16,17 @@ MorphingSpiderMutant:
     "switched": kill
   states:
     Spawn:
-      - { sprite: MSUP, frames: [N], tics-per-frame: -1, think: T_WaitToWake }
+      - { frame: MSUP N -1, think: T_WaitToWake }
     # (only so it can be shot)
     Chase:
-      - { sprite: MSUP, frames: [N], tics-per-frame: -1 }
+      - MSUP N -1
     Wake:
-      - { sprite: MSUP, frames: [N], tics-per-frame: 0, next-state: Death }
+      - { frame: MSUP N 0, next-state: Death }
     Death:
-      - { sprite: MSUP, frames: [N, O, P, Q, R, S, T, U, V], tics-per-frame: 2 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/scanhalt", "positional")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("SpiderMutant", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - MSUP NOPQRSTUV 2
+      - { frame: TNT1 A 0, action: 'A_PlaySound("bs/scanhalt", "positional")' }
+      - { frame: TNT1 A 0, action: 'A_SpawnEnemy("SpiderMutant", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 MorphingReptilianWarrior:
   parent: BlakeMonster
@@ -39,16 +39,16 @@ MorphingReptilianWarrior:
     "switched": kill
   states:
     Spawn:
-      - { sprite: REPW, frames: [N], tics-per-frame: -1, think: T_WaitToWake }
+      - { frame: REPW N -1, think: T_WaitToWake }
     Chase:
-      - { sprite: REPW, frames: [N], tics-per-frame: -1 }
+      - REPW N -1
     Wake:
-      - { sprite: REPW, frames: [N], tics-per-frame: 0, next-state: Death }
+      - { frame: REPW N 0, next-state: Death }
     Death:
-      - { sprite: REPW, frames: [N, O, P, Q, R, S, T, U, V], tics-per-frame: 2 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/gguardhalt", "positional")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("ReptilianWarrior", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - REPW NOPQRSTUV 2
+      - { frame: TNT1 A 0, action: 'A_PlaySound("bs/gguardhalt", "positional")' }
+      - { frame: TNT1 A 0, action: 'A_SpawnEnemy("ReptilianWarrior", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 MorphingMutantHuman2:
   parent: BlakeMonster
@@ -61,16 +61,16 @@ MorphingMutantHuman2:
     "switched": kill
   states:
     Spawn:
-      - { sprite: MHUM, frames: [Q], tics-per-frame: -1, think: T_WaitToWake }
+      - { frame: MHUM Q -1, think: T_WaitToWake }
     Chase:
-      - { sprite: MHUM, frames: [Q], tics-per-frame: -1 }
+      - MHUM Q -1
     Wake:
-      - { sprite: MHUM, frames: [Q], tics-per-frame: 0, next-state: Death }
+      - { frame: MHUM Q 0, next-state: Death }
     Death:
-      - { sprite: MHUM, frames: [Q, R, S, T, U, V, W, X, Y], tics-per-frame: 2 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_PlaySound("bs/dogboyhalt", "positional")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("MorphedMutantHuman2", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - MHUM QRSTUVWXY 2
+      - { frame: TNT1 A 0, action: 'A_PlaySound("bs/dogboyhalt", "positional")' }
+      - { frame: TNT1 A 0, action: 'A_SpawnEnemy("MorphedMutantHuman2", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # The mutant human a statue changes into. Unlike one the map places, its body slides back when
 # it's killed: bstone gives FL_NO_SLIDE to a spawned mutant human, but the morph only changes the
@@ -85,16 +85,16 @@ MutantHuman2:
   extend: true
   states:
     Attack:
-      - { sprite: MHUM, frames: [H], tics-per-frame: 20 }
-      - { sprite: MHUM, frames: [I], tics-per-frame: 20, action: A_FireProjectile("ElectroShot") }
-      - { sprite: MHUM, frames: [J], tics-per-frame: 10, next-state: Chase }
+      - MHUM H 20
+      - { frame: MHUM I 20, action: A_FireProjectile("ElectroShot") }
+      - { frame: MHUM J 10, next-state: Chase }
 
 # Planet Strike's pod eggs hatch far quicker (7 tics a frame to Aliens of Gold's 45)
 PodEgg:
   extend: true
   states:
     Death:
-      - { sprite: PODA, frames: [B], tics-per-frame: 7, action: 'A_PlaySound("bs/podhatch", "positional")' }
-      - { sprite: PODA, frames: [C, D], tics-per-frame: 7 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: 'A_SpawnEnemy("PodAlien", "chase")' }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: PODA B 7, action: 'A_PlaySound("bs/podhatch", "positional")' }
+      - PODA CD 7
+      - { frame: TNT1 A 0, action: 'A_SpawnEnemy("PodAlien", "chase")' }
+      - { frame: TNT1 A 0, action: A_Remove }

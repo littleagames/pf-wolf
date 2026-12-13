@@ -8,9 +8,7 @@
 RedFlagBase:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 
 BlueFlagBase:
   parent: RedFlagBase
@@ -34,9 +32,7 @@ TeamFlag:
   flags: [NODISGUISE]
   states:
     Spawn:
-      - sprite: FLAG
-        frames: [A]
-        tics-per-frame: -1
+      - FLAG A -1
 
 RedFlag:
   parent: TeamFlag

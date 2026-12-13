@@ -33,8 +33,7 @@ Its modifiers, `bright` and `lighten(level)`, go after the tics (`MISL A 4 brigh
 
 A frame that does more than show (a think, an action, a light...) has the line as its `frame:`,
 with the rest beside it, as `G` has its action above. The same entries can also be written out in
-full, with `sprite`, `frames` and `tics-per-frame`; pfwolf.pk3's own actordefs are, and both can
-be mixed in one state:
+full, with `sprite`, `frames` and `tics-per-frame`, and both can be mixed in one state:
 
 ```yaml
     Attack:

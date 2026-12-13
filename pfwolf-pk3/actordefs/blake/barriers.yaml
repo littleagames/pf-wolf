@@ -19,25 +19,16 @@ ArcBarrier:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: ELCK
-        frames: [A, B, C]
-        tics-per-frame: 20
-        modifiers: [bright]
+      - frame: ELCK ABC 20 bright
         think: A_ShockNearby(4, 1.375, 16, "bs/elecarcdamage", 1)   # each tic, as AOG v3.0
     Active:
-      - sprite: ELCK
-        frames: [A]
-        tics-per-frame: 0
+      - frame: ELCK A 0
         action: A_BlockTile
         next-state: Spawn
     Inactive:
-      - sprite: ELCK
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCK D 0
         action: A_UnblockTile
-      - sprite: ELCK
-        frames: [D]
-        tics-per-frame: -1
+      - ELCK D -1
 
 PostBarrier:
   properties:
@@ -47,21 +38,12 @@ PostBarrier:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: ELCP
-        frames: [A, B, C]
-        tics-per-frame: 20
-        modifiers: [bright]
+      - ELCP ABC 20 bright
     Active:
-      - sprite: ELCP
-        frames: [A]
-        tics-per-frame: 0
+      - frame: ELCP A 0
         action: A_BlockTile
         next-state: Spawn
     Inactive:
-      - sprite: ELCP
-        frames: [D]
-        tics-per-frame: 0
+      - frame: ELCP D 0
         action: A_UnblockTile
-      - sprite: ELCP
-        frames: [D]
-        tics-per-frame: -1
+      - ELCP D -1

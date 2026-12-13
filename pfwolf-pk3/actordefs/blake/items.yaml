@@ -20,9 +20,7 @@ RedCard:
     "key.lockedmessage": "$BS_REDDENIED"
   states:
     Spawn:
-      - sprite: RCRD
-        frames: [A]
-        tics-per-frame: -1
+      - RCRD A -1
 
 YellowCard:
   parent: BlakeCard
@@ -34,9 +32,7 @@ YellowCard:
     "key.lockedmessage": "$BS_YELLOWDENIED"
   states:
     Spawn:
-      - sprite: YCRD
-        frames: [A]
-        tics-per-frame: -1
+      - YCRD A -1
 
 GreenCard:
   parent: BlakeCard
@@ -48,9 +44,7 @@ GreenCard:
     "key.lockedmessage": "$BS_GREENDENIED"
   states:
     Spawn:
-      - sprite: GCRD
-        frames: [A]
-        tics-per-frame: -1
+      - GCRD A -1
 
 BlueCard:
   parent: BlakeCard
@@ -62,9 +56,7 @@ BlueCard:
     "key.lockedmessage": "$BS_BLUEDENIED"
   states:
     Spawn:
-      - sprite: BCRD
-        frames: [A]
-        tics-per-frame: -1
+      - BCRD A -1
 
 GoldCard:
   parent: BlakeCard
@@ -76,9 +68,7 @@ GoldCard:
     "key.lockedmessage": "$BS_GOLDDENIED"
   states:
     Spawn:
-      - sprite: OCRD
-        frames: [A]
-        tics-per-frame: -1
+      - OCRD A -1
 
 # --- Health: each heals up to 100. Food leaves its remains behind (Pickup spawns them).
 FirstAidKit:
@@ -89,9 +79,7 @@ FirstAidKit:
     "inventory.pickupmessage": "$BS_GOTFIRSTAID"
   states:
     Spawn:
-      - sprite: FAID
-        frames: [A]
-        tics-per-frame: -1
+      - FAID A -1
 
 Ham:
   parent: Health
@@ -102,13 +90,9 @@ Ham:
     "inventory.pickupmessage": "$BS_GOTHAM"
   states:
     Spawn:
-      - sprite: HAMM
-        frames: [A]
-        tics-per-frame: -1
+      - HAMM A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnThing("HamBone")
 
 ChickenLeg:
@@ -120,13 +104,9 @@ ChickenLeg:
     "inventory.pickupmessage": "$BS_GOTMEAT"
   states:
     Spawn:
-      - sprite: CKLG
-        frames: [A]
-        tics-per-frame: -1
+      - CKLG A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnThing("ChickenBone")
 
 Sandwich:
@@ -138,13 +118,9 @@ Sandwich:
     "inventory.pickupmessage": "$BS_GOTSANDWICH"
   states:
     Spawn:
-      - sprite: SNDW
-        frames: [A]
-        tics-per-frame: -1
+      - SNDW A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnThing("SandwichWrapper")
 
 CandyBar:
@@ -156,13 +132,9 @@ CandyBar:
     "inventory.pickupmessage": "$BS_GOTCANDY"
   states:
     Spawn:
-      - sprite: CNDY
-        frames: [A]
-        tics-per-frame: -1
+      - CNDY A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnThing("CandyWrapper")
 
 WaterBowl:
@@ -174,13 +146,9 @@ WaterBowl:
     "monster.healthgain": 2     # a running enemy on it eats it, for this much
   states:
     Spawn:
-      - sprite: WBWL
-        frames: [A]
-        tics-per-frame: -1
+      - WBWL A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnThing("EmptyWaterBowl")
 
 # Only drunk from when nearly dead, at 15 health or less, as bstone's
@@ -193,9 +161,7 @@ WaterPuddle:
     "inventory.pickupmessage": "$BS_GOTPUDDLE"
   states:
     Spawn:
-      - sprite: WPUD
-        frames: [A]
-        tics-per-frame: -1
+      - WPUD A -1
 
 # --- Ammo: the energy weapons share one supply of charge units, at most 100
 ChargeUnit:
@@ -210,9 +176,7 @@ ChargeUnit:
     "switched": remove            # a smart switch on its tile takes it away (bstone's SW_HandleStatic; Planet Strike's blows up)
   states:
     Spawn:
-      - sprite: CHGU
-        frames: [A]
-        tics-per-frame: -1
+      - CHGU A -1
 
 # 1 to 8 units at random, as bstone's; its message says how many
 ChargePack:
@@ -223,9 +187,7 @@ ChargePack:
     "inventory.pickupmessage": "$BS_GOTCHARGEPACK"
   states:
     Spawn:
-      - sprite: CHRG
-        frames: [A]
-        tics-per-frame: -1
+      - CHRG A -1
 
 # --- Food tokens, spent at the food units: at most 25
 FoodToken:
@@ -238,9 +200,7 @@ FoodToken:
     "inventory.pickupmessage": "$BS_GOTTOKEN"
   states:
     Spawn:
-      - sprite: CON1
-        frames: [A]
-        tics-per-frame: -1
+      - CON1 A -1
 
 FoodTokens5:
   parent: FoodToken
@@ -249,9 +209,7 @@ FoodTokens5:
     "inventory.pickupmessage": "$BS_GOTTOKENS5"
   states:
     Spawn:
-      - sprite: CON5
-        frames: [A]
-        tics-per-frame: -1
+      - CON5 A -1
 
 # --- Points
 MoneyBag:
@@ -263,9 +221,7 @@ MoneyBag:
     "inventory.pickupmessage": "$BS_GOTMONEYBAG"
   states:
     Spawn:
-      - sprite: MBAG
-        frames: [A]
-        tics-per-frame: -1
+      - MBAG A -1
 
 Loot:
   parent: ScoreItem
@@ -276,9 +232,7 @@ Loot:
     "inventory.pickupmessage": "$BS_GOTLOOT"
   states:
     Spawn:
-      - sprite: LOOT
-        frames: [A]
-        tics-per-frame: -1
+      - LOOT A -1
 
 Gold1:
   parent: ScoreItem
@@ -289,9 +243,7 @@ Gold1:
     "inventory.pickupmessage": "$BS_GOTGOLD"
   states:
     Spawn:
-      - sprite: GLD1
-        frames: [A]
-        tics-per-frame: -1
+      - GLD1 A -1
 
 Gold2:
   parent: Gold1
@@ -301,9 +253,7 @@ Gold2:
     "inventory.amount": 500
   states:
     Spawn:
-      - sprite: GLD2
-        frames: [A]
-        tics-per-frame: -1
+      - GLD2 A -1
 
 Gold3:
   parent: Gold1
@@ -313,9 +263,7 @@ Gold3:
     "inventory.amount": 750
   states:
     Spawn:
-      - sprite: GLD3
-        frames: [A]
-        tics-per-frame: -1
+      - GLD3 A -1
 
 GoldBars:
   parent: Gold1
@@ -325,9 +273,7 @@ GoldBars:
     "inventory.amount": 1000
   states:
     Spawn:
-      - sprite: GLD5
-        frames: [A]
-        tics-per-frame: -1
+      - GLD5 A -1
 
 XylanOrb:
   parent: ScoreItem
@@ -340,24 +286,18 @@ XylanOrb:
   flags: [COUNTITEM]
   states:
     Spawn:
-      - sprite: XORB
-        frames: [A]
-        tics-per-frame: -1
+      - XORB A -1
 
 # --- What food leaves behind
 CandyWrapper:
   states:
     Spawn:
-      - sprite: CNDY
-        frames: [B]
-        tics-per-frame: -1
+      - CNDY B -1
 
 SandwichWrapper:
   states:
     Spawn:
-      - sprite: SNDW
-        frames: [B]
-        tics-per-frame: -1
+      - SNDW B -1
 
 # --- What the food units (mapdefs/blake/walls.yaml 15 and 18) give for a food token
 FoodUnitDrink:

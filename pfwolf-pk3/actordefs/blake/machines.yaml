@@ -32,29 +32,29 @@ ElectroAlien:
   states:
     # Appearing out of the wall, then straight after Blake
     Spawn:
-      - { sprite: ELCA, frames: [A, B, C], tics-per-frame: 14, next-state: Chase }
+      - { frame: ELCA ABC 14, next-state: Chase }
     Chase:
-      - { sprite: ELCA, frames: [D], tics-per-frame: 14, think: T_Chase }
-      - { sprite: ELCA, frames: [E], tics-per-frame: 14 }
-      - { sprite: ELCA, frames: [F], tics-per-frame: 14, think: T_Chase }
-      - { sprite: ELCA, frames: [G], tics-per-frame: 14 }
+      - { frame: ELCA D 14, think: T_Chase }
+      - ELCA E 14
+      - { frame: ELCA F 14, think: T_Chase }
+      - ELCA G 14
     Pain:
-      - { sprite: ELCA, frames: [H], tics-per-frame: 14, next-state: Chase }
+      - { frame: ELCA H 14, next-state: Chase }
     # A stream of bolts over the 14-tic firing frame. bstone runs its T_Shoot as the frame's
     # think, so one a drawn frame: 14 at its 70 fps, but the DOS game drew far fewer frames, so
     # a burst there was a handful of bolts. Five, about every 3 tics, plays like DOS.
     Attack:
-      - { sprite: ELCA, frames: [I], tics-per-frame: 14 }
-      - { sprite: ELCA, frames: [J], tics-per-frame: 1, action: A_FireProjectile("ElectroShot") }
-      - { sprite: ELCA, frames: [J], tics-per-frame: 3, action: A_FireProjectile("ElectroShot") }
-      - { sprite: ELCA, frames: [J], tics-per-frame: 3, action: A_FireProjectile("ElectroShot") }
-      - { sprite: ELCA, frames: [J], tics-per-frame: 3, action: A_FireProjectile("ElectroShot") }
-      - { sprite: ELCA, frames: [J], tics-per-frame: 4, action: A_FireProjectile("ElectroShot") }
-      - { sprite: ELCA, frames: [K], tics-per-frame: 14, next-state: Chase }
+      - ELCA I 14
+      - { frame: ELCA J 1, action: A_FireProjectile("ElectroShot") }
+      - { frame: ELCA J 3, action: A_FireProjectile("ElectroShot") }
+      - { frame: ELCA J 3, action: A_FireProjectile("ElectroShot") }
+      - { frame: ELCA J 3, action: A_FireProjectile("ElectroShot") }
+      - { frame: ELCA J 4, action: A_FireProjectile("ElectroShot") }
+      - { frame: ELCA K 14, next-state: Chase }
     Death:
-      - { sprite: ELCA, frames: [L], tics-per-frame: 14, action: A_DeathScream }
-      - { sprite: ELCA, frames: [M, N], tics-per-frame: 14 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: ELCA L 14, action: A_DeathScream }
+      - ELCA MN 14
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # For 0-7, bursting on a wall or on Blake (or on a solid thing in the way, BURSTONSOLIDS, as the
 # aliens' spit)
@@ -66,10 +66,10 @@ ElectroShot:
     "attacksound": "bs/electshot"
   states:
     Spawn:
-      - { sprite: ELCS, frames: [A, B], tics-per-frame: 1, think: "A_Projectile(0, 7)" }
+      - { frame: ELCS AB 1, think: "A_Projectile(0, 7)" }
     Death:
-      - { sprite: ELCS, frames: [C, D], tics-per-frame: 6 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - ELCS CD 6
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # -----------------------------------------------------------------------
 # Electro-spheres: bounce up and down, side to side or diagonally, zapping Blake if he's within a
@@ -92,14 +92,14 @@ ElectroSphere:
     "touchsound": "bs/elecarcdamage"
   states:
     Spawn:
-      - { sprite: ESPR, frames: [A, B, C], tics-per-frame: 10, think: T_Bounce }
+      - { frame: ESPR ABC 10, think: T_Bounce }
     Chase:
-      - { sprite: ESPR, frames: [A, C, B], tics-per-frame: 10, think: T_Bounce }
+      - { frame: ESPR ACB 10, think: T_Bounce }
     Pain:
-      - { sprite: ESPR, frames: [E], tics-per-frame: 15, think: T_Bounce, next-state: Chase }
+      - { frame: ESPR E 15, think: T_Bounce, next-state: Chase }
     Death:
-      - { sprite: ESPR, frames: [F, G, H], tics-per-frame: 15 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - ESPR FGH 15
+      - { frame: TNT1 A 0, action: A_Remove }
 
 ElectroSphereVertical:
   parent: ElectroSphere
@@ -134,28 +134,28 @@ LiquidAlien:
     "deathsound": "bs/liquiddie"
   states:
     Spawn:
-      - { sprite: LIQA, frames: [A], tics-per-frame: 0, action: A_SetShootable("off") }
-      - { sprite: LIQA, frames: [A], tics-per-frame: 14, think: T_Stand }
+      - { frame: LIQA A 0, action: A_SetShootable("off") }
+      - { frame: LIQA A 14, think: T_Stand }
     Chase:
-      - { sprite: LIQA, frames: [A, C, B, A, B, C], tics-per-frame: 14, think: T_LiquidMove }
+      - { frame: LIQA ACBABC 14, think: T_LiquidMove }
     Attack:
-      - { sprite: LIQA, frames: [A], tics-per-frame: 0, next-state: Rise }
+      - { frame: LIQA A 0, next-state: Rise }
     Rise:
-      - { sprite: LIQA, frames: [D, E], tics-per-frame: 12 }
-      - { sprite: LIQA, frames: [F], tics-per-frame: 12, action: A_SetShootable("on"), next-state: Shoot }
+      - LIQA DE 12
+      - { frame: LIQA F 12, action: A_SetShootable("on"), next-state: Shoot }
     Shoot:
-      - { sprite: LIQA, frames: [H, I], tics-per-frame: 12 }
-      - { sprite: LIQA, frames: [J], tics-per-frame: 12, action: A_FireProjectile("LiquidShot"), next-state: Stand }
+      - LIQA HI 12
+      - { frame: LIQA J 12, action: A_FireProjectile("LiquidShot"), next-state: Stand }
     Stand:
-      - { sprite: LIQA, frames: [G], tics-per-frame: 40, think: T_LiquidStand }
+      - { frame: LIQA G 40, think: T_LiquidStand }
     Fall:
-      - { sprite: LIQA, frames: [F, E, D], tics-per-frame: 15, next-state: Chase }
+      - { frame: LIQA FED 15, next-state: Chase }
     Pain:
-      - { sprite: LIQA, frames: [K], tics-per-frame: 7, next-state: Shoot }
+      - { frame: LIQA K 7, next-state: Shoot }
     Death:
-      - { sprite: LIQA, frames: [L], tics-per-frame: 20, action: A_DeathScream }
-      - { sprite: LIQA, frames: [M, N, O, P], tics-per-frame: 20 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: LIQA L 20, action: A_DeathScream }
+      - LIQA MNOP 20
+      - { frame: TNT1 A 0, action: A_Remove }
 
 LiquidShot:
   flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS]
@@ -165,10 +165,10 @@ LiquidShot:
     "spread": 2
   states:
     Spawn:
-      - { sprite: LIQS, frames: [A, B, C], tics-per-frame: 10, think: "A_Projectile(0, 15)" }
+      - { frame: LIQS ABC 10, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: LIQS, frames: [D, E, F], tics-per-frame: 8 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - LIQS DEF 8
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # -----------------------------------------------------------------------
 # Hanging turret: turns round (unless STATIONARY) until it faces Blake, then fires. It hangs
@@ -195,19 +195,19 @@ HangingTurret:
     "deathsound": ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
-      - { sprite: TURR, frames: [A], tics-per-frame: -1, think: T_Seek }
+      - { frame: TURR A -1, think: T_Seek }
     Chase:
-      - { sprite: TURR, frames: [A], tics-per-frame: 10, think: T_Seek }
-      - { sprite: TURR, frames: [A], tics-per-frame: 3 }
+      - { frame: TURR A 10, think: T_Seek }
+      - TURR A 3
     Attack:
-      - { sprite: TURR, frames: [B], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: TURR, frames: [C], tics-per-frame: 20, modifiers: [lighten(muzzle-flash)] }
-      - { sprite: TURR, frames: [B], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: TURR, frames: [C], tics-per-frame: 20, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - { frame: TURR B 10, action: T_Shoot }
+      - TURR C 20 lighten(muzzle-flash)
+      - { frame: TURR B 10, action: T_Shoot }
+      - { frame: TURR C 20 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: TURR, frames: [D], tics-per-frame: 15, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: TURR, frames: [E, F, G], tics-per-frame: 15, modifiers: [lighten(explosion)] }
-      - { sprite: TURR, frames: [H], tics-per-frame: -1 }
+      - { frame: TURR D 15 lighten(explosion), action: A_DeathScream }
+      - TURR EFG 15 lighten(explosion)
+      - TURR H -1
 
 HangingTurretFixed:
   parent: HangingTurret
@@ -240,32 +240,32 @@ FloatingBomb:
     "deathsound": ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 20, think: T_Stand }
+      - { frame: FSCT A 20, think: T_Stand }
     Path:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 15, think: T_Path }
+      - { frame: FSCT A 15, think: T_Path }
     Chase:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT A 10, think: T_Chase }
     Chase2:
-      - { sprite: FSCT, frames: [B], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT B 10, think: T_Chase }
     Chase3:
-      - { sprite: FSCT, frames: [C], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT C 10, think: T_Chase }
     Chase4:
-      - { sprite: FSCT, frames: [D], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT D 10, think: T_Chase }
     Attack:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 0, action: A_SelfDestruct }
+      - { frame: FSCT A 0, action: A_SelfDestruct }
     Death:
       # bstone's KillActor screams as it dies, not when the first frame's done
-      - { sprite: FSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { frame: FSCT E 0 lighten(explosion), action: A_DeathScream }
       # A DOS smart animation, 30 a frame counted down a tic at a time (smart-anim; Aliens of
       # Gold v3.0's memory in JAM demo 4: it blows up two frames after it's shot, at 5 tics a frame)
-      - { sprite: FSCT, frames: [E], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(explosion)] }
-      - { sprite: FSCT, frames: [F], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(20)] }
+      - { frame: FSCT E 30 lighten(explosion), smart-anim: true }
+      - { frame: FSCT F 30 lighten(20), smart-anim: true }
       # It blows up as frame G shows (bstone's curframe 2). "attack": it hurts Blake on Novice
       # too (bstone's ExplodeRadius exception)
-      - { sprite: FSCT, frames: [G], tics-per-frame: 0, action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")', modifiers: [lighten(7)] }
-      - { sprite: FSCT, frames: [G], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(7)] }
-      - { sprite: FSCT, frames: [H, I, J, K], tics-per-frame: 30, smart-anim: true }
-      - { sprite: FSCT, frames: [L], tics-per-frame: -1 }
+      - { frame: FSCT G 0 lighten(7), action: 'A_Explode(20, 20, 2, "hurtplayer", "attack")' }
+      - { frame: FSCT G 30 lighten(7), smart-anim: true }
+      - { frame: FSCT HIJK 30, smart-anim: true }
+      - FSCT L -1
 
 FloatingBombFixed:
   parent: FloatingBomb
@@ -276,7 +276,7 @@ FloatingBombFixed:
     "seesound": ""
   states:
     Spawn:
-      - { sprite: FSCT, frames: [A], tics-per-frame: -1 }
+      - FSCT A -1
 
 # -----------------------------------------------------------------------
 # Volatile material transport: goes its way, never minding Blake; shot to pieces it blows up,
@@ -301,30 +301,30 @@ VolatileTransport:
     "deathsound": ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
-      - { sprite: GSCT, frames: [A], tics-per-frame: -1 }
+      - GSCT A -1
     Path:
-      - { sprite: GSCT, frames: [A], tics-per-frame: 15, think: T_Path }
+      - { frame: GSCT A 15, think: T_Path }
     Path2:
-      - { sprite: GSCT, frames: [B], tics-per-frame: 15, think: T_Path }
+      - { frame: GSCT B 15, think: T_Path }
     Path3:
-      - { sprite: GSCT, frames: [C], tics-per-frame: 15, think: T_Path }
+      - { frame: GSCT C 15, think: T_Path }
     Path4:
-      - { sprite: GSCT, frames: [D], tics-per-frame: 15, think: T_Path }
+      - { frame: GSCT D 15, think: T_Path }
     # (only so it can be shot)
     Chase:
-      - { sprite: GSCT, frames: [A], tics-per-frame: 15, think: T_Path }
+      - { frame: GSCT A 15, think: T_Path }
     Death:
       # bstone's KillActor screams as it dies, not when the first frame's done
-      - { sprite: GSCT, frames: [E], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
+      - { frame: GSCT E 0 lighten(explosion), action: A_DeathScream }
       # A DOS smart animation as the floating bomb's (its 30 is the bomb's, not checked against DOS)
-      - { sprite: GSCT, frames: [E], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(explosion)] }
-      - { sprite: GSCT, frames: [F], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(20)] }
+      - { frame: GSCT E 30 lighten(explosion), smart-anim: true }
+      - { frame: GSCT F 30 lighten(20), smart-anim: true }
       # As frame G shows (bstone's curframe 2): perhaps ooze, then the blast
-      - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_SpawnThing("GreenOoze", 128)', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [G], tics-per-frame: 0, action: 'A_Explode(20, 20, 2, "hurtplayer")', modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [G], tics-per-frame: 30, smart-anim: true, modifiers: [lighten(7)] }
-      - { sprite: GSCT, frames: [H, I, J, K, L], tics-per-frame: 30, smart-anim: true }
-      - { sprite: GSCT, frames: [M], tics-per-frame: -1 }
+      - { frame: GSCT G 0 lighten(7), action: 'A_SpawnThing("GreenOoze", 128)' }
+      - { frame: GSCT G 0 lighten(7), action: 'A_Explode(20, 20, 2, "hurtplayer")' }
+      - { frame: GSCT G 30 lighten(7), smart-anim: true }
+      - { frame: GSCT HIJKL 30, smart-anim: true }
+      - GSCT M -1
 
 VolatileTransportFixed:
   parent: VolatileTransport
@@ -356,23 +356,23 @@ ProjectionGenerator:
     "deathsound": "bs/explode1"
   states:
     Spawn:
-      - { sprite: EXDE, frames: [A], tics-per-frame: -1 }
+      - EXDE A -1
     Chase:
-      - { sprite: EXDE, frames: [A], tics-per-frame: -1 }
+      - EXDE A -1
     Pain:
-      - { sprite: EXDE, frames: [M], tics-per-frame: 23, next-state: Spawn }
+      - { frame: EXDE M 23, next-state: Spawn }
     Death:
-      - { sprite: EXDE, frames: [B], tics-per-frame: 0, action: A_DeathScream, modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [B], tics-per-frame: 7, action: A_PlaySound("bs/vital_gone"), modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [C], tics-per-frame: 7, action: A_CountRemaining("$BS_GENERATORSLEFT"), modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [D], tics-per-frame: 7, modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [E], tics-per-frame: 0, action: A_CountRemaining("$BS_GENERATORSLEFT"), modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [E], tics-per-frame: 7, action: 'A_Explode(35, 50, 2, "hurtplayer", "modulo")', modifiers: [lighten(explosion)] }   # 35 + (rnd & 15)
-      - { sprite: EXDE, frames: [F, G, H, I], tics-per-frame: 7, next-state: Dead, modifiers: [lighten(explosion)] }
+      - { frame: EXDE B 0 lighten(explosion), action: A_DeathScream }
+      - { frame: EXDE B 7 lighten(explosion), action: A_PlaySound("bs/vital_gone") }
+      - { frame: EXDE C 7 lighten(explosion), action: A_CountRemaining("$BS_GENERATORSLEFT") }
+      - EXDE D 7 lighten(explosion)
+      - { frame: EXDE E 0 lighten(explosion), action: A_CountRemaining("$BS_GENERATORSLEFT") }
+      - { frame: EXDE E 7 lighten(explosion), action: 'A_Explode(35, 50, 2, "hurtplayer", "modulo")' }   # 35 + (rnd & 15)
+      - { frame: EXDE FGHI 7 lighten(explosion), next-state: Dead }
     # Its wreck, sparking; with it the last, the level is won
     Dead:
-      - { sprite: EXDE, frames: [J], tics-per-frame: 16, action: A_VictoryIfLast, modifiers: [lighten(explosion)] }
-      - { sprite: EXDE, frames: [K, L], tics-per-frame: 16, modifiers: [lighten(explosion)] }
+      - { frame: EXDE J 16 lighten(explosion), action: A_VictoryIfLast }
+      - EXDE KL 16 lighten(explosion)
 
 # -----------------------------------------------------------------------
 # Scenery that moves
@@ -383,10 +383,10 @@ SecurityLight:
   parent: BlakeMonster
   states:
     Spawn:
-      - { sprite: SECL, frames: [A], tics-per-frame: -1, think: T_SecurityLight }
+      - { frame: SECL A -1, think: T_SecurityLight }
     Alert:
-      - { sprite: SECL, frames: [A], tics-per-frame: 20 }
-      - { sprite: SECL, frames: [B], tics-per-frame: 20, modifiers: [bright] }
+      - SECL A 20
+      - SECL B 20 bright
 
 # A floor grate (and a wall pipe) that lets off steam now and then while Blake can see it
 SteamGrate:
@@ -395,11 +395,11 @@ SteamGrate:
     "spawn.tics": 1         # bstone's s_steamgrate: a roll at spawn (demos rely on it)
   states:
     Spawn:
-      - { sprite: GRAT, frames: [A], tics-per-frame: -1, think: T_SteamVent }
+      - { frame: GRAT A -1, think: T_SteamVent }
     Release:
-      - { sprite: GRAT, frames: [B], tics-per-frame: 1 }
-      - { sprite: GRAT, frames: [C, D, C, D], tics-per-frame: 14 }
-      - { sprite: GRAT, frames: [E], tics-per-frame: 16, next-state: Spawn }
+      - GRAT B 1
+      - GRAT CDCD 14
+      - { frame: GRAT E 16, next-state: Spawn }
 
 SteamVentPipe:
   parent: BlakeMonster
@@ -407,23 +407,23 @@ SteamVentPipe:
     "spawn.tics": 1
   states:
     Spawn:
-      - { sprite: ALCL, frames: [A], tics-per-frame: -1, think: T_SteamVent }
+      - { frame: ALCL A -1, think: T_SteamVent }
     Release:
-      - { sprite: ALCL, frames: [B], tics-per-frame: 1 }
-      - { sprite: ALCL, frames: [C, D, C, D], tics-per-frame: 14 }
-      - { sprite: ALCL, frames: [E], tics-per-frame: 16, next-state: Spawn }
+      - ALCL B 1
+      - ALCL CDCD 14
+      - { frame: ALCL E 16, next-state: Spawn }
 
 # Drips from the air vents above: blood and water, each drop's frame showing 5 to 14 tics, rolled
 # afresh every time (bstone's ventdripobj: 5 + rnd % 10)
 BloodDrip:
   states:
     Spawn:
-      - { sprite: AVNT, frames: [B, C, D, E], tics-per-frame: 5, random-tics: 10 }
+      - { frame: AVNT BCDE 5, random-tics: 10 }
 
 WaterDrip:
   states:
     Spawn:
-      - { sprite: AVNT, frames: [F, G, H, I], tics-per-frame: 5, random-tics: 10 }
+      - { frame: AVNT FGHI 5, random-tics: 10 }
 
 # A light that flickers, mostly on: on for 4 to 13 seconds at a time, then a burst of dim
 # frames a few tics each (T_FlickerLight, as bstone's). On, it's lit a little as bstone's lamps;
@@ -432,11 +432,11 @@ FlickeringLight:
   parent: BlakeMonster
   states:
     Spawn:
-      - { sprite: ARCL, frames: [A], tics-per-frame: -1, think: T_FlickerLight, modifiers: [lighten(partial-bright)] }
+      - { frame: ARCL A -1 lighten(partial-bright), think: T_FlickerLight }
     Dim1:
-      - { sprite: ARCL, frames: [B], tics-per-frame: -1, think: T_FlickerLight }
+      - { frame: ARCL B -1, think: T_FlickerLight }
     Dim2:
-      - { sprite: ARCL, frames: [C], tics-per-frame: -1, think: T_FlickerLight, modifiers: [lighten(lamp-dim)] }
+      - { frame: ARCL C -1 lighten(lamp-dim), think: T_FlickerLight }
 
 # Ooze: standing in it hurts (A_HurtPlayerHere, a BlakeMonster's): all through its third frame,
 # 1 in 8 for 4 points each time it thinks (bstone's T_SmartThought, the think of a 1-tic state
@@ -447,8 +447,8 @@ GreenOoze:
     "attackinfo": "$BS_ATTACK_GREENOOZE"
   states:
     Spawn:
-      - { sprite: OOZ1, frames: [A, B], tics-per-frame: 30 }
-      - { sprite: OOZ1, frames: [C], tics-per-frame: 30, think: "A_HurtPlayerHere(4, 32)" }
+      - OOZ1 AB 30
+      - { frame: OOZ1 C 30, think: "A_HurtPlayerHere(4, 32)" }
 
 BlackOoze:
   parent: BlakeMonster
@@ -456,5 +456,5 @@ BlackOoze:
     "attackinfo": "$BS_ATTACK_BLACKOOZE"
   states:
     Spawn:
-      - { sprite: OOZ2, frames: [A, B], tics-per-frame: 30 }
-      - { sprite: OOZ2, frames: [C], tics-per-frame: 30, think: "A_HurtPlayerHere(4, 32)" }
+      - OOZ2 AB 30
+      - { frame: OOZ2 C 30, think: "A_HurtPlayerHere(4, 32)" }

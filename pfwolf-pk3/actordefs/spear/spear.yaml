@@ -9,11 +9,7 @@ SpearOfDestiny:
     - INVENTORY.ALWAYSPICKUP
   states:
     Spawn:
-      - sprite: SPOD
-        frames: [A]
-        tics-per-frame: -1
+      - SPOD A -1
     Pickup:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_ChangeMap("MAP21", "keep-position")

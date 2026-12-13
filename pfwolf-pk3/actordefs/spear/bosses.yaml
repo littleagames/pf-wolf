@@ -11,85 +11,43 @@ TransGrosse:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_transstand
-      - sprite: TRNS
-        frames: [A]
-        tics-per-frame: -1
+      - frame: TRNS A -1
         think: T_Stand
     Chase: # s_transchase1..4
-      - sprite: TRNS
-        frames: [A]
-        tics-per-frame: 10
+      - frame: TRNS A 10
         think: T_Chase
-      - sprite: TRNS
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: TRNS
-        frames: [B]
-        tics-per-frame: 8
+      - TRNS A 3
+      - frame: TRNS B 8
         think: T_Chase
-      - sprite: TRNS
-        frames: [C]
-        tics-per-frame: 10
+      - frame: TRNS C 10
         think: T_Chase
-      - sprite: TRNS
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: TRNS
-        frames: [D]
-        tics-per-frame: 8
+      - TRNS C 3
+      - frame: TRNS D 8
         think: T_Chase
     Attack: # s_transshoot1..8
-      - sprite: TRNS
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: TRNS
-        frames: [F]
-        tics-per-frame: 10
+      - TRNS E 30
+      - frame: TRNS F 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: TRNS G 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [F]
-        tics-per-frame: 10
+      - frame: TRNS F 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: TRNS G 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [F]
-        tics-per-frame: 10
+      - frame: TRNS F 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: TRNS G 10
         action: T_Shoot
-      - sprite: TRNS
-        frames: [E]
-        tics-per-frame: 10
+      - frame: TRNS E 10
         next-state: Chase
     Death: # s_transdie0..4
-      - sprite: TRNS
-        frames: [A]
-        tics-per-frame: 1
+      - frame: TRNS A 1
         action: A_DeathScream
-      - sprite: TRNS
-        frames: [A]
-        tics-per-frame: 105
-      - sprite: TRNS
-        frames: [H]
-        tics-per-frame: 15
-      - sprite: TRNS
-        frames: [I]
-        tics-per-frame: 15
-      - sprite: TRNS
-        frames: [J]
-        tics-per-frame: 15
-      - sprite: TRNS
-        frames: [K]
-        tics-per-frame: -1
+      - TRNS A 105
+      - TRNS H 15
+      - TRNS I 15
+      - TRNS J 15
+      - TRNS K -1
   properties:
     "tag": "Trans Grosse"
     "obituary": "$OB_BOSSGUN"
@@ -111,84 +69,42 @@ Ubermutant:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_uberstand
-      - sprite: UBER
-        frames: [A]
-        tics-per-frame: -1
+      - frame: UBER A -1
         think: T_Stand
     Chase: # s_uberchase1..4
-      - sprite: UBER
-        frames: [A]
-        tics-per-frame: 10
+      - frame: UBER A 10
         think: T_Chase
-      - sprite: UBER
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: UBER
-        frames: [B]
-        tics-per-frame: 8
+      - UBER A 3
+      - frame: UBER B 8
         think: T_Chase
-      - sprite: UBER
-        frames: [C]
-        tics-per-frame: 10
+      - frame: UBER C 10
         think: T_Chase
-      - sprite: UBER
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: UBER
-        frames: [D]
-        tics-per-frame: 8
+      - UBER C 3
+      - frame: UBER D 8
         think: T_Chase
     Attack: # s_ubershoot1..7
-      - sprite: UBER
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: UBER
-        frames: [F]
-        tics-per-frame: 12
+      - UBER E 30
+      - frame: UBER F 12
         action: T_Shoot
-      - sprite: UBER
-        frames: [G]
-        tics-per-frame: 12
+      - frame: UBER G 12
         action: T_Shoot
-      - sprite: UBER
-        frames: [H]
-        tics-per-frame: 12
+      - frame: UBER H 12
         action: T_Shoot
-      - sprite: UBER
-        frames: [G]
-        tics-per-frame: 12
+      - frame: UBER G 12
         action: T_Shoot
-      - sprite: UBER
-        frames: [F]
-        tics-per-frame: 12
+      - frame: UBER F 12
         action: T_Shoot
-      - sprite: UBER
-        frames: [E]
-        tics-per-frame: 12
+      - frame: UBER E 12
         next-state: Chase
     Death: # s_uberdie0..5
-      - sprite: UBER
-        frames: [A]
-        tics-per-frame: 1
+      - frame: UBER A 1
         action: A_DeathScream
-      - sprite: UBER
-        frames: [A]
-        tics-per-frame: 70
-      - sprite: UBER
-        frames: [I]
-        tics-per-frame: 15
-      - sprite: UBER
-        frames: [J]
-        tics-per-frame: 15
-      - sprite: UBER
-        frames: [K]
-        tics-per-frame: 15
-      - sprite: UBER
-        frames: [L]
-        tics-per-frame: 15
-      - sprite: UBER
-        frames: [M]
-        tics-per-frame: -1
+      - UBER A 70
+      - UBER I 15
+      - UBER J 15
+      - UBER K 15
+      - UBER L 15
+      - UBER M -1
   properties:
     "tag": "the Ubermutant"
     "obituary": "$OB_UBERMUTANT"
@@ -209,78 +125,40 @@ Wilhelm:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_willstand
-      - sprite: WILL
-        frames: [A]
-        tics-per-frame: -1
+      - frame: WILL A -1
         think: T_Stand
     Chase: # s_willchase1..4
-      - sprite: WILL
-        frames: [A]
-        tics-per-frame: 10
+      - frame: WILL A 10
         think: T_DodgeChase
-      - sprite: WILL
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: WILL
-        frames: [B]
-        tics-per-frame: 8
+      - WILL A 3
+      - frame: WILL B 8
         think: T_DodgeChase
-      - sprite: WILL
-        frames: [C]
-        tics-per-frame: 10
+      - frame: WILL C 10
         think: T_DodgeChase
-      - sprite: WILL
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: WILL
-        frames: [D]
-        tics-per-frame: 8
+      - WILL C 3
+      - frame: WILL D 8
         think: T_DodgeChase
     Attack: # s_willshoot1..6
-      - sprite: WILL
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: WILL
-        frames: [F]
-        tics-per-frame: 10
+      - WILL E 30
+      - frame: WILL F 10
         action: A_FireProjectile("Rocket")
-      - sprite: WILL
-        frames: [G]
-        tics-per-frame: 10
+      - frame: WILL G 10
         action: T_Shoot
-      - sprite: WILL
-        frames: [H]
-        tics-per-frame: 10
+      - frame: WILL H 10
         action: T_Shoot
-      - sprite: WILL
-        frames: [G]
-        tics-per-frame: 10
+      - frame: WILL G 10
         action: T_Shoot
-      - sprite: WILL
-        frames: [H]
-        tics-per-frame: 10
+      - frame: WILL H 10
         action: T_Shoot
         next-state: Chase
     Death: # s_willdie1..6
-      - sprite: WILL
-        frames: [A]
-        tics-per-frame: 1
+      - frame: WILL A 1
         action: A_DeathScream
-      - sprite: WILL
-        frames: [A]
-        tics-per-frame: 70
-      - sprite: WILL
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: WILL
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: WILL
-        frames: [K]
-        tics-per-frame: 10
-      - sprite: WILL
-        frames: [L]
-        tics-per-frame: -1
+      - WILL A 70
+      - WILL I 10
+      - WILL J 10
+      - WILL K 10
+      - WILL L -1
   properties:
     "tag": "Barnacle Wilhelm"
     "obituary": "$OB_BOSSROCKET"
@@ -302,83 +180,41 @@ DeathKnight:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_deathstand
-      - sprite: DKNT
-        frames: [A]
-        tics-per-frame: -1
+      - frame: DKNT A -1
         think: T_Stand
     Chase: # s_deathchase1..4
-      - sprite: DKNT
-        frames: [A]
-        tics-per-frame: 10
+      - frame: DKNT A 10
         think: T_DodgeChase
-      - sprite: DKNT
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: DKNT
-        frames: [B]
-        tics-per-frame: 8
+      - DKNT A 3
+      - frame: DKNT B 8
         think: T_DodgeChase
-      - sprite: DKNT
-        frames: [C]
-        tics-per-frame: 10
+      - frame: DKNT C 10
         think: T_DodgeChase
-      - sprite: DKNT
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: DKNT
-        frames: [D]
-        tics-per-frame: 8
+      - DKNT C 3
+      - frame: DKNT D 8
         think: T_DodgeChase
     Attack: # s_deathshoot1..5
-      - sprite: DKNT
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: DKNT
-        frames: [F]
-        tics-per-frame: 10
+      - DKNT E 30
+      - frame: DKNT F 10
         action: A_FireProjectile("HeavyRocket", -4, "shoot")
-      - sprite: DKNT
-        frames: [H]
-        tics-per-frame: 10
+      - frame: DKNT H 10
         action: T_Shoot
-      - sprite: DKNT
-        frames: [G]
-        tics-per-frame: 10
+      - frame: DKNT G 10
         action: A_FireProjectile("HeavyRocket", 4, "shoot")
-      - sprite: DKNT
-        frames: [H]
-        tics-per-frame: 10
+      - frame: DKNT H 10
         action: T_Shoot
         next-state: Chase
     Death: # s_deathdie1..9
-      - sprite: DKNT
-        frames: [A]
-        tics-per-frame: 1
+      - frame: DKNT A 1
         action: A_DeathScream
-      - sprite: DKNT
-        frames: [A]
-        tics-per-frame: 105
-      - sprite: DKNT
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [K]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [L]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [M]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [N]
-        tics-per-frame: 10
-      - sprite: DKNT
-        frames: [O]
-        tics-per-frame: -1
+      - DKNT A 105
+      - DKNT I 10
+      - DKNT J 10
+      - DKNT K 10
+      - DKNT L 10
+      - DKNT M 10
+      - DKNT N 10
+      - DKNT O -1
   properties:
     "tag": "the Death Knight"
     "obituary": "$OB_BOSSROCKET"
@@ -400,110 +236,56 @@ AngelOfDeath:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_angelstand
-      - sprite: ANGL
-        frames: [A]
-        tics-per-frame: -1
+      - frame: ANGL A -1
         think: T_Stand
     Chase: # s_angelchase1..4
-      - sprite: ANGL
-        frames: [A]
-        tics-per-frame: 10
+      - frame: ANGL A 10
         think: T_DodgeChase
-      - sprite: ANGL
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: ANGL
-        frames: [B]
-        tics-per-frame: 8
+      - ANGL A 3
+      - frame: ANGL B 8
         think: T_DodgeChase
-      - sprite: ANGL
-        frames: [C]
-        tics-per-frame: 10
+      - frame: ANGL C 10
         think: T_DodgeChase
-      - sprite: ANGL
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: ANGL
-        frames: [D]
-        tics-per-frame: 8
+      - ANGL C 3
+      - frame: ANGL D 8
         think: T_DodgeChase
     Attack: # s_angelshoot1
-      - sprite: ANGL
-        frames: [E]
-        tics-per-frame: 10
+      - frame: ANGL E 10
         action: A_StartAttack
         next-state: Volley
     Volley: # s_angelshoot2..3, repeating until A_Relaunch breaks off
-      - sprite: ANGL
-        frames: [F]
-        tics-per-frame: 20
+      - frame: ANGL F 20
         action: A_FireProjectile("Spark")
-      - sprite: ANGL
-        frames: [E]
-        tics-per-frame: 10
+      - frame: ANGL E 10
         action: A_Relaunch(3, "Tired") # tired after the third spark, else back to Chase half the time
     Tired: # s_angeltired..7
-      - sprite: ANGL
-        frames: [G]
-        tics-per-frame: 40
+      - frame: ANGL G 40
         action: A_PlaySound("angel/breath")
-      - sprite: ANGL
-        frames: [H]
-        tics-per-frame: 40
-      - sprite: ANGL
-        frames: [G]
-        tics-per-frame: 40
+      - ANGL H 40
+      - frame: ANGL G 40
         action: A_PlaySound("angel/breath")
-      - sprite: ANGL
-        frames: [H]
-        tics-per-frame: 40
-      - sprite: ANGL
-        frames: [G]
-        tics-per-frame: 40
+      - ANGL H 40
+      - frame: ANGL G 40
         action: A_PlaySound("angel/breath")
-      - sprite: ANGL
-        frames: [H]
-        tics-per-frame: 40
-      - sprite: ANGL
-        frames: [G]
-        tics-per-frame: 40
+      - ANGL H 40
+      - frame: ANGL G 40
         action: A_PlaySound("angel/breath")
         next-state: Chase
     Death: # s_angeldie1..8
-      - sprite: ANGL
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ANGL A 1
         action: A_DeathScream
-      - sprite: ANGL
-        frames: [A]
-        tics-per-frame: 105
-      - sprite: ANGL
-        frames: [I]
-        tics-per-frame: 10
+      - ANGL A 105
+      - frame: ANGL I 10
         action: A_PlaySound("misc/slurpie")
-      - sprite: ANGL
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: ANGL
-        frames: [K]
-        tics-per-frame: 10
-      - sprite: ANGL
-        frames: [L]
-        tics-per-frame: 10
-      - sprite: ANGL
-        frames: [M]
-        tics-per-frame: 10
-      - sprite: ANGL
-        frames: [N]
-        tics-per-frame: 10
-      - sprite: ANGL
-        frames: [O]
-        tics-per-frame: 10
+      - ANGL J 10
+      - ANGL K 10
+      - ANGL L 10
+      - ANGL M 10
+      - ANGL N 10
+      - frame: ANGL O 10
         next-state: Victory
     Victory: # s_angeldie9: lies dead for 130 tics, then the game is won
-      - sprite: ANGL
-        frames: [P]
-        tics-per-frame: 130
+      - frame: ANGL P 130
         action: A_Victory
   properties:
     "tag": "the Angel of Death"
@@ -526,57 +308,31 @@ Spectre:
   flags: [AMBUSH, NOREVIVE, NOTCOUNTED, POINTSONCE, PHASEDOORS, TOUCHDAMAGE]
   states:
     Spawn: # s_spectrewait1..4
-      - sprite: SPCT
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SPCT A 10
         think: T_Stand
-      - sprite: SPCT
-        frames: [B]
-        tics-per-frame: 10
+      - frame: SPCT B 10
         think: T_Stand
-      - sprite: SPCT
-        frames: [C]
-        tics-per-frame: 10
+      - frame: SPCT C 10
         think: T_Stand
-      - sprite: SPCT
-        frames: [D]
-        tics-per-frame: 10
+      - frame: SPCT D 10
         think: T_Stand
     Chase: # s_spectrechase1..4
-      - sprite: SPCT
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SPCT A 10
         think: T_Ghosts
-      - sprite: SPCT
-        frames: [B]
-        tics-per-frame: 10
+      - frame: SPCT B 10
         think: T_Ghosts
-      - sprite: SPCT
-        frames: [C]
-        tics-per-frame: 10
+      - frame: SPCT C 10
         think: T_Ghosts
-      - sprite: SPCT
-        frames: [D]
-        tics-per-frame: 10
+      - frame: SPCT D 10
         think: T_Ghosts
     Death: # s_spectredie1..4
-      - sprite: SPCT
-        frames: [E]
-        tics-per-frame: 10
-      - sprite: SPCT
-        frames: [F]
-        tics-per-frame: 10
-      - sprite: SPCT
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: SPCT
-        frames: [H]
-        tics-per-frame: 300
+      - SPCT E 10
+      - SPCT F 10
+      - SPCT G 10
+      - frame: SPCT H 300
         next-state: Dormant
     Dormant: # s_spectrewake, retried every 10 tics until A_Dormant wakes it
-      - sprite: SPCT
-        frames: [H]
-        tics-per-frame: 10
+      - frame: SPCT H 10
         action: A_Dormant
   properties:
     "tag": "a Spectre"

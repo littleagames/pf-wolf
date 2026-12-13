@@ -7,6 +7,4 @@ PatrolPoint:
   flags: [PATROLPOINT]
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1

@@ -23,80 +23,42 @@ Hans:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_bossstand / T_Stand
-      - sprite: HANS
-        frames: [A]
-        tics-per-frame: -1
+      - frame: HANS A -1
         think: T_Stand
     # No Pain state -- Hans never flinches.
     Attack: # s_bossshoot1..8, a long volley / T_Shoot
-      - sprite: HANS
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: HANS
-        frames: [F]
-        tics-per-frame: 10
+      - HANS E 30
+      - frame: HANS F 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HANS G 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [F]
-        tics-per-frame: 10
+      - frame: HANS F 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HANS G 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [F]
-        tics-per-frame: 10
+      - frame: HANS F 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HANS G 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [E]
-        tics-per-frame: 10
+      - frame: HANS E 10
         next-state: Chase
     Chase: # s_bosschase1..4 / T_Chase
-      - sprite: HANS
-        frames: [A]
-        tics-per-frame: 10
+      - frame: HANS A 10
         think: T_Chase
-      - sprite: HANS
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: HANS
-        frames: [B]
-        tics-per-frame: 8
+      - HANS A 3
+      - frame: HANS B 8
         think: T_Chase
-      - sprite: HANS
-        frames: [C]
-        tics-per-frame: 10
+      - frame: HANS C 10
         think: T_Chase
-      - sprite: HANS
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: HANS
-        frames: [D]
-        tics-per-frame: 8
+      - HANS C 3
+      - frame: HANS D 8
         think: T_Chase
     Death: # s_bossdie1..4 / A_DeathScream
-      - sprite: HANS
-        frames: [H]
-        tics-per-frame: 15
+      - frame: HANS H 15
         action: A_DeathScream
-      - sprite: HANS
-        frames: [I]
-        tics-per-frame: 15
-      - sprite: HANS
-        frames: [J]
-        tics-per-frame: 15
-      - sprite: HANS
-        frames: [K]
-        tics-per-frame: -1
+      - HANS I 15
+      - HANS J 15
+      - HANS K -1
   properties:
     "tag": "Hans Grosse"
     "obituary": "$OB_BOSSGUN"
@@ -124,80 +86,42 @@ Gretel:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_gretelstand / T_Stand
-      - sprite: GRET
-        frames: [A]
-        tics-per-frame: -1
+      - frame: GRET A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_gretelshoot1..8 / T_Shoot
-      - sprite: GRET
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: GRET
-        frames: [F]
-        tics-per-frame: 10
+      - GRET E 30
+      - frame: GRET F 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [G]
-        tics-per-frame: 10
+      - frame: GRET G 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [F]
-        tics-per-frame: 10
+      - frame: GRET F 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [G]
-        tics-per-frame: 10
+      - frame: GRET G 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [F]
-        tics-per-frame: 10
+      - frame: GRET F 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [G]
-        tics-per-frame: 10
+      - frame: GRET G 10
         action: T_Shoot
-      - sprite: GRET
-        frames: [E]
-        tics-per-frame: 10
+      - frame: GRET E 10
         next-state: Chase
     Chase: # s_gretelchase1..4 / T_Chase
-      - sprite: GRET
-        frames: [A]
-        tics-per-frame: 10
+      - frame: GRET A 10
         think: T_Chase
-      - sprite: GRET
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: GRET
-        frames: [B]
-        tics-per-frame: 8
+      - GRET A 3
+      - frame: GRET B 8
         think: T_Chase
-      - sprite: GRET
-        frames: [C]
-        tics-per-frame: 10
+      - frame: GRET C 10
         think: T_Chase
-      - sprite: GRET
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: GRET
-        frames: [D]
-        tics-per-frame: 8
+      - GRET C 3
+      - frame: GRET D 8
         think: T_Chase
     Death: # s_greteldie1..4 / A_DeathScream
-      - sprite: GRET
-        frames: [H]
-        tics-per-frame: 15
+      - frame: GRET H 15
         action: A_DeathScream
-      - sprite: GRET
-        frames: [I]
-        tics-per-frame: 15
-      - sprite: GRET
-        frames: [J]
-        tics-per-frame: 15
-      - sprite: GRET
-        frames: [K]
-        tics-per-frame: -1
+      - GRET I 15
+      - GRET J 15
+      - GRET K -1
   properties:
     "tag": "Gretel Grosse"
     "obituary": "$OB_BOSSGUN"
@@ -224,69 +148,37 @@ Schabbs:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_schabbstand / T_Stand
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: -1
+      - frame: SHAB A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_schabbshoot1..2 / T_SchabbThrow (here A_FireProjectile)
-      - sprite: SHAB
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: SHAB
-        frames: [F]
-        tics-per-frame: 10
+      - SHAB E 30
+      - frame: SHAB F 10
         action: A_FireProjectile("Needle")
         next-state: Chase
     Chase: # s_schabbchase1..4 / T_Schabb (here T_DodgeChase: dodges/retreats, throws needles)
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SHAB A 10
         think: T_DodgeChase
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: SHAB
-        frames: [B]
-        tics-per-frame: 8
+      - SHAB A 3
+      - frame: SHAB B 8
         think: T_DodgeChase
-      - sprite: SHAB
-        frames: [C]
-        tics-per-frame: 10
+      - frame: SHAB C 10
         think: T_DodgeChase
-      - sprite: SHAB
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: SHAB
-        frames: [D]
-        tics-per-frame: 8
+      - SHAB C 3
+      - frame: SHAB D 8
         think: T_DodgeChase
     # Where the death cam's replay starts him, going on into Death
     DeathCam: # s_schabbdeathcam
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: 1
+      - frame: SHAB A 1
         next-state: Death
     Death: # s_schabbdie1..6 / A_DeathScream, A_StartDeathCam
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SHAB A 10
         action: A_DeathScream
-      - sprite: SHAB
-        frames: [A]
-        tics-per-frame: 140 # the death scream plays out (SpawnSchabbs: 140 with digitized sound)
-      - sprite: SHAB
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: SHAB
-        frames: [H]
-        tics-per-frame: 10
-      - sprite: SHAB
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: SHAB
-        frames: [J]
-        tics-per-frame: 20
+      - SHAB A 140 # the death scream plays out (SpawnSchabbs: 140 with digitized sound)
+      - SHAB G 10
+      - SHAB H 10
+      - SHAB I 10
+      - frame: SHAB J 20
         action: A_StartDeathCam
       - stop # the dead frame loops onto itself, as in vanilla, rather than back to the first
   properties:
@@ -317,68 +209,36 @@ Gift:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_giftstand / T_Stand
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: -1
+      - frame: GIFT A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_giftshoot1..2 / T_GiftThrow (here A_FireProjectile)
-      - sprite: GIFT
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: GIFT
-        frames: [F]
-        tics-per-frame: 10
+      - GIFT E 30
+      - frame: GIFT F 10
         action: A_FireProjectile("Rocket")
         next-state: Chase
     Chase: # s_giftchase1..4 / T_Gift (here T_DodgeChase: dodges/retreats, throws rockets)
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: 10
+      - frame: GIFT A 10
         think: T_DodgeChase
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: GIFT
-        frames: [B]
-        tics-per-frame: 8
+      - GIFT A 3
+      - frame: GIFT B 8
         think: T_DodgeChase
-      - sprite: GIFT
-        frames: [C]
-        tics-per-frame: 10
+      - frame: GIFT C 10
         think: T_DodgeChase
-      - sprite: GIFT
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: GIFT
-        frames: [D]
-        tics-per-frame: 8
+      - GIFT C 3
+      - frame: GIFT D 8
         think: T_DodgeChase
     DeathCam: # s_giftdeathcam
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: 1
+      - frame: GIFT A 1
         next-state: Death
     Death: # s_giftdie1..6 / A_DeathScream, A_StartDeathCam
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: 1
+      - frame: GIFT A 1
         action: A_DeathScream
-      - sprite: GIFT
-        frames: [A]
-        tics-per-frame: 140 # the death scream plays out (SpawnGift: 140 with digitized sound)
-      - sprite: GIFT
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: GIFT
-        frames: [H]
-        tics-per-frame: 10
-      - sprite: GIFT
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: GIFT
-        frames: [J]
-        tics-per-frame: 20
+      - GIFT A 140 # the death scream plays out (SpawnGift: 140 with digitized sound)
+      - GIFT G 10
+      - GIFT H 10
+      - GIFT I 10
+      - frame: GIFT J 20
         action: A_StartDeathCam
       - stop # the dead frame loops onto itself, as in vanilla, rather than back to the first
   properties:
@@ -408,84 +268,44 @@ Fat:
   flags: [AMBUSH, NOREVIVE]
   states:
     Spawn: # s_fatstand / T_Stand
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: -1
+      - frame: FATF A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_fatshoot1..6 / T_GiftThrow (here A_FireProjectile) then T_Shoot
-      - sprite: FATF
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: FATF
-        frames: [F]
-        tics-per-frame: 10
+      - FATF E 30
+      - frame: FATF F 10
         action: A_FireProjectile("Rocket")
-      - sprite: FATF
-        frames: [G]
-        tics-per-frame: 10
+      - frame: FATF G 10
         action: T_Shoot
-      - sprite: FATF
-        frames: [H]
-        tics-per-frame: 10
+      - frame: FATF H 10
         action: T_Shoot
-      - sprite: FATF
-        frames: [G]
-        tics-per-frame: 10
+      - frame: FATF G 10
         action: T_Shoot
-      - sprite: FATF
-        frames: [H]
-        tics-per-frame: 10
+      - frame: FATF H 10
         action: T_Shoot
         next-state: Chase
     Chase: # s_fatchase1..4 / T_Fat (here T_DodgeChase: dodges/retreats)
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: 10
+      - frame: FATF A 10
         think: T_DodgeChase
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: FATF
-        frames: [B]
-        tics-per-frame: 8
+      - FATF A 3
+      - frame: FATF B 8
         think: T_DodgeChase
-      - sprite: FATF
-        frames: [C]
-        tics-per-frame: 10
+      - frame: FATF C 10
         think: T_DodgeChase
-      - sprite: FATF
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: FATF
-        frames: [D]
-        tics-per-frame: 8
+      - FATF C 3
+      - frame: FATF D 8
         think: T_DodgeChase
     DeathCam: # s_fatdeathcam
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: 1
+      - frame: FATF A 1
         next-state: Death
     Death: # s_fatdie1..6 / A_DeathScream, A_StartDeathCam
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: 1
+      - frame: FATF A 1
         action: A_DeathScream
-      - sprite: FATF
-        frames: [A]
-        tics-per-frame: 140 # the death scream plays out (SpawnFat: 140 with digitized sound)
-      - sprite: FATF
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: FATF
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: FATF
-        frames: [K]
-        tics-per-frame: 10
-      - sprite: FATF
-        frames: [L]
-        tics-per-frame: 20
+      - FATF A 140 # the death scream plays out (SpawnFat: 140 with digitized sound)
+      - FATF I 10
+      - FATF J 10
+      - FATF K 10
+      - frame: FATF L 20
         action: A_StartDeathCam
       - stop # the dead frame loops onto itself, as in vanilla, rather than back to the first
   properties:
@@ -516,93 +336,49 @@ FakeHitler:
   flags: [AMBUSH, NOREVIVE, NODOORS] # vanilla's TryWalk: fake Hitlers never open doors (CHECKDIAG, not CHECKSIDE)
   states:
     Spawn: # s_fakestand / T_Stand
-      - sprite: FAKE
-        frames: [A]
-        tics-per-frame: -1
+      - frame: FAKE A -1
         think: T_Stand
     # No Pain state.
     # 9-frame continuous flame stream (s_fakeshoot1..9), one Fire
     # projectile spawned per frame.
     Attack:
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         action: A_FireProjectile("Fire")
-      - sprite: FAKE
-        frames: [E]
-        tics-per-frame: 8
+      - frame: FAKE E 8
         next-state: Chase
     Chase: # s_fakechase1..4 / T_Fake (here T_Strafe: dodges, no direct pursuit)
-      - sprite: FAKE
-        frames: [A]
-        tics-per-frame: 10
+      - frame: FAKE A 10
         think: T_Strafe
-      - sprite: FAKE
-        frames: [A]
-        tics-per-frame: 3
-      - sprite: FAKE
-        frames: [B]
-        tics-per-frame: 8
+      - FAKE A 3
+      - frame: FAKE B 8
         think: T_Strafe
-      - sprite: FAKE
-        frames: [C]
-        tics-per-frame: 10
+      - frame: FAKE C 10
         think: T_Strafe
-      - sprite: FAKE
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: FAKE
-        frames: [D]
-        tics-per-frame: 8
+      - FAKE C 3
+      - frame: FAKE D 8
         think: T_Strafe
     Death: # s_fakedie1..6 / A_DeathScream
-      - sprite: FAKE
-        frames: [F]
-        tics-per-frame: 10
+      - frame: FAKE F 10
         action: A_DeathScream
-      - sprite: FAKE
-        frames: [G]
-        tics-per-frame: 10
-      - sprite: FAKE
-        frames: [H]
-        tics-per-frame: 10
-      - sprite: FAKE
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: FAKE
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: FAKE
-        frames: [K]
-        tics-per-frame: -1
+      - FAKE G 10
+      - FAKE H 10
+      - FAKE I 10
+      - FAKE J 10
+      - FAKE K -1
   properties:
     "tag": "a fake Hitler"
     "obituary": "$OB_FAKEHITLER"
@@ -631,78 +407,44 @@ MechaHitler:
   flags: [AMBUSH, NOREVIVE, KEEPTILEONDEATH]
   states:
     Spawn: # s_mechastand / T_Stand
-      - sprite: MECH
-        frames: [A]
-        tics-per-frame: -1
+      - frame: MECH A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_mechashoot1..6 / T_Shoot
-      - sprite: MECH
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: MECH
-        frames: [F]
-        tics-per-frame: 10
+      - MECH E 30
+      - frame: MECH F 10
         action: T_Shoot
-      - sprite: MECH
-        frames: [G]
-        tics-per-frame: 10
+      - frame: MECH G 10
         action: T_Shoot
-      - sprite: MECH
-        frames: [F]
-        tics-per-frame: 10
+      - frame: MECH F 10
         action: T_Shoot
-      - sprite: MECH
-        frames: [G]
-        tics-per-frame: 10
+      - frame: MECH G 10
         action: T_Shoot
-      - sprite: MECH
-        frames: [F]
-        tics-per-frame: 10
+      - frame: MECH F 10
         action: T_Shoot
         next-state: Chase
     # A_ActiveSound plays his activesound (the servo/stomp) on frames 1 and 3
     # whenever Mecha Hitler is in an area the player can hear.
     Chase: # s_mechachase1..4 / T_Chase, A_MechaSound
-      - sprite: MECH
-        frames: [A]
-        tics-per-frame: 10
+      - frame: MECH A 10
         think: T_Chase
         action: A_ActiveSound
-      - sprite: MECH
-        frames: [A]
-        tics-per-frame: 6
-      - sprite: MECH
-        frames: [B]
-        tics-per-frame: 8
+      - MECH A 6
+      - frame: MECH B 8
         think: T_Chase
-      - sprite: MECH
-        frames: [C]
-        tics-per-frame: 10
+      - frame: MECH C 10
         think: T_Chase
         action: A_ActiveSound
-      - sprite: MECH
-        frames: [C]
-        tics-per-frame: 6
-      - sprite: MECH
-        frames: [D]
-        tics-per-frame: 8
+      - MECH C 6
+      - frame: MECH D 8
         think: T_Chase
     Death: # s_mechadie1..4 / A_DeathScream, A_HitlerMorph (here A_Morph)
-      - sprite: MECH
-        frames: [H]
-        tics-per-frame: 10
+      - frame: MECH H 10
         action: A_DeathScream
-      - sprite: MECH
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: MECH
-        frames: [J]
-        tics-per-frame: 10
+      - MECH I 10
+      - frame: MECH J 10
         action: 'A_Morph("RealHitler", "keep")'
-      - sprite: MECH
-        frames: [K]
-        tics-per-frame: -1
+      - MECH K -1
   properties:
     "tag": "Mecha Hitler"
     "obituary": "$OB_BOSSGUN"
@@ -735,98 +477,50 @@ RealHitler:
     # Only present so the actor initializes cleanly; A_Morph spawns
     # directly into Chase and never uses this state in practice.
     Spawn:
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: -1
+      - frame: HTLR A -1
         think: T_Stand
     # No Pain state.
     Attack: # s_hitlershoot1..6 / T_Shoot
-      - sprite: HTLR
-        frames: [E]
-        tics-per-frame: 30
-      - sprite: HTLR
-        frames: [F]
-        tics-per-frame: 10
+      - HTLR E 30
+      - frame: HTLR F 10
         action: T_Shoot
-      - sprite: HTLR
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HTLR G 10
         action: T_Shoot
-      - sprite: HTLR
-        frames: [F]
-        tics-per-frame: 10
+      - frame: HTLR F 10
         action: T_Shoot
-      - sprite: HTLR
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HTLR G 10
         action: T_Shoot
-      - sprite: HTLR
-        frames: [F]
-        tics-per-frame: 10
+      - frame: HTLR F 10
         action: T_Shoot
         next-state: Chase
     Chase: # s_hitlerchase1..4 / T_Chase -- notably faster tics than other bosses
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: 6
+      - frame: HTLR A 6
         think: T_Chase
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: 4
-      - sprite: HTLR
-        frames: [B]
-        tics-per-frame: 2
+      - HTLR A 4
+      - frame: HTLR B 2
         think: T_Chase
-      - sprite: HTLR
-        frames: [C]
-        tics-per-frame: 6
+      - frame: HTLR C 6
         think: T_Chase
-      - sprite: HTLR
-        frames: [C]
-        tics-per-frame: 4
-      - sprite: HTLR
-        frames: [D]
-        tics-per-frame: 2
+      - HTLR C 4
+      - frame: HTLR D 2
         think: T_Chase
     # Where the death cam's replay starts him, going on into Death
     DeathCam: # s_hitlerdeathcam
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: 10
+      - frame: HTLR A 10
         next-state: Death
     Death: # s_hitlerdie1..10 / A_DeathScream, A_Slurpie (the slurpie sound), A_StartDeathCam
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: 1
+      - frame: HTLR A 1
         action: A_DeathScream
-      - sprite: HTLR
-        frames: [A]
-        tics-per-frame: 140 # the death scream plays out (SpawnHitler: 140 with digitized sound)
-      - sprite: HTLR
-        frames: [H]
-        tics-per-frame: 10
+      - HTLR A 140 # the death scream plays out (SpawnHitler: 140 with digitized sound)
+      - frame: HTLR H 10
         action: A_PlaySound("misc/slurpie")
-      - sprite: HTLR
-        frames: [I]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [J]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [K]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [L]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [M]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [N]
-        tics-per-frame: 10
-      - sprite: HTLR
-        frames: [O]
-        tics-per-frame: 20
+      - HTLR I 10
+      - HTLR J 10
+      - HTLR K 10
+      - HTLR L 10
+      - HTLR M 10
+      - HTLR N 10
+      - frame: HTLR O 20
         action: A_StartDeathCam
       - stop # the dead frame loops onto itself, as in vanilla, rather than back to the first
   properties:

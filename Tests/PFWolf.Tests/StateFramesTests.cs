@@ -199,7 +199,7 @@ public class StateFramesTests
         return lines;
     }
 
-    [TestCase(false)]
+    [TestCase(false)]      // every state written out in full: sprite, frames, tics-per-frame
     [TestCase(true)]       // every state written short: frame lines, frame: and goto lines
     public void Every_State_Of_Every_Class_Plays_The_Same_Written_Back(bool writeShort)
     {
@@ -226,7 +226,7 @@ public class StateFramesTests
                 foreach (var (stateKey, stateValue) in classStates.Children)
                 {
                     var spec = StateFrames.Read(stateValue);
-                    spec.Short |= writeShort;
+                    spec.Short = writeShort;
                     var written = StateFrames.Write(spec);
                     rewritten.Add(stateKey, written);
                     states++;

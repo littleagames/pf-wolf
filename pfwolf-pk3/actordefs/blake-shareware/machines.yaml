@@ -5,8 +5,8 @@ FloatingBomb:
   extend: true
   states:
     Chase2:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT A 10, think: T_Chase }
     Chase3:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT A 10, think: T_Chase }
     Chase4:
-      - { sprite: FSCT, frames: [A], tics-per-frame: 10, think: T_Chase }
+      - { frame: FSCT A 10, think: T_Chase }

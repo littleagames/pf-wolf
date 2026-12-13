@@ -17,21 +17,13 @@ Rocket:
   flags: [PROJECTILE]
   states:
     Spawn: # s_rocket / T_Projectile, A_Smoke
-      - sprite: ROCK
-        frames: [A]
-        tics-per-frame: 3
+      - frame: ROCK A 3
         think: A_Projectile(30, 61) # (random()>>3) + 30
         action: A_SpawnThing("Smoke")
     Death: # s_boom1..3: its wall-impact explosion
-      - sprite: BOOM
-        frames: [A]
-        tics-per-frame: 6
-      - sprite: BOOM
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: BOOM
-        frames: [C]
-        tics-per-frame: 6
+      - BOOM A 6
+      - BOOM B 6
+      - frame: BOOM C 6
         action: A_Remove # legacy s_boom3 had no next state, which removed the object
   properties:
     "attacksound": "missile/fire" # id's MISSILEFIRESND
@@ -41,18 +33,10 @@ Rocket:
 Smoke:
   states:
     Spawn: # s_smoke1..4
-      - sprite: SMOK
-        frames: [A]
-        tics-per-frame: 6 # legacy A_Smoke started each puff at ticcount 6, not s_smoke1's 3
-      - sprite: SMOK
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: SMOK
-        frames: [C]
-        tics-per-frame: 3
-      - sprite: SMOK
-        frames: [D]
-        tics-per-frame: 3
+      - SMOK A 6 # legacy A_Smoke started each puff at ticcount 6, not s_smoke1's 3
+      - SMOK B 3
+      - SMOK C 3
+      - frame: SMOK D 3
         action: A_Remove # legacy s_smoke4 had no next state, which removed the object
 
 # Thrown by Schabbs (A_FireProjectile); no wall-impact effect, just vanishes.
@@ -61,21 +45,13 @@ Needle:
   flags: [PROJECTILE]
   states:
     Spawn: # s_needle1..4 / T_Projectile
-      - sprite: HYPO
-        frames: [A]
-        tics-per-frame: 6
+      - frame: HYPO A 6
         think: A_Projectile(20, 51)
-      - sprite: HYPO
-        frames: [B]
-        tics-per-frame: 6
+      - frame: HYPO B 6
         think: A_Projectile(20, 51)
-      - sprite: HYPO
-        frames: [C]
-        tics-per-frame: 6
+      - frame: HYPO C 6
         think: A_Projectile(20, 51)
-      - sprite: HYPO
-        frames: [D]
-        tics-per-frame: 6
+      - frame: HYPO D 6
         think: A_Projectile(20, 51)
   properties:
     "attacksound": "schabbs/throw" # id's SCHABBSTHROWSND
@@ -87,13 +63,9 @@ Fire:
   flags: [PROJECTILE]
   states:
     Spawn: # s_fire1..2 / T_Projectile (id's as the action: see the top)
-      - sprite: FIRE
-        frames: [A]
-        tics-per-frame: 6
+      - frame: FIRE A 6
         think: A_Projectile(0, 31)
-      - sprite: FIRE
-        frames: [B]
-        tics-per-frame: 6
+      - frame: FIRE B 6
         think: A_Projectile(0, 31)
   properties:
     "attacksound": "flame/fire" # id's FLAMETHROWERSND

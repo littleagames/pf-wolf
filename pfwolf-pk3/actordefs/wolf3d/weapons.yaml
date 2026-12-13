@@ -28,22 +28,14 @@ Knife:
     "attacksound": "weapon/knife/attack"
   states:
     Ready:
-      - sprite: KNIF
-        frames: [A]
-        tics-per-frame: 1
+      - frame: KNIF A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: KNIF
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: KNIF
-        frames: [C]
-        tics-per-frame: 6
+      - KNIF B 6
+      - frame: KNIF C 6
         action: "A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)"
-      - sprite: KNIF
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: KNIF DE 6
         next-state: Ready
 
 Knife2:
@@ -52,22 +44,14 @@ Knife2:
     "weapon.selectionorder": 3690
   states:
     Ready:
-      - sprite: KNF2
-        frames: [A]
-        tics-per-frame: 1
+      - frame: KNF2 A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: KNF2
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: KNF2
-        frames: [C]
-        tics-per-frame: 6
+      - KNF2 B 6
+      - frame: KNF2 C 6
         action: "A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)"
-      - sprite: KNF2
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: KNF2 DE 6
         next-state: Ready
 
 Pistol:
@@ -81,24 +65,15 @@ Pistol:
     "attacksound": "weapon/pistol/attack"
   states:
     Ready:
-      - sprite: PISG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: PISG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: PISG
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: PISG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - PISG B 6
+      - frame: PISG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: PISG
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: PISG DE 6
         next-state: Ready
 
 BluePistol:
@@ -108,24 +83,15 @@ BluePistol:
     "weapon.selectionorder": 1890
   states:
     Ready:
-      - sprite: BPSG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BPSG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: BPSG
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: BPSG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - BPSG B 6
+      - frame: BPSG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: BPSG
-        frames: [D, E]
-        tics-per-frame: 6
+      - frame: BPSG DE 6
         next-state: Ready
 
 # Holding fire loops C-D (a shot every 12 tics); A_ReFire at the end of D jumps back to Hold.
@@ -143,34 +109,21 @@ MachineGun:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: MGUN
-        frames: [A]
-        tics-per-frame: -1
+      - MGUN A -1
     Ready:
-      - sprite: MCHG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: MCHG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: MCHG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: MCHG B 6
         next-state: Hold
     Hold:
-      - sprite: MCHG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: MCHG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: MCHG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: MCHG D 6
         action: A_ReFire
-      - sprite: MCHG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: MCHG E 6
         next-state: Ready
 
 BlueAK47:
@@ -181,34 +134,21 @@ BlueAK47:
     "weapon.selectionorder": 1290
   states:
     Spawn:
-      - sprite: BAKP
-        frames: [A]
-        tics-per-frame: -1
+      - BAKP A -1
     Ready:
-      - sprite: BAKG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BAKG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: BAKG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: BAKG B 6
         next-state: Hold
     Hold:
-      - sprite: BAKG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BAKG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: BAKG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: BAKG D 6
         action: A_ReFire
-      - sprite: BAKG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: BAKG E 6
         next-state: Ready
 
 # Like the machine gun, but D fires a second shot as it ends; the 0-tic frame after it then
@@ -227,42 +167,25 @@ GatlingGun:
   flags: [WEAPON.ALWAYSGRIN, INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: CGUN
-        frames: [A]
-        tics-per-frame: -1
+      - CGUN A -1
     Ready:
-      - sprite: CHGG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: CHGG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: CHGG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: CHGG B 6
         next-state: Hold
     Hold:
-      - sprite: CHGG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: CHGG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: CHGG
-        frames: [D]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: CHGG D 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: CHGG
-        frames: [D]
-        tics-per-frame: 0
-        modifiers: [bright]
+      - frame: CHGG D 0 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_ReFire
-      - sprite: CHGG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: CHGG E 6
         next-state: Ready
 
 BlueGatlingGun:
@@ -273,42 +196,25 @@ BlueGatlingGun:
     "weapon.selectionorder": 690
   states:
     Spawn:
-      - sprite: BGUN
-        frames: [A]
-        tics-per-frame: -1
+      - BGUN A -1
     Ready:
-      - sprite: BGTG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BGTG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: BGTG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: BGTG B 6
         next-state: Hold
     Hold:
-      - sprite: BGTG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BGTG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: BGTG
-        frames: [D]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BGTG D 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: BGTG
-        frames: [D]
-        tics-per-frame: 0
-        modifiers: [bright]
+      - frame: BGTG D 0 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_ReFire
-      - sprite: BGTG
-        frames: [E]
-        tics-per-frame: 6
+      - frame: BGTG E 6
         next-state: Ready
 
 # The map's gatling gun. As in vanilla (where having the best weapon meant having every one
@@ -324,9 +230,7 @@ GatlingGunUpgrade:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: CGUN
-        frames: [A]
-        tics-per-frame: -1
+      - CGUN A -1
 
 BlueGatlingGunUpgrade:
   parent: "GatlingGunUpgrade"
@@ -335,6 +239,4 @@ BlueGatlingGunUpgrade:
     "weapongiver.weapon": [BlueGatlingGun, BlueAK47]
   states:
     Spawn:
-      - sprite: BGUN
-        frames: [A]
-        tics-per-frame: -1
+      - BGUN A -1

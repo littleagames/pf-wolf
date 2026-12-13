@@ -7,9 +7,5 @@
 DeathCam:
   states:
     Spawn: # vanilla's (TimeCount & 32) flash: 32 tics shown, 32 hidden; the group loops
-      - sprite: DCAM
-        frames: [A]
-        tics-per-frame: 32
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 32
+      - DCAM A 32
+      - TNT1 A 32

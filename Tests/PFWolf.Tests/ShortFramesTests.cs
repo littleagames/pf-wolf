@@ -1,7 +1,6 @@
 using PFWolf.Assets;
 using PFWolf.Entities.Actors;
 using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
 
 namespace PFWolf.Tests;
 
@@ -130,124 +129,6 @@ public class ShortFramesTests
         var exception = (YamlException)thrown!;
         Assert.That(InnerMost(exception).Message, Does.Contain(message));
         Assert.That(InnerMost(exception).Start.Line, Is.EqualTo(4));
-    }
-
-    /// <summary>
-    /// Every actordefs file in pfwolf-pk3 and the example mods, its frame entries rewritten as
-    /// frame lines (alone, or as frame: with the rest) and its gotos as goto lines, plays the same
-    /// frames: what the converter in phase 4 would do, and how far the short form reaches
-    /// </summary>
-    [Test]
-    public void Every_Shipped_Class_Reads_The_Same_Written_Short()
-    {
-        // Arrange
-        var root = TestPaths.RepoRoot();
-        var files = Directory.EnumerateFiles(Path.Combine(root, "pfwolf-pk3", "actordefs"), "*.yaml", SearchOption.AllDirectories)
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "examples", "mods"), "*.yaml", SearchOption.AllDirectories)
-                .Where(file => file.Replace('\\', '/').Contains("/actordefs/")))
-            .Concat(Directory.EnumerateFiles(Path.Combine(root, "multiplayer-pk3", "actordefs"), "*.yaml", SearchOption.AllDirectories))
-            .ToList();
-        int compared = 0, entries = 0, lines = 0;
-
-        foreach (var file in files)
-        {
-            var text = File.ReadAllText(file).TrimStart('﻿');
-            Dictionary<string, ActorData> longForm;
-            try
-            {
-                longForm = ActorDefs.Parse(text);
-            }
-            catch (YamlException)
-            {
-                continue;       // one that only loads merged over another (!remove and the like)
-            }
-
-            // Act
-            var (shortText, converted, bare) = WriteShort(text);
-            var shortForm = ActorDefs.Parse(shortText);
-
-            // Assert
-            Assert.That(shortForm.Keys, Is.EqualTo(longForm.Keys), file);
-            foreach (var (name, actor) in longForm)
-            {
-                Assert.That(Describe(ActorStateResolver.Resolve(shortForm[name].States)),
-                    Is.EqualTo(Describe(ActorStateResolver.Resolve(actor.States))), $"{file}: {name}");
-            }
-            compared++;
-            entries += converted;
-            lines += bare;
-        }
-
-        TestContext.Out.WriteLine($"{compared} files, {entries} entries written short, {lines} of them a bare line");
-        Assert.That(compared, Is.GreaterThan(50));
-        Assert.That(entries, Is.GreaterThan(1000));
-    }
-
-    // The YAML with each frame entry it can write short so written; how many, and how many bare
-    private static (string Text, int Converted, int Bare) WriteShort(string text)
-    {
-        var stream = new YamlStream();
-        stream.Load(new StringReader(text));
-        int converted = 0, bare = 0;
-        foreach (var document in stream.Documents)
-        {
-            if (document.RootNode is not YamlMappingNode classes)
-                continue;
-            foreach (var actor in classes.Children.Values.OfType<YamlMappingNode>())
-            {
-                if (!actor.Children.TryGetValue(new YamlScalarNode("states"), out var statesNode) || statesNode is not YamlMappingNode states)
-                    continue;
-                foreach (var state in states.Children.Values.OfType<YamlSequenceNode>())
-                {
-                    for (int i = 0; i < state.Children.Count; i++)
-                    {
-                        if (Shorten(state.Children[i]) is not { } shorter)
-                            continue;
-                        state.Children[i] = shorter;
-                        converted++;
-                        if (shorter is YamlScalarNode)
-                            bare++;
-                    }
-                }
-            }
-        }
-
-        var writer = new StringWriter();
-        stream.Save(writer, assignAnchors: false);
-        return (writer.ToString(), converted, bare);
-    }
-
-    private static YamlNode? Shorten(YamlNode entry)
-    {
-        if (entry is not YamlMappingNode mapping)
-            return null;
-        var fields = mapping.Children.ToDictionary(pair => ((YamlScalarNode)pair.Key).Value!, pair => pair.Value);
-        if (fields.Count == 1 && fields.TryGetValue("goto", out var target) && target is YamlScalarNode { Value: { } state })
-            return new YamlScalarNode($"goto {state}");
-
-        if (fields.GetValueOrDefault("sprite") is not YamlScalarNode { Value: { } sprite }
-            || fields.GetValueOrDefault("frames") is not YamlSequenceNode frames
-            || fields.GetValueOrDefault("tics-per-frame") is not YamlScalarNode { Value: { } tics })
-            return null;
-        var letters = frames.Children.Select(letter => (letter as YamlScalarNode)?.Value ?? "").ToList();
-        if (letters.Count == 0 || letters.Any(letter => letter.Length != 1 || letter == "#"))
-            return null;
-
-        var words = new List<string> { sprite, string.Concat(letters), tics };
-        var rest = fields.Where(pair => pair.Key is not ("sprite" or "frames" or "tics-per-frame")).ToList();
-        if (fields.GetValueOrDefault("modifiers") is YamlSequenceNode modifiers && modifiers.Children.All(m => m is YamlScalarNode))
-        {
-            words.AddRange(modifiers.Children.Select(m => ((YamlScalarNode)m).Value!));
-            rest.RemoveAll(pair => pair.Key == "modifiers");
-        }
-
-        var line = string.Join(' ', words);
-        if (rest.Count == 0)
-            return new YamlScalarNode(line);
-        var shorter = new YamlMappingNode { { "frame", line } };
-        foreach (var (key, value) in rest)
-            shorter.Add(key, value);
-        return shorter;
     }
 
     // Every frame reachable from the states, in a fixed order, with where its Next goes

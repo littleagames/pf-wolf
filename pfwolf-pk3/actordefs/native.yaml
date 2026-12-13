@@ -10,9 +10,7 @@ Inventory:
     "inventory.pickupsound": "misc/i_pkup"
   states:
     Hide:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 CustomInventory:
   parent: Inventory
 Ammo:
@@ -55,9 +53,7 @@ GoldKey:
     "key.statusbarslot": 0
   states:
     Spawn:
-      - sprite: GKEY
-        frames: [A]
-        tics-per-frame: -1
+      - GKEY A -1
 
 SilverKey:
   parent: Key
@@ -69,9 +65,7 @@ SilverKey:
     "key.statusbarslot": 1
   states:
     Spawn:
-      - sprite: SKEY
-        frames: [A]
-        tics-per-frame: -1
+      - SKEY A -1
 ScoreItem:
   parent: Inventory
   flags: [COUNTITEM]
@@ -118,9 +112,7 @@ Weapon:
 ParticleEmitter:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 
 Monster: {}
 

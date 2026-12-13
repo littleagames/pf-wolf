@@ -42,97 +42,52 @@ RentACop:
     "dropitem.altchance": 65
   states:
     Spawn:
-      - sprite: RENT
-        frames: [A]
-        tics-per-frame: -1
+      - frame: RENT A -1
         think: T_Stand
     Path:
-      - sprite: RENT
-        frames: [B]
-        tics-per-frame: 20
+      - frame: RENT B 20
         think: T_Path
-      - sprite: RENT
-        frames: [C]
-        tics-per-frame: 5
-      - sprite: RENT
-        frames: [C]
-        tics-per-frame: 15
+      - RENT C 5
+      - frame: RENT C 15
         think: T_Path
-      - sprite: RENT
-        frames: [D]
-        tics-per-frame: 20
+      - frame: RENT D 20
         think: T_Path
-      - sprite: RENT
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: RENT
-        frames: [E]
-        tics-per-frame: 15
+      - RENT D 5
+      - frame: RENT E 15
         think: T_Path
     Pain:
-      - sprite: RENT
-        frames: [I]
-        tics-per-frame: 15
+      - frame: RENT I 15
         next-state: Chase
     Attack:
-      - sprite: RENT
-        frames: [F]
-        tics-per-frame: 20
-      - sprite: RENT
-        frames: [G]
-        tics-per-frame: 20
+      - RENT F 20
+      - frame: RENT G 20
         action: T_Shoot
-      - sprite: RENT
-        frames: [H]
-        tics-per-frame: 20
+      - frame: RENT H 20 lighten(muzzle-flash)
         next-state: Chase
-        modifiers: [lighten(muzzle-flash)]
     Chase:
-      - sprite: RENT
-        frames: [B]
-        tics-per-frame: 10
+      - frame: RENT B 10
         think: T_Chase
-      - sprite: RENT
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: RENT
-        frames: [C]
-        tics-per-frame: 8
+      - RENT B 3
+      - frame: RENT C 8
         think: T_Chase
-      - sprite: RENT
-        frames: [D]
-        tics-per-frame: 10
+      - frame: RENT D 10
         think: T_Chase
-      - sprite: RENT
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: RENT
-        frames: [E]
-        tics-per-frame: 8
+      - RENT D 3
+      - frame: RENT E 8
         think: T_Chase
     # Aliens of Gold v3.0's tics, as its executable has them (bstone has Planet Strike's 17, 21,
     # 16: actordefs/planetstrike/health.yaml). Demos rely on when the scream rolls
     Death:
-      - sprite: RENT
-        frames: [J]
-        tics-per-frame: 12
+      - frame: RENT J 12
         think: T_BlowBack
         action: A_DeathScream
-      - sprite: RENT
-        frames: [K]
-        tics-per-frame: 13
+      - frame: RENT K 13
         think: T_BlowBack
-      - sprite: RENT
-        frames: [L]
-        tics-per-frame: 14
+      - frame: RENT L 14
         think: T_BlowBack
-      - sprite: RENT
-        frames: [M]
-        tics-per-frame: 13
+      - frame: RENT M 13
         think: T_BlowBack
-      - sprite: RENT
-        frames: [N]
-        tics-per-frame: -1
+      - RENT N -1
 
 # -----------------------------------------------------------------------
 # Pro guard: a three-shot burst; runs off like the rent-a-cop
@@ -161,111 +116,56 @@ ProGuard:
     "dropitem.altchance": 65
   states:
     Spawn:
-      - sprite: PROG
-        frames: [A]
-        tics-per-frame: -1
+      - frame: PROG A -1
         think: T_Stand
     Path:
-      - sprite: PROG
-        frames: [B]
-        tics-per-frame: 20
+      - frame: PROG B 20
         think: T_Path
-      - sprite: PROG
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: PROG
-        frames: [C]
-        tics-per-frame: 15
+      - PROG B 5
+      - frame: PROG C 15
         think: T_Path
-      - sprite: PROG
-        frames: [D]
-        tics-per-frame: 20
+      - frame: PROG D 20
         think: T_Path
-      - sprite: PROG
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: PROG
-        frames: [E]
-        tics-per-frame: 15
+      - PROG D 5
+      - frame: PROG E 15
         think: T_Path
     Pain:
-      - sprite: PROG
-        frames: [I]
-        tics-per-frame: 15
+      - frame: PROG I 15
         next-state: Chase
     Attack:
-      - sprite: PROG
-        frames: [F]
-        tics-per-frame: 20
-      - sprite: PROG
-        frames: [G]
-        tics-per-frame: 20
+      - PROG F 20
+      - frame: PROG G 20
         action: T_Shoot
-      - sprite: PROG
-        frames: [H]
-        tics-per-frame: 10
-        modifiers: [lighten(muzzle-flash)]
-      - sprite: PROG
-        frames: [G]
-        tics-per-frame: 10
+      - PROG H 10 lighten(muzzle-flash)
+      - frame: PROG G 10
         action: T_Shoot
-      - sprite: PROG
-        frames: [H]
-        tics-per-frame: 10
-        modifiers: [lighten(muzzle-flash)]
-      - sprite: PROG
-        frames: [G]
-        tics-per-frame: 10
+      - PROG H 10 lighten(muzzle-flash)
+      - frame: PROG G 10
         action: T_Shoot
-      - sprite: PROG
-        frames: [H]
-        tics-per-frame: 10
+      - frame: PROG H 10 lighten(muzzle-flash)
         next-state: Chase
-        modifiers: [lighten(muzzle-flash)]
     Chase:
-      - sprite: PROG
-        frames: [B]
-        tics-per-frame: 10
+      - frame: PROG B 10
         think: T_Chase
-      - sprite: PROG
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: PROG
-        frames: [C]
-        tics-per-frame: 8
+      - PROG B 3
+      - frame: PROG C 8
         think: T_Chase
-      - sprite: PROG
-        frames: [D]
-        tics-per-frame: 10
+      - frame: PROG D 10
         think: T_Chase
-      - sprite: PROG
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: PROG
-        frames: [E]
-        tics-per-frame: 8
+      - PROG D 3
+      - frame: PROG E 8
         think: T_Chase
     Death:
-      - sprite: PROG
-        frames: [K]
-        tics-per-frame: 20
+      - frame: PROG K 20
         think: T_BlowBack
         action: A_DeathScream
-      - sprite: PROG
-        frames: [L]
-        tics-per-frame: 20
+      - frame: PROG L 20
         think: T_BlowBack
-      - sprite: PROG
-        frames: [M]
-        tics-per-frame: 20
+      - frame: PROG M 20
         think: T_BlowBack
-      - sprite: PROG
-        frames: [N]
-        tics-per-frame: 20
+      - frame: PROG N 20
         think: T_BlowBack
-      - sprite: PROG
-        frames: [O]
-        tics-per-frame: -1
+      - PROG O -1
 
 # -----------------------------------------------------------------------
 # SWAT guard: a sharp shot with a three-shot burst; hurt badly enough it goes down wounded
@@ -297,125 +197,64 @@ SwatGuard:
     "dropitem.altchance": 65
   states:
     Spawn:
-      - sprite: SWAT
-        frames: [A]
-        tics-per-frame: -1
+      - frame: SWAT A -1
         think: T_Stand
     Path:
-      - sprite: SWAT
-        frames: [B]
-        tics-per-frame: 20
+      - frame: SWAT B 20
         think: T_Path
-      - sprite: SWAT
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: SWAT
-        frames: [C]
-        tics-per-frame: 15
+      - SWAT B 5
+      - frame: SWAT C 15
         think: T_Path
-      - sprite: SWAT
-        frames: [D]
-        tics-per-frame: 20
+      - frame: SWAT D 20
         think: T_Path
-      - sprite: SWAT
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: SWAT
-        frames: [E]
-        tics-per-frame: 15
+      - SWAT D 5
+      - frame: SWAT E 15
         think: T_Path
     # Hurt, it shoots straight back
     Pain:
-      - sprite: SWAT
-        frames: [I]
-        tics-per-frame: 15
+      - frame: SWAT I 15
         next-state: Attack
     Attack:
-      - sprite: SWAT
-        frames: [F]
-        tics-per-frame: 10
-      - sprite: SWAT
-        frames: [G]
-        tics-per-frame: 20
+      - SWAT F 10
+      - frame: SWAT G 20
         action: T_Shoot
-      - sprite: SWAT
-        frames: [H]
-        tics-per-frame: 10
-        modifiers: [lighten(muzzle-flash)]
-      - sprite: SWAT
-        frames: [G]
-        tics-per-frame: 10
+      - SWAT H 10 lighten(muzzle-flash)
+      - frame: SWAT G 10
         action: T_Shoot
-      - sprite: SWAT
-        frames: [H]
-        tics-per-frame: 10
-        modifiers: [lighten(muzzle-flash)]
-      - sprite: SWAT
-        frames: [G]
-        tics-per-frame: 10
+      - SWAT H 10 lighten(muzzle-flash)
+      - frame: SWAT G 10
         action: T_Shoot
-      - sprite: SWAT
-        frames: [H]
-        tics-per-frame: 10
+      - frame: SWAT H 10 lighten(muzzle-flash)
         next-state: Chase
-        modifiers: [lighten(muzzle-flash)]
     Chase:
-      - sprite: SWAT
-        frames: [B]
-        tics-per-frame: 10
+      - frame: SWAT B 10
         think: T_Chase
-      - sprite: SWAT
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: SWAT
-        frames: [C]
-        tics-per-frame: 8
+      - SWAT B 3
+      - frame: SWAT C 8
         think: T_Chase
-      - sprite: SWAT
-        frames: [D]
-        tics-per-frame: 10
+      - frame: SWAT D 10
         think: T_Chase
-      - sprite: SWAT
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: SWAT
-        frames: [E]
-        tics-per-frame: 8
+      - SWAT D 3
+      - frame: SWAT E 8
         think: T_Chase
     Wounded:
-      - sprite: SWAT
-        frames: [K, L, M]
-        tics-per-frame: 10
-      - sprite: SWAT
-        frames: [N]
-        tics-per-frame: -1
+      - SWAT KLM 10
+      - frame: SWAT N -1
         think: T_Wounded
     Recover:
-      - sprite: SWAT
-        frames: [N, M, L, K]
-        tics-per-frame: 10
+      - frame: SWAT NMLK 10
         next-state: Chase
     Death:
-      - sprite: SWAT
-        frames: [O]
-        tics-per-frame: 20
+      - frame: SWAT O 20
         think: T_BlowBack
         action: A_DeathScream
-      - sprite: SWAT
-        frames: [P]
-        tics-per-frame: 20
+      - frame: SWAT P 20
         think: T_BlowBack
-      - sprite: SWAT
-        frames: [Q]
-        tics-per-frame: 20
+      - frame: SWAT Q 20
         think: T_BlowBack
-      - sprite: SWAT
-        frames: [R]
-        tics-per-frame: 20
+      - frame: SWAT R 20
         think: T_BlowBack
-      - sprite: SWAT
-        frames: [S]
-        tics-per-frame: -1
+      - SWAT S -1
 
 # -----------------------------------------------------------------------
 # Bio-techs: half are informants, half plain scientists (spawn.random). A scientist left alone
@@ -429,9 +268,7 @@ BioTech:
     "spawn.tics": [0, 20]
   states:
     Spawn:
-      - sprite: GSCI
-        frames: [A]
-        tics-per-frame: -1
+      - GSCI A -1
 
 Scientist:
   parent: BlakeEnemy
@@ -464,95 +301,50 @@ Scientist:
     "talk.sound": "bs/interrogate"
   states:
     Spawn:
-      - sprite: GSCI
-        frames: [A]
-        tics-per-frame: -1
+      - frame: GSCI A -1
         think: T_Stand
     Path:
-      - sprite: GSCI
-        frames: [B]
-        tics-per-frame: 20
+      - frame: GSCI B 20
         think: T_Path
-      - sprite: GSCI
-        frames: [B]
-        tics-per-frame: 5
-      - sprite: GSCI
-        frames: [C]
-        tics-per-frame: 15
+      - GSCI B 5
+      - frame: GSCI C 15
         think: T_Path
-      - sprite: GSCI
-        frames: [D]
-        tics-per-frame: 20
+      - frame: GSCI D 20
         think: T_Path
-      - sprite: GSCI
-        frames: [D]
-        tics-per-frame: 5
-      - sprite: GSCI
-        frames: [E]
-        tics-per-frame: 15
+      - GSCI D 5
+      - frame: GSCI E 15
         think: T_Path
     Pain:
-      - sprite: GSCI
-        frames: [I]
-        tics-per-frame: 15
+      - frame: GSCI I 15
         next-state: Chase
     Attack:
-      - sprite: GSCI
-        frames: [F]
-        tics-per-frame: 6
-      - sprite: GSCI
-        frames: [G]
-        tics-per-frame: 20
+      - GSCI F 6
+      - frame: GSCI G 20
         action: T_Shoot
-      - sprite: GSCI
-        frames: [H]
-        tics-per-frame: 10
+      - frame: GSCI H 10 lighten(muzzle-flash)
         next-state: Chase
-        modifiers: [lighten(muzzle-flash)]
     Chase:
-      - sprite: GSCI
-        frames: [B]
-        tics-per-frame: 10
+      - frame: GSCI B 10
         think: T_Chase
-      - sprite: GSCI
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: GSCI
-        frames: [C]
-        tics-per-frame: 8
+      - GSCI B 3
+      - frame: GSCI C 8
         think: T_Chase
-      - sprite: GSCI
-        frames: [D]
-        tics-per-frame: 10
+      - frame: GSCI D 10
         think: T_Chase
-      - sprite: GSCI
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: GSCI
-        frames: [E]
-        tics-per-frame: 8
+      - GSCI D 3
+      - frame: GSCI E 8
         think: T_Chase
     Death:
-      - sprite: GSCI
-        frames: [K]
-        tics-per-frame: 15
+      - frame: GSCI K 15
         think: T_BlowBack
         action: A_DeathScream
-      - sprite: GSCI
-        frames: [L]
-        tics-per-frame: 15
+      - frame: GSCI L 15
         think: T_BlowBack
-      - sprite: GSCI
-        frames: [M]
-        tics-per-frame: 15
+      - frame: GSCI M 15
         think: T_BlowBack
-      - sprite: GSCI
-        frames: [N]
-        tics-per-frame: 15
+      - frame: GSCI N 15
         think: T_BlowBack
-      - sprite: GSCI
-        frames: [O]
-        tics-per-frame: -1
+      - GSCI O -1
 
 # An informant: never attacks, isn't counted as an enemy, and is worth nothing shot. Talked to,
 # it gives a hint (the map's for the room it's in, else a general one); talked to again, its

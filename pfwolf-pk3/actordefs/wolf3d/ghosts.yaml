@@ -15,13 +15,9 @@ Blinky:
   flags: [AMBUSH, PHASEDOORS, TOUCHDAMAGE]
   states:
     Spawn: # s_blinkychase1..2 / T_Ghosts
-      - sprite: BLKY
-        frames: [A]
-        tics-per-frame: 10
+      - frame: BLKY A 10
         think: T_Ghosts
-      - sprite: BLKY
-        frames: [B]
-        tics-per-frame: 10
+      - frame: BLKY B 10
         think: T_Ghosts
   properties:
     "tag": "Blinky"
@@ -35,13 +31,9 @@ Inky:
   flags: [AMBUSH, PHASEDOORS, TOUCHDAMAGE]
   states:
     Spawn: # s_inkychase1..2 / T_Ghosts
-      - sprite: INKY
-        frames: [A]
-        tics-per-frame: 10
+      - frame: INKY A 10
         think: T_Ghosts
-      - sprite: INKY
-        frames: [B]
-        tics-per-frame: 10
+      - frame: INKY B 10
         think: T_Ghosts
   properties:
     "tag": "Inky"
@@ -55,13 +47,9 @@ Pinky:
   flags: [AMBUSH, PHASEDOORS, TOUCHDAMAGE]
   states:
     Spawn: # s_pinkychase1..2 / T_Ghosts
-      - sprite: PNKY
-        frames: [A]
-        tics-per-frame: 10
+      - frame: PNKY A 10
         think: T_Ghosts
-      - sprite: PNKY
-        frames: [B]
-        tics-per-frame: 10
+      - frame: PNKY B 10
         think: T_Ghosts
   properties:
     "tag": "Pinky"
@@ -75,13 +63,9 @@ Clyde:
   flags: [AMBUSH, PHASEDOORS, TOUCHDAMAGE]
   states:
     Spawn: # s_clydechase1..2 / T_Ghosts
-      - sprite: CLYD
-        frames: [A]
-        tics-per-frame: 10
+      - frame: CLYD A 10
         think: T_Ghosts
-      - sprite: CLYD
-        frames: [B]
-        tics-per-frame: 10
+      - frame: CLYD B 10
         think: T_Ghosts
   properties:
     "tag": "Clyde"

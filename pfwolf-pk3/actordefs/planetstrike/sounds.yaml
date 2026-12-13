@@ -16,19 +16,19 @@ CyborgWarrior:
   extend: true
   states:
     Chase:
-      - { sprite: CYBW, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CYBW, frames: [A], tics-per-frame: 5 }
-      - { sprite: CYBW, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: CYBW, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: CYBW, frames: [C], tics-per-frame: 5 }
-      - { sprite: CYBW, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: CYBW A 10, think: T_Chase }
+      - CYBW A 5
+      - { frame: CYBW B 8, think: T_Chase }
+      - { frame: CYBW C 10, think: T_Chase }
+      - CYBW C 5
+      - { frame: CYBW D 8, think: T_Chase }
 BioMechGuardian:
   extend: true
   states:
     Chase:
-      - { sprite: BIOM, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: BIOM, frames: [A], tics-per-frame: 5 }
-      - { sprite: BIOM, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: BIOM, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: BIOM, frames: [C], tics-per-frame: 5 }
-      - { sprite: BIOM, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: BIOM A 10, think: T_Chase }
+      - BIOM A 5
+      - { frame: BIOM B 8, think: T_Chase }
+      - { frame: BIOM C 10, think: T_Chase }
+      - BIOM C 5
+      - { frame: BIOM D 8, think: T_Chase }

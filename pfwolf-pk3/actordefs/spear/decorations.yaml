@@ -11,9 +11,7 @@ SkullOnStick:
     "prophunt.health": 60
   states:
     Spawn:
-      - sprite: SKWR
-        frames: [A]
-        tics-per-frame: -1
+      - SKWR A -1
 
 # Replaces Wolf3D's kitchen utensils (38)
 BloodyCage:
@@ -23,9 +21,7 @@ BloodyCage:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG3
-        frames: [A]
-        tics-per-frame: -1
+      - CAG3 A -1
 
 # Replaces Wolf3D's bed (45)
 CageWithGibs:
@@ -35,9 +31,7 @@ CageWithGibs:
     "prophunt.health": 80
   states:
     Spawn:
-      - sprite: CAG4
-        frames: [A]
-        tics-per-frame: -1
+      - CAG4 A -1
 
 # Replaces Wolf3D's Aardwolf sign (63)
 RedLight:
@@ -46,9 +40,7 @@ RedLight:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: RLMP
-        frames: [A]
-        tics-per-frame: -1
+      - RLMP A -1
 
 # Replaces Wolf3D's blue utensils (67)
 CowSkull:
@@ -58,9 +50,7 @@ CowSkull:
     "prophunt.health": 50
   states:
     Spawn:
-      - sprite: COWC
-        frames: [A]
-        tics-per-frame: -1
+      - COWC A -1
 
 # Replaces Wolf3D's stove (68)
 BloodyWell:
@@ -70,9 +60,7 @@ BloodyWell:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: WEL3
-        frames: [A]
-        tics-per-frame: -1
+      - WEL3 A -1
 
 # Replaces Wolf3D's spear rack (69)
 AngelStatue:
@@ -82,9 +70,7 @@ AngelStatue:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: STAT
-        frames: [A]
-        tics-per-frame: -1
+      - STAT A -1
 
 # New in Spear (71)
 MarblePillar:
@@ -94,9 +80,7 @@ MarblePillar:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: COL2
-        frames: [A]
-        tics-per-frame: -1
+      - COL2 A -1
 
 # New in Spear (73)
 Truck:
@@ -106,6 +90,4 @@ Truck:
     "prophunt.health": 100
   states:
     Spawn:
-      - sprite: TRUK
-        frames: [A]
-        tics-per-frame: -1
+      - TRUK A -1

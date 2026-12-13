@@ -27,27 +27,27 @@ SpiderMutant:
     "deathsound": "bs/blueboydeath"
   states:
     Spawn:
-      - { sprite: MSUP, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: MSUP A -1, think: T_Stand }
     Chase:
-      - { sprite: MSUP, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MSUP, frames: [A], tics-per-frame: 5 }
-      - { sprite: MSUP, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: MSUP, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: MSUP, frames: [C], tics-per-frame: 5 }
-      - { sprite: MSUP, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: MSUP A 10, think: T_Chase }
+      - MSUP A 5
+      - { frame: MSUP B 8, think: T_Chase }
+      - { frame: MSUP C 10, think: T_Chase }
+      - MSUP C 5
+      - { frame: MSUP D 8, think: T_Chase }
     Pain:
-      - { sprite: MSUP, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: MSUP H 15, next-state: Chase }
     Attack:
-      - { sprite: MSUP, frames: [E], tics-per-frame: 10 }
-      - { sprite: MSUP, frames: [F], tics-per-frame: 10, action: A_FireProjectile("SpiderShot") }
-      - { sprite: MSUP, frames: [G], tics-per-frame: 10, next-state: Chase }
+      - MSUP E 10
+      - { frame: MSUP F 10, action: A_FireProjectile("SpiderShot") }
+      - { frame: MSUP G 10, next-state: Chase }
     Death:
-      - { sprite: MSUP, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: MSUP, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MSUP, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: MSUP, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: MSUP, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: MSUP, frames: [M], tics-per-frame: -1 }
+      - { frame: MSUP H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: MSUP I 20, think: T_BlowBack }
+      - { frame: MSUP J 22, think: T_BlowBack }
+      - { frame: MSUP K 20, think: T_BlowBack }
+      - { frame: MSUP L 18, think: T_BlowBack }
+      - MSUP M -1
 
 BreatherBeast:
   parent: BlakeBoss
@@ -64,27 +64,27 @@ BreatherBeast:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: BBST, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: BBST A -1, think: T_Stand }
     Chase:
-      - { sprite: BBST, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: BBST, frames: [A], tics-per-frame: 5 }
-      - { sprite: BBST, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: BBST, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: BBST, frames: [C], tics-per-frame: 5 }
-      - { sprite: BBST, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: BBST A 10, think: T_Chase }
+      - BBST A 5
+      - { frame: BBST B 8, think: T_Chase }
+      - { frame: BBST C 10, think: T_Chase }
+      - BBST C 5
+      - { frame: BBST D 8, think: T_Chase }
     Pain:
-      - { sprite: BBST, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: BBST H 15, next-state: Chase }
     Attack:
-      - { sprite: BBST, frames: [E], tics-per-frame: 10 }
-      - { sprite: BBST, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: BBST, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - BBST E 10
+      - { frame: BBST F 10, action: T_Shoot }
+      - { frame: BBST G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: BBST, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: BBST, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: BBST, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: BBST, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: BBST, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: BBST, frames: [M], tics-per-frame: -1 }
+      - { frame: BBST H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: BBST I 20, think: T_BlowBack }
+      - { frame: BBST J 22, think: T_BlowBack }
+      - { frame: BBST K 20, think: T_BlowBack }
+      - { frame: BBST L 18, think: T_BlowBack }
+      - BBST M -1
 
 # The cyborg warrior and the bio-mech guardian whir as they walk
 CyborgWarrior:
@@ -102,27 +102,27 @@ CyborgWarrior:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: CYBW, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: CYBW A -1, think: T_Stand }
     Chase:
-      - { sprite: CYBW, frames: [A], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
-      - { sprite: CYBW, frames: [A], tics-per-frame: 5 }
-      - { sprite: CYBW, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: CYBW, frames: [C], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
-      - { sprite: CYBW, frames: [C], tics-per-frame: 5 }
-      - { sprite: CYBW, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: CYBW A 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - CYBW A 5
+      - { frame: CYBW B 8, think: T_Chase }
+      - { frame: CYBW C 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - CYBW C 5
+      - { frame: CYBW D 8, think: T_Chase }
     Pain:
-      - { sprite: CYBW, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: CYBW H 15, next-state: Chase }
     Attack:
-      - { sprite: CYBW, frames: [E], tics-per-frame: 10 }
-      - { sprite: CYBW, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: CYBW, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - CYBW E 10
+      - { frame: CYBW F 10, action: T_Shoot }
+      - { frame: CYBW G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: CYBW, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: CYBW, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CYBW, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: CYBW, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: CYBW, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: CYBW, frames: [M], tics-per-frame: -1 }
+      - { frame: CYBW H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: CYBW I 20, think: T_BlowBack }
+      - { frame: CYBW J 22, think: T_BlowBack }
+      - { frame: CYBW K 20, think: T_BlowBack }
+      - { frame: CYBW L 18, think: T_BlowBack }
+      - CYBW M -1
 
 ReptilianWarrior:
   parent: BlakeBoss
@@ -139,27 +139,27 @@ ReptilianWarrior:
     "deathsound": "bs/scandeath"
   states:
     Spawn:
-      - { sprite: REPW, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: REPW A -1, think: T_Stand }
     Chase:
-      - { sprite: REPW, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: REPW, frames: [A], tics-per-frame: 5 }
-      - { sprite: REPW, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: REPW, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: REPW, frames: [C], tics-per-frame: 5 }
-      - { sprite: REPW, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: REPW A 10, think: T_Chase }
+      - REPW A 5
+      - { frame: REPW B 8, think: T_Chase }
+      - { frame: REPW C 10, think: T_Chase }
+      - REPW C 5
+      - { frame: REPW D 8, think: T_Chase }
     Pain:
-      - { sprite: REPW, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: REPW H 15, next-state: Chase }
     Attack:
-      - { sprite: REPW, frames: [E], tics-per-frame: 10 }
-      - { sprite: REPW, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: REPW, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - REPW E 10
+      - { frame: REPW F 10, action: T_Shoot }
+      - { frame: REPW G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: REPW, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: REPW, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: REPW, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: REPW, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: REPW, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: REPW, frames: [M], tics-per-frame: -1 }
+      - { frame: REPW H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: REPW I 20, think: T_BlowBack }
+      - { frame: REPW J 22, think: T_BlowBack }
+      - { frame: REPW K 20, think: T_BlowBack }
+      - { frame: REPW L 18, think: T_BlowBack }
+      - REPW M -1
 
 AcidDragon:
   parent: BlakeBoss
@@ -176,27 +176,27 @@ AcidDragon:
     "deathsound": "bs/poddeath"
   states:
     Spawn:
-      - { sprite: ADRG, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: ADRG A -1, think: T_Stand }
     Chase:
-      - { sprite: ADRG, frames: [A], tics-per-frame: 10, think: T_Chase }
-      - { sprite: ADRG, frames: [A], tics-per-frame: 5 }
-      - { sprite: ADRG, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: ADRG, frames: [C], tics-per-frame: 10, think: T_Chase }
-      - { sprite: ADRG, frames: [C], tics-per-frame: 5 }
-      - { sprite: ADRG, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: ADRG A 10, think: T_Chase }
+      - ADRG A 5
+      - { frame: ADRG B 8, think: T_Chase }
+      - { frame: ADRG C 10, think: T_Chase }
+      - ADRG C 5
+      - { frame: ADRG D 8, think: T_Chase }
     Pain:
-      - { sprite: ADRG, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: ADRG H 15, next-state: Chase }
     Attack:
-      - { sprite: ADRG, frames: [E], tics-per-frame: 10 }
-      - { sprite: ADRG, frames: [F], tics-per-frame: 10, action: A_FireProjectile("AcidShot") }
-      - { sprite: ADRG, frames: [G], tics-per-frame: 10, next-state: Chase }
+      - ADRG E 10
+      - { frame: ADRG F 10, action: A_FireProjectile("AcidShot") }
+      - { frame: ADRG G 10, next-state: Chase }
     Death:
-      - { sprite: ADRG, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: ADRG, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: ADRG, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: ADRG, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: ADRG, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: ADRG, frames: [M], tics-per-frame: -1 }
+      - { frame: ADRG H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: ADRG I 20, think: T_BlowBack }
+      - { frame: ADRG J 22, think: T_BlowBack }
+      - { frame: ADRG K 20, think: T_BlowBack }
+      - { frame: ADRG L 18, think: T_BlowBack }
+      - ADRG M -1
 
 BioMechGuardian:
   parent: BlakeBoss
@@ -213,27 +213,27 @@ BioMechGuardian:
     "deathsound": "bs/dogboydeath"
   states:
     Spawn:
-      - { sprite: BIOM, frames: [A], tics-per-frame: -1, think: T_Stand }
+      - { frame: BIOM A -1, think: T_Stand }
     Chase:
-      - { sprite: BIOM, frames: [A], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
-      - { sprite: BIOM, frames: [A], tics-per-frame: 5 }
-      - { sprite: BIOM, frames: [B], tics-per-frame: 8, think: T_Chase }
-      - { sprite: BIOM, frames: [C], tics-per-frame: 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
-      - { sprite: BIOM, frames: [C], tics-per-frame: 5 }
-      - { sprite: BIOM, frames: [D], tics-per-frame: 8, think: T_Chase }
+      - { frame: BIOM A 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - BIOM A 5
+      - { frame: BIOM B 8, think: T_Chase }
+      - { frame: BIOM C 10, think: T_Chase, action: 'A_PlaySound("bs/robot_servo", "positional")' }
+      - BIOM C 5
+      - { frame: BIOM D 8, think: T_Chase }
     Pain:
-      - { sprite: BIOM, frames: [H], tics-per-frame: 15, next-state: Chase }
+      - { frame: BIOM H 15, next-state: Chase }
     Attack:
-      - { sprite: BIOM, frames: [E], tics-per-frame: 10 }
-      - { sprite: BIOM, frames: [F], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: BIOM, frames: [G], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - BIOM E 10
+      - { frame: BIOM F 10, action: T_Shoot }
+      - { frame: BIOM G 10 lighten(muzzle-flash), next-state: Chase }
     Death:
-      - { sprite: BIOM, frames: [H], tics-per-frame: 18, think: T_BlowBack, action: A_DeathScream }
-      - { sprite: BIOM, frames: [I], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: BIOM, frames: [J], tics-per-frame: 22, think: T_BlowBack }
-      - { sprite: BIOM, frames: [K], tics-per-frame: 20, think: T_BlowBack }
-      - { sprite: BIOM, frames: [L], tics-per-frame: 18, think: T_BlowBack }
-      - { sprite: BIOM, frames: [M], tics-per-frame: -1 }
+      - { frame: BIOM H 18, think: T_BlowBack, action: A_DeathScream }
+      - { frame: BIOM I 20, think: T_BlowBack }
+      - { frame: BIOM J 22, think: T_BlowBack }
+      - { frame: BIOM K 20, think: T_BlowBack }
+      - { frame: BIOM L 18, think: T_BlowBack }
+      - BIOM M -1
 
 # The spider mutant's and acid dragon's spit: 0-15, bursting on a wall or on Blake
 SpiderShot:
@@ -244,19 +244,19 @@ SpiderShot:
     "attacksound": "bs/spitattack"
   states:
     Spawn:
-      - { sprite: MSPR, frames: [A, C, B], tics-per-frame: 2, think: "A_Projectile(0, 15)" }
+      - { frame: MSPR ACB 2, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: MSPR, frames: [D, E, F], tics-per-frame: 5 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - MSPR DEF 5
+      - { frame: TNT1 A 0, action: A_Remove }
 
 AcidShot:
   parent: SpiderShot
   states:
     Spawn:
-      - { sprite: ADPR, frames: [A, C, B], tics-per-frame: 2, think: "A_Projectile(0, 15)" }
+      - { frame: ADPR ACB 2, think: "A_Projectile(0, 15)" }
     Death:
-      - { sprite: ADPR, frames: [E, F, G], tics-per-frame: 5 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - ADPR EFG 5
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # -----------------------------------------------------------------------
 # Dr. Goldfire: warps in at one of the floor's spawn sites (GoldfireSite), patrols and fights
@@ -286,46 +286,46 @@ Goldfire:
   states:
     # Warping in
     Spawn:
-      - { sprite: DGLD, frames: [P], tics-per-frame: 15, action: A_PlaySound("bs/warpin") }
-      - { sprite: DGLD, frames: [O, N, M, L], tics-per-frame: 15, next-state: Path }
+      - { frame: DGLD P 15, action: A_PlaySound("bs/warpin") }
+      - { frame: DGLD ONML 15, next-state: Path }
     Path:
-      - { sprite: DGLD, frames: [B], tics-per-frame: 20, think: T_Path }
-      - { sprite: DGLD, frames: [B], tics-per-frame: 5 }
-      - { sprite: DGLD, frames: [C], tics-per-frame: 15, think: T_Path }
-      - { sprite: DGLD, frames: [D], tics-per-frame: 20, think: T_Path }
-      - { sprite: DGLD, frames: [D], tics-per-frame: 5 }
-      - { sprite: DGLD, frames: [E], tics-per-frame: 15, think: T_Path }
+      - { frame: DGLD B 20, think: T_Path }
+      - DGLD B 5
+      - { frame: DGLD C 15, think: T_Path }
+      - { frame: DGLD D 20, think: T_Path }
+      - DGLD D 5
+      - { frame: DGLD E 15, think: T_Path }
     Pain:
-      - { sprite: DGLD, frames: [I], tics-per-frame: 15, next-state: Chase }
+      - { frame: DGLD I 15, next-state: Chase }
     Attack:
-      - { sprite: DGLD, frames: [F], tics-per-frame: 20 }
-      - { sprite: DGLD, frames: [G], tics-per-frame: 20, action: T_Shoot }
-      - { sprite: DGLD, frames: [H], tics-per-frame: 10, modifiers: [lighten(muzzle-flash)] }
-      - { sprite: DGLD, frames: [G], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: DGLD, frames: [H], tics-per-frame: 10, modifiers: [lighten(muzzle-flash)] }
-      - { sprite: DGLD, frames: [G], tics-per-frame: 10, action: T_Shoot }
-      - { sprite: DGLD, frames: [H], tics-per-frame: 10, next-state: Chase, modifiers: [lighten(muzzle-flash)] }
+      - DGLD F 20
+      - { frame: DGLD G 20, action: T_Shoot }
+      - DGLD H 10 lighten(muzzle-flash)
+      - { frame: DGLD G 10, action: T_Shoot }
+      - DGLD H 10 lighten(muzzle-flash)
+      - { frame: DGLD G 10, action: T_Shoot }
+      - { frame: DGLD H 10 lighten(muzzle-flash), next-state: Chase }
     Chase:
-      - { sprite: DGLD, frames: [B], tics-per-frame: 10, think: T_Chase }
-      - { sprite: DGLD, frames: [B], tics-per-frame: 3 }
-      - { sprite: DGLD, frames: [C], tics-per-frame: 8, think: T_Chase }
-      - { sprite: DGLD, frames: [D], tics-per-frame: 10, think: T_Chase }
-      - { sprite: DGLD, frames: [D], tics-per-frame: 3 }
-      - { sprite: DGLD, frames: [E], tics-per-frame: 8, think: T_Chase }
+      - { frame: DGLD B 10, think: T_Chase }
+      - DGLD B 3
+      - { frame: DGLD C 8, think: T_Chase }
+      - { frame: DGLD D 10, think: T_Chase }
+      - DGLD D 3
+      - { frame: DGLD E 8, think: T_Chase }
     # Shot down: laughs, taps his wrist and warps out. The wait for his next warp in starts as
     # he's shot, as bstone's KillActor (A_WarpSiteGone)
     Death:
-      - { sprite: DGLD, frames: [A], tics-per-frame: 0, action: A_WarpSiteGone }
-      - { sprite: DGLD, frames: [A], tics-per-frame: 45, action: 'A_PlaySound("bs/goldsternlaugh", "positional")' }
-      - { sprite: DGLD, frames: [J], tics-per-frame: 25 }
-      - { sprite: DGLD, frames: [K], tics-per-frame: 25, action: A_PlaySound("bs/elev_button") }
-      - { sprite: DGLD, frames: [J], tics-per-frame: 15 }
-      - { sprite: DGLD, frames: [K], tics-per-frame: 25, action: A_PlaySound("bs/elev_button") }
-      - { sprite: DGLD, frames: [A], tics-per-frame: 15 }
-      - { sprite: DGLD, frames: [L], tics-per-frame: 30, action: A_PlaySound("bs/warpout") }
-      - { sprite: DGLD, frames: [M, N, O], tics-per-frame: 30 }
-      - { sprite: DGLD, frames: [P], tics-per-frame: 40 }
-      - { sprite: TNT1, frames: [A], tics-per-frame: 0, action: A_Remove }
+      - { frame: DGLD A 0, action: A_WarpSiteGone }
+      - { frame: DGLD A 45, action: 'A_PlaySound("bs/goldsternlaugh", "positional")' }
+      - DGLD J 25
+      - { frame: DGLD K 25, action: A_PlaySound("bs/elev_button") }
+      - DGLD J 15
+      - { frame: DGLD K 25, action: A_PlaySound("bs/elev_button") }
+      - DGLD A 15
+      - { frame: DGLD L 30, action: A_PlaySound("bs/warpout") }
+      - DGLD MNO 30
+      - DGLD P 40
+      - { frame: TNT1 A 0, action: A_Remove }
 
 # One of Goldfire's spawn sites (invisible)
 GoldfireSite:
@@ -337,4 +337,4 @@ GoldfireSite:
     "warpsite.quickfloor": 9
   states:
     Spawn:
-      - { sprite: TNT1, frames: [A], tics-per-frame: -1 }
+      - TNT1 A -1
