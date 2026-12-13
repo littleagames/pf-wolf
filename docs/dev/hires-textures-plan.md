@@ -5,7 +5,7 @@ one-story wall, not as a squeezed two-story one. Sprites and wall sprites likewi
 ([Sprites](#sprites), below).
 
 Status (on `feature/hires-textures`): walls and flats, all phases done (2026-12-13). Sprites:
-planned 2026-12-13; S0 done, S1-S3 to do.
+planned 2026-12-13; S0 and S1 done, S2-S3 to do.
 
 ## What happens today
 
@@ -240,6 +240,17 @@ S1. **Drawing in the game.** Sprites, weapons, wall sprites, particles, automap,
     Pixel tests: a 128 sprite of doubled texels at scale 2 draws exactly as its 64 one (as
     SkyAndFlatsTests does for flats); stock shots identical (scratchpad shots.ps1);
     `demotest` identical.
+    *Done 2026-12-13.* SpriteScaler's `FracStep(half, scale)`, and `TexelsToPixels` and
+    `RaisedTop` with a scale (the origin is in the sprite's own pixels; Z stays in texels);
+    ScaleShape (things), SimpleScaleShape (the weapon) and wall sprites' rows step by it.
+    Particles divide their size by it. The presenter draws a scaled sprite at the game's size
+    (`TextPresenter.ShrunkSprite`, every scale-th pixel). The automap needed nothing: it fits
+    a sprite's visible part to a tile whatever its size. Scale 1 takes the old arithmetic, so
+    stock is bit for bit the same: shots.ps1 with and without S1 identical but for the status
+    bar face (which differs run to run anyway). demotest wasn't run: nothing S1 changed is
+    simulation. HiResSpriteDrawingTests: things (raised, lowered, offset, near, at the edge),
+    the weapon and a wall sprite column at scales 2 and 4 draw exactly as the 64 sprite they
+    were blown up from.
 S2. **Editor.** 3D view things, demo overlay, art and actor browsers, F11.
 S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wall sprite
     beside their 64 versions (generated, with plaques), a scaled weapon maybe; manual pages

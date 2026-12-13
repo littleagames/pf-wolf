@@ -1258,7 +1258,8 @@ internal sealed class Particles(
                 int frame = type.FrameTics > 0 ? (int)(p.Age / type.FrameTics) % frames : Math.Min((int)(life * frames), frames - 1);
                 var sprite = type.Sprites[frame];
                 // no bigger than half the view's height: one right in the view's face would cost a screenful
-                double scale = (type.Scale + (type.ScaleEnd - type.Scale) * life) * half / (GameConstants.TextureSize / 2);
+                // (screen pixels to one of the sprite's: fewer for a sharper one, spritedefs' scale)
+                double scale = (type.Scale + (type.ScaleEnd - type.Scale) * life) * half / (GameConstants.TextureSize / 2) / sprite.Scale;
                 scale = Math.Min(scale, render.ViewHeight / 2.0 / Math.Max(Math.Max((int)sprite.Width, (int)sprite.Height), 1));
                 int width = (int)(sprite.Width * scale + 0.5), height = (int)(sprite.Height * scale + 0.5);
                 points.AddSprite(sx - width / 2, sy - height / 2, width, height, sprite, shade, shadeofs, nx, blend);

@@ -119,14 +119,15 @@ internal sealed class SpriteScaler(
         if (spriteAsset == null)
             return;
 
-        fracstep = MathUtils.FixedDiv(height, GameConstants.TextureSize / 2);
+        double scale = spriteAsset.Scale;
+        fracstep = FracStep(height, scale);
         frac = 0;
 
         // Its origin pixel on the actor's spot on the floor (a Wolf3D sprite: the middle of its
         // bottom row, so a story tall), raised by the actor's Z (a grenade in the air)
         var (originx, originy) = spriteAsset.Origin;
-        xcenter = sprite.ViewX - TexelsToPixels(originx, height);
-        toppix = RaisedTop(floorRow(height), originy, sprite.Z, height);
+        xcenter = sprite.ViewX - TexelsToPixels(originx, height, scale);
+        toppix = RaisedTop(floorRow(height), originy, sprite.Z, height, scale);
 
         byte[] shade = sprite.Bright ? Lighting.NoShade : lighting.LightAt(lighting.TileIndex(sprite.TileX, sprite.TileY), sprite.WorldX, sprite.WorldY);
         int shadeofs = sprite.Bright ? 0 : lighting.LightenedShadeOffset(sprite.ViewHeight, sprite.Lighten);
@@ -208,14 +209,15 @@ internal sealed class SpriteScaler(
         if (spriteAsset == null)
             return;
 
-        fracstep = MathUtils.FixedDiv(height, GameConstants.TextureSize / 2);
+        double scale = spriteAsset.Scale;
+        fracstep = FracStep(height, scale);
         frac = 0;
 
         // Its origin pixel on the view's bottom edge, in the middle (a Wolf3D sprite: the middle of
         // its bottom row); the weapon in hand doesn't move with the view's pitch
         var (originx, originy) = spriteAsset.Origin;
-        xcenter = dispx - TexelsToPixels(originx, height);
-        toppix = render.BaseCenterY + height + dropy - TexelsToPixels(originy, height);
+        xcenter = dispx - TexelsToPixels(originx, height, scale);
+        toppix = render.BaseCenterY + height + dropy - TexelsToPixels(originy, height, scale);
 
         x2 = xcenter;
 
@@ -238,15 +240,26 @@ internal sealed class SpriteScaler(
     }
 
     /// <summary>
-    /// A distance in a sprite's texels as screen pixels, for a sprite drawn <paramref name="half"/>
-    /// pixels to 32 texels (half a story)
+    /// The screen pixels one of a sprite's pixels takes (16.16), for a sprite drawn
+    /// <paramref name="half"/> pixels to 32 texels (half a story), <paramref name="scale"/> of its
+    /// pixels to a texel (SpriteAsset.Scale: 2 for a 128x128 drawn as a 64x64)
     /// </summary>
-    internal static int TexelsToPixels(int texels, int half) => (int)Math.Floor(texels * (double)half / (GameConstants.TextureSize / 2));
+    internal static int FracStep(int half, double scale = 1) => scale == 1
+        ? MathUtils.FixedDiv(half, GameConstants.TextureSize / 2)
+        : (int)(((long)half << MathUtils.FracBits) / (GameConstants.TextureSize / 2 * scale));
 
     /// <summary>
-    /// A sprite's top row on the screen: its origin (originy texels down from its top) on the
-    /// floor's row, z texels higher (lower, negative), at half pixels to 32 texels
+    /// A distance in a sprite's pixels as screen pixels, for a sprite drawn <paramref name="half"/>
+    /// pixels to 32 texels (half a story), <paramref name="scale"/> of its pixels to a texel
     /// </summary>
-    internal static int RaisedTop(int floorRow, int originy, double z, int half) =>
-        floorRow - (int)Math.Floor((originy + z) * half / (GameConstants.TextureSize / 2));
+    internal static int TexelsToPixels(int texels, int half, double scale = 1) =>
+        (int)Math.Floor(texels * (double)half / (GameConstants.TextureSize / 2 * scale));
+
+    /// <summary>
+    /// A sprite's top row on the screen: its origin (originy of its pixels down from its top,
+    /// <paramref name="scale"/> to a texel) on the floor's row, z texels higher (lower,
+    /// negative), at half pixels to 32 texels
+    /// </summary>
+    internal static int RaisedTop(int floorRow, int originy, double z, int half, double scale = 1) =>
+        floorRow - (int)Math.Floor((originy / scale + z) * half / (GameConstants.TextureSize / 2));
 }
