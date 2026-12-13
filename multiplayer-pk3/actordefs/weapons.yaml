@@ -26,33 +26,20 @@ RocketLauncher:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: RLPK
-        frames: [A]
-        tics-per-frame: -1
+      - RLPK A -1
     Ready:
-      - sprite: RLAU
-        frames: [A]
-        tics-per-frame: 1
+      - frame: RLAU A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: RLAU
-        frames: [B]
-        tics-per-frame: 6
+      - frame: RLAU B 6
         next-state: Hold
     Hold:
-      - sprite: RLAU
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: RLAU C 6 bright
         light: { intensity: 220, radius: 3, color: "#FFC080" }
         action: A_FireMissile("PlayerRocket")
-      - sprite: RLAU
-        frames: [D]
-        tics-per-frame: 6
-      - sprite: RLAU
-        frames: [E]
-        tics-per-frame: 12
+      - RLAU D 6
+      - frame: RLAU E 12
         action: A_ReFire
         next-state: Ready
 
@@ -74,36 +61,22 @@ FlameThrower:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: FTPK
-        frames: [A]
-        tics-per-frame: -1
+      - FTPK A -1
     Ready:
-      - sprite: FLAM
-        frames: [A]
-        tics-per-frame: 1
+      - frame: FLAM A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: FLAM
-        frames: [B]
-        tics-per-frame: 4
+      - frame: FLAM B 4
         next-state: Hold
     Hold:
-      - sprite: FLAM
-        frames: [C]
-        tics-per-frame: 3
-        modifiers: [bright]
+      - frame: FLAM C 3 bright
         light: { intensity: 220, radius: 4, color: "#FFA040" }
         action: A_FireMissile("PlayerFlame", 3)
-      - sprite: FLAM
-        frames: [D]
-        tics-per-frame: 3
-        modifiers: [bright]
+      - frame: FLAM D 3 bright
         light: { intensity: 200, radius: 4, color: "#FFA040" }
         action: A_ReFire
-      - sprite: FLAM
-        frames: [E]
-        tics-per-frame: 6
+      - frame: FLAM E 6
         next-state: Ready
 
 # Ammo. RocketAmmo and Gas are separate stacks, each with its own cap.
@@ -111,9 +84,7 @@ RocketAmmo:
   parent: Ammo
   states:
     Spawn:
-      - sprite: RCKT
-        frames: [A]
-        tics-per-frame: -1
+      - RCKT A -1
   properties:
     "inventory.type": RocketAmmo
     "inventory.amount": 2
@@ -123,9 +94,7 @@ RocketBox:
   parent: RocketAmmo
   states:
     Spawn:
-      - sprite: RBOX
-        frames: [A]
-        tics-per-frame: -1
+      - RBOX A -1
   properties:
     "inventory.amount": 10
     "inventory.pickupsound": "misc/ammobox_pkup"
@@ -134,9 +103,7 @@ Gas:
   parent: Ammo
   states:
     Spawn:
-      - sprite: GASC
-        frames: [A]
-        tics-per-frame: -1
+      - GASC A -1
   properties:
     "inventory.type": Gas
     "inventory.amount": 40
@@ -156,25 +123,15 @@ PlayerRocket:
     "obituary": "$OB_ROCKET"
   states:
     Spawn:
-      - sprite: ROCK
-        frames: [A]
-        tics-per-frame: 3
+      - frame: ROCK A 3
         think: A_Missile(20, 40)
         action: A_SpawnThing("Smoke")
     Death:
-      - sprite: BOOM
-        frames: [A]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BOOM A 6 bright
         light: { intensity: 255, radius: 4, color: "#FFC080" }
         action: A_Explode(50, 120, 3, "hurtplayer", "falloff")
-      - sprite: BOOM
-        frames: [B, C]
-        tics-per-frame: 6
-        modifiers: [bright]
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - BOOM BC 6 bright
+      - frame: TNT1 A 0
         action: A_Remove
 
 # About four tiles of flight before it burns out
@@ -185,19 +142,11 @@ PlayerFlame:
     "obituary": "$OB_FLAME"
   states:
     Spawn:
-      - sprite: PFLM
-        frames: [A, B, C, D, A, B]
-        tics-per-frame: 4
-        modifiers: [bright]
+      - frame: PFLM ABCDAB 4 bright
         light: { intensity: 160, radius: 2, color: "#FFA040" }
         think: A_Missile(6, 14)
         next-state: Death
     Death:
-      - sprite: PFLB
-        frames: [A, B, C]
-        tics-per-frame: 4
-        modifiers: [bright]
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - PFLB ABC 4 bright
+      - frame: TNT1 A 0
         action: A_Remove

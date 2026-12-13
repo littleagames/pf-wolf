@@ -11,8 +11,8 @@ Phases 0–2 committed b5a45120. Phase 3 done: actor-states.md leads with the sh
 weapons.md and the first-script / new-weapon tutorials use it, two manual-testing items (ede738ee). Phase 4 done: the example mods' actordefs written short
 (233 entries in 25 files, 75 of them bare lines) by a one-off line-based converter that kept the
 comments and `next-state` fields and refused any file whose classes wouldn't resolve the same.
-pfwolf-pk3 and multiplayer-pk3 stay long (decision C). Not done: an editor "write states short"
-command.
+multiplayer-pk3 converted too (67 entries in 3 files, the user's call); pfwolf-pk3 stays long.
+The actor window's Write states short does a class's own states (bbd37e98).
 
 ## Goal
 

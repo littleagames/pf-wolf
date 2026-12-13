@@ -9,20 +9,11 @@ HighwayFireball:
   flags: [PROJECTILE, HURTMONSTERS, BURSTONPLAYER]
   states:
     Spawn:
-      - sprite: FIRE
-        frames: [A, B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: FIRE AB 6 bright
         think: A_Projectile(3, 10)
     Death:
-      - sprite: BOOM
-        frames: [A, B]
-        tics-per-frame: 6
-        modifiers: [bright]
-      - sprite: BOOM
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - BOOM AB 6 bright
+      - frame: BOOM C 6 bright
         action: A_Remove
   properties:
     "speed": 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
@@ -36,16 +27,10 @@ HighwayFireball:
 FireWallShooter:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 105
+      - frame: TNT1 A 105
         next-state: Fire
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("HighwayFireball")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 105
+      - frame: TNT1 A 105
         next-state: Fire

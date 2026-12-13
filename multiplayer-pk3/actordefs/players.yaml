@@ -18,32 +18,18 @@ GuardPlayer:
   parent: "Player"
   states:
     Spawn:
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: -1
+      - GARD A -1
     See:
-      - sprite: GARD
-        frames: [B, C, D, E]
-        tics-per-frame: 8
+      - GARD BCDE 8
     Missile:
-      - sprite: GARD
-        frames: [F, G, H]
-        tics-per-frame: 6
+      - GARD FGH 6
     Pain:
-      - sprite: GARD
-        frames: [I]
-        tics-per-frame: 10
+      - GARD I 10
     Pain1:
-      - sprite: GARD
-        frames: [J]
-        tics-per-frame: 10
+      - GARD J 10
     Death:
-      - sprite: GARD
-        frames: [K, L, M]
-        tics-per-frame: 15
-      - sprite: GARD
-        frames: [N]
-        tics-per-frame: -1
+      - GARD KLM 15
+      - GARD N -1
   properties:
     "tag": "Guard"
     "deathsound": "guard/death"
@@ -57,32 +43,18 @@ OfficerPlayer:
   parent: "Player"
   states:
     Spawn:
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: -1
+      - OFFI A -1
     See:
-      - sprite: OFFI
-        frames: [B, C, D, E]
-        tics-per-frame: 8
+      - OFFI BCDE 8
     Missile:
-      - sprite: OFFI
-        frames: [F, G, H]
-        tics-per-frame: 6
+      - OFFI FGH 6
     Pain:
-      - sprite: OFFI
-        frames: [I]
-        tics-per-frame: 10
+      - OFFI I 10
     Pain1:
-      - sprite: OFFI
-        frames: [J]
-        tics-per-frame: 10
+      - OFFI J 10
     Death:
-      - sprite: OFFI
-        frames: [K, L, M, N]
-        tics-per-frame: 11
-      - sprite: OFFI
-        frames: [O]
-        tics-per-frame: -1
+      - OFFI KLMN 11
+      - OFFI O -1
   properties:
     "tag": "Officer"
     "deathsound": "officer/death"
@@ -96,32 +68,18 @@ SSPlayer:
   parent: "Player"
   states:
     Spawn:
-      - sprite: SSWV
-        frames: [W]
-        tics-per-frame: -1
+      - SSWV W -1
     See:
-      - sprite: SSWV
-        frames: [A, B, C, D]
-        tics-per-frame: 8
+      - SSWV ABCD 8
     Missile:
-      - sprite: SSWV
-        frames: [E, F, G]
-        tics-per-frame: 6
+      - SSWV EFG 6
     Pain:
-      - sprite: SSWV
-        frames: [H]
-        tics-per-frame: 10
+      - SSWV H 10
     Pain1:
-      - sprite: SSWV
-        frames: [I]
-        tics-per-frame: 10
+      - SSWV I 10
     Death:
-      - sprite: SSWV
-        frames: [J, K, L]
-        tics-per-frame: 15
-      - sprite: SSWV
-        frames: [M]
-        tics-per-frame: -1
+      - SSWV JKL 15
+      - SSWV M -1
   properties:
     "tag": "SS Guard"
     "deathsound": "wolfss/death"
@@ -134,32 +92,18 @@ MutantPlayer:
   parent: "Player"
   states:
     Spawn:
-      - sprite: MTNT
-        frames: [A]
-        tics-per-frame: -1
+      - MTNT A -1
     See:
-      - sprite: MTNT
-        frames: [B, C, D, E]
-        tics-per-frame: 8
+      - MTNT BCDE 8
     Missile:
-      - sprite: MTNT
-        frames: [F, G, H, I]
-        tics-per-frame: 5
+      - MTNT FGHI 5
     Pain:
-      - sprite: MTNT
-        frames: [J]
-        tics-per-frame: 10
+      - MTNT J 10
     Pain1:
-      - sprite: MTNT
-        frames: [K]
-        tics-per-frame: 10
+      - MTNT K 10
     Death:
-      - sprite: MTNT
-        frames: [L, M, N, O]
-        tics-per-frame: 7
-      - sprite: MTNT
-        frames: [P]
-        tics-per-frame: -1
+      - MTNT LMNO 7
+      - MTNT P -1
   properties:
     "tag": "Mutant"
     "deathsound": "mutant/death"
@@ -174,32 +118,18 @@ DogPlayer:
   parent: "Player"
   states:
     Spawn:
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: -1
+      - DOGY A -1
     See:
-      - sprite: DOGY
-        frames: [A, B, C, D]
-        tics-per-frame: 8
+      - DOGY ABCD 8
     Missile:
-      - sprite: DOGY
-        frames: [E, F, G]
-        tics-per-frame: 6
+      - DOGY EFG 6
     Pain:
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 10
+      - DOGY A 10
     Pain1:
-      - sprite: DOGY
-        frames: [A]
-        tics-per-frame: 10
+      - DOGY A 10
     Death:
-      - sprite: DOGY
-        frames: [H, I, J]
-        tics-per-frame: 15
-      - sprite: DOGY
-        frames: [K]
-        tics-per-frame: -1
+      - DOGY HIJ 15
+      - DOGY K -1
   properties:
     "tag": "Dog"
     "deathsound": "dog/death"
@@ -227,20 +157,12 @@ DogBite:
     "attacksound": "dog/attack"
   states:
     Ready:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 1
+      - frame: TNT1 A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 6
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 6
+      - TNT1 A 6
+      - frame: TNT1 A 6
         action: "A_CustomPunch(random(0,15), true, CPF_ALWAYSPLAYSOUND)"
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 12
+      - frame: TNT1 A 12
         next-state: Ready
