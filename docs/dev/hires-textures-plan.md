@@ -5,7 +5,7 @@ one-story wall, not as a squeezed two-story one. Sprites and wall sprites likewi
 ([Sprites](#sprites), below).
 
 Status (on `feature/hires-textures`): walls and flats, all phases done (2026-12-13). Sprites:
-planned 2026-12-13; S0-S2 done, S3 to do.
+all phases done (S0-S3, 2026-12-13); no F11 tab for spritedefs (S2).
 
 ## What happens today
 
@@ -268,6 +268,18 @@ S2. **Editor.** 3D view things, demo overlay, art and actor browsers, F11.
 S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wall sprite
     beside their 64 versions (generated, with plaques), a scaled weapon maybe; manual pages
     (art.md picture sizes, a spritedefs reference), manual-testing "(never tried)" items.
+    *Done 2026-12-13.* make-hires-demo.ps1 paints the sprites from one design in 64ths of a
+    tile (`Save-HiresSprite`, `$null` for see-through; plaques placed by `Add-Plaque`'s new
+    position): a vase on a plinth (HRVA 64, HRVB 256 at 4), a chalice (HRCA 64, HRCB 128 at 2,
+    `parent: Chalice`) and a banner wall sprite (HRBA 64, HRBB 128 at 2; PASSABLE, TWOSIDED,
+    angles 270). The level gains a fourth bay by the start (things 970-975; the start moves 6
+    tiles south). Headless shots: each pair the same size, the sharp ones with the beads, wave
+    and pearls the 64s can't show; both chalices picked up (1,000 points). The generator's
+    other pictures came out byte for byte the same. EditorHiResSpriteTests checks the demo's
+    3D-view mesh. Docs: art.md (Picture sizes: scales), combining-files.md, getting-started.md,
+    tutorials index, examples README, manual-testing. No scaled weapon: the demo has no
+    weapon of its own, and the weapon goes through the same SimpleScaleShape the pixel tests
+    cover.
 
 ### Open questions
 

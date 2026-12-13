@@ -73,6 +73,32 @@ public class EditorHiResSpriteTests
         }
     }
 
+    [Test, Category("GameData")]
+    public void The_HiRes_Demos_Sharp_Sprites_Stand_In_The_3D_View_As_Their_64_Ones_Do()
+    {
+        // Arrange
+        var content = Load(Path.Combine(TestPaths.RepoRoot(), "examples", "mods", "hires-demo"));
+        var document = new MapDocument("map01", content.FindMap("map01")!);
+
+        // Act
+        var mesh = LevelMesh.Build(new MapTiles(content, document.Map, () => document.Properties));
+        Billboard Thing(string name) => mesh.Billboards.Single(billboard => billboard.Texture.Name == name);
+        Surface Panel(string name) => mesh.Surfaces.Single(surface => surface.Texture.Name == name);
+
+        // Assert: the scales loaded, and each sharp one the size and height of its 64 one
+        Assert.That(content.Assets.SpriteScaleProblems, Is.Empty);
+        Assert.That((content.Find<SpriteAsset>("HRVBA0")!.Scale, content.Find<SpriteAsset>("HRCBA0")!.Scale, content.Find<SpriteAsset>("HRBBA0")!.Scale),
+            Is.EqualTo((4.0, 2.0, 2.0)));
+        foreach (var (small, sharp) in new[] { ("HiResVase64", "HiResVase256"), ("HiResChalice64", "HiResChalice128") })
+        {
+            var (a, b) = (Thing(small), Thing(sharp));
+            Assert.That((b.Width, b.Height, b.Shift, b.Base.Y), Is.EqualTo((a.Width, a.Height, a.Shift, a.Base.Y)), $"{small} and {sharp}");
+        }
+        var (bannerA, bannerB) = (Panel("HiResBanner64"), Panel("HiResBanner128"));
+        Assert.That(bannerB.Points.Select(point => point.Y), Is.EqualTo(bannerA.Points.Select(point => point.Y)));
+        Assert.That(bannerA.Points.Max(point => point.Y) - bannerA.Points.Min(point => point.Y), Is.EqualTo(1f));
+    }
+
     private static List<Billboard> Guards(GameContent content)
     {
         var document = new MapDocument("map01", content.FindMap("map01")!);
@@ -99,7 +125,7 @@ public class EditorHiResSpriteTests
         };
     }
 
-    private static GameContent Load()
+    private static GameContent Load(params string[] mods)
     {
         var gameBin = Path.Combine(TestPaths.RepoRoot(), "PFWolf", "bin", "x64");
         var folder = new[] { Environment.GetEnvironmentVariable("PFWOLF_GAMEDATA"), Path.Combine(gameBin, "Debug", "net10.0"), Path.Combine(gameBin, "Release", "net10.0") }
@@ -110,7 +136,7 @@ public class EditorHiResSpriteTests
         var workingFolder = Directory.GetCurrentDirectory();
         try
         {
-            return GameContent.Load(folder!, "wolf3d", []);
+            return GameContent.Load(folder!, "wolf3d", mods);
         }
         catch (PFWolf.Exceptions.DataFilesException)
         {

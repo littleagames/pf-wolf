@@ -707,6 +707,15 @@ Use `--cheats` and the console (`tp`, `summon`, `where`) to get to them quickly.
       arch's face and underside, a raised block's sides and top, a tile sky; a 128x64 wall (half a
       story, repeating) and a 128x32 patch.
 - [ ] **(never tried)** A 128 wall on the automap (it shows the bottom story scaled to 64).
+- [ ] Sprites by their spritedefs scale: the vase (64 | 256), chalice (64 | 128) and banner wall
+      sprite (64 | 128) each the size of its 64 twin and sharper; picking up both chalices gives
+      1,000 points (headless screenshots, 2026-12-13). **(never tried)** Walking round the vases
+      close up and through the banners; the 128 chalice and banner from far off (no flicker); the
+      sharp sprites with `vid_render 1920 1080`; a scaled enemy (spritedefs `GARD: 2` on blown-up
+      guard art) walking, shooting and dying; a scaled weapon in hand; a scaled particle sprite;
+      a scaled sprite in Blake's presenter; a scale that isn't a power of 2 (1.5, 3).
+- [ ] **(never tried)** A mod's spritedefs with a bad scale (`GARD: 0`, `GARD: big`) or a name no
+      sprite has: warned in the log and the signon panel, and the sprite left at 1.
 
 **Stories** (plane-3 blocks with a start and stop, game-info `story`; docs/dev/story-level-plan.md)
 - [ ] **(never tried)** `story 3` in E1M1 (cheat): its walls (up to story 1) are walked through,
@@ -1515,7 +1524,8 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       animation by eye, see-through doors (`grate-doors-demo`) clear between the bars.
 - [ ] **(never tried)** `hires-demo` in the 3D view: the 128x128 brick one story (not stretched
       over two), the 128x256 windows over both stories, the 128/256 flats one a tile, next to the
-      game at the same spot.
+      game at the same spot. Its sprites (vase 256, chalice and banner 128) the size of their 64
+      twins (EditorHiResSpriteTests checks the mesh, not the picture).
 - [ ] Shading and markers toggles.
 - [ ] Shading as the game's palette rows (2026-11-11): Blake AOG MAP01 from the start looks like
       the game's first view (far wall darkened alike); Wolf3D + moody-lights dim alike (but the
@@ -1624,6 +1634,10 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] **(never tried)** `hires-demo`'s textures: the details under each (HRWIN128 "2 stories
       tall, 128 texels a story (2× sharper)", HRBRK128 no stories line), the note under the Add
       dialog's kind; the pixel editor on a 256x256.
+- [ ] **(never tried)** `hires-demo`'s sprites: HRVBA0's details "Scale 4 (spritedefs HRVB):
+      drawn 64 × 64, 4× sharper", its offset 128, 256; a bad scale in a mod's spritedefs shown
+      under the sprite; the actor browser's preview of HiResVase256 the size of HiResVase64's,
+      "(scale 4)" on its picture line; the demo overlay with a scaled sprite.
 
 ## 2.10 Sounds and music (F8)
 

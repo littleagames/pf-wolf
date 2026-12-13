@@ -1,0 +1,10 @@
+# The Hi-Res Demo's sprites on the object plane (970-979 are this mod's), the 64 one of each on
+# the west side of the hall, the sharper one on the east. The fields are in the mapdefs reference.
+# A banner's `angles` is the way its front faces: 270 hangs it east-west, facing south (the start).
+things:
+  970: { class: HiResVase64 }
+  971: { class: HiResVase256 }
+  972: { class: HiResChalice64 }
+  973: { class: HiResChalice128 }
+  974: { class: HiResBanner64, angles: 270 }
+  975: { class: HiResBanner128, angles: 270 }

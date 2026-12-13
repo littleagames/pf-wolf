@@ -1,5 +1,6 @@
-# Builds examples/mods/hires-demo: its wall textures (textures/*.png), its flats (flats/*.png)
-# and its level (maps/MAP01.wad). Run it after changing any of them:
+# Builds examples/mods/hires-demo: its wall textures (textures/*.png), its flats (flats/*.png),
+# its sprites (sprites/*.png) and its level (maps/MAP01.wad). Its YAML (mapdefs, actordefs,
+# spritedefs, game-info) is written by hand. Run it after changing any of them:
 #
 #   powershell -ExecutionPolicy Bypass -File examples/tools/make-hires-demo.ps1
 #
@@ -42,10 +43,31 @@ function Save-Hires([string]$Path, [int]$Width, [int]$Height, [scriptblock]$Pain
     "Wrote $Path (${Width}x$Height)"
 }
 
+# A sprite: as Save-Hires, but $Paint returns $null where it's see-through. Its plaque, if any,
+# goes at texel ($LabelX, $LabelY) (its top-left corner, in 64ths of a tile).
+function Save-HiresSprite([string]$Path, [int]$Size, [scriptblock]$Paint, [string]$Label, [double]$LabelX, [double]$LabelY, [int]$Seed = 1) {
+    $s = $Size / 64
+    $noise = New-Object Random $Seed
+    $bitmap = New-Object Drawing.Bitmap $Size, $Size
+    for ($y = 0; $y -lt $Size; $y++) {
+        for ($x = 0; $x -lt $Size; $x++) {
+            $rgb = & $Paint $x $y $s
+            if ($null -eq $rgb) { continue }
+            $n = $noise.Next(-4, 5)
+            $bitmap.SetPixel($x, $y, (New-Color ($rgb[0] + $n) ($rgb[1] + $n) ($rgb[2] + $n)))
+        }
+    }
+    if ($Label) { Add-Plaque $bitmap $Label $s $LabelX $LabelY }
+    New-Item -ItemType Directory -Force (Split-Path $Path) | Out-Null
+    $bitmap.Save($Path, [Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Dispose()
+    "Wrote $Path (${Size}x$Size)"
+}
+
 # A dark plaque with a gold border and gold lettering, 10/64 of a tile tall, near the bottom-left
-# corner. The letters are drawn without smoothing, so they snap cleanly to the palette: blocky
-# at 64, crisp at 256.
-function Add-Plaque([Drawing.Bitmap]$Bitmap, [string]$Label, [double]$s) {
+# corner (or at texel $AtX, $AtY). The letters are drawn without smoothing, so they snap cleanly
+# to the palette: blocky at 64, crisp at 256.
+function Add-Plaque([Drawing.Bitmap]$Bitmap, [string]$Label, [double]$s, [double]$AtX = -1, [double]$AtY = -1) {
     $g = [Drawing.Graphics]::FromImage($Bitmap)
     $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::None
     $g.TextRenderingHint = [Drawing.Text.TextRenderingHint]::SingleBitPerPixelGridFit
@@ -57,6 +79,7 @@ function Add-Plaque([Drawing.Bitmap]$Bitmap, [string]$Label, [double]$s) {
     $h = [int][Math]::Round(10 * $s)
     $x0 = [int][Math]::Round(4 * $s)
     $y0 = $Bitmap.Height - [int][Math]::Round(4 * $s) - $h
+    if ($AtX -ge 0) { $x0 = [int][Math]::Round($AtX * $s); $y0 = [int][Math]::Round($AtY * $s) }
     $g.FillRectangle((New-Brush @(150, 120, 40)), $x0, $y0, $w, $h)
     $g.FillRectangle((New-Brush @(36, 32, 28)), $x0 + 1, $y0 + 1, $w - 2, $h - 2)
     $g.DrawString($Label, $font, (New-Brush @(230, 196, 80)), [single]($x0 + $pad), [single]($y0 + ($h - $text.Height) / 2), $format)
@@ -240,6 +263,103 @@ Save-Hires "$modDir\flats\HRCEL64.png" 64 64 $PaintCoffer '64'
 Save-Hires "$modDir\flats\HRCEL128.png" 128 128 $PaintCoffer '128'
 
 #
+# SPRITES
+#
+# Painted the same way, in 64ths of a tile: a sprite of 128 or 256 is drawn the size of a 64 one
+# by its scale in spritedefs/hires-demo.yaml. Lines are 1 pixel at every size; the small details
+# (the vase's beads, the chalice's pearls) fall between the 64's pixels, so only the sharper ones
+# show them. None has an offset: each stands on its bottom middle, (32, 64) times its scale.
+
+# A blue glazed vase, outlined, with white bands, a zigzag and a row of beads, on a stone plinth
+# that carries its plaque
+$PaintVase = {
+    param($x, $y, $s)
+    $tx = ($x + 0.5) / $s; $ty = ($y + 0.5) / $s; $dx = $tx - 32
+    if ($ty -ge 50) {
+        if ([Math]::Abs($dx) -ge 14) { return $null }
+        if ((14 - [Math]::Abs($dx)) * $s -lt 1 -or ($ty - 50) * $s -lt 1) { return @(70, 66, 60) }
+        if (($ty - 50) * $s -lt 2) { return @(170, 164, 152) }
+        return @(124, 118, 108)
+    }
+    if ($ty -lt 5) { return $null }
+    $r = if ($ty -lt 8) { 7 } elseif ($ty -lt 16) { 4.5 } elseif ($ty -lt 47) { 4.5 + 8.5 * [Math]::Sin([Math]::PI * ($ty - 16) / 31) } else { 6.5 }
+    if ([Math]::Abs($dx) -ge $r) { return $null }
+    if (($r - [Math]::Abs($dx)) * $s -lt 1 -or ($ty - 5) * $s -lt 1) { return @(18, 22, 48) }
+    $tone = [int](-30 * $dx / $r)
+    if ($y -eq [Math]::Floor(20 * $s) -or $y -eq [Math]::Floor(44 * $s)) { return @(236, 236, 230) }
+    # beads every 3 texels, between the 64's pixel centers
+    $bx = $tx - (3 * [Math]::Round(($tx - 1) / 3) + 1); $by = $ty - 39
+    if ($bx * $bx + $by * $by -lt 0.16) { return @(250, 250, 244) }
+    if ($ty -gt 28 -and $ty -lt 36) {
+        $wave = 32 + 2.5 * [Math]::Sin(2 * [Math]::PI * $tx / 6)
+        if ([Math]::Abs($ty - $wave) * $s -lt 0.6) { return @(236, 236, 230) }
+        return @((26 + $tone), (44 + $tone), (118 + $tone))
+    }
+    @((38 + $tone), (66 + $tone), (164 + $tone))
+}
+
+# A gold chalice: a bowl with an engraved band, red gems (and pearls between them, too small for
+# the 64), a knotted stem and a foot
+$PaintChalice = {
+    param($x, $y, $s)
+    $tx = ($x + 0.5) / $s; $ty = ($y + 0.5) / $s; $dx = $tx - 32
+    if ($ty -lt 34 -or $ty -ge 62) { return $null }
+    $r = if ($ty -lt 46) { 3 + 5 * [Math]::Cos([Math]::PI / 2 * ($ty - 34) / 12) }
+         elseif ($ty -ge 50 -and $ty -lt 52) { 3 }
+         elseif ($ty -lt 56) { 1.6 }
+         else { 2 + 6 * ($ty - 56) / 6 }
+    if ([Math]::Abs($dx) -ge $r) { return $null }
+    if (($r - [Math]::Abs($dx)) * $s -lt 1 -or ($ty - 34) * $s -lt 1 -or (62 - $ty) * $s -lt 1) { return @(92, 62, 12) }
+    foreach ($gx in 28.0, 32.0, 36.0) {
+        if (($tx - $gx) * ($tx - $gx) + ($ty - 39.5) * ($ty - 39.5) -lt 1.2) { return @(190, 20, 30) }
+    }
+    foreach ($px in 30.0, 34.0) {
+        if (($tx - $px) * ($tx - $px) + ($ty - 40) * ($ty - 40) -lt 0.16) { return @(250, 246, 236) }
+    }
+    if ($y -eq [Math]::Floor(37 * $s) -or $y -eq [Math]::Floor(42 * $s)) { return @(120, 84, 20) }
+    if ([Math]::Abs($dx + 0.45 * $r) * $s -lt 0.6) { return @(255, 244, 180) }
+    $tone = [int](-40 * $dx / $r)
+    @((214 + $tone), (170 + $tone), (60 + $tone / 2))
+}
+
+# A red banner on a rod, a swallowtail at the bottom, a gold border between 1-pixel lines and a
+# gold star; its plaque on the cloth (it reads the same from both sides: WALLSPRITE.TWOSIDED)
+$PaintBanner = {
+    param($x, $y, $s)
+    $tx = ($x + 0.5) / $s; $ty = ($y + 0.5) / $s; $dx = $tx - 32
+    foreach ($kx in 4.0, 60.0) {
+        if (($tx - $kx) * ($tx - $kx) + ($ty - 3.2) * ($ty - 3.2) -lt 4) { return @(70, 44, 22) }
+    }
+    if ($ty -ge 2 -and $ty -lt 4.5 -and $tx -ge 4 -and $tx -lt 60) { return @(110, 72, 36) }
+    if ($ty -lt 4.5 -or $ty -ge 60 -or [Math]::Abs($dx) -ge 23) { return $null }
+    $cut = 52 + 8 * [Math]::Abs($dx) / 23
+    if ($ty -ge $cut) { return $null }
+    $edge = [Math]::Min(23 - [Math]::Abs($dx), $cut - $ty)
+    if ($edge * $s -lt 1) { return @(60, 10, 10) }
+    if ($edge -ge 2 -and $edge -lt 3.5) {
+        if (($edge - 2) * $s -lt 1 -or (3.5 - $edge) * $s -lt 1) { return @(90, 60, 14) }
+        return @(214, 170, 60)
+    }
+    # the star, 8 points out to 11 texels, in to 5 between them
+    $sx = $tx - 32; $sy = $ty - 24
+    $rr = [Math]::Sqrt($sx * $sx + $sy * $sy)
+    $f = ([Math]::Atan2($sy, $sx) / (2 * [Math]::PI) * 8 + 8.5) % 1
+    $star = 5 + 6 * (1 - 2 * [Math]::Abs($f - 0.5))
+    if ($rr -lt 1.5) { return @(170, 20, 24) }
+    if ([Math]::Abs($rr - $star) * $s -lt 0.6) { return @(90, 60, 14) }
+    if ($rr -lt $star) { return @(236, 200, 90) }
+    $fold = [int](14 * [Math]::Sin($tx * 0.7))
+    @((150 + $fold), (24 + $fold / 3), (24 + $fold / 3))
+}
+
+Save-HiresSprite "$modDir\sprites\HRVAA0.png" 64 $PaintVase '64' 21 52
+Save-HiresSprite "$modDir\sprites\HRVBA0.png" 256 $PaintVase '256' 21 52
+Save-HiresSprite "$modDir\sprites\HRCAA0.png" 64 $PaintChalice ''
+Save-HiresSprite "$modDir\sprites\HRCBA0.png" 128 $PaintChalice ''
+Save-HiresSprite "$modDir\sprites\HRBAA0.png" 64 $PaintBanner '64' 14 41
+Save-HiresSprite "$modDir\sprites\HRBBA0.png" 128 $PaintBanner '128' 14 41
+
+#
 # THE LEVEL
 #
 
@@ -249,9 +369,10 @@ $East128 = 51 + 51 * 256       # 128 marble, 128 coffers
 $East256 = 52 + 51 * 256       # 256 marble, 128 coffers
 $Runner = 53 + 51 * 256        # the runner, 128 coffers
 
-# 11 wide, the hall 7 wide in three bays from the start north: brick (64 | 128), the emblem
-# (64 | 256) and the tall windows (64 | 128), pillars between them. The door at the north end
-# (128) leads to the elevator.
+# 11 wide, the hall 7 wide in four bays from the start north: the sprites (64 | 128 or 256:
+# a vase, a chalice to pick up and a banner hanging across the hall), brick (64 | 128), the
+# emblem (64 | 256) and the tall windows (64 | 128), pillars between them. The door at the north
+# end (128) leads to the elevator.
 $Level = @(
     '#####X#####'   # y=20 the elevator switch
     '####bxb####'
@@ -266,6 +387,12 @@ $Level = @(
     '#elll|RRRE#'
     '#e1ll|RR1E#'   #      pillars
     '#klll|rrrK#'   #      brick: 64 west, 128 east
+    '#klll|rrrK#'
+    '#klll|rrrK#'
+    '#k1ll|rr1K#'   #      pillars
+    '#kl2l|r3rK#'   #      banners across the hall: 64 west, 128 east
+    '#kl4l|r5rK#'   #      chalices: 64 west, 128 east
+    '#kl6l|r7rK#'   #      vases: 64 west, 256 east
     '#klll|rrrK#'
     '#klllPrrrK#'   #      the player start, facing north
     '##kkkKKKK##'
@@ -291,6 +418,13 @@ $Tiles['R'] = @{ Plane0 = 108; Flat = $East256 }                    # 256 marble
 $Tiles['|'] = @{ Plane0 = 108; Flat = $Runner }                     # the runner
 $Tiles['P'] = @{ Plane0 = 108; Flat = $Runner; Plane1 = 19 }        # player start, facing north
 $Tiles['x'] = @{ Plane0 = 108; Flat = $East128 }                    # the elevator
+# the sprites (mapdefs/things.yaml 970-975)
+$Tiles['2'] = @{ Plane0 = 108; Flat = $West; Plane1 = 974 }         # banner, 64
+$Tiles['3'] = @{ Plane0 = 108; Flat = $East128; Plane1 = 975 }      # banner, 128
+$Tiles['4'] = @{ Plane0 = 108; Flat = $West; Plane1 = 972 }         # chalice, 64
+$Tiles['5'] = @{ Plane0 = 108; Flat = $East128; Plane1 = 973 }      # chalice, 128
+$Tiles['6'] = @{ Plane0 = 108; Flat = $West; Plane1 = 970 }         # vase, 64
+$Tiles['7'] = @{ Plane0 = 108; Flat = $East128; Plane1 = 971 }      # vase, 256
 $planes = New-MapPlanes
 Add-MapLayout $planes $Level $Tiles 26 20
 Save-MapWad "$modDir\maps\MAP01.wad" 'MAP01' 'Hi-Res Demo' $planes
