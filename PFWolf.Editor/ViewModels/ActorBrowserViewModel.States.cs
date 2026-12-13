@@ -541,7 +541,7 @@ public sealed partial class ActorBrowserViewModel
             var frame = SelectedState is { } shown && FrameIndex is int at && WrittenState(shown) is { } written && at < written.Spec.Frames.Count
                 ? written.Spec.Frames[at]
                 : entry.States.Values.FirstOrDefault() is { } first ? new FrameSpec(first.Sprite, first.FrameLetter, "10") : new FrameSpec("TNT1", "A", "-1");
-            start = new StateSpec { Frames = [frame with { Action = null }] };
+            start = new StateSpec { Frames = [frame with { Action = null }], Short = WritesShort(edit) };
         }
 
         var value = (YamlMappingNode)YamlNodes.Clone(edit.Root.Build([]) ?? new YamlMappingNode());
@@ -550,6 +550,17 @@ public sealed partial class ActorBrowserViewModel
         states.Children[new YamlScalarNode(name)] = StateFrames.Write(start);
         Apply(edit, value, name, 0);
         Status = $"{name} added";
+    }
+
+    /// <summary>
+    /// Whether a new state of the class is written with frame lines (TNT1 A -1): so if any of its
+    /// own states is, or it has none of its own yet
+    /// </summary>
+    private static bool WritesShort(ClassEdit edit)
+    {
+        if (YamlNodes.Get(edit.Root.Build([]), ["states"]) is not YamlMappingNode { Children.Count: > 0 } states)
+            return true;
+        return states.Children.Values.Any(state => StateFrames.Read(state).Short);
     }
 
     /// <summary>What's wrong with a name for a state, or null when it'll do</summary>

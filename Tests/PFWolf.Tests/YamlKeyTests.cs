@@ -2,6 +2,7 @@ using PFWolf.Assets;
 using PFWolf.Definitions;
 using PFWolf.DocGen;
 using PFWolf.Editor.Definitions;
+using PFWolf.Loaders;
 using YamlDotNet.RepresentationModel;
 
 namespace PFWolf.Tests;
@@ -44,6 +45,36 @@ public class YamlKeyTests
             TestContext.Out.WriteLine(problem);
         Assert.That(checkedFiles, Is.GreaterThan(50), "the files weren't found");
         Assert.That(problems, Is.Empty);
+    }
+
+    [Test]
+    public void Frame_Lines_Are_Checked_As_The_Game_Reads_Them()
+    {
+        // Arrange: lines 5, 6 and 8 are wrong
+        var stream = new YamlStream();
+        stream.Load(new StringReader("""
+            Thing:
+              states:
+                Spawn:
+                  - TNT1 A -1
+                  - GARD A ten
+                  - goto
+                  - frame: GARD B 10
+                    tics-per-frame: 5
+                  - goto Spawn
+                  - { frame: A, sprite: GARD, tics-per-frame: 3 }
+                  - stop
+            """));
+        var problems = new List<string>();
+
+        // Act
+        Check(stream.Documents[0].RootNode, FieldSchema.For(typeof(Dictionary<string, ActorData>)), "", "test.yaml", problems);
+
+        // Assert
+        Assert.That(problems, Has.Count.EqualTo(3), string.Join("\n", problems));
+        Assert.That(problems[0], Does.StartWith("test.yaml:5:").And.Contain("aren't a number"));
+        Assert.That(problems[1], Does.StartWith("test.yaml:6:").And.Contain("goto"));
+        Assert.That(problems[2], Does.StartWith("test.yaml:8:").And.Contain("frame line too"));
     }
 
     // pfwolf-pk3, multiplayer-pk3 and each example mod: (folder, laid out as a mod)
@@ -103,6 +134,10 @@ public class YamlKeyTests
         {
             case FieldType.Record when schema.ClrType == typeof(StateData) && node is YamlMappingNode frame:
                 CheckFrame(frame, path, file, problems);
+                break;
+
+            case FieldType.Record when schema.ClrType == typeof(StateData) && node is YamlScalarNode { Value: { } entry }:
+                CheckFrameLine(entry, node, path, file, problems);
                 break;
 
             case FieldType.Record when node is YamlMappingNode mapping:
@@ -206,7 +241,25 @@ public class YamlKeyTests
             else if (normalized is "action" or "think" && frame.Children[keyNode] is YamlScalarNode { Value: { Length: > 0 } call }
                 && !IsActorAction(ActionName(call), file))
                 problems.Add($"{file}:{keyNode.Start.Line}: {path}.{key} {ActionName(call)} isn't run (no actor state action {ActionName(call)}: Definitions/GameActions.cs, or its mod's or pfwolf-pk3's script's)");
+            else if (normalized == "frame" && frame.Children[keyNode] is YamlScalarNode { Value: { } line } && FrameLine.IsLine(line))
+            {
+                CheckFrameLine(line, keyNode, $"{path}.{key}", file, problems);
+                foreach (var other in frame.Children.Keys.OfType<YamlScalarNode>()
+                    .Where(other => other.Value?.Replace("-", "").ToLowerInvariant() is "sprite" or "frames" or "ticsperframe"))
+                    problems.Add($"{file}:{other.Start.Line}: {path}.{other.Value} is said by its frame line too (the game refuses both)");
+            }
         }
+    }
+
+    // A state entry written as a line: stop, loop, goto State, or a frame line (SPRITE LETTERS TICS ...)
+    private static void CheckFrameLine(string text, YamlNode node, string path, string file, List<string> problems)
+    {
+        var trimmed = text.Trim();
+        if (trimmed.Equals("stop", StringComparison.OrdinalIgnoreCase) || trimmed.Equals("loop", StringComparison.OrdinalIgnoreCase)
+            || FrameLine.TryParseGoto(trimmed, out _, out _))
+            return;
+        if (!FrameLine.TryParse(trimmed, out _, out var error))
+            problems.Add($"{file}:{node.Start.Line}: {path} {trimmed} isn't read ({error})");
     }
 
     private static string ActionName(string call) => call.Split('(')[0].Trim();

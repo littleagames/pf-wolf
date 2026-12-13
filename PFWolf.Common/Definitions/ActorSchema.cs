@@ -9,8 +9,10 @@ public static class ActorSchema
     public static FieldSchema Build()
     {
         var frame = FieldSchema.Record("frame",
-            "A frame of the state: a sprite shown for a number of tics, with what it does. Written as stop, loop or { goto: State } instead, it ends the state there.",
+            "A frame of the state: a sprite shown for a number of tics, with what it does. It can be written on one line as SPRITE LETTERS TICS and any modifiers (TNT1 A -1, GARD IJK 15, MISL A 4 bright), or with that line as its frame field and the rest beside it. Written as stop, loop, goto State or { goto: State } instead, it ends the state there.",
             [
+                FieldSchema.Value("frame", FieldType.Text,
+                    "The frame on one line, as SPRITE LETTERS TICS and any modifiers (frame: GARD B 10), in place of sprite, frames, tics-per-frame and modifiers (modifiers written as well are added to the line's): each letter is a frame, so GARD IJK 15 is frames I, J and K of GARD for 15 tics each"),
                 FieldSchema.Value("sprite", FieldType.Text, "The sprite's four-letter name (GARD); the frame letter and view number are added to it", hint: FieldHint.Sprite),
                 FieldSchema.List("frames", "The frame letters, shown one after the other (A, B, C)", FieldSchema.Value("frame", FieldType.Text, null), inline: true),
                 FieldSchema.Value("tics-per-frame", FieldType.Number, "How long each frame shows, in tics (70 a second); 0 ends it the moment it's entered, and -1 stays for good"),
@@ -33,7 +35,7 @@ public static class ActorSchema
                 FieldSchema.Value("loop-sound", FieldType.Text,
                     "The sound looping from the actor while the frame shows, in place of the class's loopsound property; none for none (a generator switched off)",
                     hint: FieldHint.Sound),
-                FieldSchema.Value("goto", FieldType.Text, "Written on its own ({ goto: Spawn }): goes on to that state"),
+                FieldSchema.Value("goto", FieldType.Text, "Written on its own ({ goto: Spawn }, or the line goto Spawn): goes on to that state"),
             ]);
 
         return FieldSchema.Record("class", "An actor class",

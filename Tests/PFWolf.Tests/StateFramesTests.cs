@@ -66,6 +66,91 @@ public class StateFramesTests
         Assert.That(spec.End, Is.EqualTo(end));
     }
 
+    [Test]
+    public void Frame_Lines_Are_Read_As_Frames()
+    {
+        // Arrange
+        var spec = StateFrames.Read(States("""
+            Thing:
+              states:
+                Attack:
+                  - GARD FG 20
+                  - frame: GARD H 20 bright
+                    action: T_Shoot
+                    modifiers: [lighten(3)]
+                  - goto Chase
+            """));
+
+        // Assert
+        Assert.That(spec.Short, Is.True);
+        Assert.That(spec.Frames.Select(frame => $"{frame.Sprite}{frame.Letter} {frame.Tics} {frame.Action} {string.Join(",", frame.ModifierList)}"),
+            Is.EqualTo(new[] { "GARDF 20  ", "GARDG 20  ", "GARDH 20 T_Shoot bright,lighten(3)" }));
+        Assert.That((spec.End, spec.Next), Is.EqualTo((StateEnd.Next, "Chase")));
+    }
+
+    [Test]
+    public void A_State_Read_Short_Is_Written_Short()
+    {
+        // Arrange
+        var spec = StateFrames.Read(States("""
+            Thing:
+              states:
+                Attack:
+                  - GARD F 20
+                  - { sprite: GARD, frames: [G], tics-per-frame: 20, think: T_Chase }
+                  - GARD H 20 bright
+                  - { goto: Chase }
+            """));
+
+        // Act
+        var written = StateFrames.Write(spec);
+
+        // Assert: bare lines, frame: for the one with a think, a goto line to end
+        Assert.That(written.Children.Select(YamlText.Inline), Is.EqualTo(new[]
+        {
+            "GARD F 20", "{ frame: GARD G 20, think: T_Chase }", "GARD H 20 bright", "goto Chase",
+        }));
+    }
+
+    [Test]
+    public void A_State_Read_Long_Is_Written_Long()
+    {
+        // Arrange
+        var spec = StateFrames.Read(States("""
+            Thing:
+              states:
+                Attack:
+                  - { sprite: GARD, frames: [F], tics-per-frame: 20, next-state: Chase }
+            """));
+
+        // Act
+        var written = YamlText.Inline(StateFrames.Write(spec));
+
+        // Assert
+        Assert.That(spec.Short, Is.False);
+        Assert.That(written, Does.Contain("tics-per-frame: 20").And.Contain("next-state: Chase").And.Not.Contain("goto"));
+    }
+
+    [Test]
+    public void Frames_That_Wont_Fit_A_Line_Are_Written_Long_In_A_Short_State()
+    {
+        // Arrange: a two-character letter, and a modifier with a space in it
+        var spec = new StateSpec
+        {
+            Short = true,
+            Frames = [new FrameSpec("GARD", "AB", "5"), new FrameSpec("GARD", "C", "5", Modifiers: ["lighten( 3 )"])],
+            End = StateEnd.Stop,
+        };
+
+        // Act
+        var written = StateFrames.Write(spec).Children.Select(YamlText.Inline).ToList();
+
+        // Assert
+        Assert.That(written[0], Does.Contain("sprite: GARD").And.Contain("frames: [AB]"));
+        Assert.That(written[1], Does.StartWith("{ frame: GARD C 5, modifiers: [").And.Contain("lighten( 3 )"));
+        Assert.That(written[2], Is.EqualTo("stop"));
+    }
+
     // Each state's frames as the game plays them: sprite, letter, tics, think, action, modifiers,
     // particles, light, and where each goes
     private static List<string> Played(Dictionary<string, List<StateData>> states)
@@ -87,8 +172,9 @@ public class StateFramesTests
         return lines;
     }
 
-    [Test]
-    public void Every_State_Of_Every_Class_Plays_The_Same_Written_Back()
+    [TestCase(false)]
+    [TestCase(true)]       // every state written short: frame lines, frame: and goto lines
+    public void Every_State_Of_Every_Class_Plays_The_Same_Written_Back(bool writeShort)
     {
         // Arrange: every actordefs file in pfwolf-pk3, the Multiplayer mod and the example mods
         var root = TestPaths.RepoRoot();
@@ -112,8 +198,16 @@ public class StateFramesTests
                 var rewritten = new YamlMappingNode();
                 foreach (var (stateKey, stateValue) in classStates.Children)
                 {
-                    rewritten.Add(stateKey, StateFrames.Write(StateFrames.Read(stateValue)));
+                    var spec = StateFrames.Read(stateValue);
+                    spec.Short |= writeShort;
+                    var written = StateFrames.Write(spec);
+                    rewritten.Add(stateKey, written);
                     states++;
+
+                    // and read back, it's written the same again, in the same style
+                    var again = StateFrames.Read(written);
+                    if (again.Short != spec.Short && spec.Frames.Count > 0 || YamlText.Inline(StateFrames.Write(again)) != YamlText.Inline(written))
+                        differences.Add($"{Path.GetFileName(file)} {className}.{stateKey}: {YamlText.Inline(written)} wasn't written back the same");
                 }
 
                 var before = Played(Parse(className, classStates));
