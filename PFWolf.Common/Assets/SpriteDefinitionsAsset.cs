@@ -21,6 +21,13 @@ public record SpriteDefinitionsAsset : Asset
     /// <summary>The YAML's shape: a scales: block of names to numbers</summary>
     public class Yaml
     {
+        /// <summary>
+        /// How many of a sprite's pixels make one of the game's (a 64th of a tile), by frame name
+        /// (GARDA1) or by the sprite's 4 letters (GARD), the frame's own winning: 2 draws a
+        /// 128x128 sprite the size of a 64x64 one, twice as sharp. Any number above 0; a sprite
+        /// listed nowhere is 1. Its offset (grAb) is in its own pixels; one with none stands on
+        /// (32, 64) times its scale.
+        /// </summary>
         public Dictionary<string, string>? Scales { get; set; }
     }
 

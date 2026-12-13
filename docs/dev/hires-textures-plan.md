@@ -5,7 +5,7 @@ one-story wall, not as a squeezed two-story one. Sprites and wall sprites likewi
 ([Sprites](#sprites), below).
 
 Status (on `feature/hires-textures`): walls and flats, all phases done (2026-12-13). Sprites:
-planned 2026-12-13; S0 and S1 done, S2-S3 to do.
+planned 2026-12-13; S0-S2 done, S3 to do.
 
 ## What happens today
 
@@ -252,6 +252,19 @@ S1. **Drawing in the game.** Sprites, weapons, wall sprites, particles, automap,
     the weapon and a wall sprite column at scales 2 and 4 draw exactly as the 64 sprite they
     were blown up from.
 S2. **Editor.** 3D view things, demo overlay, art and actor browsers, F11.
+    *Done 2026-12-13.* LevelMesh sizes and lifts things and wall sprites by `Stories(sprite,
+    pixels)` (64 times the scale to a story). The demo overlay shrinks a scaled sprite to its
+    tile. The art browser's details give the scale, its spritedefs entry and the size it's
+    drawn, or the entry's problem; the New picture note mentions spritedefs. The actor
+    browser's preview is the size the game draws it, its picture line giving the scale. The 2D
+    map, the pickers and thumbnails fit any sprite to a tile, so they needed nothing.
+    spritedefs in the editor's YAML handling (YamlFileTypes: "sprite scales", mod paths, a
+    check that each scale is a number above 0) and a DocGen reference page (YamlKeyTests
+    checks files against it). **Left out:** a Definitions (F11) tab of its own. F11's tabs
+    list a file's top-level keys as entries of fields; spritedefs' entries are single numbers
+    under `scales:`, so it would want a new kind of tab. A mod's spritedefs file is edited as
+    YAML meanwhile. EditorHiResSpriteTests: E1M1's guards blown up 2x at scale 2 stand in the
+    3D view exactly as the stock ones do. Not looked at by hand in the editor yet.
 S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wall sprite
     beside their 64 versions (generated, with plaques), a scaled weapon maybe; manual pages
     (art.md picture sizes, a spritedefs reference), manual-testing "(never tried)" items.

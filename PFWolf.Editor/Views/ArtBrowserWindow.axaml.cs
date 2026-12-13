@@ -331,7 +331,8 @@ public partial class ArtBrowserWindow : Window
             {
                 ArtKind.Texture => "Wall textures span a tile: 64 wide, or 128 or 256 for sharper ones. A story is as many rows as it's wide; taller ones are tall walls.",
                 ArtKind.Flat => "Flats fit a tile: 64 × 64, or 128 × 128 and up for sharper ones; see-through pixels show the floor or ceiling color.",
-                ArtKind.Sprite => "Wolf3D's sprites are 64 × 64, standing on the bottom row.",
+                ArtKind.Sprite => "Wolf3D's sprites are 64 × 64, standing on the bottom row. A sharper one (128 × 128) "
+                                  + "needs a scale in spritedefs (GARD: 2) to be drawn that size.",
                 _ => "The screen is 320 × 200.",
             };
         }

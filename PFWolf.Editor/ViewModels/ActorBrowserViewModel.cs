@@ -578,7 +578,10 @@ public sealed partial class ActorBrowserViewModel : ObservableObject
         Turns = ActorCatalog.Turns(_content, frame);
         var name = ActorCatalog.PictureName(_content, frame, SelectedView, out var found);
         CurrentPicture = found ? name : null;
-        PictureText = name == null ? "nothing to see (TNT1)" : found ? name : $"{name}: no such sprite";
+        // a sharper sprite (spritedefs' scale) is shown the size the game draws it
+        double scale = found && name != null ? _content.Find<SpriteAsset>(name)?.Scale ?? 1 : 1;
+        PictureText = name == null ? "nothing to see (TNT1)" : !found ? $"{name}: no such sprite"
+            : scale != 1 ? $"{name} (scale {scale:0.##})" : name;
         TicText = TicLine();
         RunningText = (frame.Think is { } think ? $"{think} every tic" : "no think")
                       + (frame.Action is { } action ? $"; {action} as it ends" : "")
@@ -594,7 +597,7 @@ public sealed partial class ActorBrowserViewModel : ObservableObject
         PreviewImage = !found || name == null || shade is { Drawn: false } ? null
             : shade != null ? ShadedPicture(name, shade) : Picture(name);
         if (PreviewImage is { } bitmap)
-            (PreviewWidth, PreviewHeight) = (bitmap.PixelSize.Width * zoom, bitmap.PixelSize.Height * zoom);
+            (PreviewWidth, PreviewHeight) = (bitmap.PixelSize.Width * zoom / scale, bitmap.PixelSize.Height * zoom / scale);
         else
             (PreviewWidth, PreviewHeight) = (64 * zoom, 64 * zoom);
         // A box the size of a 64-pixel sprite, or the picture's if it's bigger, so the preview doesn't jump about
