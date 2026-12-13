@@ -18,6 +18,21 @@ public partial class EntryEditorView : UserControl
         FilterBox.SelectAll();
     }
 
+    /// <summary>The keyboard to the list, at the entry picked (Go to just showed it)</summary>
+    public void FocusList()
+    {
+        if (EntryList.SelectedItem is { } picked)
+        {
+            EntryList.ScrollIntoView(picked);
+            if (EntryList.ContainerFromItem(picked) is { } container)
+            {
+                container.Focus();
+                return;
+            }
+        }
+        EntryList.Focus();
+    }
+
     private EntryEditorViewModel? _watched;
 
     // A field picked from elsewhere (a script's caller gone to) is scrolled to, once its opened

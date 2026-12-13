@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using PFWolf.Editor.ViewModels;
 
 namespace PFWolf.Editor.Views;
@@ -97,7 +98,13 @@ public partial class DefinitionsWindow : Window
     {
         if (_viewModel == null)
             return;
-        if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control)
+        if (e.Key == Key.P && e.KeyModifiers == KeyModifiers.Control)
+        {
+            GoToBox.Focus();
+            GoToBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control)
         {
             if (_viewModel.ShownEditor is { } editor)
             {
@@ -124,6 +131,59 @@ public partial class DefinitionsWindow : Window
                 entries.FocusFilter();
             e.Handled = true;
         }
+    }
+
+    // Go to's box: the arrows move through what's found, Enter shows it, Esc goes back to the pages
+    private void OnGoToKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_viewModel == null)
+            return;
+        switch (e.Key)
+        {
+            case Key.Down:
+                _viewModel.MoveGoToSelection(1);
+                break;
+            case Key.Up:
+                _viewModel.MoveGoToSelection(-1);
+                break;
+            case Key.PageDown:
+                _viewModel.MoveGoToSelection(10);
+                break;
+            case Key.PageUp:
+                _viewModel.MoveGoToSelection(-10);
+                break;
+            case Key.Enter when _viewModel.IsGoingTo:
+                GoToPicked(null);
+                break;
+            case Key.Escape when _viewModel.IsGoingTo:
+                _viewModel.GoToText = "";
+                break;
+            default:
+                return;
+        }
+        e.Handled = true;
+    }
+
+    // A click on something found shows it
+    private void OnResultTapped(object? sender, TappedEventArgs e)
+    {
+        if ((e.Source as Avalonia.Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is GoToResult result)
+            GoToPicked(result);
+    }
+
+    // Shows what Go to found, and puts the keyboard where it is (the page's list)
+    private void GoToPicked(GoToResult? result)
+    {
+        if (_viewModel == null)
+            return;
+        _viewModel.GoToCommand.Execute(result);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            if (Shown is EntryEditorView entries)
+                entries.FocusList();
+            else
+                PageList.Focus();
+        }, Avalonia.Threading.DispatcherPriority.Background);
     }
 
     // The editor's find panel, with what's searched for in the files' list in it

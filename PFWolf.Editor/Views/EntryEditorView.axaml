@@ -31,7 +31,7 @@
                   ToolTip.Tip="A new entry: pick its table (walls, doors, things...)" />
         </Grid>
       </StackPanel>
-      <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+      <ListBox x:Name="EntryList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
         <ListBox.ContextMenu>
           <ContextMenu Opening="OnListMenuOpening">
             <MenuItem Header="Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />

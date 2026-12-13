@@ -2,8 +2,9 @@
 
 Status (2026-12-13): plan written; phase 1 done (the sidebar, with counts; DefinitionsSidebarTests,
 looked at in the editor, 83afa101). Phase 2 done (`UnpagedFile.All`: dimmed rows listed once the
-game has a file of them, Movies for Blake only; a row opens YAML files filtered at its file).
-Phase 3 open.
+game has a file of them, Movies for Blake only; a row opens YAML files filtered at its file;
+b50f2aeb). Phase 3 done (Go to: `DefinitionsViewModel.GoTo.cs`; the first search reads every kind,
+149 ms for Wolf3D in DefinitionsSidebarGameTests). All three phases done.
 
 ## Goal
 
@@ -75,6 +76,16 @@ A search box at the top of the sidebar: typing finds kinds and pages by name, an
 of every kind (`HANS_W1`, `Guard`, `walls › 12`), listed by its page; Enter shows it
 (`ShowEntry`). Entries come from each kind's `DefinitionSet` (read on first search, not at load,
 so the window still opens fast).
+
+As built: a box at the top of the sidebar (Ctrl+P focuses it). While something's typed its
+results replace the pages: pages (dimmed kinds too) and every entry of the kinds the game lists
+(sections for game-info and the other one-file kinds), each with every word typed in its name,
+group or page. A whole name first, then a name starting with it, then one with it inside, then the
+rest; pages before entries of the same rank; at most 200 listed. Up/Down/PgUp/PgDn pick, Enter or a
+click shows it (the box empties and the keyboard goes to the page's list), Esc goes back to the
+pages. The entries are read again after a save, a delete or a load. Entries are found by name and
+group only (a mapdefs thing isn't found by its class yet: that's in each row's detail, which
+`EntryEditorViewModel` works out with its picture).
 
 ### Later (not planned yet)
 

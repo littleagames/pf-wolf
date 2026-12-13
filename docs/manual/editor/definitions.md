@@ -29,6 +29,11 @@ The dimmed names under a group (Language strings, Sounds, Menus, Status bar, HUD
 and the rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
+**Go to** (Ctrl+P), at the top of the list, finds a page or any entry of any page by name: a
+class, a cropped picture, a sprite's scale, a game-info section, a mapdefs entry by its table and
+number (`walls 12`). The arrow keys pick one of what's found, Enter (or a click) shows it, and Esc
+goes back to the pages.
+
 Each page lists its entries, found by name: game-info's sections, the actor classes, the mapdefs
 walls, doors, things and the rest. Picking one shows its fields, each with what it does:
 

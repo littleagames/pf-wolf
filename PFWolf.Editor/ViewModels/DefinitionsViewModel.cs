@@ -269,6 +269,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     {
         Content = content;
         _sets.Clear();
+        GoToText = "";
+        _goToEntries = null;
         NeedsReload = false;
         Status = "";
         Title = content == null ? "Definitions" : $"Definitions - {content.Title}";
@@ -339,6 +341,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public void FileSaved(string? modPath, IReadOnlyList<string> places, IEnumerable<string> notes)
     {
         _sets.Clear();
+        ForgetGoToEntries();
         NeedsReload = true;
         Status = $"Saved {string.Join(" and ", places)}." + string.Concat(notes.Select(note => " " + note + "."));
         if (modPath != null)
@@ -350,6 +353,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public void FileDeleted(string place)
     {
         _sets.Clear();
+        ForgetGoToEntries();
         NeedsReload = true;
         Status = $"Deleted {place}.";
         DefinitionsChanged?.Invoke(this, EventArgs.Empty);

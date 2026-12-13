@@ -181,6 +181,90 @@ public class DefinitionsSidebarTests
     }
 
     [Test]
+    public void Go_To_Finds_Pages_By_Name_Best_First()
+    {
+        // Arrange
+        var definitions = new DefinitionsViewModel();
+
+        // Act
+        definitions.GoToText = "sca";
+
+        // Assert (no game: no entries)
+        Assert.That(definitions.IsGoingTo, Is.True);
+        Assert.That(definitions.GoToResults.Select(result => result.Title), Is.EqualTo(new[] { "Sprite scales" }));
+        Assert.That(definitions.GoToResults[0].Detail, Is.EqualTo("Pictures"));
+        Assert.That(definitions.SelectedResult, Is.SameAs(definitions.GoToResults[0]));
+        Assert.That(definitions.GoToCountText, Is.EqualTo("1 found"));
+
+        // Act
+        definitions.GoToText = "a";
+
+        // Assert
+        var titles = definitions.GoToResults.Select(result => result.Title).ToList();
+        Assert.That(titles.IndexOf("Actors"), Is.LessThan(titles.IndexOf("Game packs")));
+    }
+
+    [Test]
+    public void Go_To_Leaves_Out_Pages_The_Game_Does_Not_List()
+    {
+        // Arrange (no game: no elevator, and no files of the kinds with no page)
+        var definitions = new DefinitionsViewModel();
+
+        // Act
+        definitions.GoToText = "elevator";
+
+        // Assert
+        Assert.That(definitions.GoToResults, Is.Empty);
+        Assert.That(definitions.GoToCountText, Is.EqualTo("Nothing found"));
+    }
+
+    [Test]
+    public void Every_Word_Typed_Has_To_Be_There()
+    {
+        // Arrange
+        var definitions = new DefinitionsViewModel();
+
+        // Act
+        definitions.GoToText = "map  defin";
+
+        // Assert
+        Assert.That(definitions.GoToResults.Select(result => result.Title), Is.EqualTo(new[] { "Map definitions" }));
+    }
+
+    [Test]
+    public void Going_To_A_Page_Shows_It_And_Empties_Go_To()
+    {
+        // Arrange
+        var definitions = new DefinitionsViewModel();
+        definitions.GoToText = "a";
+        definitions.MoveGoToSelection(1);
+        var picked = definitions.SelectedResult!;
+
+        // Act
+        definitions.GoToCommand.Execute(null);
+
+        // Assert
+        Assert.That(definitions.SelectedPage, Is.SameAs(picked.Page));
+        Assert.That(definitions.GoToText, Is.Empty);
+        Assert.That(definitions.IsGoingTo, Is.False);
+        Assert.That(definitions.GoToResults, Is.Empty);
+    }
+
+    [Test]
+    public void The_Arrows_Stop_At_The_Ends_Of_What_Is_Found()
+    {
+        // Arrange
+        var definitions = new DefinitionsViewModel();
+        definitions.GoToText = "a";
+
+        // Act / Assert
+        definitions.MoveGoToSelection(-1);
+        Assert.That(definitions.SelectedResult, Is.SameAs(definitions.GoToResults[0]));
+        definitions.MoveGoToSelection(1000);
+        Assert.That(definitions.SelectedResult, Is.SameAs(definitions.GoToResults[^1]));
+    }
+
+    [Test]
     public void Showing_An_Entry_Shows_Its_Kinds_Page()
     {
         // Arrange

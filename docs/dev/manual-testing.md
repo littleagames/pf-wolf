@@ -1698,6 +1698,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       bars (PostMessage screenshot 2026-12-13). **(never tried)**: Blake lists Movies; a mod with
       its own statusbar.yaml (or language/en-us.yaml) opens that one; a broken one shows "⚠ 1" by
       its row; Spear demo opens Spear's or Wolf3D's file (its base packs).
+- [ ] Go to (Ctrl+P): `guard` lists Guard first, Enter shows it on Actors with the list at it;
+      `walls 12` finds the mapdefs wall (PostMessage screenshots 2026-12-13). **(never tried)**:
+      Ctrl+P itself (PostMessage can't hold Ctrl), arrows/PgDn and Esc in the box, a click on a
+      result, a dimmed kind found and shown, results after saving a new entry, Blake's elevator
+      sections.
 
 ## 2.14 Scripts (F12)
 

@@ -42,33 +42,60 @@
                IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
     <!-- Each group's heading, then its pages: the page picked shows beside it -->
-    <Border DockPanel.Dock="Left" Width="210" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Padding="4,4,4,8">
-        <ListBox.Styles>
-          <Style Selector="ListBoxItem" x:DataType="vm:DefinitionsPage">
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="MinHeight" Value="0" />
-            <Setter Property="IsEnabled" Value="{Binding IsPage}" />
-            <Setter Property="IsVisible" Value="{Binding IsShown}" />
-          </Style>
-        </ListBox.Styles>
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:DefinitionsPage">
-            <Panel>
-              <TextBlock Text="{Binding Title}" IsVisible="{Binding IsHeading}" FontSize="12" FontWeight="SemiBold"
-                         Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" Margin="8,10,8,2" />
-              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding IsPage}" Margin="18,5,8,5"
-                    Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
-                <TextBlock Text="{Binding Title}" Opacity="{Binding TitleOpacity}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Foreground="OrangeRed" FontSize="11"
-                           VerticalAlignment="Center" ToolTip.Tip="{Binding ProblemsToolTip}" />
-                <TextBlock Grid.Column="2" Text="{Binding UnsavedText}" IsVisible="{Binding HasUnsaved}" FontSize="11"
-                           Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center" ToolTip.Tip="{Binding UnsavedToolTip}" />
-              </Grid>
-            </Panel>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+    <Border DockPanel.Dock="Left" Width="230" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <DockPanel>
+        <!-- Go to: pages by name and every entry of every kind -->
+        <StackPanel DockPanel.Dock="Top" Margin="8,8,8,0" Spacing="4">
+          <TextBox x:Name="GoToBox" Text="{Binding GoToText}" PlaceholderText="Go to… (Ctrl+P)" KeyDown="OnGoToKeyDown"
+                   ToolTip.Tip="Find a page, or any entry of any page by its name (a class, a mapdefs wall, a sprite's scale...): Enter shows it, Esc goes back to the pages" />
+          <TextBlock Text="{Binding GoToCountText}" Classes="hint" IsVisible="{Binding IsGoingTo}" />
+        </StackPanel>
+        <Panel>
+          <ListBox x:Name="ResultsList" ItemsSource="{Binding GoToResults}" SelectedItem="{Binding SelectedResult}" IsVisible="{Binding IsGoingTo}"
+                   Background="Transparent" Padding="4,4,4,8" Tapped="OnResultTapped">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="10,4" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:GoToResult">
+                <StackPanel ToolTip.Tip="{Binding Detail}">
+                  <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Padding="4,4,4,8"
+                   IsVisible="{Binding !IsGoingTo}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="vm:DefinitionsPage">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="IsEnabled" Value="{Binding IsPage}" />
+                <Setter Property="IsVisible" Value="{Binding IsShown}" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:DefinitionsPage">
+                <Panel>
+                  <TextBlock Text="{Binding Title}" IsVisible="{Binding IsHeading}" FontSize="12" FontWeight="SemiBold"
+                             Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" Margin="8,10,8,2" />
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding IsPage}" Margin="18,5,8,5"
+                        Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                    <TextBlock Text="{Binding Title}" Opacity="{Binding TitleOpacity}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Foreground="OrangeRed" FontSize="11"
+                               VerticalAlignment="Center" ToolTip.Tip="{Binding ProblemsToolTip}" />
+                    <TextBlock Grid.Column="2" Text="{Binding UnsavedText}" IsVisible="{Binding HasUnsaved}" FontSize="11"
+                               Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center" ToolTip.Tip="{Binding UnsavedToolTip}" />
+                  </Grid>
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Panel>
+      </DockPanel>
     </Border>
 
     <!-- The pages: only the one picked shows -->
