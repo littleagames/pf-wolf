@@ -25,25 +25,16 @@ Blaster:
     "attacksound": "standalone/blaster"
   states:
     Ready:
-      - sprite: BLST
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BLST A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: BLST
-        frames: [B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BLST B 6 bright
         light: { intensity: 200, radius: 3, color: "#80C0FF" }
         action: A_GunAttack
-      - sprite: BLST
-        frames: [C]
-        tics-per-frame: 6
+      - frame: BLST C 6
         action: A_ReFire
-      - sprite: BLST
-        frames: [A]
-        tics-per-frame: 6
+      - frame: BLST A 6
         next-state: Ready
 
 Cell:
@@ -55,9 +46,7 @@ Cell:
     "inventory.pickupmessage": "Picked up energy cells"
   states:
     Spawn:
-      - sprite: CELL
-        frames: [A]
-        tics-per-frame: -1
+      - CELL A -1
 
 Medkit:
   parent: Health
@@ -66,9 +55,7 @@ Medkit:
     "inventory.pickupmessage": "Picked up a medkit"
   states:
     Spawn:
-      - sprite: MEDK
-        frames: [A]
-        tics-per-frame: -1
+      - MEDK A -1
 
 # A glowing lamp standing on the floor: solid, and lighting the room round it
 Lamp:
@@ -80,7 +67,4 @@ Lamp:
     "light.color": "#FFE0A0"
   states:
     Spawn:
-      - sprite: LAMP
-        frames: [A]
-        tics-per-frame: -1
-        modifiers: [bright]
+      - LAMP A -1 bright

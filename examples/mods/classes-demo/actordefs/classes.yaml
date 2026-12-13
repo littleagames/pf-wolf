@@ -84,9 +84,7 @@ ArmorVest:
     inventory.pickupmessage: "Picked up an armor vest."
   states:
     Spawn:
-      - sprite: CLVS
-        frames: [A]
-        tics-per-frame: -1
+      - CLVS A -1
 
 # A field medkit: back to full health, but only a medic knows how to use one (anyone else leaves
 # it on the floor)
@@ -98,6 +96,4 @@ MedicKit:
     inventory.pickupmessage: "Field medkit: patched up."
   states:
     Spawn:
-      - sprite: CLMK
-        frames: [A]
-        tics-per-frame: -1
+      - CLMK A -1

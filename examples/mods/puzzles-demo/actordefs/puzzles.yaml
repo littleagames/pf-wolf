@@ -9,6 +9,4 @@ AutoHackTool:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: PZHK
-        frames: [A]
-        tics-per-frame: -1
+      - PZHK A -1

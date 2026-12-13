@@ -17,9 +17,7 @@ RedKey:
     "key.statusbarslot": 2
   states:
     Spawn:
-      - sprite: GKEY
-        frames: [A]
-        tics-per-frame: -1
+      - GKEY A -1
 
 BlueKey:
   parent: Key
@@ -32,6 +30,4 @@ BlueKey:
     "key.statusbarslot": 3
   states:
     Spawn:
-      - sprite: GKEY
-        frames: [A]
-        tics-per-frame: -1
+      - GKEY A -1

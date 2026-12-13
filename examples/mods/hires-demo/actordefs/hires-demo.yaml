@@ -9,34 +9,26 @@ HiResVase64:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: HRVA
-        frames: [A]
-        tics-per-frame: -1
+      - HRVA A -1
 
 HiResVase256:
   parent: HiResVase64
   states:
     Spawn:
-      - sprite: HRVB
-        frames: [A]
-        tics-per-frame: -1
+      - HRVB A -1
 
 # A chalice to pick up: Wolf3D's Chalice (500 points), in another picture
 HiResChalice64:
   parent: Chalice
   states:
     Spawn:
-      - sprite: HRCA
-        frames: [A]
-        tics-per-frame: -1
+      - HRCA A -1
 
 HiResChalice128:
   parent: Chalice
   states:
     Spawn:
-      - sprite: HRCB
-        frames: [A]
-        tics-per-frame: -1
+      - HRCB A -1
 
 # A banner hanging across the hall, a wall sprite (a flat panel): walk through it; it reads the
 # same from both sides
@@ -44,14 +36,10 @@ HiResBanner64:
   flags: [WALLSPRITE, WALLSPRITE.PASSABLE, WALLSPRITE.TWOSIDED]
   states:
     Spawn:
-      - sprite: HRBA
-        frames: [A]
-        tics-per-frame: -1
+      - HRBA A -1
 
 HiResBanner128:
   parent: HiResBanner64
   states:
     Spawn:
-      - sprite: HRBB
-        frames: [A]
-        tics-per-frame: -1
+      - HRBB A -1

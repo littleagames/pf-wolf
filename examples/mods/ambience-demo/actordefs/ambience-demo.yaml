@@ -8,14 +8,10 @@
 AmbienceDrip:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 35
+      - frame: TNT1 A 35
         action: A_Jump(96, "Drip")
     Drip:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_PlaySound("ambience/drip", "positional")
         next-state: Spawn
 
@@ -33,35 +29,21 @@ AmbienceGenerator:
     loopradius: 9
   states:
     Spawn:
-      - sprite: AMGN
-        frames: [A]
-        tics-per-frame: 35
-        modifiers: [bright]
+      - frame: AMGN A 35 bright
         action: A_PlaySound("ambience/clank", "positional")
-      - sprite: AMGN
-        frames: [B]
-        tics-per-frame: 35
-        modifiers: [bright]
+      - AMGN B 35 bright
     Use:
-      - sprite: AMGN
-        frames: [A]
-        tics-per-frame: 0
+      - frame: AMGN A 0
         action: A_GeneratorUse
     PowerOn:
-      - sprite: AMGN
-        frames: [A]
-        tics-per-frame: 0
+      - frame: AMGN A 0
         action: A_PlaySound("ambience/powerup", "positional")
         next-state: Spawn
     Off:
-      - sprite: AMGN
-        frames: [C]
-        tics-per-frame: 0
+      - frame: AMGN C 0
         loop-sound: none
         action: A_PlaySound("ambience/powerdown", "positional")
-      - sprite: AMGN
-        frames: [C]
-        tics-per-frame: -1
+      - frame: AMGN C -1
         loop-sound: none
 
 # Water pouring out of a pipe at the sewer's far end: nothing to see (TNT1), only heard, louder
@@ -72,9 +54,7 @@ AmbienceWater:
     loopradius: 12
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 
 # The radio: plays its station's tune from where it stands, again each time round (the tunes
 # are four seconds, 280 tics). Use it for the next station, then off, then the first again
@@ -86,31 +66,17 @@ AmbienceRadio:
     usemessage: "Press Use to change station"
   states:
     Spawn:
-      - sprite: AMRD
-        frames: [A]
-        tics-per-frame: 0
+      - frame: AMRD A 0
         action: A_PlaySound("radio/one", "positional")
-      - sprite: AMRD
-        frames: [A]
-        tics-per-frame: 280
+      - AMRD A 280
     StationTwo:
-      - sprite: AMRD
-        frames: [A]
-        tics-per-frame: 0
+      - frame: AMRD A 0
         action: A_PlaySound("radio/two", "positional")
-      - sprite: AMRD
-        frames: [A]
-        tics-per-frame: 280
+      - AMRD A 280
     Off:
-      - sprite: AMRD
-        frames: [B]
-        tics-per-frame: -1
+      - AMRD B -1
     Use:
-      - sprite: AMRD
-        frames: [B]
-        tics-per-frame: 0
+      - frame: AMRD B 0
         action: A_PlaySound("radio/click", "positional")
-      - sprite: AMRD
-        frames: [B]
-        tics-per-frame: 14
+      - frame: AMRD B 14
         action: A_RadioUse

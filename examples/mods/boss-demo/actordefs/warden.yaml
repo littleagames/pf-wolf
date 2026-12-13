@@ -19,13 +19,9 @@ Warden:
   states:
     # A pause, a roar, then the next phase takes his place (this one leaves the level)
     Enrage:
-      - sprite: HANS
-        frames: [A]
-        tics-per-frame: 25
+      - frame: HANS A 25
         action: A_PlaySound("hans/sight")
-      - sprite: HANS
-        frames: [E]
-        tics-per-frame: 1
+      - frame: HANS E 1
         action: A_Morph("WardenEnraged")
 
 WardenEnraged:
@@ -42,42 +38,24 @@ WardenEnraged:
   states:
     # Two rockets either side of you, then a burst from the gun
     Attack:
-      - sprite: HANS
-        frames: [E]
-        tics-per-frame: 20
-      - sprite: HANS
-        frames: [F]
-        tics-per-frame: 10
+      - HANS E 20
+      - frame: HANS F 10
         action: A_FireProjectile("Rocket", -10)
-      - sprite: HANS
-        frames: [G]
-        tics-per-frame: 10
+      - frame: HANS G 10
         action: A_FireProjectile("Rocket", 10)
-      - sprite: HANS
-        frames: [F]
-        tics-per-frame: 10
+      - frame: HANS F 10
         action: T_Shoot
-      - sprite: HANS
-        frames: [E]
-        tics-per-frame: 10
+      - frame: HANS E 10
         next-state: Chase
     # Each heavy step shakes the view, while you're in his part of the level
     Chase:
-      - sprite: HANS
-        frames: [A]
-        tics-per-frame: 8
+      - frame: HANS A 8
         think: T_Chase
-      - sprite: HANS
-        frames: [B]
-        tics-per-frame: 6
+      - frame: HANS B 6
         think: T_Chase
         action: A_Quake(25, 50, "near")
-      - sprite: HANS
-        frames: [C]
-        tics-per-frame: 8
+      - frame: HANS C 8
         think: T_Chase
-      - sprite: HANS
-        frames: [D]
-        tics-per-frame: 6
+      - frame: HANS D 6
         think: T_Chase
         action: A_Quake(25, 50, "near")

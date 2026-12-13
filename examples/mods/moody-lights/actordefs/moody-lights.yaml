@@ -50,7 +50,4 @@ BareLightBulb:
     "light.tics": 40
   states:
     Spawn:
-      - sprite: BULB
-        frames: [A]
-        modifiers: [bright]
-        tics-per-frame: -1
+      - BULB A -1 bright

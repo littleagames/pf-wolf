@@ -3,6 +3,4 @@
 DemoRubble:
   states:
     Spawn:
-      - sprite: DWRB
-        frames: [A]
-        tics-per-frame: -1
+      - DWRB A -1

@@ -18,20 +18,14 @@ SecretDocuments:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: MDDO
-        frames: [A]
-        tics-per-frame: -1
+      - MDDO A -1
 
 MissionExitMarker:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 
 ReinforcementSpot:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1

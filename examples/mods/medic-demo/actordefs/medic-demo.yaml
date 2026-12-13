@@ -37,48 +37,27 @@ Medic:
     "revivesound": "misc/medkit_pkup"
   states:
     Spawn:
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: -1
+      - frame: GARD A -1
         think: T_ReviveStand
     Chase: # the guard's, with T_ReviveChase
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 10
+      - frame: GARD B 10
         think: T_ReviveChase
-      - sprite: GARD
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: GARD
-        frames: [C]
-        tics-per-frame: 8
+      - GARD B 3
+      - frame: GARD C 8
         think: T_ReviveChase
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 10
+      - frame: GARD D 10
         think: T_ReviveChase
-      - sprite: GARD
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: GARD
-        frames: [E]
-        tics-per-frame: 8
+      - GARD D 3
+      - frame: GARD E 8
         think: T_ReviveChase
     # Kneels to it (stands, here), glows green as the corpse gets up, then carries on
     Heal:
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: 10
+      - frame: GARD A 10
         action: A_MedicHint
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: 30
-        modifiers: [bright]
+      - frame: GARD A 30 bright
         light: { intensity: 220, radius: 2, color: "#60FF80" }
         action: A_Revive
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: 10
+      - frame: GARD A 10
         action: A_Resume
 
 SquadMedic:
@@ -105,45 +84,24 @@ Surgeon:
     "revivesound": "misc/medkit_pkup"
   states:
     Spawn:
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: -1
+      - frame: OFFI A -1
         think: T_ReviveStand
     Chase: # the officer's, with T_ReviveChase
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 10
+      - frame: OFFI B 10
         think: T_ReviveChase
-      - sprite: OFFI
-        frames: [B]
-        tics-per-frame: 3
-      - sprite: OFFI
-        frames: [C]
-        tics-per-frame: 8
+      - OFFI B 3
+      - frame: OFFI C 8
         think: T_ReviveChase
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 10
+      - frame: OFFI D 10
         think: T_ReviveChase
-      - sprite: OFFI
-        frames: [D]
-        tics-per-frame: 3
-      - sprite: OFFI
-        frames: [E]
-        tics-per-frame: 8
+      - OFFI D 3
+      - frame: OFFI E 8
         think: T_ReviveChase
     Heal:
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: 10
+      - frame: OFFI A 10
         action: A_MedicHint
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: 40
-        modifiers: [bright]
+      - frame: OFFI A 40 bright
         light: { intensity: 180, radius: 3, color: "#FF6060" }
         action: A_Revive
-      - sprite: OFFI
-        frames: [A]
-        tics-per-frame: 10
+      - frame: OFFI A 10
         action: A_Resume

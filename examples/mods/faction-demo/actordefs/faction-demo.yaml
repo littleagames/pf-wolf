@@ -18,12 +18,8 @@ Prisoner:
     faction: prisoners
   states:
     Use:
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: 1
+      - frame: GARD A 1
         action: A_SetFaction("allies", "follow")
-      - sprite: GARD
-        frames: [A]
-        tics-per-frame: 1
+      - frame: GARD A 1
         action: A_Freed
         next-state: Spawn

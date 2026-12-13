@@ -85,15 +85,15 @@ public class StateDataNodeDeserializer : INodeDeserializer
 
         // `frame: GARD B 10`: the sprite, letters, tics and modifiers in one line, the rest beside it.
         // A single word (or a list) is the old typo for "frames" instead.
-        var frameText = fields.GetValueOrDefault("frame") as string;
-        var fromLine = frameText != null && FrameLine.IsLine(frameText);
+        var frameText = (fields.GetValueOrDefault("frame") as string)?.Trim() ?? "";
+        var fromLine = FrameLine.IsLine(frameText);
         if (fromLine)
         {
-            if (!FrameLine.TryParse(frameText!, out var line, out var error))
-                throw new YamlException(start, end, $"Actor state entry frame: {frameText.Trim()}: {error}.");
+            if (!FrameLine.TryParse(frameText, out var line, out var error))
+                throw new YamlException(start, end, $"Actor state entry frame: {frameText}: {error}.");
             if (new[] { "sprite", "frames", "ticsperframe" }.FirstOrDefault(fields.ContainsKey) is { } both)
                 throw new YamlException(start, end,
-                    $"Actor state entry frame: {frameText.Trim()} also has {(both == "ticsperframe" ? "tics-per-frame" : both)}: the frame line says it already, so leave one out.");
+                    $"Actor state entry frame: {frameText} also has {(both == "ticsperframe" ? "tics-per-frame" : both)}: the frame line says it already, so leave one out.");
 
             data.Sprite = line.Sprite;
             data.Frames = line.FrameLetters;

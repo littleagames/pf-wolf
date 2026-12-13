@@ -17,9 +17,7 @@ HubEmblem:
     "light.radius": 2
   states:
     Spawn:
-      - sprite: CRWN
-        frames: [A]
-        tics-per-frame: -1
+      - CRWN A -1
 
 CellblockEmblem:
   parent: HubEmblem

@@ -29,13 +29,9 @@ Jeep:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: VDJP
-        frames: [A]
-        tics-per-frame: -1
+      - VDJP A -1
     Use:
-      - sprite: VDJP
-        frames: [A]
-        tics-per-frame: 1
+      - frame: VDJP A 1
         action: 'A_Board("vehicles/jeep", "Forward and back: throttle, brake and reverse. Use: open a door, or get out.")'
         next-state: Spawn
 
@@ -58,13 +54,9 @@ Tank:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: VDTK
-        frames: [A]
-        tics-per-frame: -1
+      - VDTK A -1
     Use:
-      - sprite: VDTK
-        frames: [A]
-        tics-per-frame: 1
+      - frame: VDTK A 1
         action: 'A_Board("vehicles/tank", "Fire: the cannon. Run them down. Use: open a door, or climb out.")'
         next-state: Spawn
 
@@ -79,22 +71,15 @@ TankCannon:
     weapon.ammogive1: 0
   states:
     Ready:
-      - sprite: VDCN
-        frames: [A]
-        tics-per-frame: 1
+      - frame: VDCN A 1
         action: A_WeaponReady
         next-state: Ready
     # A shot, then a second and a half to load the next
     Fire:
-      - sprite: VDCN
-        frames: [B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: VDCN B 6 bright
         light: { intensity: 255, radius: 4, color: "#FFC070" }
         action: A_FireMissile("TankShell")
-      - sprite: VDCN
-        frames: [A]
-        tics-per-frame: 100
+      - frame: VDCN A 100
         next-state: Ready
 
 # Midnight Assault's tank shell (VDSH: seen from its 8 sides, then its blast) and Wolf3D's own
@@ -107,27 +92,15 @@ TankShell:
     deathsound: vehicles/boom
   states:
     Spawn:
-      - sprite: VDSH
-        frames: [A]
-        tics-per-frame: 3
+      - frame: VDSH A 3
         think: A_Missile(60, 100)
         action: A_SpawnThing("Smoke")
     Death:
-      - sprite: VDSH
-        frames: [B]
-        tics-per-frame: 0
+      - frame: VDSH B 0
         action: A_Quake(0, 14)
-      - sprite: VDSH
-        frames: [B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: VDSH B 6 bright
         light: { intensity: 255, radius: 5, color: "#FFC080" }
         action: A_Explode(50, 120, 2, "falloff")
-      - sprite: VDSH
-        frames: [C, D]
-        tics-per-frame: 6
-        modifiers: [bright]
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - VDSH CD 6 bright
+      - frame: TNT1 A 0
         action: A_Remove

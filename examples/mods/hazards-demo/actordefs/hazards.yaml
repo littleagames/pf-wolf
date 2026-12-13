@@ -7,6 +7,4 @@ HazardSuit:
     inventory.pickupsound: misc/k_pkup
   states:
     Spawn:
-      - sprite: HZST
-        frames: [A]
-        tics-per-frame: -1
+      - HZST A -1

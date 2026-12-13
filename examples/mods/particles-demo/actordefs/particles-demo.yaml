@@ -19,10 +19,7 @@ Brazier:
     "light.tics": 5
   states:
     Spawn:
-      - sprite: PDFR
-        frames: [A, B]
-        tics-per-frame: 8
-        modifiers: [bright]
+      - PDFR AB 8 bright
 
 # A steam grate: nothing to see but its floor (the grate flat) and the steam. pfwolf-pk3's
 # ParticleEmitter is an unseen spot; this one runs SteamJet. The valve on the wall behind the
@@ -44,15 +41,11 @@ SmokePot:
   parent: Barrel
   states:
     Spawn:
-      - sprite: BARL
-        frames: [A]
-        tics-per-frame: 105
+      - frame: BARL A 105
         particles: none
         next-state: Smolder
     Smolder:
-      - sprite: BARL
-        frames: [A]
-        tics-per-frame: 175
+      - frame: BARL A 175
         particles: PotSmoke
         next-state: Spawn
 
@@ -71,27 +64,15 @@ TrailRocket:
     "light.color": "#FFB040"
   states:
     Spawn:
-      - sprite: ROCK
-        frames: [A]
-        tics-per-frame: 3
-        modifiers: [bright]
+      - frame: ROCK A 3 bright
         think: A_Projectile(1, 3)
     Death:
-      - sprite: BOOM
-        frames: [A]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BOOM A 6 bright
         particles: none
         action: A_SpawnParticles("RocketBlast")
-      - sprite: BOOM
-        frames: [B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BOOM B 6 bright
         particles: none
-      - sprite: BOOM
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BOOM C 6 bright
         particles: none
         action: A_Remove
 
@@ -100,16 +81,10 @@ TrailRocket:
 RocketLauncher:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 10
+      - frame: TNT1 A 10
         action: A_JumpIfInSight("Fire", 30)
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("TrailRocket")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 140
+      - frame: TNT1 A 140
         next-state: Spawn

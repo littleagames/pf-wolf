@@ -14,59 +14,59 @@
 Knife:
   states:
     Deselect:
-      - { sprite: KNIF, frames: [A], tics-per-frame: 1, action: A_Lower(12), next-state: Deselect }
+      - { frame: KNIF A 1, action: A_Lower(12), next-state: Deselect }
     Select:
-      - { sprite: KNIF, frames: [A], tics-per-frame: 1, action: A_Raise(12), next-state: Select }
+      - { frame: KNIF A 1, action: A_Raise(12), next-state: Select }
 
 # The pistol and machine gun at the usual speed: 16 tics each way
 Pistol:
   states:
     Deselect:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Lower, next-state: Deselect }
+      - { frame: PISG A 1, action: A_Lower, next-state: Deselect }
     Select:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Raise, next-state: Select }
+      - { frame: PISG A 1, action: A_Raise, next-state: Select }
 
 MachineGun:
   states:
     Deselect:
-      - { sprite: MCHG, frames: [A], tics-per-frame: 1, action: A_Lower, next-state: Deselect }
+      - { frame: MCHG A 1, action: A_Lower, next-state: Deselect }
     Select:
-      - { sprite: MCHG, frames: [A], tics-per-frame: 1, action: A_Raise, next-state: Select }
+      - { frame: MCHG A 1, action: A_Raise, next-state: Select }
 
 # The gatling gun is heavy: 4 a tic, 24 tics each way
 GatlingGun:
   states:
     Deselect:
-      - { sprite: CHGG, frames: [A], tics-per-frame: 1, action: A_Lower(4), next-state: Deselect }
+      - { frame: CHGG A 1, action: A_Lower(4), next-state: Deselect }
     Select:
-      - { sprite: CHGG, frames: [A], tics-per-frame: 1, action: A_Raise(4), next-state: Select }
+      - { frame: CHGG A 1, action: A_Raise(4), next-state: Select }
 
 # The weapons built on these (a mod's second knife and blue guns) inherit their states, so each
 # gets its own picture going down and coming up, not its parent's
 Knife2:
   states:
     Deselect:
-      - { sprite: KNF2, frames: [A], tics-per-frame: 1, action: A_Lower(12), next-state: Deselect }
+      - { frame: KNF2 A 1, action: A_Lower(12), next-state: Deselect }
     Select:
-      - { sprite: KNF2, frames: [A], tics-per-frame: 1, action: A_Raise(12), next-state: Select }
+      - { frame: KNF2 A 1, action: A_Raise(12), next-state: Select }
 
 BluePistol:
   states:
     Deselect:
-      - { sprite: BPSG, frames: [A], tics-per-frame: 1, action: A_Lower, next-state: Deselect }
+      - { frame: BPSG A 1, action: A_Lower, next-state: Deselect }
     Select:
-      - { sprite: BPSG, frames: [A], tics-per-frame: 1, action: A_Raise, next-state: Select }
+      - { frame: BPSG A 1, action: A_Raise, next-state: Select }
 
 BlueAK47:
   states:
     Deselect:
-      - { sprite: BAKG, frames: [A], tics-per-frame: 1, action: A_Lower, next-state: Deselect }
+      - { frame: BAKG A 1, action: A_Lower, next-state: Deselect }
     Select:
-      - { sprite: BAKG, frames: [A], tics-per-frame: 1, action: A_Raise, next-state: Select }
+      - { frame: BAKG A 1, action: A_Raise, next-state: Select }
 
 BlueGatlingGun:
   states:
     Deselect:
-      - { sprite: BGTG, frames: [A], tics-per-frame: 1, action: A_Lower(4), next-state: Deselect }
+      - { frame: BGTG A 1, action: A_Lower(4), next-state: Deselect }
     Select:
-      - { sprite: BGTG, frames: [A], tics-per-frame: 1, action: A_Raise(4), next-state: Select }
+      - { frame: BGTG A 1, action: A_Raise(4), next-state: Select }

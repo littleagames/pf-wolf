@@ -14,18 +14,14 @@ ChainFence:
   flags: [WALLSPRITE, WALLSPRITE.SHOOTTHROUGH]
   states:
     Spawn:
-      - sprite: WSCH
-        frames: [A]
-        tics-per-frame: -1
+      - WSCH A -1
 
 # A low hedge: in the way, but you see and shoot over it
 Hedge:
   flags: [WALLSPRITE, WALLSPRITE.SHOOTTHROUGH, WALLSPRITE.PROJECTILETHROUGH]
   states:
     Spawn:
-      - sprite: WSHD
-        frames: [A]
-        tics-per-frame: -1
+      - WSHD A -1
 
 # Bars in a window: on the edge of their tile, facing out of the wall gap
 IronBars:
@@ -34,9 +30,7 @@ IronBars:
     wallsprite.offset: 32
   states:
     Spawn:
-      - sprite: WSBR
-        frames: [A]
-        tics-per-frame: -1
+      - WSBR A -1
 
 # A banner hanging across the hall: walk through it, but it hides what's behind; the same from
 # both sides (it has no writing, but a sign would want that)
@@ -44,15 +38,11 @@ Banner:
   flags: [WALLSPRITE, WALLSPRITE.PASSABLE, WALLSPRITE.TWOSIDED]
   states:
     Spawn:
-      - sprite: WSBN
-        frames: [A]
-        tics-per-frame: -1
+      - WSBN A -1
 
 # A cobweb: nothing at all stops at it
 Cobweb:
   flags: [WALLSPRITE, WALLSPRITE.PASSABLE, WALLSPRITE.SHOOTTHROUGH, WALLSPRITE.PROJECTILETHROUGH]
   states:
     Spawn:
-      - sprite: WSWB
-        frames: [A]
-        tics-per-frame: -1
+      - WSWB A -1

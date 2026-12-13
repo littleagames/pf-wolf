@@ -10,10 +10,7 @@ TelePad:
     "light.color": "#80C0FF"
   states:
     Spawn:
-      - sprite: TPPD
-        frames: [A]
-        tics-per-frame: -1
-        modifiers: [bright]
+      - TPPD A -1 bright
 
 WarpPad:
   properties:
@@ -22,10 +19,7 @@ WarpPad:
     "light.color": "#FFB060"
   states:
     Spawn:
-      - sprite: TPWP
-        frames: [A]
-        tics-per-frame: -1
-        modifiers: [bright]
+      - TPWP A -1 bright
 
 VendToken:
   parent: Ammo
@@ -36,6 +30,4 @@ VendToken:
     inventory.pickupmessage: "Picked up a token."
   states:
     Spawn:
-      - sprite: TPTK
-        frames: [A]
-        tics-per-frame: -1
+      - TPTK A -1

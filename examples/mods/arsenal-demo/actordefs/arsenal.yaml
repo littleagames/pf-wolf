@@ -44,70 +44,41 @@ Shotgun:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: ARSP
-        frames: [A]
-        tics-per-frame: -1
+      - ARSP A -1
     Ready:
-      - sprite: ARSG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARSG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
       # 7 pellets, up to 6 degrees either side, 6-14 damage each
-      - sprite: ARSG
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: ARSG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - ARSG B 6
+      - frame: ARSG C 6 bright
         light: { intensity: 230, radius: 4, color: "#FFE0A0" }
         action: A_FirePellets(7, 6, 6, 14)
-      - sprite: ARSG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: ARSG D 6
         action: A_PlaySound("arsenal/pump")
-      - sprite: ARSG
-        frames: [E, F, G, H]
-        tics-per-frame: 6
+      - frame: ARSG EFGH 6
         next-state: Ready
     # The tube empty, or reload pressed with room in it: a shell at a time (ReloadLoop goes
     # round while there's room and shells left), then a pump
     Reload:
-      - sprite: ARSR
-        frames: [A]
-        tics-per-frame: 12
+      - frame: ARSR A 12
         action: A_PlaySound("arsenal/loadpump")
-      - sprite: ARSR
-        frames: [B]
-        tics-per-frame: 12
+      - frame: ARSR B 12
         next-state: ReloadLoop
     ReloadLoop:
-      - sprite: ARSR
-        frames: [C]
-        tics-per-frame: 12
-      - sprite: ARSR
-        frames: [D]
-        tics-per-frame: 8
+      - ARSR C 12
+      - frame: ARSR D 8
         action: A_PlaySound("arsenal/shell")
-      - sprite: ARSR
-        frames: [E]
-        tics-per-frame: 8
+      - frame: ARSR E 8
         action: A_Reload(1, "ReloadMore")
-      - sprite: ARSR
-        frames: [F, B]
-        tics-per-frame: 8
-      - sprite: ARSR
-        frames: [A]
-        tics-per-frame: 8
+      - ARSR FB 8
+      - frame: ARSR A 8
         action: A_PlaySound("arsenal/loadpump")
         next-state: Ready
     # Room for another and shells left: the hand back to the tube for the next
     ReloadMore:
-      - sprite: ARSR
-        frames: [F, B]
-        tics-per-frame: 8
+      - frame: ARSR FB 8
         next-state: ReloadLoop
 
 # The shells loaded in the tube: what the shotgun fires from
@@ -126,9 +97,7 @@ Shells:
     inventory.pickupmessage: "Picked up shells."
   states:
     Spawn:
-      - sprite: ARSB
-        frames: [A]
-        tics-per-frame: -1
+      - ARSB A -1
 
 #
 # THE GRENADE
@@ -152,40 +121,24 @@ HandGrenade:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: ARGC
-        frames: [A]
-        tics-per-frame: -1
+      - ARGC A -1
     Ready:
-      - sprite: ARGV
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARGV A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: ARGT
-        frames: [A]
-        tics-per-frame: 4
+      - frame: ARGT A 4
         next-state: Cook
     # Held, the throw cooks: A_HoldCharge comes back here each tic, the power rising a tic's
     # worth to 100; let go, it goes on to the wind-up and the throw
     Cook:
-      - sprite: ARGT
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARGT A 1
         action: A_HoldCharge("Cook", 100)
-      - sprite: ARGT
-        frames: [B, C, D]
-        tics-per-frame: 4
-      - sprite: ARGT
-        frames: [E]
-        tics-per-frame: 6
+      - ARGT BCD 4
+      - frame: ARGT E 6
         action: A_FireMissile("ThrownGrenade", 2, "power")
-      - sprite: ARGT
-        frames: [F]
-        tics-per-frame: 12
-      - sprite: ARGV
-        frames: [A]
-        tics-per-frame: 10
+      - ARGT F 12
+      - frame: ARGV A 10
         next-state: Ready
 
 Grenades:
@@ -198,9 +151,7 @@ Grenades:
     inventory.pickupmessage: "Picked up grenades."
   states:
     Spawn:
-      - sprite: ARGC
-        frames: [A]
-        tics-per-frame: -1
+      - ARGC A -1
 
 # The grenade in flight. Its pictures are drawn on the floor at the bottom of theirs, so z is
 # how high it is over the floor in texels: thrown from eye height (32), zspeed how fast that
@@ -220,51 +171,31 @@ ThrownGrenade:
     deathsound: arsenal/boom
   states:
     Spawn:
-      - sprite: ARGN
-        frames: [A, B, C, D, A, B, C, D, A, B, C, D, A, B, C, D, A, B, C, D]
-        tics-per-frame: 8
+      - frame: ARGN ABCDABCDABCDABCDABCD 8
         think: A_Missile(10, 20, "bounce")
         next-state: Fuse
     # The fuse out: its bang (one that hits something has it from its deathsound)
     Fuse:
-      - sprite: ARGN
-        frames: [A]
-        tics-per-frame: 0
+      - frame: ARGN A 0
         action: A_PlaySound("arsenal/boom")
         next-state: Death
     # The blast: 40-110 to everything shootable within 2 tiles, less further out ("falloff"),
     # and the thrower too if they're in it. Lying on the floor, it's the lower blast.
     Death:
-      - sprite: ARGN
-        frames: [E]
-        tics-per-frame: 0
+      - frame: ARGN E 0
         action: A_JumpIfOnFloor("LowDeath")
-      - sprite: ARGN
-        frames: [E]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: ARGN E 6 bright
         light: { intensity: 255, radius: 5, color: "#FFC070" }
         action: A_Explode(40, 110, 2, "hurtplayer", "falloff")
-      - sprite: ARGN
-        frames: [F, G, H]
-        tics-per-frame: 6
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - ARGN FGH 6
+      - frame: TNT1 A 0
         action: A_Remove
     LowDeath:
-      - sprite: ARGN
-        frames: [I]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: ARGN I 6 bright
         light: { intensity: 255, radius: 5, color: "#FFC070" }
         action: A_Explode(40, 110, 2, "hurtplayer", "falloff")
-      - sprite: ARGN
-        frames: [J, K, L]
-        tics-per-frame: 6
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - ARGN JKL 6
+      - frame: TNT1 A 0
         action: A_Remove
 
 #
@@ -293,51 +224,30 @@ ScopedRifle:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: ARRP
-        frames: [A]
-        tics-per-frame: -1
+      - ARRP A -1
     Ready:
-      - sprite: ARRV
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARRV A 1
         action: A_WeaponReady
         next-state: Ready
     # From the hip: a hit for 25-50 whatever the distance, then working the bolt
     Fire:
-      - sprite: ARRF
-        frames: [A]
-        tics-per-frame: 4
-      - sprite: ARRF
-        frames: [B]
-        tics-per-frame: 5
-        modifiers: [bright]
+      - ARRF A 4
+      - frame: ARRF B 5 bright
         light: { intensity: 220, radius: 3, color: "#FFF0D0" }
         action: A_FireBullet(25, 50)
-      - sprite: ARRF
-        frames: [C, D]
-        tics-per-frame: 6
+      - frame: ARRF CD 6
         next-state: Bolt
     # Zoomed all the way in: 90-160, enough for an SS at the far end of the range
     ZoomFire:
-      - sprite: ARRF
-        frames: [A]
-        tics-per-frame: 4
-      - sprite: ARRF
-        frames: [B]
-        tics-per-frame: 5
+      - ARRF A 4
+      - frame: ARRF B 5
         action: A_FireBullet(90, 160)
-      - sprite: ARRF
-        frames: [C, D]
-        tics-per-frame: 6
+      - frame: ARRF CD 6
         next-state: Bolt
     Bolt:
-      - sprite: ARRB
-        frames: [A]
-        tics-per-frame: 5
+      - frame: ARRB A 5
         action: A_PlaySound("arsenal/bolt")
-      - sprite: ARRB
-        frames: [B, C, D, E, F, G]
-        tics-per-frame: 5
+      - frame: ARRB BCDEFG 5
         next-state: Ready
 
 RifleRounds:
@@ -349,9 +259,7 @@ RifleRounds:
     inventory.pickupmessage: "Picked up rifle rounds."
   states:
     Spawn:
-      - sprite: ARRA
-        frames: [A]
-        tics-per-frame: -1
+      - ARRA A -1
 
 #
 # THE SILENCED PISTOL
@@ -375,29 +283,17 @@ SilencedPistol:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: ARPP
-        frames: [A]
-        tics-per-frame: -1
+      - ARPP A -1
     Ready:
-      - sprite: ARPV
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARPV A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: ARPF
-        frames: [A]
-        tics-per-frame: 4
-      - sprite: ARPF
-        frames: [C]
-        tics-per-frame: 6
+      - ARPF A 4
+      - frame: ARPF C 6
         action: A_FireBullet(15, 40, "silent")
-      - sprite: ARPF
-        frames: [D]
-        tics-per-frame: 6
-      - sprite: ARPF
-        frames: [A]
-        tics-per-frame: 4
+      - ARPF D 6
+      - frame: ARPF A 4
         next-state: Ready
 
 #
@@ -424,44 +320,25 @@ Bazooka:
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
-      - sprite: ARBP
-        frames: [A]
-        tics-per-frame: -1
+      - ARBP A -1
     Ready:
-      - sprite: ARBZ
-        frames: [A]
-        tics-per-frame: 1
+      - frame: ARBZ A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: ARBZ
-        frames: [B]
-        tics-per-frame: 6
-      - sprite: ARBZ
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - ARBZ B 6
+      - frame: ARBZ C 6 bright
         light: { intensity: 230, radius: 4, color: "#FFC080" }
         action: A_FireMissile("BazookaRocket")
-      - sprite: ARBZ
-        frames: [D, E, F]
-        tics-per-frame: 6
+      - frame: ARBZ DEF 6
         next-state: Ready
     Reload:
-      - sprite: ARBR
-        frames: [A]
-        tics-per-frame: 10
+      - frame: ARBR A 10
         action: A_PlaySound("arsenal/bazookaload")
-      - sprite: ARBR
-        frames: [B, C, D, E, F]
-        tics-per-frame: 10
-      - sprite: ARBR
-        frames: [G]
-        tics-per-frame: 10
+      - ARBR BCDEF 10
+      - frame: ARBR G 10
         action: A_Reload
-      - sprite: ARBR
-        frames: [H, I, J, K]
-        tics-per-frame: 10
+      - frame: ARBR HIJK 10
         next-state: Ready
 
 BazookaTube:
@@ -479,9 +356,7 @@ Rockets:
     inventory.pickupmessage: "Picked up rockets."
   states:
     Spawn:
-      - sprite: ARBA
-        frames: [A]
-        tics-per-frame: -1
+      - ARBA A -1
 
 # The rocket: seen from all 8 sides (ARRK A1-A8), leaving Wolf3D's own rocket smoke behind it
 # (the base game's Smoke). What it flies into takes 30-60; then the blast, 60-160 to everything
@@ -493,27 +368,15 @@ BazookaRocket:
     deathsound: arsenal/rockethit
   states:
     Spawn:
-      - sprite: ARRK
-        frames: [A]
-        tics-per-frame: 3
+      - frame: ARRK A 3
         think: A_Missile(30, 60)
         action: A_SpawnThing("Smoke")
     Death:
-      - sprite: ARRK
-        frames: [B]
-        tics-per-frame: 0
+      - frame: ARRK B 0
         action: A_Quake(0, 14)
-      - sprite: ARRK
-        frames: [B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: ARRK B 6 bright
         light: { intensity: 255, radius: 5, color: "#FFC080" }
         action: A_Explode(60, 160, 2, "hurtplayer", "falloff")
-      - sprite: ARRK
-        frames: [C, D]
-        tics-per-frame: 6
-        modifiers: [bright]
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - ARRK CD 6 bright
+      - frame: TNT1 A 0
         action: A_Remove

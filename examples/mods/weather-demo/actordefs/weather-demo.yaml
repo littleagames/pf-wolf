@@ -21,7 +21,4 @@ Bonfire:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: WDFR
-        frames: [A, B]
-        tics-per-frame: 8
-        modifiers: [bright]
+      - WDFR AB 8 bright

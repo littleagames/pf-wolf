@@ -36,14 +36,10 @@ Boat:
   states:
     # Rocking on the water
     Spawn:
-      - sprite: BDBT
-        frames: [A, B, C, D, C, B]
-        tics-per-frame: 12
+      - frame: BDBT ABCDCB 12
         next-state: Spawn
     Use:
-      - sprite: BDBT
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BDBT A 1
         action: A_Board("boat/motor", "Forward and back work the throttle. Steer alongside a dock and press use to get out.")
         next-state: Spawn
 
@@ -61,13 +57,9 @@ GunNest:
   flags: [SOLID]
   states:
     Spawn:
-      - sprite: BDNS
-        frames: [A]
-        tics-per-frame: -1
+      - BDNS A -1
     Use:
-      - sprite: BDNS
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BDNS A 1
         action: A_Mount("NestGun", "boat/gunpivot")
         next-state: Spawn
 
@@ -84,32 +76,19 @@ NestGun:
   # The gatling gun's fire (two shots each 12 tics while fire's held), Midnight Assault's gun
   states:
     Ready:
-      - sprite: BDMG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BDMG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - sprite: BDMG
-        frames: [B]
-        tics-per-frame: 6
+      - frame: BDMG B 6
         next-state: Hold
     Hold:
-      - sprite: BDMG
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: BDMG C 6 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - sprite: BDMG
-        frames: [D]
-        tics-per-frame: 6
+      - frame: BDMG D 6
         action: A_GunAttack
-      - sprite: BDMG
-        frames: [D]
-        tics-per-frame: 0
+      - frame: BDMG D 0
         action: A_ReFire
-      - sprite: BDMG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: BDMG A 1
         next-state: Ready

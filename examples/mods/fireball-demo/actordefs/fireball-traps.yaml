@@ -16,20 +16,11 @@ Fireball:
   flags: [PROJECTILE, HURTMONSTERS, BURSTONPLAYER]
   states:
     Spawn:
-      - sprite: FIRE
-        frames: [A, B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: FIRE AB 6 bright
         think: A_Projectile(3, 10)
     Death:
-      - sprite: BOOM
-        frames: [A, B]
-        tics-per-frame: 6
-        modifiers: [bright]
-      - sprite: BOOM
-        frames: [C]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - BOOM AB 6 bright
+      - frame: BOOM C 6 bright
         action: A_Remove
   properties:
     "speed": 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
@@ -43,18 +34,12 @@ Fireball:
 WallFireball:
   states:
     Spawn:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 10
+      - frame: TNT1 A 10
         action: A_JumpIfInSight("Fire", 8)
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("Fireball")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 105
+      - frame: TNT1 A 105
         next-state: Spawn
 
 # Five at once, fanned across 60 degrees centred on the player (A_FireBurst, this mod's
@@ -63,13 +48,9 @@ WallFireballFan:
   parent: WallFireball
   states:
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_FireBurst("Fireball", 5, 60)
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 140
+      - frame: TNT1 A 140
         next-state: Spawn
 
 # While a player is in sight, about three a second, sweeping back and forth across 90 degrees
@@ -78,13 +59,9 @@ WallFireballSweep:
   parent: WallFireball
   states:
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 12
+      - frame: TNT1 A 12
         action: A_Sweep("Fireball", 90, 15)
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         next-state: Spawn
 
 # A HomingFireball straight out of its face every two and a half seconds
@@ -92,13 +69,9 @@ WallFireballHoming:
   parent: WallFireball
   states:
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("HomingFireball")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 175
+      - frame: TNT1 A 175
         next-state: Spawn
 
 # A fireball that steers toward the player it can see, up to 12 degrees each frame for its
@@ -107,10 +80,7 @@ HomingFireball:
   parent: Fireball
   states:
     Spawn:
-      - sprite: FIRE
-        frames: [A, B]
-        tics-per-frame: 6
-        modifiers: [bright]
+      - frame: FIRE AB 6 bright
         think: A_Projectile(3, 10)
         action: A_Home(12, 30)
   properties:
@@ -129,22 +99,14 @@ SpiralFireball:
 FireballSpiral:
   states:
     Spawn:
-      - sprite: SKPI
-        frames: [A]
-        tics-per-frame: 10
+      - frame: SKPI A 10
         action: A_JumpIfPlayerWithin(4, "Fire")
     Fire:
-      - sprite: SKPI
-        frames: [A]
-        tics-per-frame: 8
+      - frame: SKPI A 8
         action: A_FireSpiral("SpiralFireball", 20, 2)
-      - sprite: SKPI
-        frames: [A]
-        tics-per-frame: 0
+      - frame: SKPI A 0
         action: A_JumpIfPlayerWithin(4, "Fire")
-      - sprite: SKPI
-        frames: [A]
-        tics-per-frame: 35
+      - frame: SKPI A 35
         next-state: Spawn
 
 # At the player, a quick burst of two, then a rest; now and then (64 in 256) a third
@@ -152,30 +114,18 @@ WallFireballAimed:
   parent: WallFireball
   states:
     Fire:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("Fireball", 0, "aim")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 14
+      - frame: TNT1 A 14
         action: A_SpawnProjectile("Fireball", 0, "aim")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 14
+      - frame: TNT1 A 14
         action: A_Jump(64, "Third")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 120
+      - frame: TNT1 A 120
         next-state: Spawn
     Third:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: TNT1 A 0
         action: A_SpawnProjectile("Fireball", 0, "aim")
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 120
+      - frame: TNT1 A 120
         next-state: Spawn
 
 # A WallFireball a switch turns off and on (A_Deactivate / A_Activate on its tile's tag).
@@ -184,14 +134,10 @@ SwitchedWallFireball:
   parent: WallFireball
   states:
     Active:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: 10
+      - frame: TNT1 A 10
         action: A_JumpIfInSight("Fire", 12)
     Inactive:
-      - sprite: TNT1
-        frames: [A]
-        tics-per-frame: -1
+      - TNT1 A -1
 
 # A pile of bones on the floor that, with a player within 4 tiles, throws a ring of eight
 # fireballs every way every two seconds, each ring turned 22 degrees from the last.
@@ -199,16 +145,10 @@ SwitchedWallFireball:
 FireballRing:
   states:
     Spawn:
-      - sprite: BON1
-        frames: [A]
-        tics-per-frame: 10
+      - frame: BON1 A 10
         action: A_JumpIfPlayerWithin(4, "Fire")
     Fire:
-      - sprite: BON1
-        frames: [A]
-        tics-per-frame: 0
+      - frame: BON1 A 0
         action: A_FireRing("Fireball", 8, 22)
-      - sprite: BON1
-        frames: [A]
-        tics-per-frame: 140
+      - frame: BON1 A 140
         next-state: Spawn
