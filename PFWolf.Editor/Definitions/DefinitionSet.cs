@@ -104,6 +104,7 @@ public sealed class DefinitionSet
         DefinitionKind.Elevator => [($"{packId}/elevator", nameof(ElevatorAsset), "")],
         DefinitionKind.Presenter => [($"{packId}/presenter", nameof(PresenterAsset), "")],
         DefinitionKind.Particles => [($"{packId}/particles", nameof(ParticlesAsset), "")],
+        DefinitionKind.Intermission => [($"{packId}/intermission", nameof(IntermissionAsset), "")],
         DefinitionKind.Fonts => [($"{packId}/fonts", nameof(FontDefinitionsAsset), "")],
         DefinitionKind.StatusBar => [($"{packId}/statusbar", nameof(StatusBarAsset), "")],
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
@@ -202,6 +203,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.MapDefs:
                 case DefinitionKind.Elevator:
                 case DefinitionKind.Presenter:
+                case DefinitionKind.Intermission:
                 case DefinitionKind.SpriteScales:
                     // a pack's own replace its base pack's two keys down (a section's fields), as the loader does
                     if (file.IsBase)

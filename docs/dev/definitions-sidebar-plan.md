@@ -119,8 +119,17 @@ description names the game's uses of it (game-info hud-messages pickup-, lock-, 
 A new `FieldHint.MessageStyle` offers the styles for a style's parent and for game-info's,
 doors' and keys' *-style fields (pickup-style had been offered pictures, for the "pic" in it).
 
+### Intermission page (done 2026-12-13)
+
+intermission.yaml is `DefinitionKind.Intermission`, a sections kind as the presenter is (one
+record, its sections listed set or not, none added or deleted), shown when the game pack has the
+file, merged two keys down as the loader does (`mergeLevels: 2`). `IntermissionSchema` is the
+type's fields with sounds' fields hinted as sounds and stars' and unlock-pics' pictures as
+pictures. The font window's "used by" now goes to the Intermission, Status bar and HUD messages
+pages (it had none for those).
+
 Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Color translations, Menus
-(the menu window edits those), Full-screen bar, Intermission, Colors, Movies.
+(the menu window edits those), Full-screen bar, Colors, Movies.
 
 ## Testing
 

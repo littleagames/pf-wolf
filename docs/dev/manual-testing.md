@@ -1717,6 +1717,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       the picked style); a changed duration or color saved into a mod and seen in the game
       (`msg Center hello`); Blake's `Status` anchor; parent's … listing the styles; fonts-demo's
       FontsDemo style shown over the game's; game-info pickup-style's … offering the styles.
+- [ ] Intermission page: Wolf3D's sections set, Midnight Assault's stars and unlock-pics not
+      (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; Spear's
+      sections showing Wolf3D's fields under its own; a changed BJ place, label or tally sound
+      saved into a mod and seen at the next level's end; sounds' … offering sounds; stars' gold
+      and silver … offering pictures; standalone-demo's own intermission.yaml shown over the
+      game's; the font window's "used by" for IntermissionFont opening this page (and the Status
+      bar and HUD messages pages for theirs).
 
 ## 2.14 Scripts (F12)
 

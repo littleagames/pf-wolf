@@ -184,6 +184,8 @@ public static class YamlFileTypes
             return DefinitionKind.StatusBar;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/hud-messages.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.HudMessages;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/intermission.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.Intermission;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))

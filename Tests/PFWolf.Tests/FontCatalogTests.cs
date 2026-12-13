@@ -80,6 +80,11 @@ public class FontCatalogGameTests
 
         Assert.That(Entry(entries, "StatusNumbers").Uses.Select(use => use.Label), Has.Some.StartsWith("statusbar"));
         Assert.That(Entry(entries, "HudMessage").Uses.Select(use => use.Label), Has.Some.StartsWith("hud-messages"));
+        // their pages: the entry, then the field
+        var intermission = Entry(entries, "IntermissionFont").Uses.First(use => use.Label.StartsWith("intermission"));
+        Assert.That((intermission.Target?.Kind, intermission.Target?.Path), Is.EqualTo(((DefinitionKind?)DefinitionKind.Intermission, (IReadOnlyList<string>)["font"])));
+        Assert.That(Entry(entries, "HudMessage").Uses.First(use => use.Label.StartsWith("hud-messages")).Target?.Kind, Is.EqualTo(DefinitionKind.HudMessages));
+        Assert.That(Entry(entries, "StatusNumbers").Uses.First(use => use.Label.StartsWith("statusbar")).Target?.Kind, Is.EqualTo(DefinitionKind.StatusBar));
         // Wolf3D's menus name no font: they're in LargeFont, the engine's menu font
         Assert.That(Entry(entries, "LargeFont").Uses.Select(use => use.Label), Has.Some.EqualTo(FontNames.EngineUses[FontNames.Large]));
 

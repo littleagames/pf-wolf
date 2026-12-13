@@ -221,7 +221,14 @@ public static partial class FontCatalog
                 "presenter" => assets.FindInGamePackIfAny<PresenterAsset>(name),
                 _ => assets.FindInGamePackIfAny<StatusBarAsset>(name),
             };
-            Scan(asset, name, name == "presenter" ? DefinitionKind.Presenter : null);
+            Scan(asset, name, name switch
+            {
+                "presenter" => DefinitionKind.Presenter,
+                "intermission" => DefinitionKind.Intermission,
+                "statusbar" => DefinitionKind.StatusBar,
+                "hud-messages" => DefinitionKind.HudMessages,
+                _ => (DefinitionKind?)null, // statusbar-fullscreen.yaml has no page
+            });
         }
         foreach (var menu in assets.GetMenuNames().Order(StringComparer.OrdinalIgnoreCase))
         {

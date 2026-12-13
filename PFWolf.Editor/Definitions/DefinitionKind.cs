@@ -48,6 +48,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's hud-messages.yaml (a mod's at its root): the styles messages over the view are shown in, by name</summary>
     HudMessages,
+
+    /// <summary>The game pack's intermission.yaml (a mod's at its root): the level-end screen, and the bonus, victory and death cam screens</summary>
+    Intermission,
 }
 
 public static class DefinitionKinds
@@ -69,15 +72,17 @@ public static class DefinitionKinds
         DefinitionKind.SpriteScales => "Sprite scales",
         DefinitionKind.StatusBar => "Status bar",
         DefinitionKind.HudMessages => "HUD messages",
+        DefinitionKind.Intermission => "Intermission",
         _ => "Map definitions",
     };
 
     /// <summary>
     /// Whether the kind is one file read as one record (game-info, factions, the elevator, the
-    /// presenter), listed by its sections (its fields), set or not, rather than by entries
+    /// presenter, the intermission), listed by its sections (its fields), set or not, rather than by entries
     /// </summary>
     public static bool IsSections(DefinitionKind kind)
-        => kind is DefinitionKind.GameInfo or DefinitionKind.Factions or DefinitionKind.Elevator or DefinitionKind.Presenter or DefinitionKind.Particles;
+        => kind is DefinitionKind.GameInfo or DefinitionKind.Factions or DefinitionKind.Elevator or DefinitionKind.Presenter or DefinitionKind.Particles
+            or DefinitionKind.Intermission;
 
     /// <summary>The record a sections kind's file is read as</summary>
     public static Type? SectionsType(DefinitionKind kind) => kind switch
@@ -87,6 +92,7 @@ public static class DefinitionKinds
         DefinitionKind.Elevator => typeof(ElevatorAsset),
         DefinitionKind.Presenter => typeof(PresenterAsset),
         DefinitionKind.Particles => typeof(ParticlesAsset),
+        DefinitionKind.Intermission => typeof(IntermissionAsset),
         _ => null,
     };
 
@@ -102,6 +108,7 @@ public static class DefinitionKinds
         DefinitionKind.Fonts => "fonts.yaml",
         DefinitionKind.StatusBar => "statusbar.yaml",
         DefinitionKind.HudMessages => "hud-messages.yaml",
+        DefinitionKind.Intermission => "intermission.yaml",
         _ => null,
     };
 
@@ -113,6 +120,7 @@ public static class DefinitionKinds
     {
         DefinitionKind.Elevator => "elevator",
         DefinitionKind.Presenter => "presenter",
+        DefinitionKind.Intermission => "intermission",
         _ => null,
     };
 
@@ -174,6 +182,9 @@ public static class DefinitionKinds
                 break;
             case DefinitionKind.Particles:
                 YamlDataEntryLoader.DeserializeQuietly<ParticlesAsset>(yaml);
+                break;
+            case DefinitionKind.Intermission:
+                YamlDataEntryLoader.DeserializeQuietly<IntermissionAsset>(yaml);
                 break;
             case DefinitionKind.Fonts:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, FontDefinition>>(yaml);

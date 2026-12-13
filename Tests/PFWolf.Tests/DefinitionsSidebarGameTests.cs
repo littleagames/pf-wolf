@@ -49,11 +49,9 @@ public class DefinitionsSidebarGameTests
 
         // Assert
         Assert.That(definitions.Packs[0], Is.EqualTo("wolf3d"));
-        Assert.That(Unpaged(definitions, "Intermission").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
         Assert.That(Unpaged(definitions, "Full-screen bar").IsShown, Is.False);
-        Assert.That(definitions.FileOf(Unpaged(definitions, "Intermission").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/intermission.yaml"));
         Assert.That(definitions.FileOf(Unpaged(definitions, "Colors").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/colors.yaml"));
     }
 
@@ -159,6 +157,25 @@ public class DefinitionsSidebarGameTests
         Assert.That(editor.Inherited, Does.Contain("Center: anchor = Center"));
         Assert.That(editor.Inherited, Does.Contain("Default: font = HudMessage"));
         Assert.That(editor.Inherited.Any(line => line.Contains(": color =")), Is.False, "Obituary sets its own color");
+    }
+
+    [Test]
+    public void The_Intermission_Page_Lists_Its_Sections_Set_Or_Not()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.Intermission, ["bj"]);
+        var editor = definitions.Intermission;
+
+        // Assert: every section, Wolf3D's set and Midnight Assault's stars not; BJ's own fields
+        Assert.That(definitions.PageOf(DefinitionKind.Intermission).IsShown, Is.True);
+        Assert.That(editor.Items.Select(item => item.Key), Is.SupersetOf(new[] { "music", "bj", "labels", "values", "sounds", "scoring", "bonus-screen", "victory", "death-cam", "stars" }));
+        Assert.That(editor.Items.Single(item => item.Key == "bj").IsSet, Is.True);
+        Assert.That(editor.Items.Single(item => item.Key == "stars").IsSet, Is.False);
+        Assert.That(editor.SelectedItem?.Key, Is.EqualTo("bj"));
+        Assert.That(RowKeys(editor), Is.EqualTo(new[] { "x", "y", "pics", "breath-tics" }));
     }
 
     [Test]

@@ -39,6 +39,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         SpriteScales = new EntryEditorViewModel(this, DefinitionKind.SpriteScales);
         StatusBar = new EntryEditorViewModel(this, DefinitionKind.StatusBar);
         HudMessages = new EntryEditorViewModel(this, DefinitionKind.HudMessages);
+        Intermission = new EntryEditorViewModel(this, DefinitionKind.Intermission);
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
@@ -62,6 +63,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Definitions(DefinitionKind.Fonts, "fonts.yaml: the fonts text is printed in, by name (Resources → Fonts… shows each one drawn)"),
             DefinitionsPage.Definitions(DefinitionKind.StatusBar, "statusbar.yaml: the status bar's parts (its picture, the numbers, the face, the keys...) and where each is drawn"),
             DefinitionsPage.Definitions(DefinitionKind.HudMessages, "hud-messages.yaml: the styles pickup, lock, obituary and script messages are shown in (where, font, color, how long)"),
+            DefinitionsPage.Definitions(DefinitionKind.Intermission, "intermission.yaml: the level-end screen (its text, figures, sounds and bonuses), and the bonus, victory and death cam screens"),
             DefinitionsPage.Definitions(DefinitionKind.Presenter, "presenter.yaml: the text presenter's fonts, shapes and sounds, the message box and the briefing window"),
             DefinitionsPage.Definitions(DefinitionKind.Elevator, "elevator.yaml: Blake Stone's floor-select panel, or Planet Strike's teleporter map"),
             DefinitionsPage.Heading("Files"),
@@ -169,6 +171,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.SpriteScales => SpriteScales,
         DefinitionKind.StatusBar => StatusBar,
         DefinitionKind.HudMessages => HudMessages,
+        DefinitionKind.Intermission => Intermission,
         _ => MapDefs,
     };
 
@@ -181,6 +184,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     {
         PageOf(DefinitionKind.Elevator).IsShown = HasElevator;
         PageOf(DefinitionKind.Presenter).IsShown = HasPresenter;
+        PageOf(DefinitionKind.Intermission).IsShown = HasPackFile(DefinitionKind.Intermission);
         foreach (var page in Pages.Where(page => page.File != null))
             page.IsShown = Files.AllFiles.Any(item => IsOf(page.File!, item));
         if (!SelectedPage.IsShown)
@@ -224,6 +228,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel SpriteScales { get; }
     public EntryEditorViewModel StatusBar { get; }
     public EntryEditorViewModel HudMessages { get; }
+    public EntryEditorViewModel Intermission { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
     public bool HasElevator => HasPackFile(DefinitionKind.Elevator);
@@ -371,7 +376,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as

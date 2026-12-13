@@ -112,6 +112,7 @@
       <v:EntryEditorView x:Name="FontsTab" DataContext="{Binding Fonts}" IsVisible="False" />
       <v:EntryEditorView x:Name="StatusBarTab" DataContext="{Binding StatusBar}" IsVisible="False" />
       <v:EntryEditorView x:Name="HudMessagesTab" DataContext="{Binding HudMessages}" IsVisible="False" />
+      <v:EntryEditorView x:Name="IntermissionTab" DataContext="{Binding Intermission}" IsVisible="False" />
       <v:EntryEditorView x:Name="PresenterTab" DataContext="{Binding Presenter}" IsVisible="False" />
       <v:EntryEditorView x:Name="ElevatorTab" DataContext="{Binding Elevator}" IsVisible="False" />
       <Border x:Name="LevelOwnTab" IsVisible="False" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4" Margin="0,8,0,8">
