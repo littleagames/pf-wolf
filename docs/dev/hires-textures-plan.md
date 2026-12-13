@@ -163,7 +163,8 @@ grid, movement, collision, eye height.
 ## Open questions
 
 1. ~~Square-texel rule or explicit scale?~~ Decided 2026-12-11: the square-texel rule.
-2. **When?** This is a new feature and changes how wide textures draw, so it's outside the
+2. ~~**When?**~~ Decided 2026-12-13: it goes in the beta, as one of the few features the user
+   allows before 1.0 (merged into main). Was: this is a new feature and changes how wide textures draw, so it's outside the
    0.9.x beta policy (no new features; mod formats compatible). Build it on a feature branch
    for after the beta, or count the wide-texture change as a fix.
 3. **Largest scale.** 256 texels per story (scale 4) fits 256ths of a story for `t`. Bigger
