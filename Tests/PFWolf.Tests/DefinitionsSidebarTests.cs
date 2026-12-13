@@ -99,6 +99,88 @@ public class DefinitionsSidebarTests
     }
 
     [Test]
+    public void Each_Kind_With_No_Page_Comes_After_Its_Groups_Pages_And_Starts_Hidden()
+    {
+        // Arrange
+        var pages = new DefinitionsViewModel().Pages;
+
+        // Assert
+        foreach (var file in UnpagedFile.All)
+        {
+            int at = pages.ToList().FindIndex(page => page.File == file);
+            var heading = pages.Take(at).Last(page => page.IsHeading);
+            Assert.That(heading.Title, Is.EqualTo(file.Group), file.Title);
+            Assert.That(pages.Skip(at + 1).TakeWhile(page => !page.IsHeading).All(page => page.PageKind == DefinitionsPageKind.UnpagedFile),
+                Is.True, $"{file.Title} is before a page of its group");
+            Assert.That(pages[at].IsShown, Is.False, "nothing's listed till the game has a file of it");
+            Assert.That(pages[at].TitleOpacity, Is.LessThan(1));
+        }
+    }
+
+    // The kinds with no page yet, by title
+    private static UnpagedFile Unpaged(string title) => UnpagedFile.All.Single(file => file.Title == title);
+
+    [TestCase("Status bar", "gamepacks/wolf3d/statusbar.yaml", true)]
+    [TestCase("Status bar", "gamepacks/wolf3d/statusbar-fullscreen.yaml", true)]
+    [TestCase("Status bar", "gamepacks/blake/statusbar.yaml", false)]
+    [TestCase("Language strings", "language/en-us.yaml", true)]
+    [TestCase("Language strings", "gamepacks/wolf3d/language/en-us.yaml", true)]
+    [TestCase("Language strings", "gamepacks/planetstrike/language/en-us.yaml", false)]
+    [TestCase("Menus", "menudefs/main-menu.yaml", true)]
+    [TestCase("Sounds", "sounds/sound-seq.yaml", true)]
+    [TestCase("Sounds", "gamepacks/wolf3d/sound-seq.yaml", true)]
+    [TestCase("Colors", "gamepacks/wolf3d/colors.yaml", true)]
+    [TestCase("Colors", "gamepacks/wolf3d/translations.yaml", false)]
+    [TestCase("Movies", "gamepacks/blake/movies.yaml", false)]
+    public void A_Kind_With_No_Page_Matches_The_Running_Games_Files(string title, string loadedPath, bool matches)
+    {
+        // Act / Assert (the game is Wolf3D: only its pack's files, and the shared ones, are its)
+        Assert.That(Unpaged(title).Matches(loadedPath, ["wolf3d"]), Is.EqualTo(matches));
+    }
+
+    [Test]
+    public void A_Kind_With_No_Page_Matches_The_Files_Of_The_Packs_A_Game_Is_Built_On()
+    {
+        // Act / Assert: the Spear demo reads Spear's and Wolf3D's
+        Assert.That(Unpaged("HUD messages").Matches("gamepacks/wolf3d/hud-messages.yaml", ["spear-demo", "spear", "wolf3d"]), Is.True);
+        Assert.That(Unpaged("HUD messages").Matches("gamepacks/blake/hud-messages.yaml", ["spear-demo", "spear", "wolf3d"]), Is.False);
+    }
+
+    [Test]
+    public void A_Mods_File_Of_A_Kind_With_No_Page_Matches_As_It_Loads()
+    {
+        // Arrange: a mod keeps statusbar.yaml at its root, language/ beside it
+        var statusBar = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("statusbar.yaml", isMod: true, "wolf3d");
+        var language = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("language/en-us.yaml", isMod: true, "wolf3d");
+
+        // Act / Assert
+        Assert.That(Unpaged("Status bar").Matches(statusBar, ["wolf3d"]), Is.True);
+        Assert.That(Unpaged("Language strings").Matches(language, ["wolf3d"]), Is.True);
+    }
+
+    [Test]
+    public void Every_File_The_Game_Reads_With_No_Page_Has_A_Row()
+    {
+        // Arrange: what YAML files describes each pfwolf.pk3 file as, for those with no definitions kind
+        string[] paths =
+        [
+            "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml", "gamepacks/wolf3d/colors.yaml",
+            "gamepacks/wolf3d/hud-messages.yaml", "gamepacks/wolf3d/translations.yaml", "gamepacks/wolf3d/statusbar.yaml",
+            "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml", "gamepacks/wolf3d/intermission.yaml",
+            "gamepacks/wolf3d/movies.yaml", "gamepacks/wolf3d/language/en-us.yaml", "language/en-us.yaml", "menudefs/main-menu.yaml",
+            "sounds/sound-seq.yaml",
+        ];
+
+        // Assert
+        foreach (var path in paths)
+        {
+            Assert.That(PFWolf.Editor.Definitions.YamlFileTypes.Describe(path, isMod: false), Is.Not.Null, path);
+            Assert.That(PFWolf.Editor.Definitions.YamlFileTypes.KindOf(path, isMod: false), Is.Null, path);
+            Assert.That(UnpagedFile.All.Count(file => file.Matches(path, ["wolf3d"])), Is.EqualTo(1), path);
+        }
+    }
+
+    [Test]
     public void Showing_An_Entry_Shows_Its_Kinds_Page()
     {
         // Arrange

@@ -930,12 +930,12 @@ public sealed partial class EntryEditorViewModel : ObservableObject
 
     public string CopyToModToolTip => Kind == DefinitionKind.GamePackInfo
         ? "A mod can't change pfwolf.pk3's games, but it can add one built on it: it plays that game's data files and definitions, with the mod's over them. Asks for its id; a game the mod has already is just opened."
-        : "Copies the whole definition, as the game has it now, into the mod picked to save into, and opens it there in the YAML tab to change (a mod with its own of it already just opens that)";
+        : "Copies the whole definition, as the game has it now, into the mod picked to save into, and opens it there in YAML files to change (a mod with its own of it already just opens that)";
 
     /// <summary>
     /// Copies the definition picked whole, as the game has it, into the mod picked to save into
     /// (its file of the kind: game-info.yaml, actordefs/actors.yaml, mapdefs/TABLE.yaml), and
-    /// opens it there in the YAML tab to change. One the mod has its own of already is just opened.
+    /// opens it there in YAML files to change. One the mod has its own of already is just opened.
     /// </summary>
     [RelayCommand]
     private async Task CopyToModAsync()

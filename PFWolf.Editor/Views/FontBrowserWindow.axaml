@@ -199,7 +199,7 @@
           <DockPanel Margin="0,4,0,0">
             <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="6" LineSpacing="6" Margin="0,8,0,0">
               <Button Content="Open in the Definitions window" Command="{Binding EditInDefinitionsCommand}"
-                      ToolTip.Tip="Its entry in the Definitions window's Fonts tab: the files it comes from, each one's YAML" />
+                      ToolTip.Tip="Its entry in the Definitions window's Fonts page: the files it comes from, each one's YAML" />
               <Button Content="Take out the mod's change…" Command="{Binding TakeOutStyleCommand}"
                       ToolTip.Tip="Takes the last mod's say in this font out of its fonts.yaml, so it's what the game (and the mods before) make it" />
             </WrapPanel>

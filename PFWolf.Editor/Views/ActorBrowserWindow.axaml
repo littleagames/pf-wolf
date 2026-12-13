@@ -445,7 +445,7 @@
           <DockPanel Margin="0,4,0,0">
             <WrapPanel DockPanel.Dock="Bottom" ItemSpacing="6" LineSpacing="6" Margin="0,8,0,0">
               <Button Content="Open in the Definitions window" Command="{Binding EditInDefinitionsCommand}"
-                      ToolTip.Tip="Its entry in the Definitions window's Actors tab: the files it comes from, each one's YAML" />
+                      ToolTip.Tip="Its entry in the Definitions window's Actors page: the files it comes from, each one's YAML" />
             </WrapPanel>
             <ScrollViewer>
               <StackPanel Spacing="4">

@@ -60,7 +60,7 @@ public static class YamlFileTypes
         if (path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase))
             return $"menudefs/{parts[^1]}";         // merged over the menu by its items' and components' ids (MenuAsset.MergeYaml)
         else if (path.Equals("gamepacks/gamepack-info.yaml", StringComparison.OrdinalIgnoreCase))
-            why = "A mod can't change pfwolf.pk3's games; its own gamepack-info.yaml adds games of its own (the Game packs tab's New…)";
+            why = "A mod can't change pfwolf.pk3's games; its own gamepack-info.yaml adds games of its own (the Game packs page's New…)";
         else if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase))
         {
             // gamepacks/{pack}/language/en-us.yaml, gamepacks/{pack}/colors.yaml

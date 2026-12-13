@@ -25,6 +25,10 @@ Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
+The dimmed names under a group (Language strings, Sounds, Menus, Status bar, HUD messages, Colors
+and the rest) are files the game reads that have no page of fields yet: picking one opens it in
+YAML files, the mod's own if the mod being saved into has one, else the game's.
+
 Each page lists its entries, found by name: game-info's sections, the actor classes, the mapdefs
 walls, doors, things and the rest. Picking one shows its fields, each with what it does:
 

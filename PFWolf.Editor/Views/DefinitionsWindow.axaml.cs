@@ -50,7 +50,7 @@ public partial class DefinitionsWindow : Window
 
     // The page shown's control
     private Control? Shown => _viewModel?.SelectedPage is not { } page ? null
-        : page.PageKind == DefinitionsPageKind.Files ? FilesTab
+        : page.PageKind is DefinitionsPageKind.Files or DefinitionsPageKind.UnpagedFile ? FilesTab
         : page.PageKind == DefinitionsPageKind.LevelOwn ? LevelOwnTab
         : page.Kind switch
         {

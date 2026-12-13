@@ -120,7 +120,7 @@ public sealed partial class YamlFilesViewModel : ObservableObject
     public bool IsReadOnly => SelectedItem is { IsBase: true };
 
     public string ReadOnlyText => !IsReadOnly ? ""
-        : CanCopyToMod ? "pfwolf.pk3's own file, which is read-only: change what it defines with the other tabs, or Copy to mod for a mod's own to change"
+        : CanCopyToMod ? "pfwolf.pk3's own file, which is read-only: change what it defines on the other pages, or Copy to mod for a mod's own to change"
         : $"pfwolf.pk3's own file, which is read-only. It can't be copied to a mod: {LowerFirst(CopyToModText.TrimEnd('.'))}.";
 
     private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
@@ -168,6 +168,7 @@ public sealed partial class YamlFilesViewModel : ObservableObject
                 if (e.PropertyName == nameof(YamlFileItem.Error))
                     ProblemsChanged?.Invoke(this, EventArgs.Empty);
             };
+        Listed?.Invoke(this, EventArgs.Empty);
         ProblemsChanged?.Invoke(this, EventArgs.Empty);
 
         Refilter();
@@ -183,6 +184,26 @@ public sealed partial class YamlFilesViewModel : ObservableObject
 
     /// <summary>A file was found to read or not (the sidebar counts the problems)</summary>
     public event EventHandler? ProblemsChanged;
+
+    /// <summary>The files were listed again (the sidebar lists the kinds the game has files of)</summary>
+    public event EventHandler? Listed;
+
+    /// <summary>Every file, filtered or not: pfwolf.pk3's, then each mod's in load order</summary>
+    public IReadOnlyList<YamlFileItem> AllFiles => _all;
+
+    /// <summary>
+    /// Lists the files with <paramref name="filter"/> in their paths (pfwolf.pk3's too) and shows
+    /// <paramref name="item"/>, the one picked of them
+    /// </summary>
+    public void ShowFiltered(string filter, YamlFileItem? item)
+    {
+        SearchInside = false;
+        OnlyProblems = false;
+        ShowBase = true;
+        Filter = filter;
+        if (item != null)
+            Show(item.ModPath, item.EntryPath, []);
+    }
 
     /// <summary>How many files don't read as the game reads them, pfwolf.pk3's included</summary>
     public int ProblemCount => _all.Count(item => item.HasError);

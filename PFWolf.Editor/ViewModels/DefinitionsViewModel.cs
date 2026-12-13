@@ -40,7 +40,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
-        Pages =
+        Pages = WithUnpagedFiles(
         [
             DefinitionsPage.Heading("Game"),
             DefinitionsPage.Definitions(DefinitionKind.GameInfo, "game-info.yaml: episodes, skills, levels, screens and the rest of the game's own settings"),
@@ -62,7 +62,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Definitions(DefinitionKind.Elevator, "elevator.yaml: Blake Stone's floor-select panel, or Planet Strike's teleporter map"),
             DefinitionsPage.Heading("Files"),
             FilesPage,
-        ];
+        ]);
         _selectedPage = Pages[1];
 
         foreach (var editor in Editors)
@@ -79,8 +79,47 @@ public sealed partial class DefinitionsViewModel : ObservableObject
                 FilesPage.Unsaved = Files.IsChanged ? 1 : 0;
         };
         Files.ProblemsChanged += (_, _) => CountProblems();
+        Files.Listed += (_, _) => UpdateShownPages();
         UpdateShownPages();
     }
+
+    // The kinds with no page yet, each after its group's pages
+    private static List<DefinitionsPage> WithUnpagedFiles(List<DefinitionsPage> pages)
+    {
+        foreach (var file in UnpagedFile.All)
+        {
+            int heading = pages.FindIndex(page => page.IsHeading && page.Title == file.Group);
+            int next = pages.FindIndex(heading + 1, page => page.IsHeading);
+            pages.Insert(next < 0 ? pages.Count : next, DefinitionsPage.Unpaged(file));
+        }
+        return pages;
+    }
+
+    /// <summary>The game's pack and the packs it's built on, nearest first, whose files it reads</summary>
+    public IReadOnlyList<string> Packs { get; private set; } = [];
+
+    // Whether a file is one of a kind's with no page yet, as the game loaded reads it
+    private bool IsOf(UnpagedFile kind, YamlFileItem item)
+        => kind.Matches(YamlFileTypes.LoadedPath(item.EntryPath, !item.IsBase, Content?.PackId ?? "pack"), Packs);
+
+    /// <summary>
+    /// The file a kind with no page yet opens at: the mod being saved into's, else the last mod's
+    /// to have one, else the game's own (its pack's before the packs it's built on)
+    /// </summary>
+    public YamlFileItem? FileOf(UnpagedFile kind)
+    {
+        var files = Files.AllFiles.Where(item => IsOf(kind, item)).ToList();
+        return files.FirstOrDefault(item => !item.IsBase && SaveTarget != null && DefinitionFile.SameMod(item.ModPath, SaveTarget.Path))
+               ?? files.LastOrDefault(item => !item.IsBase)
+               ?? files.Where(item => item.IsBase)
+                   .OrderBy(item => Packs.Select((pack, i) => (pack, i))
+                       .Where(p => item.EntryPath.Contains($"/{p.pack}/", StringComparison.OrdinalIgnoreCase))
+                       .Select(p => p.i).DefaultIfEmpty(Packs.Count).Min())
+                   .FirstOrDefault();
+    }
+
+    // A kind with no page yet: YAML files, listing its files and showing the one it opens at
+    private void ShowUnpaged(UnpagedFile kind) => Files.ShowFiltered(kind.Filter, FileOf(kind));
 
     /// <summary>The sidebar: each group's heading, then its pages</summary>
     public IReadOnlyList<DefinitionsPage> Pages { get; }
@@ -97,7 +136,11 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         set
         {
             if (value is { IsPage: true } && SetProperty(ref _selectedPage, value))
+            {
                 OnPropertyChanged(nameof(ShownEditor));
+                if (value.File is { } file)
+                    ShowUnpaged(file);
+            }
             else if (value != _selectedPage)
                 OnPropertyChanged();        // (the list goes back to the one shown)
         }
@@ -127,10 +170,13 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel? ShownEditor => SelectedPage.Kind is { } kind ? EditorOf(kind) : null;
 
     // Blake Stone's elevator and presenter only for a game with them (a page that goes while shown gives way to the first)
+    // (and the kinds with no page yet, for the files the game has: Blake Stone's movies only for Blake)
     private void UpdateShownPages()
     {
         PageOf(DefinitionKind.Elevator).IsShown = HasElevator;
         PageOf(DefinitionKind.Presenter).IsShown = HasPresenter;
+        foreach (var page in Pages.Where(page => page.File != null))
+            page.IsShown = Files.AllFiles.Any(item => IsOf(page.File!, item));
         if (!SelectedPage.IsShown)
             SelectedPage = Pages[1];
     }
@@ -141,6 +187,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         var byKind = Files.ModProblemsByKind();
         foreach (var page in Pages.Where(page => page.Kind != null))
             page.Problems = byKind.GetValueOrDefault(page.Kind!.Value);
+        foreach (var page in Pages.Where(page => page.File != null))
+            page.Problems = Files.AllFiles.Count(item => item is { HasError: true, IsBase: false } && IsOf(page.File!, item));
         FilesPage.Problems = Files.ProblemCount;
     }
 
@@ -224,6 +272,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         NeedsReload = false;
         Status = "";
         Title = content == null ? "Definitions" : $"Definitions - {content.Title}";
+        Packs = content == null ? []
+            : [content.PackId, .. content.Assets.Find<PFWolf.Assets.GamePackInfoAsset>("gamepack-info")?.GetBasePackChain(content.Game.ReleaseId) ?? []];
         SetMods(mods);
         Files.Refresh();
         OnPropertyChanged(nameof(HasElevator));

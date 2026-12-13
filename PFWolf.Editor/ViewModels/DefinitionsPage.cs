@@ -17,6 +17,9 @@ public enum DefinitionsPageKind
 
     /// <summary>Every YAML file, as text</summary>
     Files,
+
+    /// <summary>A kind of file with no page of its own yet: YAML files, showing its file</summary>
+    UnpagedFile,
 }
 
 /// <summary>
@@ -26,13 +29,24 @@ public enum DefinitionsPageKind
 /// </summary>
 public sealed partial class DefinitionsPage : ObservableObject
 {
-    private DefinitionsPage(DefinitionsPageKind pageKind, string title, DefinitionKind? kind, string? toolTip)
+    private DefinitionsPage(DefinitionsPageKind pageKind, string title, DefinitionKind? kind, string? toolTip, UnpagedFile? file = null)
     {
         PageKind = pageKind;
         Title = title;
         Kind = kind;
         ToolTip = toolTip;
+        File = file;
     }
+
+    /// <summary>A kind of file with no page yet, listed dimmed (shown only once the game has one)</summary>
+    public static DefinitionsPage Unpaged(UnpagedFile file)
+        => new(DefinitionsPageKind.UnpagedFile, file.Title, null, file.ToolTip, file) { IsShown = false };
+
+    /// <summary>The kind of file it opens, for a kind with no page yet</summary>
+    public UnpagedFile? File { get; }
+
+    /// <summary>A kind with no page of its own yet is listed dimmed</summary>
+    public double TitleOpacity => PageKind == DefinitionsPageKind.UnpagedFile ? 0.55 : 1;
 
     public static DefinitionsPage Heading(string title) => new(DefinitionsPageKind.Heading, title, null, null);
 

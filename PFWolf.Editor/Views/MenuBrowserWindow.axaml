@@ -104,7 +104,7 @@
                       <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                       <Button Grid.Column="1" Content="Edit…" Padding="8,2"
                               Command="{Binding $parent[Window].((vm:MenuBrowserViewModel)DataContext).EditLayerCommand}" CommandParameter="{Binding}"
-                              ToolTip.Tip="In the Definitions window's YAML tab, which shows the menu again as you type (pfwolf.pk3's own: Copy to mod there)" />
+                              ToolTip.Tip="In the Definitions window's YAML files, which shows the menu again as you type (pfwolf.pk3's own: Copy to mod there)" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

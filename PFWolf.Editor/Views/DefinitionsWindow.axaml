@@ -59,7 +59,7 @@
                          Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" Margin="8,10,8,2" />
               <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding IsPage}" Margin="18,5,8,5"
                     Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
-                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Title}" Opacity="{Binding TitleOpacity}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock Grid.Column="1" Text="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Foreground="OrangeRed" FontSize="11"
                            VerticalAlignment="Center" ToolTip.Tip="{Binding ProblemsToolTip}" />
                 <TextBlock Grid.Column="2" Text="{Binding UnsavedText}" IsVisible="{Binding HasUnsaved}" FontSize="11"

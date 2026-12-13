@@ -1693,6 +1693,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       2026-12-13). **(never tried)**: "⚠ n" by a page when a mod's file of it doesn't read (and on
       YAML files), arrow keys skipping the headings, the map's Edit definition / right-click Create in
       mapdefs / Edit YAML landing on their page, Ctrl+S and Ctrl+F on every page.
+- [ ] Dimmed rows for files with no page: Wolf3D lists Language strings … Colors with no Movies,
+      and Status bar opens pfwolf.pk3's gamepacks/wolf3d/statusbar.yaml filtered to the three status
+      bars (PostMessage screenshot 2026-12-13). **(never tried)**: Blake lists Movies; a mod with
+      its own statusbar.yaml (or language/en-us.yaml) opens that one; a broken one shows "⚠ 1" by
+      its row; Spear demo opens Spear's or Wolf3D's file (its base packs).
 
 ## 2.14 Scripts (F12)
 

@@ -1,7 +1,9 @@
 # Definitions window sidebar — plan
 
 Status (2026-12-13): plan written; phase 1 done (the sidebar, with counts; DefinitionsSidebarTests,
-looked at in the editor). Phases 2 and 3 open.
+looked at in the editor, 83afa101). Phase 2 done (`UnpagedFile.All`: dimmed rows listed once the
+game has a file of them, Movies for Blake only; a row opens YAML files filtered at its file).
+Phase 3 open.
 
 ## Goal
 
@@ -57,6 +59,15 @@ Intermission, Colors, Translations, Sounds, Movies, Language, Menus, Aliases, Da
 Picking one opens YAML files filtered to that file (the mod's own first, pfwolf.pk3's for the
 running game when the mod has none). They show what's left to give a page, and are the place a
 page goes when it's made.
+
+As built: `UnpagedFile` (Definitions/UnpagedFiles.cs) names each with its group, the filter for
+YAML files and a match on the path a file loads as (`YamlFileTypes.LoadedPath`) against the game's
+packs (`DefinitionsViewModel.Packs`: its own, then `GetBasePackChain`). A row shows only once the
+game has a file of it (pfwolf.pk3's for its packs, or a mod's), and counts the mods' files of it
+that don't read. Picking one: the save target's file, else the last mod's, else the game's own
+(its pack's before its base packs'). The row stays picked while YAML files shows its file.
+Groups: Game (Language strings, Aliases, Data file names, Sounds), Pictures (Color translations),
+Text and screens (Menus, Status bar, HUD messages, Intermission, Colors, Movies).
 
 ### Phase 3 — go to (Ctrl+P)
 
