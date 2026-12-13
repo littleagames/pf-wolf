@@ -151,6 +151,33 @@ public class StateFramesTests
         Assert.That(written[2], Is.EqualTo("stop"));
     }
 
+    [Test]
+    public void Write_Short_Rewrites_Long_States_And_Leaves_Tagged_And_Short_Ones()
+    {
+        // Arrange
+        var states = (YamlMappingNode)YamlNodes.Get(YamlText.ParseRoot("""
+            Thing:
+              states:
+                Attack:
+                  - { sprite: GARD, frames: [F], tics-per-frame: 20, action: T_Shoot, next-state: Chase }
+                Pain: !remove
+                Spawn:
+                  - GARD A -1
+                Death: !replace
+                  - { sprite: GARD, frames: [K], tics-per-frame: -1 }
+            """), ["Thing", "states"])!;
+
+        // Act
+        var changed = StateFrames.WriteShort(states);
+
+        // Assert
+        Assert.That(changed, Is.EqualTo(1));
+        Assert.That(YamlText.Inline(states.Children[new YamlScalarNode("Attack")]), Is.EqualTo("[{ frame: GARD F 20, action: T_Shoot }, goto Chase]"));
+        Assert.That(YamlText.Inline(states.Children[new YamlScalarNode("Pain")]), Is.EqualTo("!remove"));
+        Assert.That(YamlText.Inline(states.Children[new YamlScalarNode("Spawn")]), Is.EqualTo("[GARD A -1]"));
+        Assert.That(YamlText.Inline(states.Children[new YamlScalarNode("Death")]), Does.Contain("tics-per-frame"));
+    }
+
     // Each state's frames as the game plays them: sprite, letter, tics, think, action, modifiers,
     // particles, light, and where each goes
     private static List<string> Played(Dictionary<string, List<StateData>> states)

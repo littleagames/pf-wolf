@@ -65,6 +65,7 @@
           <Separator />
           <MenuItem Header="New actor built on this…" Command="{Binding NewChildCommand}" />
           <MenuItem Header="Copy as a new actor…" Command="{Binding NewCopyCommand}" />
+          <MenuItem Header="Write states short" Command="{Binding WriteStatesShortCommand}" />
           <MenuItem Header="Take out the mod's change…" Command="{Binding TakeOutClassCommand}" />
           <Separator />
           <MenuItem Header="Open in the Definitions window" Command="{Binding EditInDefinitionsCommand}" />
@@ -319,6 +320,8 @@
                 <Button Content="+ State…" Command="{Binding AddStateCommand}" ToolTip.Tip="A state of its own: a parent's of the name to start from, else this frame, looping" />
                 <Button Content="Rename…" Command="{Binding RenameStateCommand}" ToolTip.Tip="Its own state renamed, and its own states going on to it" />
                 <Button Content="Take out state" Command="{Binding DeleteStateCommand}" ToolTip.Tip="Its own state taken out: a parent's of the name comes back" />
+                <Button Content="Write states short" Command="{Binding WriteStatesShortCommand}"
+                        ToolTip.Tip="Its own states written with one-line frames (GARD A 10; frame: GARD B 10 with an action beside it; goto Chase), as one change to undo. They play the same." />
                 <TextBlock Text="After its last frame it" VerticalAlignment="Center" Margin="12,0,0,0" />
                 <ComboBox ItemsSource="{Binding EndChoices}" SelectedItem="{Binding SelectedEnd}" MinWidth="200" IsEnabled="{Binding StateEditable}"
                           ToolTip.Tip="Loops back to its first frame, stops on its last (the stop marker), or goes on to another state (next-state)" />

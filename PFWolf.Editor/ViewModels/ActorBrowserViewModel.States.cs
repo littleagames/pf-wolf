@@ -609,4 +609,29 @@ public sealed partial class ActorBrowserViewModel
         ChangeState(state, _ => null, select: FirstState(Shown!) ?? state, frame: 0);
         Status = States.Contains(state) ? $"{state} taken out: its parent's comes back" : $"{state} taken out";
     }
+
+    /// <summary>
+    /// The class's own states written with one-line frames (GARD A 10, frame: GARD B 10 with the
+    /// rest beside it, goto Chase), as one change to undo; a parent's states stay where they are
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasPicked))]
+    private void WriteStatesShort()
+    {
+        if (CurrentEdit is not { } edit)
+            return;
+        var value = (YamlMappingNode)YamlNodes.Clone(edit.Root.Build([]) ?? new YamlMappingNode());
+        if (YamlNodes.Get(value, ["states"]) is not YamlMappingNode { Children.Count: > 0 } states)
+        {
+            Status = "It has no states of its own to write short (a parent's are written in the parent)";
+            return;
+        }
+        var changed = StateFrames.WriteShort(states);
+        if (changed == 0)
+        {
+            Status = "Its states are written short already";
+            return;
+        }
+        Apply(edit, value, SelectedState, FrameIndex);
+        Status = $"{changed} state{(changed == 1 ? "" : "s")} written with one-line frames: save to keep {(changed == 1 ? "it" : "them")}, undo to go back";
+    }
 }

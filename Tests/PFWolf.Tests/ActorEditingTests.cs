@@ -327,6 +327,38 @@ public class ActorEditingTests
     }
 
     [Test]
+    public void Write_States_Short_Writes_Them_As_Lines_And_They_Play_The_Same()
+    {
+        // Arrange
+        var actors = GuardAttack();
+        var before = actors.Timeline.Select(frame => $"{frame.Letter} {frame.Tics} {frame.HasAction}").ToList();
+
+        // Act
+        actors.WriteStatesShortCommand.Execute(null);
+
+        // Assert: shown the same, and one step to undo
+        Assert.That(actors.Status, Does.Contain("written with one-line frames"));
+        Assert.That(actors.IsChanged, Is.True);
+        Assert.That(actors.SelectedState, Is.EqualTo("Attack"));
+        Assert.That(actors.Timeline.Select(frame => $"{frame.Letter} {frame.Tics} {frame.HasAction}"), Is.EqualTo(before));
+        actors.WriteStatesShortCommand.Execute(null);
+        Assert.That(actors.Status, Does.Contain("short already"));
+
+        actors.SaveClassCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        var text = File.ReadAllText(Path.Combine(_mod, "actordefs", "actors.yaml"));
+        Assert.That(text, Does.Contain("GARD F 20").And.Contain("frame: GARD G 20").And.Contain("goto Chase").And.Not.Contain("tics-per-frame"));
+
+        var guard = ActorCatalog.Build(Load("wolf3d", _mod), levels: false).Single(entry => entry.Name == "Guard");
+        var original = ActorCatalog.Build(Load("wolf3d"), levels: false).Single(entry => entry.Name == "Guard");
+        foreach (var (state, first) in original.States)
+        {
+            Assert.That(ActorCatalog.FramesOf(guard.States[state]).Select(frame => $"{frame.Sprite}{frame.FrameLetter} {frame.TicTime} {frame.Think} {frame.Action}"),
+                Is.EqualTo(ActorCatalog.FramesOf(first).Select(frame => $"{frame.Sprite}{frame.FrameLetter} {frame.TicTime} {frame.Think} {frame.Action}")), state);
+        }
+        Assert.That(guard.States["Attack"].Next!.Next!.Next!.StateName, Is.EqualTo("Chase"), "it still goes on into Chase");
+    }
+
+    [Test]
     public void A_State_Ends_As_Picked()
     {
         var actors = GuardAttack();

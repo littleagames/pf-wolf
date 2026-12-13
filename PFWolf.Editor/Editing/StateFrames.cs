@@ -208,6 +208,29 @@ public static class StateFrames
         return list;
     }
 
+    /// <summary>
+    /// A class's states (its `states:` mapping) each written with frame lines in place, as the
+    /// actor window's Write states short does; how many changed. A state that isn't a plain list
+    /// (`!remove`, `!replace`, anything tagged) is left as it is.
+    /// </summary>
+    public static int WriteShort(YamlMappingNode states)
+    {
+        int changed = 0;
+        foreach (var key in states.Children.Keys.ToList())
+        {
+            if (states.Children[key] is not YamlSequenceNode list || !list.Tag.IsEmpty)
+                continue;
+            var spec = Read(list);
+            spec.Short = true;
+            var written = Write(spec);
+            if (Definitions.YamlNodes.Equal(written, list))
+                continue;
+            states.Children[key] = written;
+            changed++;
+        }
+        return changed;
+    }
+
     // { goto: State }, or goto State in a short state
     private static YamlNode GotoNode(StateSpec spec) =>
         spec.Short ? new YamlScalarNode($"goto {spec.Next}") : new YamlMappingNode { { "goto", spec.Next! } };

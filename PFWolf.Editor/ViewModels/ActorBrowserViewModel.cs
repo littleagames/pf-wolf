@@ -141,7 +141,7 @@ public sealed partial class ActorBrowserViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
-    [NotifyCanExecuteChangedFor(nameof(CopyNameCommand), nameof(EditInDefinitionsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CopyNameCommand), nameof(EditInDefinitionsCommand), nameof(WriteStatesShortCommand))]
     private ActorItem? _selectedItem;
 
     public bool HasSelection => SelectedItem != null;
