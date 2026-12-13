@@ -1,9 +1,11 @@
-# High-resolution wall textures and flats
+# High-resolution wall textures, flats and sprites
 
 A 128x128 (or 256x256) texture in a pack's `textures/` or `flats/` should draw as a sharper
-one-story wall, not as a squeezed two-story one.
+one-story wall, not as a squeezed two-story one. Sprites and wall sprites likewise
+([Sprites](#sprites), below).
 
-Status (on `feature/hires-textures`): all phases done (2026-12-13).
+Status (on `feature/hires-textures`): walls and flats, all phases done (2026-12-13). Sprites:
+planned 2026-12-13; S0 done, S1-S3 to do.
 
 ## What happens today
 
@@ -168,3 +170,84 @@ grid, movement, collision, eye height.
    would need finer stepping. Warn and draw at 256 per story above that?
 4. **Sprites.** High-res sprites (`SpriteScaler`, wall sprites) are a separate change: they
    scale by their own size against 64 units. Plan them apart if wanted.
+
+## Sprites
+
+### What happens today
+
+A sprite is drawn at one texel per 64th of a tile whatever its size: `SpriteScaler.ScaleShape`
+steps `fracstep = height / 32` per texel across and down, and its origin (grAb offset, else
+32, 64) is in texels. So a 128x128 sprite is a thing twice as big, not a sharper one. Every
+sprite in the repo is 64x64 (1,442 of them, and one 32x32), but imported ECWolf/ZDoom art can
+have bigger sprites meant to be drawn big, so the walls' width rule can't be used.
+
+The same texel size is assumed by: `SimpleScaleShape` (the weapon in hand, times game-info
+`weapon-scale`), `WallSpriteDrawing` (rows down a panel; columns are already stretched across
+it), particles' sprite shapes (`Particles`, `type.Scale` times texels), the automap's sprite
+marks (`AutomapDrawing.FindAutomapSprite`, trimmed), Blake's presenter shapes
+(`TextPresenter`, "drawn 64x64"), and in the editor the 3D view's thing quads and their lift
+(`LevelMesh` lines ~522/554/1113), the demo overlay (`DemoOverlay`: "a sprite's 64x64 cell
+fills a tile") and the art and actor browsers. Collision and hit boxes don't use sprite size.
+
+### Decision
+
+**Per-sprite YAML** (user's call, 2026-12-13): a sprite says how many of its texels make one
+of the game's (a 64th of a tile). Nothing else changes for a sprite it doesn't list.
+
+```yaml
+# spritedefs/spritedefs.yaml (or spritedefs/{pack}/*.yaml for one game pack's sprites)
+scales:
+  GARD: 2        # every frame of the GARD sprite (its 4-letter name): 128x128 drawn as 64x64
+  CHANA0: 4      # one frame: 256x256 drawn as 64x64
+```
+
+- A frame's own name wins over its sprite's 4-letter name. Any number above 0 (1.5 for 96x96
+  art); 1 is today's.
+- Loaded like graphicdefs: `spritedefs/*.yaml` every pack's, `spritedefs/{pack}/` one pack's,
+  a mod's merging in key by key, `NAME: !remove`.
+- A sprite's grAb offset is in its own pixels, so a standing 128x128 one at scale 2 has
+  64, 128. One with no offset stands on `(32, 64) * scale`.
+- `SpriteAsset.Scale` (default 1) is stamped on the asset when it's found, so drawing code
+  reads it off the sprite with no lookup per frame.
+
+### Code changes
+
+- **Common**: `SpriteAsset.Scale` and `SpriteAsset.Origin` for no offset scaled;
+  `SpriteDefinitionsAsset` and its loader (PfWolfPk3Loader folders, mod folders,
+  YamlTree merge); AssetManager stamps the scale (cached per name, as graphicdefs crops are).
+- **Game**: `ScaleShape`, `SimpleScaleShape` and `WallSpriteDrawing` step `height / (32 *
+  scale)` and take the origin in tile texels (`origin / scale`); particles divide their size by
+  it; the automap mark and the presenter draw at `size / scale`.
+- **Editor**: `LevelMesh` thing quads `Width / (64 * scale)` and their lift, `DemoOverlay`,
+  the art browser's details ("scale 2: drawn as 64 x 64") and offset tool (in the sprite's own
+  pixels), the actor browser's previews at the drawn size; the Definitions window (F11) lists
+  spritedefs.
+
+### Phases
+
+S0. **spritedefs.** `SpriteDefinitionsAsset`, loading and merging, `SpriteAsset.Scale`
+    stamped on Find, frame name over sprite name. Unit tests (merge, !remove, per-pack, a frame
+    over its sprite, a bad value warned and ignored).
+    *Done 2026-12-13.* `SpriteDefinitionsAsset` (scales kept as written, parsed when stamped);
+    PfWolfPk3Loader loads `spritedefs/` (mergeLevels 2, so a mod merges scale by scale; a mod's
+    subfolder is warned about and left out). `AssetManager.BuildSpriteScales` runs after the
+    crops, once at load rather than on each Find: it stamps `Scale` on every listed sprite and
+    keeps `SpriteScales` and `SpriteScaleProblems` (not a number above 0; a name no sprite has)
+    for the editor. `SpriteAsset.Origin` scales the default (32, 64). animdefs can't animate
+    sprites (only textures and pictures), so there's nothing there to scale. SpriteScaleTests.
+    Nothing draws by the scale yet.
+S1. **Drawing in the game.** Sprites, weapons, wall sprites, particles, automap, presenter.
+    Pixel tests: a 128 sprite of doubled texels at scale 2 draws exactly as its 64 one (as
+    SkyAndFlatsTests does for flats); stock shots identical (scratchpad shots.ps1);
+    `demotest` identical.
+S2. **Editor.** 3D view things, demo overlay, art and actor browsers, F11.
+S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wall sprite
+    beside their 64 versions (generated, with plaques), a scaled weapon maybe; manual pages
+    (art.md picture sizes, a spritedefs reference), manual-testing "(never tried)" items.
+
+### Open questions
+
+1. Should a scale also be settable on an actordefs class (ZDoom's `scale`, drawing a thing
+   bigger or smaller)? Not needed for high-res; leave out unless wanted.
+2. Blake's VSWAP sprites and the presenter: only pk3 sprites are likely to be high-res;
+   checked in S1 but not demoed.

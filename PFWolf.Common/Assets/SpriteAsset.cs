@@ -30,12 +30,25 @@ public record SpriteAsset : Asset
 
     /// <summary>
     /// Where one without an offset stands: a Wolf3D sprite's middle of the bottom of 64 × 64, so
-    /// it's drawn 32 texels either side of the actor, its top 64 above the floor (any size)
+    /// it's drawn 32 texels either side of the actor, its top 64 above the floor (any size),
+    /// times its <see cref="Scale"/>
     /// </summary>
     public const int DefaultOriginX = 32, DefaultOriginY = 64;
 
-    /// <summary>The pixel (from the top-left corner) that sits on the actor's spot on the floor</summary>
-    public (int X, int Y) Origin => HasOffset ? (Offset.X, Offset.Y) : (DefaultOriginX, DefaultOriginY);
+    /// <summary>
+    /// How many of its pixels make one of the game's (a 64th of a tile): 2 draws a 128x128 sprite
+    /// the size of a 64x64 one, twice as sharp. 1 unless spritedefs says otherwise
+    /// (<see cref="SpriteDefinitionsAsset"/>).
+    /// </summary>
+    public double Scale { get; init; } = 1;
+
+    /// <summary>
+    /// The pixel (from the top-left corner) that sits on the actor's spot on the floor, in its
+    /// own pixels: one without an offset stands on (32, 64) times its <see cref="Scale"/>
+    /// </summary>
+    public (int X, int Y) Origin => HasOffset ? (Offset.X, Offset.Y)
+        : Scale == 1 ? (DefaultOriginX, DefaultOriginY)
+        : ((int)Math.Round(DefaultOriginX * Scale), (int)Math.Round(DefaultOriginY * Scale));
 
     // Each opacity mask's first drawn row, worked out once (by the mask, so a copy made `with` a
     // new one gets its own)
