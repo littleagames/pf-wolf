@@ -503,10 +503,14 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
             }
 
             var details = $"{KindName(entry.Kind)}, {entry.Width} × {entry.Height}";
-            if (entry.Kind is ArtKind.Texture && entry.Height > TextureAsset.StorySize)
+            if (entry.Kind is ArtKind.Texture)
             {
-                var stories = (double)entry.Height / Math.Max(1, entry.Width);
-                details += $", {stories:0.##} stories tall";
+                // as a wall: square texels across a tile, so one wider than 64 is sharper (TextureAsset.StoryTexels)
+                int storyTexels = TextureAsset.StoryTexelsFor(entry.Width);
+                if (entry.Height != storyTexels)
+                    details += $", {(double)entry.Height / storyTexels:0.##} stories tall";
+                if (storyTexels > TextureAsset.StorySize)
+                    details += $", {storyTexels} texels a story ({storyTexels / (double)TextureAsset.StorySize:0.##}× sharper)";
             }
             if (entry.Kind == ArtKind.Movie && entry.Animation is { } movie)
             {

@@ -29,6 +29,16 @@ strip goes to a frame. The background behind a sprite's see-through pixels, the 
 palette it's shown in can be changed; a picture the game shows in a palette of its own (a title
 or end screen) is shown in that one.
 
+## Picture sizes
+
+A wall texture always spans one tile across, with square pixels: 64 wide as the game's own, or
+128 or 256 wide for a sharper one. A story is as many rows as it's wide, so 64x64 and 128x128 are
+both one story, and 64x128 and 128x256 both two (a tall wall); one shorter than a story repeats up
+it. A flat always covers one tile: 64x64, or 128x128 and 256x256 for sharper ones. Under a wall
+texture the browser says how many stories tall it is, and for a wider one how many pixels make a
+story. The [Hi-Res Demo](../../../examples/README.md#hi-res-demo-modshires-demo) has the same
+pictures side by side at each size.
+
 A sprite's **offset** is the point it stands on the floor by, from its top-left: Wolfenstein 3D's
 stand on 32, 64. *Set* writes another into the sprite's PNG (its `grAb` chunk, as ZDoom and SLADE
 keep it), in its mod or, for the game's own, in a mod picked.

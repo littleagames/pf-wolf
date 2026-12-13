@@ -27,6 +27,7 @@ with PFWolf, in the game's `mods` folder, ready to switch on.
 | Moody Lights | Shading and lights, all data |
 | Switch Demo | Wall switches, tags, light zones and scrolling walls |
 | Tall Walls Demo | Walls several stories tall, arches and a sky |
+| Hi-Res Demo | Sharper walls, floors and ceilings: the same pictures at 64x64 and at 128x128 or 256x256 |
 | Patch Demo | Pictures on walls, and patches that are switches |
 | Fireball Demo | Traps, projectiles and Lua scripting |
 | Faction Demo | Sides that fight each other, followers, color translations |

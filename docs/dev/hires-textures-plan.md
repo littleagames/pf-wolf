@@ -3,7 +3,7 @@
 A 128x128 (or 256x256) texture in a pack's `textures/` or `flats/` should draw as a sharper
 one-story wall, not as a squeezed two-story one.
 
-Status (on `feature/hires-textures`): phases 0-2 done; phase 3 to do.
+Status (on `feature/hires-textures`): all phases done (2026-12-13).
 
 ## What happens today
 
@@ -104,8 +104,8 @@ gameplay, so `demotest` can't move, but check it anyway.
 **Editor**:
 - `LevelMesh.TextureStories`: `Height / StoryTexels`, not `/ StorySize`. The GPU already samples
   every texel across.
-- `ArtBrowserViewModel` "tall" check (`Height > StorySize`): `Height > StoryTexels`.
-- The editor's art browser could show "128 per story" next to the size.
+- `ArtBrowserViewModel` "tall" check (`Height > StorySize`): against `StoryTexels`.
+- The editor's art browser shows "128 texels a story" next to the size.
 
 Not changed: sprites, wall sprites, the sky, VSWAP and Blake Stone data (all 64), the map
 grid, movement, collision, eye height.
@@ -146,6 +146,17 @@ grid, movement, collision, eye height.
    one fine-detail pattern side by side, a 128x256 tall wall, a 128 door, patch and flat.
    Document in `docs/manual/getting-started.md` (pictures) and `editor/art.md`, add "(never
    tried)" items to `docs/dev/manual-testing.md`.
+   *Done 2026-12-13.* `LevelMesh.TextureStories` is `Height / StoryTexels`, no longer at least
+   1, so a picture shorter than a story repeats up a wall and a short patch covers part of its
+   story, as in the game (a wall texture laid flat still shows whole); LevelMeshTests. The art
+   browser says how many stories tall a texture is against its `StoryTexels`, and "128 texels a
+   story (2× sharper)" for a wider one; the Add dialog's notes give the sizes. `hires-demo`
+   (`examples/tools/make-hires-demo.ps1`): a 2-story gallery with brick 64|128, an emblem
+   64|256, stained-glass windows 64x128|128x256, marble floors 64|128|256, a 128 runner, coffered
+   ceilings 64|128 and a 128 door, each with a plaque giving its size; walls 210-215, door 84,
+   flats 50-53. No patch in it (WallPostDrawingTests covers a 128 patch). Checked by headless
+   screenshots of every bay. Its chandeliers were taken out: the stock CHAN sprite's faint bottom
+   row showed as a grey bar on the red runner (stock E1M1 has the same bar, on grey).
 
 ## Open questions
 

@@ -22,7 +22,10 @@ namespace PFWolf.Assets
         /// How many of its rows make one story: its width (square texels across a tile), or 64
         /// for one 64 wide or narrower. docs/dev/hires-textures-plan.md
         /// </summary>
-        public int StoryTexels => Width > StorySize ? Width : StorySize;
+        public int StoryTexels => StoryTexelsFor(Width);
+
+        /// <summary><see cref="StoryTexels"/> for a texture this many texels wide</summary>
+        public static int StoryTexelsFor(int width) => width > StorySize ? width : StorySize;
 
         /// <summary>
         /// Made from a picture with clear pixels (now 0xFF), which a door jamb shows its wall

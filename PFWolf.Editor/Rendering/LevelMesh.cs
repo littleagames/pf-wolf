@@ -855,13 +855,16 @@ public sealed class LevelMesh
             ? new Vector2((float)(-scroller.X / TextureAsset.StorySize), (float)(-scroller.Y / TextureAsset.StorySize))
             : default;
 
-    /// <summary>How many stories tall a wall texture is: 64 rows each (TextureAsset)</summary>
+    /// <summary>
+    /// How many stories tall a wall texture is: StoryTexels rows each (64, or its width for one
+    /// wider: TextureAsset). Under 1 for one shorter than a story, which repeats up it as in the game.
+    /// </summary>
     private float TextureStories(string name)
     {
         if (!_textureStories.TryGetValue(name, out var stories))
         {
             var texture = _tiles.Content.Find<TextureAsset>(name);
-            _textureStories[name] = stories = texture is { Height: > 0 } ? Math.Max(1f, texture.Height / (float)TextureAsset.StorySize) : 1f;
+            _textureStories[name] = stories = texture is { Height: > 0 } ? texture.Height / (float)texture.StoryTexels : 1f;
         }
         return stories;
     }
@@ -1068,6 +1071,9 @@ public sealed class LevelMesh
         var points = polygon.Select(p => new Vector3(p.X, height, p.Y)).ToArray();
         if (!up)
             Array.Reverse(points);
+        // a wall texture laid flat shows its bottom story, or the whole of one shorter than a story
+        // (WallPosts.DrawUnderside)
+        textureStories = Math.Max(1f, textureStories);
         Surfaces.Add(new Surface
         {
             Points = points,

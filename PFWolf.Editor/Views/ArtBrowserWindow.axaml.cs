@@ -329,8 +329,8 @@ public partial class ArtBrowserWindow : Window
                 clear.IsChecked = false;
             note.Text = picked switch
             {
-                ArtKind.Texture => "Wall textures are 64 wide; taller ones are tall walls, 64 a story.",
-                ArtKind.Flat => "Flats are 64 × 64; see-through pixels show the floor or ceiling color.",
+                ArtKind.Texture => "Wall textures span a tile: 64 wide, or 128 or 256 for sharper ones. A story is as many rows as it's wide; taller ones are tall walls.",
+                ArtKind.Flat => "Flats fit a tile: 64 × 64, or 128 × 128 and up for sharper ones; see-through pixels show the floor or ceiling color.",
                 ArtKind.Sprite => "Wolf3D's sprites are 64 × 64, standing on the bottom row.",
                 _ => "The screen is 320 × 200.",
             };

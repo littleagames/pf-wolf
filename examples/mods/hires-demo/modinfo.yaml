@@ -1,0 +1,4 @@
+name: Hi-Res Demo
+version: "1.0"
+description: A gallery (replacing Floor 1) with the same walls, floors and ceilings at 64x64 on one side and at 128x128 or 256x256 on the other - brick, an emblem, tall stained-glass windows, marble and a door.
+game-packs: [wolf3d]

@@ -1,0 +1,6 @@
+# Merged into the game pack's game-info.yaml: the gallery's walls are 2 stories tall, so the
+# tall windows show whole. The fields are in the game-info reference:
+# https://www.littleagames.com/pf-wolf/docs/latest/reference/game-info
+maps:
+  MAP01:
+    wall-height: 2

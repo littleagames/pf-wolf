@@ -197,6 +197,28 @@ public class LevelMeshTests
         Assert.That(At(mesh, SurfaceKind.Wall, 11, 10, Face.West), Is.Empty);
     }
 
+    [TestCase(64, 128, 0f)]        // 2 stories: the 2-story wall shows it once
+    [TestCase(128, 128, -1f)]      // one story, as sharp again: twice up the wall
+    [TestCase(128, 256, 0f)]       // 2 stories at 128 a story: once
+    [TestCase(128, 64, -3f)]       // half a story: four times up the wall, as the game repeats it
+    public void A_Wall_Texture_Spans_As_Many_Stories_As_Its_Height_Over_Its_Story_Texels(int width, int height, float top)
+    {
+        // Arrange: a pillar 2 stories tall faced with a texture of that size
+        var document = Room();
+        EditorMaps.Set(document, 0, 10, 10, Wall);
+        EditorMaps.Set(document, MapConstants.HeightPlane, 10, 10, 2);
+        var content = Content();
+        content.Assets.UseAssets("test", [("WALLNS", new TextureAsset { Width = width, Height = height, RawData = new byte[width * height] })]);
+
+        // Act
+        var mesh = LevelMesh.Build(new MapTiles(content, document.Map, () => document.Properties));
+
+        // Assert: v runs from 1 at the floor, a whole texture a unit
+        var north = At(mesh, SurfaceKind.Wall, 10, 10, Face.North).Single();
+        Assert.That(north.Uvs.Max(uv => uv.Y), Is.EqualTo(1f));
+        Assert.That(north.Uvs.Min(uv => uv.Y), Is.EqualTo(top));
+    }
+
     [Test]
     public void The_Walls_Beside_A_Door_Show_Its_Side()
     {

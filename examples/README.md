@@ -112,7 +112,8 @@ The level has no roof, so `sky` in `game-info.yaml` puts a dusk sky above the wa
 
 - `textures/`: the tall textures, as PNGs. A picture in a mod's `textures/` folder is a wall
   texture of that name, even in a subfolder (`textures/castle/`; the same goes for `flats/` and
-  `sprites/`). It can be any height: each 64 pixels is a story, counted up from the
+  `sprites/`). It can be any height: each 64 pixels is a story (for one 64 wide; a wider one is
+  sharper, as many rows a story as it's wide: see the Hi-Res Demo), counted up from the
   floor, and on a wall taller than the picture it starts again from the bottom. Each comes as
   `NAME1` (for north and south faces) and a darker `NAME2` (east and west), like the game's own walls.
   - `TWTOWR1`/`2`: 64x192, the curtain wall
@@ -141,6 +142,60 @@ powershell -ExecutionPolicy Bypass -File examples/tools/make-tall-walls-demo.ps1
 In game, `where` shows the blocks of the tile you're facing. With cheats on, `height <0-8>`
 (or `height 2-3`) changes it and `wallheight` changes the level's default. `sky <name|none>`
 swaps the sky, and `story 2` puts you on the rooftops.
+
+## Hi-Res Demo (`mods/hires-demo`)
+
+A gallery that replaces Floor 1 (Wolfenstein 3D only), to show off wall textures, flats and doors
+sharper than the game's own 64x64.
+
+```
+PFWolf.exe --file hires-demo
+```
+
+It replaces Floor 1 like the Switch Demo and the Tall Walls Demo do, so switch on only one of them
+at a time.
+
+The hall is two stories tall and runs north from where you start, in three bays. Each has the
+same picture on both sides, at 64 on the west wall and floor and sharper on the east, with a
+plaque on each saying its size:
+
+- **Brick**: 64x64 west, 128x128 east. The courses and bricks are the same; the mortar on the
+  east is half as thick.
+- **The emblem**: 64x64 west, 256x256 east. The beads round its ring are too small to show at 64.
+- **Tall windows**: 64x128 west, 128x256 east, each one picture over both stories. Look up
+  (`pitch 30` in the console) to see their arches.
+- **The floor**: marble, 64x64 on the west half, 128x128 (and 256x256 by the emblem) on the east,
+  with a 128x128 runner down the middle. **The ceiling**: coffers, 64x64 west and 128x128 east.
+- **The door** at the north end is 128x128. The elevator is behind it.
+
+### What's in it
+
+- `textures/`: the wall and door textures. **A texture's width always spans one tile, with
+  square pixels**, so one wider than 64 is that much sharper, and a story is as many rows as it is
+  wide: 64x64 and 128x128 are both one story, 64x128 and 128x256 both two. One shorter than a story
+  repeats up it.
+  - `HRBRK64`, `HRBRK128`: the brick
+  - `HREMB64`, `HREMB256`: the emblem
+  - `HRWIN64` (64x128), `HRWIN128` (128x256): the tall windows
+  - `HRDOOR`: the door, 128x128
+- `flats/`: the floors and ceilings. **A flat always covers one tile**, so 128x128 and 256x256 are
+  just sharper. `HRFLR64`, `HRFLR128`, `HRFLR256` (marble), `HRRUG` (the runner), `HRCEL64`,
+  `HRCEL128` (coffers).
+- `mapdefs/walls.yaml`: walls 210-215, faced with those textures. `mapdefs/doors.yaml`: door 84.
+  `mapdefs/flats.yaml`: floors 50-53 and ceilings 50-51.
+- `game-info.yaml`: the level's `wall-height`, 2 stories.
+- `maps/MAP01.wad`: the level.
+
+Nothing in the YAML says a texture is high-res: the game goes by its size. Patches and animdefs
+animations work the same way, and so do see-through doors.
+
+Everything in the mod (pictures and level) is made by `tools/make-hires-demo.ps1`. Each picture
+is painted from one design in 64ths of a tile, so the sizes differ only in how fine their lines
+are. Edit it and run it again:
+
+```
+powershell -ExecutionPolicy Bypass -File examples/tools/make-hires-demo.ps1
+```
 
 ## Rooftops Demo (`mods/rooftops-demo`)
 

@@ -1,0 +1,12 @@
+# The gallery's floors and ceilings (the flat plane, map plane 2: a tile's low byte is its floor
+# index, its high byte its ceiling index). Merged entry by entry over pfwolf-pk3's table. A flat
+# always covers one tile, whatever its size: 128x128 and 256x256 are just sharper.
+flats:
+  floor:
+    50: HRFLR64         # marble, 64x64 (the west half)
+    51: HRFLR128        # marble, 128x128 (the east half)
+    52: HRFLR256        # marble, 256x256 (the east half, by the emblem)
+    53: HRRUG           # the runner down the middle, 128x128
+  ceiling:
+    50: HRCEL64         # coffers, 64x64
+    51: HRCEL128        # coffers, 128x128

@@ -695,6 +695,19 @@ Use `--cheats` and the console (`tp`, `summon`, `where`) to get to them quickly.
       opening); **(never tried)** standing in the doorway looking up, and a door set into no wall.
 - [ ] **(never tried)** A pushwall carrying its height; diagonals with heights.
 
+**High-res textures** (`hires-demo`; docs/dev/hires-textures-plan.md)
+- [ ] Brick, emblem, tall windows, marble, runner, coffers and the door each sharp at 128 or 256
+      next to their 64s, each one picture a story (two for the windows); the 64 side looks as the
+      game always has (headless screenshots, 2026-12-13).
+- [ ] **(never tried)** Walking the gallery: no shimmer or seams at tile edges on the 128/256 walls
+      and floors; the 128 door sliding open and shut; `pitch` up to the windows' arches and down to
+      the floor; `vid_render 1920 1080` and a small window; switching it off and on in Options → Mods.
+- [ ] **(never tried)** A 128 or 256 texture on: a scrolling wall and flat, a wall patch, a
+      see-through door, an animdefs animation, a diagonal wall, a flipped face, a pushwall, an
+      arch's face and underside, a raised block's sides and top, a tile sky; a 128x64 wall (half a
+      story, repeating) and a 128x32 patch.
+- [ ] **(never tried)** A 128 wall on the automap (it shows the bottom story scaled to 64).
+
 **Stories** (plane-3 blocks with a start and stop, game-info `story`; docs/dev/story-level-plan.md)
 - [ ] **(never tried)** `story 3` in E1M1 (cheat): its walls (up to story 1) are walked through,
       `wallheight 3` makes them solid again; `height 3-5` on a wall, then `story` 1, 4 and 6: solid
@@ -1500,6 +1513,9 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] Walls, doors, flats, tall walls, sky, wall sprites, patches, extra things.
 - [ ] **(never tried)** Arches, fog, tag highlight under the pointer, patch quads, scroll
       animation by eye, see-through doors (`grate-doors-demo`) clear between the bars.
+- [ ] **(never tried)** `hires-demo` in the 3D view: the 128x128 brick one story (not stretched
+      over two), the 128x256 windows over both stories, the 128/256 flats one a tile, next to the
+      game at the same spot.
 - [ ] Shading and markers toggles.
 - [ ] Shading as the game's palette rows (2026-11-11): Blake AOG MAP01 from the start looks like
       the game's first view (far wall darkened alike); Wolf3D + moody-lights dim alike (but the
@@ -1605,6 +1621,9 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       dialogs.
 - [ ] **(never tried)** Edit outside with a real paint program, Bring in at once.
 - [ ] Pixel editor: draw, undo, close prompt, save into a mod.
+- [ ] **(never tried)** `hires-demo`'s textures: the details under each (HRWIN128 "2 stories
+      tall, 128 texels a story (2× sharper)", HRBRK128 no stories line), the note under the Add
+      dialog's kind; the pixel editor on a 256x256.
 
 ## 2.10 Sounds and music (F8)
 
