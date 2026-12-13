@@ -528,10 +528,9 @@ internal sealed partial class SkyAndFlats(
                             tx -= scrollx[tile];
                             ty -= scrolly![tile];
                         }
-                        int u = (int)(tx >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
-                        int v = (int)(ty >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
+                        int u = FlatFine(tx), v = FlatFine(ty);
                         pixel = square && texture == lasttexture
-                            ? data[(u << GameConstants.TextureShift) | v]
+                            ? data[(u & GameConstants.TextureMask) | (v >> GameConstants.TextureShift)]   // 64x64: column u >> 6, row v >> 6
                             : FlatTexel(texture, u, v);
                     }
 
@@ -640,9 +639,7 @@ internal sealed partial class SkyAndFlats(
                     tx -= map.Scrollers.CeilingX[tile];
                     ty -= map.Scrollers.CeilingY[tile];
                 }
-                int u = (int)(tx >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
-                int v = (int)(ty >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
-                texel = FlatTexel(texture, u, v);
+                texel = FlatTexel(texture, FlatFine(tx), FlatFine(ty));
             }
         }
 
@@ -662,11 +659,21 @@ internal sealed partial class SkyAndFlats(
         return true;
     }
 
-    // A flat's texel u across and v down a tile (0-63), of any size of texture
-    static byte FlatTexel(TextureAsset texture, int u, int v)
+    /// <summary>
+    /// Where a global x or y is across its tile, 0 to 4,095 (GameConstants.FineMask), for
+    /// FlatTexel: fine enough for every texel of a flat up to 4,096 across. Its top 6 bits are
+    /// the 64-texel spot vanilla took.
+    /// </summary>
+    internal static int FlatFine(long global) => (int)(global >> (MapConstants.TileShift - GameConstants.FineBits)) & GameConstants.FineMask;
+
+    /// <summary>
+    /// A flat's texel u across and v down a tile (each 0 to 4,095, FlatFine), of any size of
+    /// texture: the whole texture fits the tile. For a 64x64 one, column u >> 6 and row v >> 6.
+    /// </summary>
+    internal static byte FlatTexel(TextureAsset texture, int u, int v)
     {
         int height = texture.Height;
-        return texture.RawData[u * texture.Width / GameConstants.TextureSize * height + v * height / GameConstants.TextureSize];
+        return texture.RawData[(int)((long)u * texture.Width >> GameConstants.FineBits) * height + (int)((long)v * height >> GameConstants.FineBits)];
     }
 
     //

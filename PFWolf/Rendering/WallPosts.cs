@@ -728,12 +728,13 @@ internal sealed class WallPosts(
                     continue;
                 }
 
-                int u = (int)(px >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
-                int v = (int)(py >> (MapConstants.TileShift - GameConstants.TextureShift)) & (GameConstants.TextureSize - 1);
+                // u, v: 0 to 4,095 across the tile (SkyAndFlats.FlatFine), so every texel of a
+                // texture wider than 64 shows; a 64-texel one takes u >> 6, v >> 6, as before
+                int u = SkyAndFlats.FlatFine(px), v = SkyAndFlats.FlatFine(py);
                 int row = flat || height < storytexels
-                    ? v * height / GameConstants.TextureSize
-                    : height - storytexels + v * storytexels / GameConstants.TextureSize;
-                byte pixel = data[u * width / GameConstants.TextureSize * height + row];
+                    ? (int)((long)v * height >> GameConstants.FineBits)
+                    : height - storytexels + (int)((long)v * storytexels >> GameConstants.FineBits);
+                byte pixel = data[(int)((long)u * width >> GameConstants.FineBits) * height + row];
                 if (flat && pixel == SkyAndFlats.FlatMask)
                 {
                     if (perTile && (skyAndFlats.FloorSkyAt(tile, x, y, out skypixel) || skyAndFlats.LevelFloorSkyAt(x, y, out skypixel)))
