@@ -85,6 +85,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             Items.Clear();
             _suggestions = new DefinitionSuggestions(owner.Content);
             _context = MakeContext();
+            // (what wasn't saved goes with the game loaded before: the sidebar stops counting it now, not when the page is next shown)
+            _open.Clear();
+            UnsavedCount = 0;
             Invalidate(keepEdits: false);
         };
     }
@@ -200,6 +203,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         SelectedItem = _all.FirstOrDefault(item => item.Key == picked) is { } again && Items.Contains(again) ? again : Items.FirstOrDefault();
         if (SelectedItem != null && SelectedItem.Key == picked)
             Open(SelectedItem);
+        CountUnsaved();
     }
 
     private List<EntryItem> ListEntries()
@@ -538,7 +542,13 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         IsChanged = open.Root == null ? open.Original != null : !YamlNodes.Equal(built, open.Original);
         Error = string.Join("\n", errors);
         SelectedItem.HasEdits = IsChanged;
+        CountUnsaved();
     }
+
+    /// <summary>How many definitions here are changed and not saved (the sidebar shows it)</summary>
+    [ObservableProperty] private int _unsavedCount;
+
+    private void CountUnsaved() => UnsavedCount = _open.Count(open => Changed(open.Value));
 
     //
     // Commands
@@ -610,6 +620,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             _open.Remove(key);
             if (_all.FirstOrDefault(item => item.Key == key) is { } item)
                 item.HasEdits = false;
+            CountUnsaved();
             _owner.FileSaved(mod, places, write.Notes);
             return true;
         }
@@ -647,6 +658,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             var places = DefinitionSaver.Save(write);
             _open.Remove(item.Key);
             item.HasEdits = false;
+            CountUnsaved();
             _owner.FileSaved(target.Path, places, write.Notes);
         }
         catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)

@@ -36,7 +36,7 @@ The tabs under that:
   name, the fonts made from it, and what the engine prints in it by itself. *Go to* (or a
   double-click) opens a definition in the Definitions window, at its field, or a script at the line;
 - **Defined in**: the `fonts.yaml` files that define it, and its lines in the last of them, the
-  one the game uses. *Open in the Definitions window* shows it in that window's Fonts tab, where
+  one the game uses. *Open in the Definitions window* shows it in that window's Fonts page, where
   each file's YAML can be opened.
 
 ## Changing a font

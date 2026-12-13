@@ -37,6 +37,111 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Particles = new EntryEditorViewModel(this, DefinitionKind.Particles);
         Fonts = new EntryEditorViewModel(this, DefinitionKind.Fonts);
         SpriteScales = new EntryEditorViewModel(this, DefinitionKind.SpriteScales);
+
+        LevelOwnPage = DefinitionsPage.LevelOwn();
+        FilesPage = DefinitionsPage.Files();
+        Pages =
+        [
+            DefinitionsPage.Heading("Game"),
+            DefinitionsPage.Definitions(DefinitionKind.GameInfo, "game-info.yaml: episodes, skills, levels, screens and the rest of the game's own settings"),
+            DefinitionsPage.Definitions(DefinitionKind.GamePackInfo, "gamepack-info.yaml: the games and releases, and the data files each needs"),
+            DefinitionsPage.Heading("Levels"),
+            DefinitionsPage.Definitions(DefinitionKind.MapDefs, "mapdefs: what each map value is (walls, doors, things, floors, flats...)"),
+            LevelOwnPage,
+            DefinitionsPage.Heading("Actors"),
+            DefinitionsPage.Definitions(DefinitionKind.Actors, "actordefs: the actor classes (enemies, items, the player, projectiles...)"),
+            DefinitionsPage.Definitions(DefinitionKind.Factions, "factions.yaml: the sides actors are on, and how each treats the others"),
+            DefinitionsPage.Heading("Pictures"),
+            DefinitionsPage.Definitions(DefinitionKind.Animations, "animdefs: animated textures, flats and pictures"),
+            DefinitionsPage.Definitions(DefinitionKind.Graphics, "graphicdefs: pictures cut out of sprites, walls and other pictures"),
+            DefinitionsPage.Definitions(DefinitionKind.SpriteScales, "spritedefs: how many of a sprite's pixels make one of the game's, for sprites sharper than 64x64"),
+            DefinitionsPage.Definitions(DefinitionKind.Particles, "particles.yaml: the particle types (how each looks and moves) and the emitters that throw them out"),
+            DefinitionsPage.Heading("Text and screens"),
+            DefinitionsPage.Definitions(DefinitionKind.Fonts, "fonts.yaml: the fonts text is printed in, by name (Resources → Fonts… shows each one drawn)"),
+            DefinitionsPage.Definitions(DefinitionKind.Presenter, "presenter.yaml: the text presenter's fonts, shapes and sounds, the message box and the briefing window"),
+            DefinitionsPage.Definitions(DefinitionKind.Elevator, "elevator.yaml: Blake Stone's floor-select panel, or Planet Strike's teleporter map"),
+            DefinitionsPage.Heading("Files"),
+            FilesPage,
+        ];
+        _selectedPage = Pages[1];
+
+        foreach (var editor in Editors)
+        {
+            editor.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(EntryEditorViewModel.UnsavedCount))
+                    PageOf(editor.Kind).Unsaved = editor.UnsavedCount;
+            };
+        }
+        Files.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(YamlFilesViewModel.IsChanged))
+                FilesPage.Unsaved = Files.IsChanged ? 1 : 0;
+        };
+        Files.ProblemsChanged += (_, _) => CountProblems();
+        UpdateShownPages();
+    }
+
+    /// <summary>The sidebar: each group's heading, then its pages</summary>
+    public IReadOnlyList<DefinitionsPage> Pages { get; }
+
+    public DefinitionsPage LevelOwnPage { get; }
+    public DefinitionsPage FilesPage { get; }
+
+    private DefinitionsPage _selectedPage;
+
+    /// <summary>The page shown (a heading, or none, keeps the one shown: they aren't pages)</summary>
+    public DefinitionsPage SelectedPage
+    {
+        get => _selectedPage;
+        set
+        {
+            if (value is { IsPage: true } && SetProperty(ref _selectedPage, value))
+                OnPropertyChanged(nameof(ShownEditor));
+            else if (value != _selectedPage)
+                OnPropertyChanged();        // (the list goes back to the one shown)
+        }
+    }
+
+    /// <summary>A definitions kind's page</summary>
+    public DefinitionsPage PageOf(DefinitionKind kind) => Pages.First(page => page.Kind == kind);
+
+    /// <summary>A definitions kind's editor</summary>
+    public EntryEditorViewModel EditorOf(DefinitionKind kind) => kind switch
+    {
+        DefinitionKind.GameInfo => GameInfo,
+        DefinitionKind.GamePackInfo => GamePacks,
+        DefinitionKind.Actors => Actors,
+        DefinitionKind.Animations => Animations,
+        DefinitionKind.Graphics => Graphics,
+        DefinitionKind.Factions => Factions,
+        DefinitionKind.Elevator => Elevator,
+        DefinitionKind.Presenter => Presenter,
+        DefinitionKind.Particles => Particles,
+        DefinitionKind.Fonts => Fonts,
+        DefinitionKind.SpriteScales => SpriteScales,
+        _ => MapDefs,
+    };
+
+    /// <summary>The page shown's editor, when it's a definitions kind's</summary>
+    public EntryEditorViewModel? ShownEditor => SelectedPage.Kind is { } kind ? EditorOf(kind) : null;
+
+    // Blake Stone's elevator and presenter only for a game with them (a page that goes while shown gives way to the first)
+    private void UpdateShownPages()
+    {
+        PageOf(DefinitionKind.Elevator).IsShown = HasElevator;
+        PageOf(DefinitionKind.Presenter).IsShown = HasPresenter;
+        if (!SelectedPage.IsShown)
+            SelectedPage = Pages[1];
+    }
+
+    // The mods' files that don't read, by the page they're of
+    private void CountProblems()
+    {
+        var byKind = Files.ModProblemsByKind();
+        foreach (var page in Pages.Where(page => page.Kind != null))
+            page.Problems = byKind.GetValueOrDefault(page.Kind!.Value);
+        FilesPage.Problems = Files.ProblemCount;
     }
 
     /// <summary>Asks for a mod (a folder or a pk3) to save in; null when none is picked</summary>
@@ -79,9 +184,6 @@ public sealed partial class DefinitionsViewModel : ObservableObject
 
     /// <summary>Asks the editor to load the game again, so the levels see what was saved</summary>
     public event EventHandler? ReloadRequested;
-
-    /// <summary>Asks the window to show the YAML tab</summary>
-    public event EventHandler? ShowFilesRequested;
 
     public GameContent? Content { get; private set; }
 
@@ -126,6 +228,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Files.Refresh();
         OnPropertyChanged(nameof(HasElevator));
         OnPropertyChanged(nameof(HasPresenter));
+        UpdateShownPages();
         Reloaded?.Invoke(this, EventArgs.Empty);
     }
 
@@ -226,31 +329,14 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         return Files.UnsavedName == null || Files.SaveChanges();
     }
 
-    /// <summary>Asks the window to show a kind's tab</summary>
-    public event EventHandler<DefinitionKind>? ShowTabRequested;
-
     /// <summary>
-    /// Shows a definition in its tab, with its fields opened down <paramref name="fieldPath"/> to
+    /// Shows a definition in its page, with its fields opened down <paramref name="fieldPath"/> to
     /// one picked (an actor's states, Fire, 2)
     /// </summary>
     public void ShowEntry(DefinitionKind kind, IReadOnlyList<string> path, IReadOnlyList<string>? fieldPath = null)
     {
-        var editor = kind switch
-        {
-            DefinitionKind.GameInfo => GameInfo,
-            DefinitionKind.GamePackInfo => GamePacks,
-            DefinitionKind.Actors => Actors,
-            DefinitionKind.Animations => Animations,
-            DefinitionKind.Graphics => Graphics,
-            DefinitionKind.Factions => Factions,
-            DefinitionKind.Elevator => Elevator,
-            DefinitionKind.Presenter => Presenter,
-            DefinitionKind.Particles => Particles,
-            DefinitionKind.Fonts => Fonts,
-            DefinitionKind.SpriteScales => SpriteScales,
-            _ => MapDefs,
-        };
-        ShowTabRequested?.Invoke(this, kind);
+        var editor = EditorOf(kind);
+        SelectedPage = PageOf(kind);
         editor.Activate();
         if (!editor.Select(path))
             Status = $"There's no {YamlNodes.Describe(path)} in the {DefinitionKinds.Title(kind).ToLowerInvariant()}";
@@ -261,7 +347,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     /// <summary>Starts a mapdefs entry for a map value they don't know, in the mapdefs tab (or shows the one there is)</summary>
     public void NewMapDefsEntry(string table, int id)
     {
-        ShowTabRequested?.Invoke(this, DefinitionKind.MapDefs);
+        SelectedPage = PageOf(DefinitionKind.MapDefs);
         MapDefs.Activate();
         MapDefs.NewMapDefsEntry(table, id);
     }
@@ -269,7 +355,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     /// <summary>Starts a destructible block on a mapdefs wall, in the mapdefs tab (or shows the one it has)</summary>
     public void MakeBreakable(int wall)
     {
-        ShowTabRequested?.Invoke(this, DefinitionKind.MapDefs);
+        SelectedPage = PageOf(DefinitionKind.MapDefs);
         MapDefs.Activate();
         MapDefs.MakeBreakable(wall);
     }
@@ -279,13 +365,13 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     {
         Files.ShowBase = Files.ShowBase || modPath == null;
         Files.Show(modPath, entryPath, []);
-        ShowFilesRequested?.Invoke(this, EventArgs.Empty);
+        SelectedPage = FilesPage;
     }
 
     /// <summary>Shows a file in the YAML tab, at a definition's line</summary>
     public void ShowYaml(DefinitionFile file, IReadOnlyList<string> path)
     {
         Files.Show(file.ModPath, file.EntryPath, path);
-        ShowFilesRequested?.Invoke(this, EventArgs.Empty);
+        SelectedPage = FilesPage;
     }
 }

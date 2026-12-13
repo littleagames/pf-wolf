@@ -95,7 +95,7 @@ have frames other games draw.
 - **Defined in**: the actordefs files that have it, and its lines in the last of them.
 
 *More* has *Show sprite*, the frame's sprite in the [textures and sprites](./art) window, *Open in
-the Definitions window*, the class in the [Definitions window](./definitions)'s Actors tab (its
+the Definitions window*, the class in the [Definitions window](./definitions)'s Actors page (its
 states as fields, its YAML), and *Copy name*.
 
 ## Changing a class

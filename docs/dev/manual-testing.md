@@ -1672,7 +1672,7 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 
 ## 2.13 Definitions (F11)
 
-- [ ] Tabs for game-info, game packs, actors, mapdefs, factions, animations, Blake extras.
+- [ ] Pages for game-info, game packs, actors, mapdefs, factions, animations, Blake extras.
 - [ ] Field edit → saves a one-key overlay into the mod; raw YAML tab; Edit YAML jumps to the line.
 - [ ] New / Delete / Take out (`!remove`) and restore.
 - [ ] pfwolf.pk3 and the pfwolf-pk3 folder refuse every save.
@@ -1687,6 +1687,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       **(never tried)** by hand: New… (GARD, a frame like GARDA1, a name no sprite has, one with a
       scale already), changing a scale and saving (the game loaded again draws it so), a bad
       scale (0, `big`) refused, Delete of a mod's scale, Take out, a `!remove` of another mod's.
+- [ ] Sidebar (docs/dev/definitions-sidebar-plan.md): grouped pages in place of tabs; clicking a
+      heading keeps the page shown; Elevator and Presenter listed for Blake only; an edit shows
+      "● 1" by its page and goes once saved or reverted (Game info, PostMessage screenshot
+      2026-12-13). **(never tried)**: "⚠ n" by a page when a mod's file of it doesn't read (and on
+      YAML files), arrow keys skipping the headings, the map's Edit definition / right-click Create in
+      mapdefs / Edit YAML landing on their page, Ctrl+S and Ctrl+F on every page.
 
 ## 2.14 Scripts (F12)
 

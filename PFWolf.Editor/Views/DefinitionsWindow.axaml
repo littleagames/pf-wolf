@@ -41,162 +41,158 @@
     <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" Classes="hint" Margin="8,4,8,8"
                IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-    <TabControl x:Name="Tabs" Margin="4,0,4,0" SelectionChanged="OnTabChanged">
-      <TabItem x:Name="GameInfoTab" Header="Game info">
-        <v:EntryEditorView DataContext="{Binding GameInfo}" />
-      </TabItem>
-      <TabItem x:Name="ActorsTab" Header="Actors">
-        <v:EntryEditorView DataContext="{Binding Actors}" />
-      </TabItem>
-      <TabItem x:Name="MapDefsTab" Header="Map definitions">
-        <v:EntryEditorView DataContext="{Binding MapDefs}" />
-      </TabItem>
-      <TabItem x:Name="AnimationsTab" Header="Animations">
-        <v:EntryEditorView DataContext="{Binding Animations}" />
-      </TabItem>
-      <TabItem x:Name="GraphicsTab" Header="Cropped pictures"
-               ToolTip.Tip="graphicdefs: pictures cut out of sprites, walls and other pictures">
-        <v:EntryEditorView DataContext="{Binding Graphics}" />
-      </TabItem>
-      <TabItem x:Name="SpriteScalesTab" Header="Sprite scales"
-               ToolTip.Tip="spritedefs: how many of a sprite's pixels make one of the game's, for sprites sharper than 64x64">
-        <v:EntryEditorView DataContext="{Binding SpriteScales}" />
-      </TabItem>
-      <TabItem x:Name="FactionsTab" Header="Factions">
-        <v:EntryEditorView DataContext="{Binding Factions}" />
-      </TabItem>
-      <TabItem x:Name="ElevatorTab" Header="Elevator" IsVisible="{Binding HasElevator}"
-               ToolTip.Tip="elevator.yaml: Blake Stone's floor-select panel, or Planet Strike's teleporter map">
-        <v:EntryEditorView DataContext="{Binding Elevator}" />
-      </TabItem>
-      <TabItem x:Name="PresenterTab" Header="Presenter" IsVisible="{Binding HasPresenter}"
-               ToolTip.Tip="presenter.yaml: the text presenter's fonts, shapes and sounds, the message box and the briefing window">
-        <v:EntryEditorView DataContext="{Binding Presenter}" />
-      </TabItem>
-      <TabItem x:Name="ParticlesTab" Header="Particles"
-               ToolTip.Tip="particles.yaml: the particle types (how each looks and moves) and the emitters that throw them out">
-        <v:EntryEditorView DataContext="{Binding Particles}" />
-      </TabItem>
-      <TabItem x:Name="FontsTab" Header="Fonts"
-               ToolTip.Tip="fonts.yaml: the fonts text is printed in, by name (Resources → Fonts… shows each one drawn)">
-        <v:EntryEditorView DataContext="{Binding Fonts}" />
-      </TabItem>
-      <TabItem x:Name="GamePacksTab" Header="Game packs">
-        <v:EntryEditorView DataContext="{Binding GamePacks}" />
-      </TabItem>
-      <TabItem x:Name="LevelOwnTab" Header="This level's own"
-               ToolTip.Tip="The open level's own walls, doors, flats, triggers and extra things (a UWMF level's), read-only">
-        <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4" Margin="0,8,0,8">
-          <avaloniaEdit:TextEditor x:Name="LevelOwnBox" v:CodeEditorText.Text="{Binding LevelOwnText, Mode=OneWay}" IsReadOnly="True"
-                                   ShowLineNumbers="True" WordWrap="False" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="13" Padding="4"
-                                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-        </Border>
-      </TabItem>
-      <TabItem x:Name="FilesTab" Header="YAML files">
-        <DockPanel DataContext="{Binding Files}" x:DataType="vm:YamlFilesViewModel">
-          <!-- Every file -->
-          <DockPanel DockPanel.Dock="Left" Width="330" Margin="0,8,8,8">
-            <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,6">
-              <TextBox x:Name="FilesFilter" Text="{Binding Filter}" PlaceholderText="{Binding FilterHint}" />
-              <WrapPanel>
-                <CheckBox Content="pfwolf.pk3's files" IsChecked="{Binding ShowBase}" Margin="0,0,12,0" />
-                <CheckBox Content="Only problems" IsChecked="{Binding OnlyProblems}" Margin="0,0,12,0" />
-                <CheckBox Content="Search inside" IsChecked="{Binding SearchInside}"
-                          ToolTip.Tip="Find the files with the words in their text too (a file picked opens at the first)" />
-              </WrapPanel>
-              <TextBlock Text="{Binding CountText}" Classes="hint" />
-            </StackPanel>
-            <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
-              <ListBox.ContextMenu>
-                <ContextMenu>
-                  <MenuItem Header="Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
-                  <MenuItem Header="Revert" Command="{Binding RevertCommand}" />
-                  <MenuItem Header="Go to the problem" Command="{Binding GoToProblemCommand}" IsVisible="{Binding HasProblem}" />
-                  <Separator IsVisible="{Binding !IsBaseFile}" />
-                  <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsBaseFile}" />
-                  <Separator IsVisible="{Binding IsBaseFile}" />
-                  <MenuItem Header="Copy to mod" IsVisible="{Binding IsBaseFile}" IsEnabled="{Binding CanCopyToMod}">
-                    <MenuItem Header="As an empty file" Command="{Binding CopyToModCommand}" CommandParameter="empty" />
-                    <MenuItem Header="As a whole copy" Command="{Binding CopyToModCommand}" CommandParameter="whole" />
-                  </MenuItem>
-                </ContextMenu>
-              </ListBox.ContextMenu>
-              <ListBox.Styles>
-                <Style Selector="ListBoxItem">
-                  <Setter Property="Padding" Value="8,3" />
-                </Style>
-              </ListBox.Styles>
-              <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:YamlFileItem">
-                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{Binding ToolTip}">
-                    <TextBlock Text="⚠" Foreground="OrangeRed" IsVisible="{Binding HasError}" VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1">
-                      <TextBlock Text="{Binding EntryPath}" TextTrimming="LeadingCharacterEllipsis" />
-                      <TextBlock Text="{Binding SourceName}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </Grid>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </DockPanel>
-
-          <!-- The file picked -->
-          <DockPanel Margin="0,8,0,8" IsVisible="{Binding HasSelection}">
-            <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
-              <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-                <StackPanel>
-                  <SelectableTextBlock Text="{Binding FileTitle}" FontSize="16" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding FileWhat}" Classes="hint" />
-                </StackPanel>
-                <TextBlock Grid.Column="1" Text="Changed, not saved" Classes="hint" VerticalAlignment="Center" IsVisible="{Binding IsChanged}" />
-                <!-- pfwolf.pk3's own: a mod's file of it to change it in -->
-                <DropDownButton Grid.Column="2" Content="Copy to mod" VerticalAlignment="Center"
-                                IsVisible="{Binding IsBaseFile}" IsEnabled="{Binding CanCopyToMod}" ToolTip.Tip="{Binding CopyToModText}"
-                                ToolTip.ShowOnDisabled="True">
-                  <DropDownButton.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedRight">
-                      <MenuItem Header="As an empty file" Command="{Binding CopyToModCommand}" CommandParameter="empty"
-                                ToolTip.Tip="Just a note: give it only the keys you change, and the rest stays pfwolf.pk3's" />
-                      <MenuItem Header="As a whole copy" Command="{Binding CopyToModCommand}" CommandParameter="whole"
-                                ToolTip.Tip="All of it, to trim down to what you change (what's left in it that's the same changes nothing)" />
-                    </MenuFlyout>
-                  </DropDownButton.Flyout>
-                </DropDownButton>
-                <Button Grid.Column="3" Content="Save" Command="{Binding SaveCommand}" Classes="accent" VerticalAlignment="Center"
-                        ToolTip.Tip="Ctrl+S: back into its mod" />
-                <Button Grid.Column="4" Content="Revert" Command="{Binding RevertCommand}" VerticalAlignment="Center"
-                        ToolTip.Tip="Back to the file as it was read (or last saved)" />
+    <!-- Each group's heading, then its pages: the page picked shows beside it -->
+    <Border DockPanel.Dock="Left" Width="210" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ListBox x:Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Padding="4,4,4,8">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem" x:DataType="vm:DefinitionsPage">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="IsEnabled" Value="{Binding IsPage}" />
+            <Setter Property="IsVisible" Value="{Binding IsShown}" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:DefinitionsPage">
+            <Panel>
+              <TextBlock Text="{Binding Title}" IsVisible="{Binding IsHeading}" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}" Margin="8,10,8,2" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding IsPage}" Margin="18,5,8,5"
+                    Background="Transparent" ToolTip.Tip="{Binding ToolTip}">
+                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding ProblemsText}" IsVisible="{Binding HasProblems}" Foreground="OrangeRed" FontSize="11"
+                           VerticalAlignment="Center" ToolTip.Tip="{Binding ProblemsToolTip}" />
+                <TextBlock Grid.Column="2" Text="{Binding UnsavedText}" IsVisible="{Binding HasUnsaved}" FontSize="11"
+                           Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center" ToolTip.Tip="{Binding UnsavedToolTip}" />
               </Grid>
-              <TextBlock Text="{Binding ReadOnlyText}" Classes="hint" FontStyle="Italic"
-                         IsVisible="{Binding IsReadOnly}" />
-              <TextBlock Text="{Binding Note}" Classes="hint"
-                         IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <Button Command="{Binding GoToProblemCommand}" IsVisible="{Binding HasProblem}" Padding="6,3"
-                      Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left"
-                      ToolTip.Tip="Go to the line">
-                <TextBlock Text="{Binding Problem}" Classes="problem" />
-              </Button>
-              <TextBlock Text="Reads as the game reads it." Classes="hint" Foreground="SeaGreen" Opacity="1"
-                         IsVisible="{Binding !HasProblem}" />
-            </StackPanel>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding CaretText}" Classes="hint" Margin="0,4,0,0" />
-            <!-- A menudefs file: its menu as the game draws it, again as it's typed -->
-            <ScrollViewer DockPanel.Dock="Right" Margin="10,0,0,0" IsVisible="{Binding IsMenuFile}" MaxWidth="800"
-                          HorizontalScrollBarVisibility="Auto">
-              <StackPanel Spacing="6">
-                <TextBlock Text="{Binding MenuNote}" Classes="hint" TextWrapping="Wrap" MaxWidth="660" HorizontalAlignment="Left" />
-                <v:MenuPreviewView DataContext="{Binding MenuPreview}" />
-              </StackPanel>
-            </ScrollViewer>
-            <!-- Ctrl+F finds in the file (F3 / Shift+F3 the next and last, Ctrl+H replaces) -->
-            <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4">
-              <avaloniaEdit:TextEditor x:Name="SourceBox" v:CodeEditorText.Text="{Binding Source}" IsReadOnly="{Binding IsReadOnly}"
-                                       ShowLineNumbers="True" WordWrap="False" FontFamily="Consolas,Menlo,monospace" FontSize="13" Padding="4"
-                                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-            </Border>
-          </DockPanel>
+            </Panel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <!-- The pages: only the one picked shows -->
+    <Panel x:Name="PageHost" Margin="8,0,4,0">
+      <v:EntryEditorView x:Name="GameInfoTab" DataContext="{Binding GameInfo}" IsVisible="False" />
+      <v:EntryEditorView x:Name="GamePacksTab" DataContext="{Binding GamePacks}" IsVisible="False" />
+      <v:EntryEditorView x:Name="MapDefsTab" DataContext="{Binding MapDefs}" IsVisible="False" />
+      <v:EntryEditorView x:Name="ActorsTab" DataContext="{Binding Actors}" IsVisible="False" />
+      <v:EntryEditorView x:Name="FactionsTab" DataContext="{Binding Factions}" IsVisible="False" />
+      <v:EntryEditorView x:Name="AnimationsTab" DataContext="{Binding Animations}" IsVisible="False" />
+      <v:EntryEditorView x:Name="GraphicsTab" DataContext="{Binding Graphics}" IsVisible="False" />
+      <v:EntryEditorView x:Name="SpriteScalesTab" DataContext="{Binding SpriteScales}" IsVisible="False" />
+      <v:EntryEditorView x:Name="ParticlesTab" DataContext="{Binding Particles}" IsVisible="False" />
+      <v:EntryEditorView x:Name="FontsTab" DataContext="{Binding Fonts}" IsVisible="False" />
+      <v:EntryEditorView x:Name="PresenterTab" DataContext="{Binding Presenter}" IsVisible="False" />
+      <v:EntryEditorView x:Name="ElevatorTab" DataContext="{Binding Elevator}" IsVisible="False" />
+      <Border x:Name="LevelOwnTab" IsVisible="False" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4" Margin="0,8,0,8">
+        <avaloniaEdit:TextEditor x:Name="LevelOwnBox" v:CodeEditorText.Text="{Binding LevelOwnText, Mode=OneWay}" IsReadOnly="True"
+                                 ShowLineNumbers="True" WordWrap="False" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="13" Padding="4"
+                                 HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+      </Border>
+      <DockPanel x:Name="FilesTab" IsVisible="False" DataContext="{Binding Files}" x:DataType="vm:YamlFilesViewModel">
+        <!-- Every file -->
+        <DockPanel DockPanel.Dock="Left" Width="330" Margin="0,8,8,8">
+          <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,6">
+            <TextBox x:Name="FilesFilter" Text="{Binding Filter}" PlaceholderText="{Binding FilterHint}" />
+            <WrapPanel>
+              <CheckBox Content="pfwolf.pk3's files" IsChecked="{Binding ShowBase}" Margin="0,0,12,0" />
+              <CheckBox Content="Only problems" IsChecked="{Binding OnlyProblems}" Margin="0,0,12,0" />
+              <CheckBox Content="Search inside" IsChecked="{Binding SearchInside}"
+                        ToolTip.Tip="Find the files with the words in their text too (a file picked opens at the first)" />
+            </WrapPanel>
+            <TextBlock Text="{Binding CountText}" Classes="hint" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
+            <ListBox.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
+                <MenuItem Header="Revert" Command="{Binding RevertCommand}" />
+                <MenuItem Header="Go to the problem" Command="{Binding GoToProblemCommand}" IsVisible="{Binding HasProblem}" />
+                <Separator IsVisible="{Binding !IsBaseFile}" />
+                <MenuItem Header="Delete…" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsBaseFile}" />
+                <Separator IsVisible="{Binding IsBaseFile}" />
+                <MenuItem Header="Copy to mod" IsVisible="{Binding IsBaseFile}" IsEnabled="{Binding CanCopyToMod}">
+                  <MenuItem Header="As an empty file" Command="{Binding CopyToModCommand}" CommandParameter="empty" />
+                  <MenuItem Header="As a whole copy" Command="{Binding CopyToModCommand}" CommandParameter="whole" />
+                </MenuItem>
+              </ContextMenu>
+            </ListBox.ContextMenu>
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Padding" Value="8,3" />
+              </Style>
+            </ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:YamlFileItem">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{Binding ToolTip}">
+                  <TextBlock Text="⚠" Foreground="OrangeRed" IsVisible="{Binding HasError}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding EntryPath}" TextTrimming="LeadingCharacterEllipsis" />
+                    <TextBlock Text="{Binding SourceName}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
         </DockPanel>
-      </TabItem>
-    </TabControl>
+
+        <!-- The file picked -->
+        <DockPanel Margin="0,8,0,8" IsVisible="{Binding HasSelection}">
+          <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+              <StackPanel>
+                <SelectableTextBlock Text="{Binding FileTitle}" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding FileWhat}" Classes="hint" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="Changed, not saved" Classes="hint" VerticalAlignment="Center" IsVisible="{Binding IsChanged}" />
+              <!-- pfwolf.pk3's own: a mod's file of it to change it in -->
+              <DropDownButton Grid.Column="2" Content="Copy to mod" VerticalAlignment="Center"
+                              IsVisible="{Binding IsBaseFile}" IsEnabled="{Binding CanCopyToMod}" ToolTip.Tip="{Binding CopyToModText}"
+                              ToolTip.ShowOnDisabled="True">
+                <DropDownButton.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="As an empty file" Command="{Binding CopyToModCommand}" CommandParameter="empty"
+                              ToolTip.Tip="Just a note: give it only the keys you change, and the rest stays pfwolf.pk3's" />
+                    <MenuItem Header="As a whole copy" Command="{Binding CopyToModCommand}" CommandParameter="whole"
+                              ToolTip.Tip="All of it, to trim down to what you change (what's left in it that's the same changes nothing)" />
+                  </MenuFlyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+              <Button Grid.Column="3" Content="Save" Command="{Binding SaveCommand}" Classes="accent" VerticalAlignment="Center"
+                      ToolTip.Tip="Ctrl+S: back into its mod" />
+              <Button Grid.Column="4" Content="Revert" Command="{Binding RevertCommand}" VerticalAlignment="Center"
+                      ToolTip.Tip="Back to the file as it was read (or last saved)" />
+            </Grid>
+            <TextBlock Text="{Binding ReadOnlyText}" Classes="hint" FontStyle="Italic"
+                       IsVisible="{Binding IsReadOnly}" />
+            <TextBlock Text="{Binding Note}" Classes="hint"
+                       IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <Button Command="{Binding GoToProblemCommand}" IsVisible="{Binding HasProblem}" Padding="6,3"
+                    Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Left"
+                    ToolTip.Tip="Go to the line">
+              <TextBlock Text="{Binding Problem}" Classes="problem" />
+            </Button>
+            <TextBlock Text="Reads as the game reads it." Classes="hint" Foreground="SeaGreen" Opacity="1"
+                       IsVisible="{Binding !HasProblem}" />
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Bottom" Text="{Binding CaretText}" Classes="hint" Margin="0,4,0,0" />
+          <!-- A menudefs file: its menu as the game draws it, again as it's typed -->
+          <ScrollViewer DockPanel.Dock="Right" Margin="10,0,0,0" IsVisible="{Binding IsMenuFile}" MaxWidth="800"
+                        HorizontalScrollBarVisibility="Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding MenuNote}" Classes="hint" TextWrapping="Wrap" MaxWidth="660" HorizontalAlignment="Left" />
+              <v:MenuPreviewView DataContext="{Binding MenuPreview}" />
+            </StackPanel>
+          </ScrollViewer>
+          <!-- Ctrl+F finds in the file (F3 / Shift+F3 the next and last, Ctrl+H replaces) -->
+          <Border BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4">
+            <avaloniaEdit:TextEditor x:Name="SourceBox" v:CodeEditorText.Text="{Binding Source}" IsReadOnly="{Binding IsReadOnly}"
+                                     ShowLineNumbers="True" WordWrap="False" FontFamily="Consolas,Menlo,monospace" FontSize="13" Padding="4"
+                                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+          </Border>
+        </DockPanel>
+      </DockPanel>
+    </Panel>
   </DockPanel>
 </Window>

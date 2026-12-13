@@ -1,0 +1,80 @@
+# Definitions window sidebar — plan
+
+Status (2026-12-13): plan written; phase 1 done (the sidebar, with counts; DefinitionsSidebarTests,
+looked at in the editor). Phases 2 and 3 open.
+
+## Goal
+
+The editor's Definitions window (F11) has grown to 14 tabs in one strip, in no particular
+order (Sprite scales sits between Cropped pictures and Factions; This level's own after Game
+packs), and many files the game reads have no tab yet (hud-messages, statusbar, intermission,
+colors, translations, sound-seq, movies, language, menudefs, alias, raw-data-map). The strip
+will only grow.
+
+Replace the tab strip with a grouped sidebar: a list down the left with a heading for each
+group, the kinds under it, and for each kind how many of the mods' files don't read and how
+many definitions are changed and not saved. Then show the files that have no editor yet, and
+add a "go to" search across every kind and entry.
+
+Nothing about what's saved changes: this is layout and navigation only (beta policy is kept:
+no format change).
+
+## Groups
+
+| Group            | Pages                                                       |
+| ---------------- | ----------------------------------------------------------- |
+| Game             | Game info, Game packs                                       |
+| Levels           | Map definitions, This level's own                           |
+| Actors           | Actors, Factions                                            |
+| Pictures         | Animations, Cropped pictures, Sprite scales, Particles      |
+| Text and screens | Fonts, Presenter (Blake), Elevator (Blake)                  |
+| Files            | YAML files                                                  |
+
+Elevator and Presenter stay hidden for a game without them, as the tabs were.
+
+## Phases
+
+### Phase 1 — the sidebar, with counts
+
+- `DefinitionsPage` (view model): a sidebar row, either a group heading or a page (a
+  `DefinitionKind`'s editor, This level's own, or YAML files), with its tooltip, whether it
+  shows, the problems and the unsaved count.
+- `DefinitionsViewModel.Pages` lists them in order; `SelectedPage` is the page shown.
+  `ShowEntry`, `NewMapDefsEntry`, `MakeBreakable`, `ShowYaml*` pick the page themselves
+  (the `ShowTabRequested`/`ShowFilesRequested` events go).
+- The window: a `ListBox` on the left (headings disabled, so clicks and arrow keys skip them),
+  the pages stacked on the right with only the picked one visible. The code-behind's
+  `Tabs.SelectedItem == …` checks become a lookup of the page shown.
+- Counts: unsaved from each `EntryEditorViewModel` (`UnsavedCount`, kept as fields change,
+  are saved, reverted or taken out), and the YAML files page's own edit; problems from the YAML
+  files' background check, the mods' files only, by `YamlFileTypes.KindOf` (pfwolf.pk3 holds
+  every game's files, so its own would count other games' problems).
+
+### Phase 2 — files with no editor yet
+
+Dimmed rows under their group for the files that have no page (Status bar, HUD messages,
+Intermission, Colors, Translations, Sounds, Movies, Language, Menus, Aliases, Data file names).
+Picking one opens YAML files filtered to that file (the mod's own first, pfwolf.pk3's for the
+running game when the mod has none). They show what's left to give a page, and are the place a
+page goes when it's made.
+
+### Phase 3 — go to (Ctrl+P)
+
+A search box at the top of the sidebar: typing finds kinds and pages by name, and every entry
+of every kind (`HANS_W1`, `Guard`, `walls › 12`), listed by its page; Enter shows it
+(`ShowEntry`). Entries come from each kind's `DefinitionSet` (read on first search, not at load,
+so the window still opens fast).
+
+### Later (not planned yet)
+
+- "Edit scale…" in the art browser (F6) on a sprite, and "Edit definition…" in the font window,
+  opening this window at the entry. The data stays here, only the link is added.
+- Pages for the dimmed kinds, one at a time (Status bar and HUD messages first: most-asked).
+
+## Testing
+
+- Tests: `DefinitionsPage` grouping and order (every `DefinitionKind` has exactly one page),
+  problems counted by kind for mod files, unsaved counts going up and down.
+- By hand: every page shows; Elevator/Presenter only for Blake; the map's "Edit definition"
+  and right-click "Create in mapdefs" still land on the right page; Ctrl+S and Ctrl+F on every
+  page; the YAML page's Go to the problem.

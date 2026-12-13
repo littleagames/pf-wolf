@@ -16,9 +16,16 @@ combine](../combining-files)).
 in the levels, the palette and the rest of the editor once the game's loaded again (*Load the game
 again*).
 
-## The tabs
+## The pages
 
-Each tab lists its entries, found by name: game-info's sections, the actor classes, the mapdefs
+The list down the left has the window's pages in groups: **Game** (Game info, Game packs),
+**Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
+(Animations, Cropped pictures, Sprite scales, Particles), **Text and screens** (Fonts, and for
+Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
+says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
+of it don't read as the game reads them (YAML files lists them).
+
+Each page lists its entries, found by name: game-info's sections, the actor classes, the mapdefs
 walls, doors, things and the rest. Picking one shows its fields, each with what it does:
 
 - an actor class shows what it has *From its parents*, as well as its own fields;
@@ -39,7 +46,7 @@ UWMF level's), read-only.
 
 ## YAML files
 
-The **YAML files** tab has every definition file as text, the mods' and, with *pfwolf.pk3's
+The **YAML files** page has every definition file as text, the mods' and, with *pfwolf.pk3's
 files*, the game's, found by path, by mod or by what it is. What's wrong with one is listed by line
 as it's typed, read as the game reads it, and *Only problems* lists just the files with some.
 

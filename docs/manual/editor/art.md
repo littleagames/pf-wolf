@@ -53,7 +53,7 @@ scales:
 
 Any number above 0 does; a sprite listed nowhere is 1. A mod's scales are merged into the game's
 one by one, and `GARD: !remove` takes one out. The [Definitions window](./definitions)'s
-*Sprite scales* tab edits them. The details under a sprite give its scale, the
+*Sprite scales* page edits them. The details under a sprite give its scale, the
 entry it comes from and the size it's drawn, or what's wrong with the entry (a scale that isn't a
 number above 0, or a name no sprite has). Its offset stays in its own pixels. The 3D view and the
 actor browser show it the size the game draws it.

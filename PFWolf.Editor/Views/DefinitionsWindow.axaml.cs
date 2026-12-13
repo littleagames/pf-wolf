@@ -4,7 +4,11 @@ using PFWolf.Editor.ViewModels;
 
 namespace PFWolf.Editor.Views;
 
-/// <summary>The definitions window: game info, game packs, actors, map definitions, animations and cropped pictures in fields, and every YAML file as text</summary>
+/// <summary>
+/// The definitions window: a sidebar of pages in groups (game info, game packs, actors, map
+/// definitions, pictures and the rest in fields, the level's own, and every YAML file as text),
+/// and the page picked beside it
+/// </summary>
 public partial class DefinitionsWindow : Window
 {
     private DefinitionsViewModel? _viewModel;
@@ -26,70 +30,67 @@ public partial class DefinitionsWindow : Window
         {
             _viewModel.Files.GoToLineRequested -= OnGoToLine;
             _viewModel.Files.SelectTextRequested -= OnSelectText;
-            _viewModel.ShowFilesRequested -= OnShowFiles;
-            _viewModel.ShowTabRequested -= OnShowTab;
+            _viewModel.PropertyChanged -= OnViewModelChanged;
         }
         _viewModel = DataContext as DefinitionsViewModel;
         if (_viewModel != null)
         {
             _viewModel.Files.GoToLineRequested += OnGoToLine;
             _viewModel.Files.SelectTextRequested += OnSelectText;
-            _viewModel.ShowFilesRequested += OnShowFiles;
-            _viewModel.ShowTabRequested += OnShowTab;
+            _viewModel.PropertyChanged += OnViewModelChanged;
+            ShowPage();
         }
     }
 
-    private void OnShowTab(object? sender, Definitions.DefinitionKind kind) => Tabs.SelectedItem = kind switch
+    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        Definitions.DefinitionKind.GameInfo => GameInfoTab,
-        Definitions.DefinitionKind.GamePackInfo => GamePacksTab,
-        Definitions.DefinitionKind.Actors => ActorsTab,
-        Definitions.DefinitionKind.Animations => AnimationsTab,
-        Definitions.DefinitionKind.Graphics => GraphicsTab,
-        Definitions.DefinitionKind.SpriteScales => SpriteScalesTab,
-        Definitions.DefinitionKind.Factions => FactionsTab,
-        Definitions.DefinitionKind.Elevator => ElevatorTab,
-        Definitions.DefinitionKind.Presenter => PresenterTab,
-        Definitions.DefinitionKind.Particles => ParticlesTab,
-        Definitions.DefinitionKind.Fonts => FontsTab,
-        _ => MapDefsTab,
-    };
+        if (e.PropertyName == nameof(DefinitionsViewModel.SelectedPage))
+            ShowPage();
+    }
 
-    private void OnShowFiles(object? sender, EventArgs e) => Tabs.SelectedItem = FilesTab;
+    // The page shown's control
+    private Control? Shown => _viewModel?.SelectedPage is not { } page ? null
+        : page.PageKind == DefinitionsPageKind.Files ? FilesTab
+        : page.PageKind == DefinitionsPageKind.LevelOwn ? LevelOwnTab
+        : page.Kind switch
+        {
+            Definitions.DefinitionKind.GameInfo => GameInfoTab,
+            Definitions.DefinitionKind.GamePackInfo => GamePacksTab,
+            Definitions.DefinitionKind.Actors => ActorsTab,
+            Definitions.DefinitionKind.Animations => AnimationsTab,
+            Definitions.DefinitionKind.Graphics => GraphicsTab,
+            Definitions.DefinitionKind.SpriteScales => SpriteScalesTab,
+            Definitions.DefinitionKind.Factions => FactionsTab,
+            Definitions.DefinitionKind.Elevator => ElevatorTab,
+            Definitions.DefinitionKind.Presenter => PresenterTab,
+            Definitions.DefinitionKind.Particles => ParticlesTab,
+            Definitions.DefinitionKind.Fonts => FontsTab,
+            _ => MapDefsTab,
+        };
 
-    // The tab shown, when it's one of the definitions tabs
-    private EntryEditorViewModel? ShownEditor => _viewModel == null ? null
-        : Tabs.SelectedItem == GameInfoTab ? _viewModel.GameInfo
-        : Tabs.SelectedItem == ActorsTab ? _viewModel.Actors
-        : Tabs.SelectedItem == MapDefsTab ? _viewModel.MapDefs
-        : Tabs.SelectedItem == AnimationsTab ? _viewModel.Animations
-        : Tabs.SelectedItem == GraphicsTab ? _viewModel.Graphics
-        : Tabs.SelectedItem == SpriteScalesTab ? _viewModel.SpriteScales
-        : Tabs.SelectedItem == FactionsTab ? _viewModel.Factions
-        : Tabs.SelectedItem == ElevatorTab ? _viewModel.Elevator
-        : Tabs.SelectedItem == PresenterTab ? _viewModel.Presenter
-        : Tabs.SelectedItem == ParticlesTab ? _viewModel.Particles
-        : Tabs.SelectedItem == FontsTab ? _viewModel.Fonts
-        : Tabs.SelectedItem == GamePacksTab ? _viewModel.GamePacks
-        : null;
+    private bool IsShown(Control page) => Shown == page;
 
-    // Each tab reads its definitions once it's shown
-    private void OnTabChanged(object? sender, SelectionChangedEventArgs e)
+    // The page picked shows (and reads its definitions, once it's shown), the rest hide
+    private void ShowPage()
     {
-        if (_viewModel == null || e.Source != Tabs)
+        if (_viewModel == null)
             return;
+        var shown = Shown;
+        foreach (var page in PageHost.Children)
+            page.IsVisible = page == shown;
         foreach (var editor in _viewModel.Editors)
         {
-            if (editor != ShownEditor)
+            if (editor != _viewModel.ShownEditor)
                 editor.Deactivate();
         }
-        ShownEditor?.Activate();
+        if (IsVisible)
+            _viewModel.ShownEditor?.Activate();
     }
 
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        ShownEditor?.Activate();
+        _viewModel?.ShownEditor?.Activate();
     }
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
@@ -98,28 +99,28 @@ public partial class DefinitionsWindow : Window
             return;
         if (e.Key == Key.S && e.KeyModifiers == KeyModifiers.Control)
         {
-            if (ShownEditor is { } editor)
+            if (_viewModel.ShownEditor is { } editor)
             {
                 if (editor.SaveCommand.CanExecute(null))
                     editor.SaveCommand.Execute(null);
             }
-            else if (Tabs.SelectedItem == FilesTab && _viewModel.Files.SaveCommand.CanExecute(null))
+            else if (IsShown(FilesTab) && _viewModel.Files.SaveCommand.CanExecute(null))
                 _viewModel.Files.SaveCommand.Execute(null);
             e.Handled = true;
         }
         else if (e.Key == Key.F && e.KeyModifiers == KeyModifiers.Control)
         {
             // (in a file's text the editor has it first, and finds in the text)
-            if (Tabs.SelectedItem == LevelOwnTab)
+            if (IsShown(LevelOwnTab))
                 OpenFind(LevelOwnBox);
-            else if (Tabs.SelectedItem == FilesTab && FilesFilter.IsKeyboardFocusWithin && _viewModel.Files.HasSelection)
+            else if (IsShown(FilesTab) && FilesFilter.IsKeyboardFocusWithin && _viewModel.Files.HasSelection)
                 OpenFind(SourceBox);
-            else if (Tabs.SelectedItem == FilesTab)
+            else if (IsShown(FilesTab))
             {
                 FilesFilter.Focus();
                 FilesFilter.SelectAll();
             }
-            else if ((Tabs.SelectedItem as TabItem)?.Content is EntryEditorView entries)
+            else if (Shown is EntryEditorView entries)
                 entries.FocusFilter();
             e.Handled = true;
         }
@@ -142,7 +143,8 @@ public partial class DefinitionsWindow : Window
     // After the editor has the file just picked (its text is bound, so it changes a moment later)
     private void OnGoToLine(object? sender, int line)
     {
-        Tabs.SelectedItem = FilesTab;
+        if (_viewModel != null)
+            _viewModel.SelectedPage = _viewModel.FilesPage;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => SelectLine(line), Avalonia.Threading.DispatcherPriority.Background);
     }
 
@@ -153,7 +155,8 @@ public partial class DefinitionsWindow : Window
             return;
         var docLine = document.GetLineByNumber(Math.Clamp(line, 1, document.LineCount));
 
-        Tabs.SelectedItem = FilesTab;
+        if (_viewModel != null)
+            _viewModel.SelectedPage = _viewModel.FilesPage;
         SourceBox.Focus();
         SourceBox.Select(docLine.Offset, docLine.Length);
         SourceBox.TextArea.Caret.Line = docLine.LineNumber;

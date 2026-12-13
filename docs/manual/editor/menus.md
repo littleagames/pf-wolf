@@ -99,7 +99,7 @@ mouse; each drag is one change in the Fields tab, saved and undone like any othe
   Both are saved like any change. Closing the editor or loading the game again with menus
   changed asks to save them first.
 - **Files and uses**: the files the menu is made from, in order: pfwolf.pk3's, then each mod's
-  laid over it. **Edit…** opens a file in the Definitions window's YAML tab, which draws the menu
+  laid over it. **Edit…** opens a file in the Definitions window's YAML files page, which draws the menu
   beside it again as you type (pfwolf.pk3's own is read-only there: *Copy to mod* makes a mod's own
   to change). Then what opens it (the engine, game-info's high scores, another menu's item, with
   *Go to*), and its **problems**: what the game would say or quietly leave out (an unknown
@@ -111,7 +111,7 @@ mouse; each drag is one change in the Fields tab, saved and undone like any othe
 
 ## Changing a menu as YAML
 
-A menu can also be changed in its files, in the Definitions window's **YAML files** tab (F11): pick a
+A menu can also be changed in its files, in the Definitions window's **YAML files** page (F11): pick a
 `menudefs` file (or **Edit…** in the menu window) and the menu is drawn beside the text, again as
 you type, before anything is saved. A mod's file is drawn laid over the menu as the game lays it
 (only the keys it gives change, and `menu-items` and `components` entries by their `id`); a file

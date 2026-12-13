@@ -162,6 +162,14 @@ public sealed partial class YamlFilesViewModel : ObservableObject
             }
         }
 
+        foreach (var item in _all)
+            item.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(YamlFileItem.Error))
+                    ProblemsChanged?.Invoke(this, EventArgs.Empty);
+            };
+        ProblemsChanged?.Invoke(this, EventArgs.Empty);
+
         Refilter();
         var again = picked == null ? null : _all.FirstOrDefault(item => item.Is(picked.ModPath, picked.EntryPath));
         SelectedItem = again != null && Items.Contains(again) ? again : Items.FirstOrDefault(item => !item.IsBase) ?? Items.FirstOrDefault();
@@ -171,6 +179,27 @@ public sealed partial class YamlFilesViewModel : ObservableObject
         OnPropertyChanged(nameof(ReadOnlyText));
         SaveCommand.NotifyCanExecuteChanged();
         CheckAll();
+    }
+
+    /// <summary>A file was found to read or not (the sidebar counts the problems)</summary>
+    public event EventHandler? ProblemsChanged;
+
+    /// <summary>How many files don't read as the game reads them, pfwolf.pk3's included</summary>
+    public int ProblemCount => _all.Count(item => item.HasError);
+
+    /// <summary>
+    /// How many of the mods' files of each definitions kind don't read (pfwolf.pk3's left out: it
+    /// holds every game's files, and a game's own are checked by the game's tests)
+    /// </summary>
+    public Dictionary<DefinitionKind, int> ModProblemsByKind()
+    {
+        var counts = new Dictionary<DefinitionKind, int>();
+        foreach (var item in _all.Where(item => item is { HasError: true, IsBase: false }))
+        {
+            if (YamlFileTypes.KindOf(item.EntryPath, isMod: true) is { } kind)
+                counts[kind] = counts.GetValueOrDefault(kind) + 1;
+        }
+        return counts;
     }
 
     // Checks every file as the game reads it, away from the window, marking the ones that don't read
