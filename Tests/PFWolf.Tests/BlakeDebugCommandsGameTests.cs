@@ -41,10 +41,13 @@ public class BlakeDebugCommandsGameTests
     [Test]
     public void Totals_Counts_The_Informants()
     {
-        var output = Play("totals; quit");
+        // Arrange: an informant of its own at 40,57. The map's bio-techs each spawn as an informant
+        // or a plain scientist at random (spawn.random, from a random table the level starts at a
+        // time-seeded place in), so the map may have none: one run in three or so did.
+        var output = Play("summon Informant 90 40 57; wait 2; totals; quit");
 
         Assert.That(output, Has.Some.StartsWith("Kills: "), Log(output));
-        Assert.That(output, Has.Some.StartsWith("Informants: "), Log(output));
+        Assert.That(output, Has.Some.Matches(@"^Informants: [1-9]\d*  alive: [1-9]"), Log(output));
     }
 
     private static List<string> Play(string commands)
