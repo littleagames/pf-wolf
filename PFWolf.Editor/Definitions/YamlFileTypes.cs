@@ -180,6 +180,10 @@ public static class YamlFileTypes
             return DefinitionKind.Particles;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/fonts.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Fonts;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/statusbar.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.StatusBar;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/hud-messages.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.HudMessages;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))

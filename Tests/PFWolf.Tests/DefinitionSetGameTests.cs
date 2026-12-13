@@ -264,6 +264,40 @@ public class DefinitionSetGameTests
     }
 
     [Test]
+    public void A_Status_Bar_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
+    {
+        // Arrange
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-defs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mod);
+        try
+        {
+            var content = Load("wolf3d");
+            var set = DefinitionSet.Load(content, DefinitionKind.StatusBar);
+            var edited = (YamlMappingNode)YamlNodes.Clone(set.ValueOf(["health"], baseOnly: false)!);
+            YamlNodes.Set(edited, ["color"], new YamlScalarNode("Red"));
+
+            // Act: a changed part, and a new one
+            DefinitionSaver.Save(set.PlanWrite(["health"], edited, mod));
+            var withHealth = DefinitionSet.Load(Load("wolf3d", mod), DefinitionKind.StatusBar);
+            DefinitionSaver.Save(withHealth.PlanWrite(["icon-heart"], new YamlMappingNode { { "x", "160" }, { "y", "18" }, { "pic", "HEART" } }, mod));
+            var reloaded = Load("wolf3d", mod);
+
+            // Assert: the mod's statusbar.yaml has the health's color only, and the game reads it with the rest of the part kept
+            var text = File.ReadAllText(Path.Combine(mod, "statusbar.yaml"));
+            Assert.That(text, Does.Contain("health").And.Contain("Red").And.Contain("icon-heart").And.Not.Contain("digits"));
+            var bar = reloaded.Assets.FindInGamePack<StatusBarAsset>("statusbar")!;
+            var original = content.Assets.FindInGamePack<StatusBarAsset>("statusbar")!.Get("health")!;
+            Assert.That((bar.Get("health")!.X, bar.Get("health")!.Digits, bar.Get("health")!.Color), Is.EqualTo((original.X, original.Digits, "Red")));
+            Assert.That((bar.Get("icon-heart")?.X, bar.Get("icon-heart")?.Pic), Is.EqualTo((160, "HEART")));
+            Assert.That(bar.Get("face"), Is.Not.Null, "the parts the mod doesn't touch stay");
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
+    }
+
+    [Test]
     public void Game_Packs_List_Every_Release()
     {
         // Arrange

@@ -417,7 +417,7 @@ public sealed partial class FontBrowserViewModel
         Status = $"{name} is new: Save puts it in a mod";
     }
 
-    /// <summary>Opens the picked font in the Definitions window's Fonts tab (its files, its YAML)</summary>
+    /// <summary>Opens the picked font in the Definitions window's Fonts page (its files, its YAML)</summary>
     [RelayCommand]
     private void EditInDefinitions()
     {

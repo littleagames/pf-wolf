@@ -4,7 +4,8 @@ Status (2026-12-13): plan written; phase 1 done (the sidebar, with counts; Defin
 looked at in the editor, 83afa101). Phase 2 done (`UnpagedFile.All`: dimmed rows listed once the
 game has a file of them, Movies for Blake only; a row opens YAML files filtered at its file;
 b50f2aeb). Phase 3 done (Go to: `DefinitionsViewModel.GoTo.cs`; the first search reads every kind,
-149 ms for Wolf3D in DefinitionsSidebarGameTests). All three phases done.
+149 ms for Wolf3D in DefinitionsSidebarGameTests). All three phases done. First page for a dimmed
+kind: Status bar (see Later).
 
 ## Goal
 
@@ -92,6 +93,34 @@ group only (a mapdefs thing isn't found by its class yet: that's in each row's d
 - "Edit scale…" in the art browser (F6) on a sprite, and "Edit definition…" in the font window,
   opening this window at the entry. The data stays here, only the link is added.
 - Pages for the dimmed kinds, one at a time (Status bar and HUD messages first: most-asked).
+
+### Status bar page (done 2026-12-13)
+
+statusbar.yaml is `DefinitionKind.StatusBar`, under Text and screens after Fonts, merged as the
+loader merges it (pfwolf.pk3's part by part, a mod's all the way down, as fonts are). Its parts
+are listed by name with "at x,y" and a picture. Every part is read as the one `StatusBarElement`,
+so `StatusBarSchema` (PFWolf.Common/Definitions) says which keys each part reads, taken from the
+drawing code (StatusBarDrawing, PlayScreen, Radar, PlayerWeapons); the page hides the rest unless
+they're set. `icon-*` and `count-*` go by their start, as the game matches them; a name the game
+doesn't draw shows every field and a ⚠. StatusBarPageTests check every part and key in the
+shipped statusbar.yaml files (pfwolf.pk3's and the example mods') against that table. New… lists
+the parts (`NewChoices`), asking for a name for icon-/count-.
+
+statusbar-fullscreen.yaml stays a dimmed row ("Full-screen bar"): no pack ships one. It reads as
+the same parts, so a later page could list it in the same editor, grouped by file.
+
+### HUD messages page (done 2026-12-13)
+
+hud-messages.yaml is `DefinitionKind.HudMessages`, after Status bar, merged as fonts are. Its
+styles are listed with what each sets itself ("← Center, White, 5 s"); every style reads all ten
+fields (`HudMessageSchema`: anchor a choice, Status included). A style takes what it leaves out
+from its parent (Default without one), shown under *From its parents* as an actor's are. The
+description names the game's uses of it (game-info hud-messages pickup-, lock-, obituary-style).
+A new `FieldHint.MessageStyle` offers the styles for a style's parent and for game-info's,
+doors' and keys' *-style fields (pickup-style had been offered pictures, for the "pic" in it).
+
+Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Color translations, Menus
+(the menu window edits those), Full-screen bar, Intermission, Colors, Movies.
 
 ## Testing
 

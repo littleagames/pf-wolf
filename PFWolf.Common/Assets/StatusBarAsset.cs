@@ -364,7 +364,6 @@ public class StatusBarElement
     public int FrameTics { get; set; } = 16;
 }
 
-/// <summary>An ammo gauge's colors while fewer than <see cref="Below"/> of its segments are unlit</summary>
 /// <summary>One of the info area's idle-goals: its text, on which floors, and while holding what</summary>
 public class StatusBarIdleGoal
 {
@@ -378,6 +377,7 @@ public class StatusBarIdleGoal
     public string? Item { get; set; }
 }
 
+/// <summary>An ammo gauge's colors while fewer than <see cref="Below"/> of its segments are unlit</summary>
 public class StatusBarGaugeLevel
 {
     /// <summary>

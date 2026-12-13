@@ -59,6 +59,8 @@ public enum FieldHint
     Menu,
     /// <summary>A text (texts/, a VGAGRAPH text) by its name: an article a CP_Article item shows</summary>
     Article,
+    /// <summary>A message style (hud-messages.yaml) by its name</summary>
+    MessageStyle,
 }
 
 /// <summary>
@@ -316,6 +318,9 @@ public sealed class FieldSchema
     private static FieldHint HintFor(string propertyName)
     {
         var name = propertyName.ToLowerInvariant();
+        // (before pictures: pickupstyle has "pic" in it)
+        if (name is "pickupstyle" or "lockstyle" or "obituarystyle" or "messagestyle" or "fallbackmessagestyle" or "lockmessagestyle" or "facingstyle")
+            return FieldHint.MessageStyle;
         if (name.EndsWith("music"))
             return FieldHint.Music;
         if (name is "next" or "secretnext" or "startmap")

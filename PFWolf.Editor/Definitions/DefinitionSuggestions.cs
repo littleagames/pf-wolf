@@ -49,6 +49,7 @@ public class DefinitionSuggestions
             FieldHint.Translation => content.TranslationNames,
             FieldHint.DamageType => content.DamageTypesDealt,
             FieldHint.Puzzle => content.PuzzleNames,
+            FieldHint.MessageStyle => assets.FindInGamePackIfAny<HudMessageStylesAsset>("hud-messages")?.Styles.Keys.AsEnumerable() ?? [],
             FieldHint.SwitchAction => GameActions.All.Where(action => action.Use.HasFlag(ActionUse.Switch)).Select(action => action.Name),
             _ => [],
         };

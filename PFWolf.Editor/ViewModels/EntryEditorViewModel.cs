@@ -75,7 +75,12 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     {
         _owner = owner;
         Kind = kind;
-        NewChoices = kind == DefinitionKind.MapDefs ? MapDefsTables() : [];
+        NewChoices = kind switch
+        {
+            DefinitionKind.MapDefs => MapDefsTables(),
+            DefinitionKind.StatusBar => [.. StatusBarSchema.Parts.Select(part => new NewEntryChoice(part.Name, part.Description))],
+            _ => [],
+        };
         _context = MakeContext();
         owner.DefinitionsChanged += (_, _) => Invalidate(keepEdits: true);
         owner.Reloaded += (_, _) =>
@@ -167,12 +172,16 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasSelection => SelectedItem != null;
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
-        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales;
+        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
 
     public bool HasNewChoices => NewChoices.Count > 0;
+
+    public string NewChoicesToolTip => Kind == DefinitionKind.StatusBar
+        ? "A new part: pick which (the face, the keys, a picture of your own...)"
+        : "A new entry: pick its table (walls, doors, things...)";
 
     /// <summary>New… makes its one kind straight away</summary>
     public bool CanAddWithoutChoice => CanAddEntries && !HasNewChoices;
@@ -295,6 +304,23 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                     detail = "⚠ " + detail;
                 return (detail, frames.Count > 0 ? _owner.Art?.Invoke(FieldHint.Sprite, frames[0]) : null);
             }
+            case DefinitionKind.StatusBar:
+            {
+                // "at 136,6", its picture where it has one (the bar's, a face's, an icon's)
+                var firstFace = (YamlNodes.Get(value, ["faces"]) as YamlSequenceNode)?.Children.FirstOrDefault();
+                var facePic = ((YamlNodes.Get(firstFace, ["pics"]) as YamlSequenceNode)?.Children.FirstOrDefault() as YamlScalarNode)?.Value;
+                var pic = Field("pic") ?? facePic ?? Field("ready", "lit", "heart-good");
+                var at = Field("x") != null || Field("y") != null ? $"at {Field("x") ?? "0"},{Field("y") ?? "0"}" : "";
+                var detail = StatusBarSchema.PartOf(entry.Name) == null ? "⚠ not a part the game draws" : $"{at}{(Field("top") == "true" ? " on the top bar" : "")}";
+                return (detail, pic != null ? _owner.Art?.Invoke(FieldHint.Picture, pic) : null);
+            }
+            case DefinitionKind.HudMessages:
+            {
+                // "← Center, White, 5 s": what it sets itself
+                var duration = int.TryParse(Field("duration"), out var tics) ? $"{tics / 70.0:0.#} s" : null;
+                var builtOn = Field("parent") is { } styleParent ? $"← {styleParent}" : null;
+                return (string.Join(", ", new[] { builtOn, Field("anchor"), Field("color"), duration }.Where(part => part != null)), null);
+            }
             default:
                 return ("", null);
         }
@@ -313,8 +339,30 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.SpriteScales => _owner.Content?.Assets.SpriteScaleProblems.GetValueOrDefault(entry.Name) is { } problem
             ? $"When the game loaded: {problem}"
             : SpriteScaleTarget(entry.Name),
+        DefinitionKind.StatusBar => StatusBarSchema.PartOf(entry.Name)?.Description
+                                    ?? "Not a part the game draws: it's read, and left alone (a misspelt name?)",
+        DefinitionKind.HudMessages => MessageStyleUse(entry.Name),
         _ => null,
     };
+
+    // What a message style is for: Default's place, and the messages game-info's hud-messages gives it
+    private string MessageStyleUse(string style)
+    {
+        var uses = new List<string>();
+        if (style.Equals(HudMessageSchema.DefaultStyle, StringComparison.OrdinalIgnoreCase))
+            uses.Add("What every style builds on (a style without a parent), and what a message without a style uses");
+        if (_owner.Content?.GameInfo?.HudMessages is { } messages)
+        {
+            if (messages.PickupStyle.Equals(style, StringComparison.OrdinalIgnoreCase))
+                uses.Add("Items' pickup messages (game-info hud-messages pickup-style)");
+            if (messages.LockStyle.Equals(style, StringComparison.OrdinalIgnoreCase))
+                uses.Add("Locked doors' messages (game-info hud-messages lock-style)");
+            if (messages.ObituaryStyle.Equals(style, StringComparison.OrdinalIgnoreCase))
+                uses.Add("What killed the player (game-info hud-messages obituary-style)");
+        }
+        uses.Add($"Lua: game.message(text, \"{style}\"); the console: msg {style} <text>. Left out, a field comes from the parent style.");
+        return string.Join(". ", uses);
+    }
 
     /// <summary>
     /// The sprite frames a spritedefs entry scales, as the game matches them
@@ -374,6 +422,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Graphics => "pictures",
         DefinitionKind.Fonts => "fonts",
         DefinitionKind.SpriteScales => "scales",
+        DefinitionKind.StatusBar => "parts",
+        DefinitionKind.HudMessages => "styles",
         _ => "entries",
     };
 
@@ -446,6 +496,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         }
         if (Kind == DefinitionKind.Actors)
             FillInherited(item.Name, set.Merged);
+        else if (Kind == DefinitionKind.HudMessages)
+            FillInheritedStyle(item.Name, set.Merged);
         UpdateChanged();
     }
 
@@ -461,6 +513,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Graphics => DefinitionSchemas.Graphic,
         DefinitionKind.Fonts => DefinitionSchemas.Font,
         DefinitionKind.SpriteScales => DefinitionSchemas.SpriteScale(path[^1]),
+        DefinitionKind.StatusBar => DefinitionSchemas.StatusBarPart,
+        DefinitionKind.HudMessages => DefinitionSchemas.MessageStyle,
         _ => DefinitionSchemas.Actor,
     };
 
@@ -505,6 +559,37 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(HasInherited));
     }
 
+    // A message style's fields from its parents that it leaves out, nearest first: a style
+    // without a parent builds on Default (HudMessageManager)
+    private void FillInheritedStyle(string style, YamlMappingNode merged)
+    {
+        var own = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Own(YamlNode? node)
+        {
+            foreach (var key in (node as YamlMappingNode)?.Children.Keys.OfType<YamlScalarNode>() ?? [])
+                own.Add(key.Value ?? "");
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { style };
+        var node = YamlNodes.Get(merged, [style]);
+        Own(node);
+        string? Parent(YamlNode? of, string name)
+            => (YamlNodes.Get(of, ["parent"]) as YamlScalarNode)?.Value is { Length: > 0 } parent ? parent
+                : name.Equals(HudMessageSchema.DefaultStyle, StringComparison.OrdinalIgnoreCase) ? null : HudMessageSchema.DefaultStyle;
+
+        var next = Parent(node, style);
+        while (next != null && seen.Add(next) && YamlNodes.Get(merged, [next]) is YamlMappingNode parentStyle)
+        {
+            foreach (var (key, value) in parentStyle.Children)
+            {
+                if (key is YamlScalarNode { Value: { } name } && name != "parent" && own.Add(name))
+                    Inherited.Add($"{next}: {name} = {YamlText.Inline(value)}");
+            }
+            next = Parent(parentStyle, next);
+        }
+        OnPropertyChanged(nameof(HasInherited));
+    }
+
     // Walls and doors are read as one type, and a wall's switch as a patch's, whose fields say
     // which they're for ("Doors only: ...", "Patches only: ...")
     private void HideFieldsThatDoNotApply(FieldNode root, IReadOnlyList<string> path)
@@ -514,6 +599,12 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         {
             var type = (root.Build([]) is YamlMappingNode font ? YamlNodes.Get(font, ["type"]) as YamlScalarNode : null)?.Value;
             root.HideUnset(field => !FontSchema.AppliesTo(field.Key, type));
+            return;
+        }
+        // A status bar part shows the keys the game reads for it (the face's faces, the keys' spacing)
+        if (Kind == DefinitionKind.StatusBar)
+        {
+            root.HideUnset(field => !StatusBarSchema.AppliesTo(field.Key, path[^1]));
             return;
         }
         if (Kind != DefinitionKind.MapDefs || path.Count < 2)
@@ -772,6 +863,52 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 if (SelectedItem != null && value is YamlMappingNode copy && YamlNodes.Get(copy, ["source"]) == null
                     && FontSchema.AppliesTo("source", (YamlNodes.Get(copy, ["type"]) as YamlScalarNode)?.Value))
                     copy.Add("source", SelectedItem.Name);
+                break;
+            }
+            case DefinitionKind.StatusBar:
+            {
+                // A part picked from New…'s list; icon- and count- are named in full (icon-heart)
+                var part = choice ?? StatusBarSchema.IconPrefix;
+                if (part is StatusBarSchema.IconPrefix or StatusBarSchema.CountPrefix)
+                {
+                    int free = 1;
+                    while (YamlNodes.Get(merged, [$"{part}{free}"]) != null)
+                        free++;
+                    var examples = part == StatusBarSchema.IconPrefix ? "icon-heart, icon-divider" : "count-medkits, count-grenades";
+                    var named = await _owner.AskText("New status bar part", $"Its name, starting {part} ({examples}):", $"{part}{free}",
+                        candidate => !candidate.Trim().StartsWith(part, StringComparison.OrdinalIgnoreCase) || candidate.Trim().Length == part.Length
+                            ? $"A name starting {part}, then a word of your own"
+                            : candidate.Trim().Any(c => char.IsWhiteSpace(c) || c == ':') ? "A name without spaces or colons"
+                            : YamlNodes.Get(merged, [candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                    if (named == null)
+                        return;
+                    part = named.Trim();
+                }
+                else if (YamlNodes.Get(merged, [part]) != null)
+                {
+                    // One of each: the one there is
+                    SelectedItem = _all.FirstOrDefault(item => item.Name.Equals(part, StringComparison.OrdinalIgnoreCase)) ?? SelectedItem;
+                    _owner.Status = $"The status bar has a {part} already: it's picked";
+                    return;
+                }
+                path = [part];
+                // Where it goes, for a part that's placed (not the background, the border, numbers)
+                value = StatusBarSchema.AppliesTo("x", part)
+                    ? new YamlMappingNode { { "x", "0" }, { "y", "0" } }
+                    : new YamlMappingNode();
+                break;
+            }
+            case DefinitionKind.HudMessages:
+            {
+                var name = await _owner.AskText("New message style", "Its name (as game-info, doors, items and game.message name it):", "",
+                    candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => char.IsWhiteSpace(c) || c is ':' or '/' or '\\')
+                        ? "A name without spaces, slashes or colons"
+                        : YamlNodes.Get(merged, [candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                if (name == null)
+                    return;
+                path = [name.Trim()];
+                // Built on the picked style, so it starts looking like it; change what differs
+                value = new YamlMappingNode { { "parent", SelectedItem?.Name ?? HudMessageSchema.DefaultStyle } };
                 break;
             }
             case DefinitionKind.SpriteScales:
@@ -1094,6 +1231,8 @@ public static class DefinitionSchemas
     public static FieldSchema Animation { get; } = AnimationSchema.Build();
     public static FieldSchema Graphic { get; } = GraphicSchema.Build();
     public static FieldSchema Font { get; } = FontSchema.Build();
+    public static FieldSchema StatusBarPart { get; } = StatusBarSchema.Build();
+    public static FieldSchema MessageStyle { get; } = HudMessageSchema.Build();
 
     /// <summary>A sprite's scale in spritedefs (its key the sprite's name)</summary>
     public static FieldSchema SpriteScale(string sprite) => FieldSchema.Value(sprite, FieldType.Number,

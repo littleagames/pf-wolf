@@ -28,7 +28,7 @@
           <Button Grid.Column="1" Content="New…" Command="{Binding NewEntryCommand}" IsVisible="{Binding CanAddWithoutChoice}" Classes="small"
                   ToolTip.Tip="A new definition (a class takes the picked one as its parent)" />
           <Button Grid.Column="1" Content="New…" IsVisible="{Binding HasNewChoices}" Classes="small" Click="ShowNewChoices"
-                  ToolTip.Tip="A new entry: pick its table (walls, doors, things...)" />
+                  ToolTip.Tip="{Binding NewChoicesToolTip}" />
         </Grid>
       </StackPanel>
       <ListBox x:Name="EntryList" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}">
@@ -111,7 +111,7 @@
         </ItemsControl>
       </Expander>
 
-      <!-- A class's flags, properties and states from its parents -->
+      <!-- A class's flags, properties and states from its parents (a message style's fields from its) -->
       <Expander DockPanel.Dock="Bottom" Header="From its parents" Margin="0,6,0,0" HorizontalAlignment="Stretch"
                 IsVisible="{Binding HasInherited}">
         <ScrollViewer MaxHeight="160">

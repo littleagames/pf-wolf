@@ -7,8 +7,8 @@ order: 9
 
 **Resources → Definitions…** (F11) edits the definition files the game is made of, as fields or
 as YAML: game-info, the game packs, actor classes, map definitions, animations, cropped pictures
-(graphicdefs), sprite scales (spritedefs), factions, particles and fonts (the [font
-window](./fonts) edits fonts too, drawing each as it changes). pfwolf.pk3's own are read-only: a change is saved into a mod, as just
+(graphicdefs), sprite scales (spritedefs), factions, particles, fonts (the [font
+window](./fonts) edits fonts too, drawing each as it changes), the status bar and the message styles. pfwolf.pk3's own are read-only: a change is saved into a mod, as just
 what it changes, and laid over the game's as the game lays mods over it ([How files
 combine](../combining-files)).
 
@@ -20,13 +20,13 @@ again*).
 
 The list down the left has the window's pages in groups: **Game** (Game info, Game packs),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
-(Animations, Cropped pictures, Sprite scales, Particles), **Text and screens** (Fonts, and for
-Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
+(Animations, Cropped pictures, Sprite scales, Particles), **Text and screens** (Fonts, Status bar,
+HUD messages, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Language strings, Sounds, Menus, Status bar, HUD messages, Colors
-and the rest) are files the game reads that have no page of fields yet: picking one opens it in
+The dimmed names under a group (Language strings, Sounds, Menus, Intermission, Colors, the
+full-screen status bar and the rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
 **Go to** (Ctrl+P), at the top of the list, finds a page or any entry of any page by name: a
@@ -46,7 +46,24 @@ walls, doors, things and the rest. Picking one shows its fields, each with what 
 **New…** makes an entry: a class takes the one picked as its parent, and a map definition asks
 for its table. **Sprite scales** lists each scale on its own, with its sprite and the frames it
 scales ([sizes](./art#picture-sizes)); New… asks for a sprite's 4 letters or one frame's name,
-and a scale that isn't a number above 0 isn't saved. **Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
+and a scale that isn't a number above 0 isn't saved.
+
+**Status bar** lists statusbar.yaml's parts (the background, the numbers, the face, the keys and
+the rest) with where each is drawn. A part shows the fields the game reads for it: the face its
+faces and grin, a number its digits, font and box, Blake Stone's heart monitor its heart pictures.
+New… lists the parts the game draws; `icon-` and `count-` ask for a name of your own (`icon-heart`
+for a picture, `count-medkits` for how many of an item the player has). A part's name the game
+doesn't draw is listed with a ⚠, a misspelling most likely. The full-screen bar
+(statusbar-fullscreen.yaml) is still edited in YAML files.
+
+**HUD messages** lists hud-messages.yaml's styles: where messages sit over the view (the anchor,
+or Blake Stone's `Status`, the info area), their font, color, how long they stay up and how many
+at once. A field a style leaves out comes from its parent, Default for a style without one, and
+*From its parents* lists what it has that way. The description says what the game uses a style
+for (pickups, locked doors, what killed the player, from game-info's hud-messages). New… asks for
+a name and starts the style with the one picked as its parent.
+
+**Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
 *Take out the mod's change* leaves it as the game, and the mods before, make it. **Save**
 (Ctrl+S) writes into the mod just what's changed; *Revert* goes back to it as the files have it.
 

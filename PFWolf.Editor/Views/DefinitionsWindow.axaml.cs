@@ -66,6 +66,8 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.Presenter => PresenterTab,
             Definitions.DefinitionKind.Particles => ParticlesTab,
             Definitions.DefinitionKind.Fonts => FontsTab,
+            Definitions.DefinitionKind.StatusBar => StatusBarTab,
+            Definitions.DefinitionKind.HudMessages => HudMessagesTab,
             _ => MapDefsTab,
         };
 

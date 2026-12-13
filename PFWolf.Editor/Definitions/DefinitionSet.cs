@@ -105,6 +105,8 @@ public sealed class DefinitionSet
         DefinitionKind.Presenter => [($"{packId}/presenter", nameof(PresenterAsset), "")],
         DefinitionKind.Particles => [($"{packId}/particles", nameof(ParticlesAsset), "")],
         DefinitionKind.Fonts => [($"{packId}/fonts", nameof(FontDefinitionsAsset), "")],
+        DefinitionKind.StatusBar => [($"{packId}/statusbar", nameof(StatusBarAsset), "")],
+        DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Actors =>
         [
             ("actordefs", nameof(ActorTranslationAsset), DefinitionFile.SharedLayer),
@@ -210,6 +212,8 @@ public sealed class DefinitionSet
                 case DefinitionKind.Animations:
                 case DefinitionKind.Graphics:
                 case DefinitionKind.Fonts:
+                case DefinitionKind.StatusBar:
+                case DefinitionKind.HudMessages:
                     // pfwolf.pk3's files replace entries name by name; a mod's merge all the way down
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 1);
@@ -279,6 +283,7 @@ public sealed class DefinitionSet
             var group = Kind switch
             {
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
+                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",
                 _ => "",
             };

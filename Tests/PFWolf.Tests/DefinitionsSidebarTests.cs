@@ -120,9 +120,9 @@ public class DefinitionsSidebarTests
     // The kinds with no page yet, by title
     private static UnpagedFile Unpaged(string title) => UnpagedFile.All.Single(file => file.Title == title);
 
-    [TestCase("Status bar", "gamepacks/wolf3d/statusbar.yaml", true)]
-    [TestCase("Status bar", "gamepacks/wolf3d/statusbar-fullscreen.yaml", true)]
-    [TestCase("Status bar", "gamepacks/blake/statusbar.yaml", false)]
+    [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar-fullscreen.yaml", true)]
+    [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar.yaml", false)]
+    [TestCase("Full-screen bar", "gamepacks/blake/statusbar-fullscreen.yaml", false)]
     [TestCase("Language strings", "language/en-us.yaml", true)]
     [TestCase("Language strings", "gamepacks/wolf3d/language/en-us.yaml", true)]
     [TestCase("Language strings", "gamepacks/planetstrike/language/en-us.yaml", false)]
@@ -142,19 +142,19 @@ public class DefinitionsSidebarTests
     public void A_Kind_With_No_Page_Matches_The_Files_Of_The_Packs_A_Game_Is_Built_On()
     {
         // Act / Assert: the Spear demo reads Spear's and Wolf3D's
-        Assert.That(Unpaged("HUD messages").Matches("gamepacks/wolf3d/hud-messages.yaml", ["spear-demo", "spear", "wolf3d"]), Is.True);
-        Assert.That(Unpaged("HUD messages").Matches("gamepacks/blake/hud-messages.yaml", ["spear-demo", "spear", "wolf3d"]), Is.False);
+        Assert.That(Unpaged("Intermission").Matches("gamepacks/wolf3d/intermission.yaml", ["spear-demo", "spear", "wolf3d"]), Is.True);
+        Assert.That(Unpaged("Intermission").Matches("gamepacks/blake/intermission.yaml", ["spear-demo", "spear", "wolf3d"]), Is.False);
     }
 
     [Test]
     public void A_Mods_File_Of_A_Kind_With_No_Page_Matches_As_It_Loads()
     {
-        // Arrange: a mod keeps statusbar.yaml at its root, language/ beside it
-        var statusBar = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("statusbar.yaml", isMod: true, "wolf3d");
+        // Arrange: a mod keeps statusbar-fullscreen.yaml at its root, language/ beside it
+        var fullScreen = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("statusbar-fullscreen.yaml", isMod: true, "wolf3d");
         var language = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("language/en-us.yaml", isMod: true, "wolf3d");
 
         // Act / Assert
-        Assert.That(Unpaged("Status bar").Matches(statusBar, ["wolf3d"]), Is.True);
+        Assert.That(Unpaged("Full-screen bar").Matches(fullScreen, ["wolf3d"]), Is.True);
         Assert.That(Unpaged("Language strings").Matches(language, ["wolf3d"]), Is.True);
     }
 
@@ -165,7 +165,7 @@ public class DefinitionsSidebarTests
         string[] paths =
         [
             "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml", "gamepacks/wolf3d/colors.yaml",
-            "gamepacks/wolf3d/hud-messages.yaml", "gamepacks/wolf3d/translations.yaml", "gamepacks/wolf3d/statusbar.yaml",
+            "gamepacks/wolf3d/translations.yaml",
             "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml", "gamepacks/wolf3d/intermission.yaml",
             "gamepacks/wolf3d/movies.yaml", "gamepacks/wolf3d/language/en-us.yaml", "language/en-us.yaml", "menudefs/main-menu.yaml",
             "sounds/sound-seq.yaml",

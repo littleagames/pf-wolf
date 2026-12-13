@@ -1693,16 +1693,30 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       2026-12-13). **(never tried)**: "⚠ n" by a page when a mod's file of it doesn't read (and on
       YAML files), arrow keys skipping the headings, the map's Edit definition / right-click Create in
       mapdefs / Edit YAML landing on their page, Ctrl+S and Ctrl+F on every page.
-- [ ] Dimmed rows for files with no page: Wolf3D lists Language strings … Colors with no Movies,
-      and Status bar opens pfwolf.pk3's gamepacks/wolf3d/statusbar.yaml filtered to the three status
-      bars (PostMessage screenshot 2026-12-13). **(never tried)**: Blake lists Movies; a mod with
-      its own statusbar.yaml (or language/en-us.yaml) opens that one; a broken one shows "⚠ 1" by
+- [ ] Dimmed rows for files with no page: Wolf3D lists Language strings … Colors with no Movies
+      (PostMessage screenshot 2026-12-13; Status bar was one until it got its page). **(never
+      tried)**: Blake lists Movies; a mod with its own intermission.yaml (or language/en-us.yaml)
+      opens that one; the Full-screen bar row shows for a mod with a statusbar-fullscreen.yaml; a broken one shows "⚠ 1" by
       its row; Spear demo opens Spear's or Wolf3D's file (its base packs).
 - [ ] Go to (Ctrl+P): `guard` lists Guard first, Enter shows it on Actors with the list at it;
       `walls 12` finds the mapdefs wall (PostMessage screenshots 2026-12-13). **(never tried)**:
       Ctrl+P itself (PostMessage can't hold Ctrl), arrows/PgDn and Esc in the box, a click on a
       result, a dimmed kind found and shown, results after saving a new entry, Blake's elevator
       sections.
+- [ ] Status bar page: Wolf3D's 11 parts with "at x,y" and the face's picture; background shows
+      its 5 fields, the face its faces/dead/grin/ouch and box; New… lists every part, `icon-` asks
+      for a name and starts icon-1 at 0,0 with its 6 fields (PostMessage screenshots 2026-12-13;
+      saving covered by DefinitionSetGameTests). **(never tried)** by hand: saving a change into
+      a mod and the game drawing it (a health color, an icon-heart); New… on a part the bar has
+      already (picks it); Blake's and Planet Strike's parts (heart monitor, info area, radar);
+      an example mod's own statusbar.yaml (arsenal-demo, key-demo) shown over Wolf3D's; a
+      misspelt part showing "⚠ not a part the game draws"; Delete and Take out of a part.
+- [ ] HUD messages page: Wolf3D's styles with "← Center, White, 5 s" details; Obituary's
+      description names obituary-style, *From its parents* lists Center's anchor and Default's
+      font (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; New… (built on
+      the picked style); a changed duration or color saved into a mod and seen in the game
+      (`msg Center hello`); Blake's `Status` anchor; parent's … listing the styles; fonts-demo's
+      FontsDemo style shown over the game's; game-info pickup-style's … offering the styles.
 
 ## 2.14 Scripts (F12)
 

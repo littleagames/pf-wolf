@@ -42,6 +42,12 @@ public enum DefinitionKind
 
     /// <summary>spritedefs/: sprites' scales (how many of a sprite's pixels make one of the game's), each listed on its own</summary>
     SpriteScales,
+
+    /// <summary>The game pack's statusbar.yaml (a mod's at its root): the status bar's parts, by name, and where each is drawn</summary>
+    StatusBar,
+
+    /// <summary>The game pack's hud-messages.yaml (a mod's at its root): the styles messages over the view are shown in, by name</summary>
+    HudMessages,
 }
 
 public static class DefinitionKinds
@@ -61,6 +67,8 @@ public static class DefinitionKinds
         DefinitionKind.Particles => "Particles",
         DefinitionKind.Fonts => "Fonts",
         DefinitionKind.SpriteScales => "Sprite scales",
+        DefinitionKind.StatusBar => "Status bar",
+        DefinitionKind.HudMessages => "HUD messages",
         _ => "Map definitions",
     };
 
@@ -92,6 +100,8 @@ public static class DefinitionKinds
         DefinitionKind.Presenter => "presenter.yaml",
         DefinitionKind.Particles => "particles.yaml",
         DefinitionKind.Fonts => "fonts.yaml",
+        DefinitionKind.StatusBar => "statusbar.yaml",
+        DefinitionKind.HudMessages => "hud-messages.yaml",
         _ => null,
     };
 
@@ -167,6 +177,12 @@ public static class DefinitionKinds
                 break;
             case DefinitionKind.Fonts:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, FontDefinition>>(yaml);
+                break;
+            case DefinitionKind.StatusBar:
+                YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, StatusBarElement>>(yaml);
+                break;
+            case DefinitionKind.HudMessages:
+                YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, HudMessageStyleDefinition>>(yaml);
                 break;
             case DefinitionKind.SpriteScales:
                 // A scale that isn't a number above 0 is left out with a warning, not the file

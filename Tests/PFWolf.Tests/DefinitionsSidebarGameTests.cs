@@ -49,10 +49,11 @@ public class DefinitionsSidebarGameTests
 
         // Assert
         Assert.That(definitions.Packs[0], Is.EqualTo("wolf3d"));
-        Assert.That(Unpaged(definitions, "Status bar").IsShown, Is.True);
+        Assert.That(Unpaged(definitions, "Intermission").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
-        Assert.That(definitions.FileOf(Unpaged(definitions, "Status bar").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/statusbar.yaml"));
+        Assert.That(Unpaged(definitions, "Full-screen bar").IsShown, Is.False);
+        Assert.That(definitions.FileOf(Unpaged(definitions, "Intermission").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/intermission.yaml"));
         Assert.That(definitions.FileOf(Unpaged(definitions, "Colors").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/colors.yaml"));
     }
 
@@ -92,6 +93,72 @@ public class DefinitionsSidebarGameTests
         // Assert
         Assert.That(definitions.SelectedPage.Kind, Is.EqualTo(DefinitionKind.Actors));
         Assert.That(definitions.Actors.SelectedItem?.Name, Is.EqualTo("Guard"));
+    }
+
+    // The keys of the fields a definition's page shows
+    private static List<string> RowKeys(EntryEditorViewModel editor) => editor.Rows.Select(row => row.Key).ToList();
+
+    [Test]
+    public void The_Status_Bar_Page_Lists_Wolf3Ds_Parts_Each_With_Its_Own_Fields()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.StatusBar, ["face"]);
+        var editor = definitions.StatusBar;
+
+        // Assert: Wolf3D's parts, from its file
+        Assert.That(definitions.ShownEditor, Is.SameAs(editor));
+        Assert.That(editor.Items.Select(item => item.Name), Is.SupersetOf(new[] { "background", "face", "health", "keys", "weapon" }));
+        Assert.That(editor.SelectedItem?.Name, Is.EqualTo("face"));
+        Assert.That(editor.Subheading, Does.Contain("statusbar.yaml"));
+        // The face shows its faces, not the heart monitor's fields
+        Assert.That(RowKeys(editor), Does.Contain("faces").And.Contain("grin").And.Contain("x"));
+        Assert.That(RowKeys(editor), Does.Not.Contain("heart-good").And.Not.Contain("digits"));
+
+        // Act: a number
+        definitions.ShowEntry(DefinitionKind.StatusBar, ["health"]);
+
+        // Assert
+        Assert.That(RowKeys(editor), Does.Contain("digits").And.Contain("font"));
+        Assert.That(RowKeys(editor), Does.Not.Contain("faces"));
+    }
+
+    [Test]
+    public void The_Status_Bar_Page_Lists_Blake_Stones_Heart_Monitor()
+    {
+        // Arrange
+        var definitions = Load("blake");
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.StatusBar, ["heart-monitor"]);
+
+        // Assert
+        Assert.That(definitions.StatusBar.SelectedItem?.Name, Is.EqualTo("heart-monitor"));
+        Assert.That(RowKeys(definitions.StatusBar), Does.Contain("heart-good").And.Contain("beat-sound"));
+        Assert.That(RowKeys(definitions.StatusBar), Does.Not.Contain("faces"));
+    }
+
+    [Test]
+    public void The_Hud_Messages_Page_Lists_The_Styles_And_What_Each_Has_From_Its_Parents()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.HudMessages, ["Obituary"]);
+        var editor = definitions.HudMessages;
+
+        // Assert: Wolf3D's styles, and Obituary's own fields over Center's and Default's
+        Assert.That(editor.Items.Select(item => item.Name), Is.SupersetOf(new[] { "Default", "Center", "Obituary", "KillFeed" }));
+        Assert.That(editor.SelectedItem?.Name, Is.EqualTo("Obituary"));
+        Assert.That(editor.SelectedItem?.Detail, Does.StartWith("← Center"));
+        Assert.That(editor.Description, Does.Contain("obituary-style"));
+        Assert.That(RowKeys(editor), Is.EqualTo(new[] { "parent", "anchor", "x", "y", "margin", "font", "color", "duration", "max-lines", "priority" }));
+        Assert.That(editor.Inherited, Does.Contain("Center: anchor = Center"));
+        Assert.That(editor.Inherited, Does.Contain("Default: font = HudMessage"));
+        Assert.That(editor.Inherited.Any(line => line.Contains(": color =")), Is.False, "Obituary sets its own color");
     }
 
     [Test]

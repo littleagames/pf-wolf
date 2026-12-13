@@ -30,7 +30,8 @@ public class HudMessageStyleDefinition
 
     /// <summary>
     /// Where in the 3D view the messages sit: TopLeft, Top, TopRight, Left, Center, Right,
-    /// BottomLeft, Bottom or BottomRight
+    /// BottomLeft, Bottom or BottomRight; or Status, in the status bar's info area (Blake Stone's,
+    /// statusbar.yaml info-area), one at a time
     /// </summary>
     public string? Anchor { get; set; }
 
