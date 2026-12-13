@@ -32,6 +32,9 @@ public sealed class DefinitionSet
 {
     private static readonly FieldSchema MapDefsSchema = FieldSchema.For(typeof(MapObjectTranslationAsset));
 
+    /// <summary>The key a spritedefs file keeps its scales under</summary>
+    public const string SpriteScalesKey = "scales";
+
     private YamlMappingNode? _merged, _mergedBase;
 
     public DefinitionSet(DefinitionKind kind, string packId, IReadOnlyList<DefinitionFile> files)
@@ -118,6 +121,11 @@ public sealed class DefinitionSet
             ("graphicdefs", nameof(GraphicDefinitionsAsset), DefinitionFile.SharedLayer),
             ($"{packId}/graphicdefs", nameof(GraphicDefinitionsAsset), ""),
         ],
+        DefinitionKind.SpriteScales =>
+        [
+            ("spritedefs", nameof(SpriteDefinitionsAsset), DefinitionFile.SharedLayer),
+            ($"{packId}/spritedefs", nameof(SpriteDefinitionsAsset), ""),
+        ],
         _ => [],
     };
 
@@ -153,6 +161,13 @@ public sealed class DefinitionSet
                 YamlTree.Set(animations, key, value);
             return animations;
         }
+        if (Kind == DefinitionKind.SpriteScales)
+        {
+            // The pack's scales go over the shared ones scale by scale (AssetManager.BuildSpriteScales)
+            var scales = (YamlMappingNode)YamlNodes.Clone(shared);
+            YamlTree.DeepMerge(scales, pack);
+            return scales;
+        }
         if (Kind != DefinitionKind.Actors)
             return pack;
 
@@ -185,6 +200,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.MapDefs:
                 case DefinitionKind.Elevator:
                 case DefinitionKind.Presenter:
+                case DefinitionKind.SpriteScales:
                     // a pack's own replace its base pack's two keys down (a section's fields), as the loader does
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 2);
@@ -232,6 +248,20 @@ public sealed class DefinitionSet
         {
             if (key is not YamlScalarNode { Value: { } name })
                 continue;
+
+            // Each sprite's scale on its own, under the file they last come from
+            if (Kind == DefinitionKind.SpriteScales)
+            {
+                if (name.Equals(SpriteScalesKey, StringComparison.OrdinalIgnoreCase) && value is YamlMappingNode scales)
+                {
+                    foreach (var (spriteKey, _) in scales.Children)
+                    {
+                        if (spriteKey is YamlScalarNode { Value: { } sprite })
+                            entries.Add(new DefinitionEntry([name, sprite], sprite, LastFileDefining([name, sprite], baseOnly)?.SourceName ?? ""));
+                    }
+                }
+                continue;
+            }
 
             // flats is a record of tables (floor, ceiling), listed whole so they show inside it
             if (Kind == DefinitionKind.MapDefs && value is YamlMappingNode { Children.Count: > 0 } table
@@ -295,6 +325,10 @@ public sealed class DefinitionSet
     {
         if (path.Count == 0)
             throw new ArgumentException("A definition needs a key path", nameof(path));
+        // The game would leave a bad scale out (with a warning): it isn't saved
+        if (Kind == DefinitionKind.SpriteScales && path.Count == 2 && edited is YamlScalarNode scale
+            && DefinitionKinds.CheckScale(path[1], scale.Value) is { } badScale)
+            throw new InvalidDataException(badScale);
 
         var target = ModTarget(path, modPath);
         if (target.Error != null && !target.IsNew)
@@ -465,7 +499,9 @@ public sealed class DefinitionSet
             return modFiles.FirstOrDefault(file => file.Is(modPath, root)) ?? new DefinitionFile(modPath, root, "", "", isNew: true);
 
         var defining = modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, path) != null)
-                       ?? (Kind == DefinitionKind.MapDefs ? modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, [path[0]]) != null) : null);
+                       ?? (Kind is DefinitionKind.MapDefs or DefinitionKind.SpriteScales
+                           ? modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, [path[0]]) != null)
+                           : null);
         if (defining != null)
             return defining;
 
@@ -474,6 +510,7 @@ public sealed class DefinitionSet
             DefinitionKind.Actors => "actordefs/actors.yaml",
             DefinitionKind.Animations => "animdefs/animdefs.yaml",
             DefinitionKind.Graphics => "graphicdefs/graphicdefs.yaml",
+            DefinitionKind.SpriteScales => "spritedefs/spritedefs.yaml",
             _ => $"mapdefs/{FileNameFor(path[0])}.yaml",
         };
         return modFiles.FirstOrDefault(file => file.Is(modPath, name)) ?? new DefinitionFile(modPath, name, "", "", isNew: true);

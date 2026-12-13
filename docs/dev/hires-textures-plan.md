@@ -5,7 +5,7 @@ one-story wall, not as a squeezed two-story one. Sprites and wall sprites likewi
 ([Sprites](#sprites), below).
 
 Status (on `feature/hires-textures`): walls and flats, all phases done (2026-12-13). Sprites:
-all phases done (S0-S3, 2026-12-13); no F11 tab for spritedefs (S2).
+all phases done (S0-S3, 2026-12-13), and an F11 Sprite scales tab after.
 
 ## What happens today
 
@@ -262,8 +262,7 @@ S2. **Editor.** 3D view things, demo overlay, art and actor browsers, F11.
     check that each scale is a number above 0) and a DocGen reference page (YamlKeyTests
     checks files against it). **Left out:** a Definitions (F11) tab of its own. F11's tabs
     list a file's top-level keys as entries of fields; spritedefs' entries are single numbers
-    under `scales:`, so it would want a new kind of tab. A mod's spritedefs file is edited as
-    YAML meanwhile. EditorHiResSpriteTests: E1M1's guards blown up 2x at scale 2 stand in the
+    under `scales:`, so it would want a new kind of tab. (Added after S3: below.) EditorHiResSpriteTests: E1M1's guards blown up 2x at scale 2 stand in the
     3D view exactly as the stock ones do. Not looked at by hand in the editor yet.
 S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wall sprite
     beside their 64 versions (generated, with plaques), a scaled weapon maybe; manual pages
@@ -280,6 +279,21 @@ S3. **Example and docs.** hires-demo gets a sharp decoration, a pickup and a wal
     tutorials index, examples README, manual-testing. No scaled weapon: the demo has no
     weapon of its own, and the weapon goes through the same SimpleScaleShape the pixel tests
     cover.
+
+**F11 Sprite scales tab** (after S3, 2026-12-13; what S2 left out). `DefinitionKind.SpriteScales`
+lists each scale on its own, keyed `[scales, NAME]` as a mapdefs entry is `[table, id]`; its
+field is one Number (`DefinitionSchemas.SpriteScale`). Merged as the loader does: pfwolf.pk3's
+files two keys down, a mod's all the way, the pack's scales over the shared ones scale by scale.
+The list shows "×4, 1 frame" with the first frame's picture (⚠ when the game left it out); the
+description says which frames it scales, as `EntryFor` matches them, or the game's problem with
+it. New… asks for a sprite's 4 letters or a frame's name (a sprite must have it, and it must have
+no scale yet) and starts at 2. A new scale goes in the mod's file that has `scales:`, else
+`spritedefs/spritedefs.yaml`. Saving refuses a scale that isn't a number above 0
+(`DefinitionKinds.CheckScale`), and so does the YAML check, but a mod's file with one still reads
+as the game reads it (the one scale left out, with a warning). Tests: SpriteScaleDefinitionsEditorTests,
+and two GameData tests in EditorHiResSpriteTests (the tab on the Hi-Res Demo; a save round trip on
+a copy of it). Looked at in the editor (UI Automation + PrintWindow): the three demo scales with
+their sprites.
 
 ### Open questions
 

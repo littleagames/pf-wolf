@@ -188,6 +188,8 @@ public static class YamlFileTypes
             return DefinitionKind.Animations;
         if (path.StartsWith("graphicdefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Graphics;
+        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.SpriteScales;
         return null;
     }
 
@@ -243,6 +245,9 @@ public static class YamlFileTypes
             };
         }
 
+        // Stricter than the game, which leaves a bad scale out with a warning: a bad one here is a mistake
+        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
+            return CheckSpriteScales;
         if (KindOf(entryPath, isMod) is { } kind)
             return yaml => DefinitionKinds.Read(kind, yaml);
 
@@ -251,8 +256,6 @@ public static class YamlFileTypes
             return yaml => YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml);
         if (path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase))
             return yaml => YamlDataEntryLoader.DeserializeQuietly<MenuAsset>(yaml);
-        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
-            return CheckSpriteScales;
         if (path.StartsWith("sounds/", StringComparison.OrdinalIgnoreCase) && name.Contains("sound-seq"))
             return yaml => YamlDataEntryLoader.DeserializeQuietly<SoundSequenceAsset>(yaml);
         if (!path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase))
@@ -283,8 +286,8 @@ public static class YamlFileTypes
         var read = YamlDataEntryLoader.DeserializeQuietly<SpriteDefinitionsAsset.Yaml>(yaml);
         foreach (var (name, scale) in read?.Scales ?? [])
         {
-            if (SpriteDefinitionsAsset.ParseScale(scale ?? "") == null)
-                throw new FormatException($"scales: {name}'s scale '{scale}' isn't a number above 0");
+            if (DefinitionKinds.CheckScale(name, scale) is { } problem)
+                throw new FormatException(problem);
         }
     }
 

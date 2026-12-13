@@ -36,6 +36,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Presenter = new EntryEditorViewModel(this, DefinitionKind.Presenter);
         Particles = new EntryEditorViewModel(this, DefinitionKind.Particles);
         Fonts = new EntryEditorViewModel(this, DefinitionKind.Fonts);
+        SpriteScales = new EntryEditorViewModel(this, DefinitionKind.SpriteScales);
     }
 
     /// <summary>Asks for a mod (a folder or a pk3) to save in; null when none is picked</summary>
@@ -61,6 +62,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel Presenter { get; }
     public EntryEditorViewModel Particles { get; }
     public EntryEditorViewModel Fonts { get; }
+    public EntryEditorViewModel SpriteScales { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
     public bool HasElevator => HasPackFile(DefinitionKind.Elevator);
@@ -203,7 +205,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     /// <summary>The definitions were saved: the tabs show them again</summary>
     public event EventHandler? DefinitionsChanged;
 
-    private IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, Factions, Elevator, Presenter, Particles, Fonts, GamePacks];
+    /// <summary>Every definitions tab's editor</summary>
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as
@@ -244,6 +247,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionKind.Presenter => Presenter,
             DefinitionKind.Particles => Particles,
             DefinitionKind.Fonts => Fonts,
+            DefinitionKind.SpriteScales => SpriteScales,
             _ => MapDefs,
         };
         ShowTabRequested?.Invoke(this, kind);

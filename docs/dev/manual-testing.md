@@ -1679,6 +1679,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       filter. YAML files "Search inside" lists files with the text in them and opens each at the first.
 - [ ] **(never tried)** Ctrl+H replace / replace all in a mod's YAML file and in a text, then Save;
       Undo after a find-and-replace.
+- [ ] Sprite scales tab with `hires-demo`: HRVB, HRCB, HRBB with their sprites, "×4, 1 frame",
+      from hires-demo's file, the frames each scales (UI Automation screenshot, 2026-12-13).
+      **(never tried)** by hand: New… (GARD, a frame like GARDA1, a name no sprite has, one with a
+      scale already), changing a scale and saving (the game loaded again draws it so), a bad
+      scale (0, `big`) refused, Delete of a mod's scale, Take out, a `!remove` of another mod's.
 
 ## 2.14 Scripts (F12)
 

@@ -164,7 +164,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasSelection => SelectedItem != null;
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
-        or DefinitionKind.Graphics or DefinitionKind.Fonts;
+        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -282,6 +282,15 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             case DefinitionKind.Fonts:
                 // "vga: Font5", "graphic: FONTN{code:000}", "sheet: FDGOLD"
                 return ($"{Field("type") ?? "vga"}{(Field("source", "pattern", "image") is { } from ? $": {from}" : "")}", null);
+            case DefinitionKind.SpriteScales:
+            {
+                // "×2, 8 frames", its first frame as the picture; one the game left out says so
+                var frames = SpriteFrames(entry.Name);
+                var detail = $"×{(value as YamlScalarNode)?.Value}, {(frames.Count == 1 && frames[0].Equals(entry.Name, StringComparison.OrdinalIgnoreCase) ? "1 frame" : $"{frames.Count} frame{(frames.Count == 1 ? "" : "s")}")}";
+                if (_owner.Content?.Assets.SpriteScaleProblems.ContainsKey(entry.Name) == true)
+                    detail = "⚠ " + detail;
+                return (detail, frames.Count > 0 ? _owner.Art?.Invoke(FieldHint.Sprite, frames[0]) : null);
+            }
             default:
                 return ("", null);
         }
@@ -297,8 +306,44 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Graphics => _owner.Content?.Assets.CropProblems.GetValueOrDefault(entry.Name) is { } problem
             ? $"When the game loaded: {problem}"
             : null,
+        DefinitionKind.SpriteScales => _owner.Content?.Assets.SpriteScaleProblems.GetValueOrDefault(entry.Name) is { } problem
+            ? $"When the game loaded: {problem}"
+            : SpriteScaleTarget(entry.Name),
         _ => null,
     };
+
+    /// <summary>
+    /// The sprite frames a spritedefs entry scales, as the game matches them
+    /// (SpriteDefinitionsAsset.EntryFor): the frame of its name, else every frame of a sprite's 4
+    /// letters that has no entry of its own
+    /// </summary>
+    private List<string> SpriteFrames(string entry)
+    {
+        if (_owner.Content?.Assets is not { } assets)
+            return [];
+        if (assets.Exists<SpriteAsset>(entry))
+            return [entry.ToUpperInvariant()];
+        var scales = _owner.Set(Kind)?.ValueOf([DefinitionSet.SpriteScalesKey], baseOnly: false) as YamlMappingNode;
+        return assets.AssetNames
+            .Where(name => !name.Contains('/') && name.Length > 4 && name.StartsWith(entry, StringComparison.OrdinalIgnoreCase) && entry.Length == 4
+                           && assets.Exists<SpriteAsset>(name) && YamlNodes.Get(scales, [name]) == null)
+            .Select(name => name.ToUpperInvariant())
+            .Order(StringComparer.Ordinal)
+            .ToList();
+    }
+
+    // What a scale applies to, in words
+    private string? SpriteScaleTarget(string entry)
+    {
+        if (_owner.Content == null)
+            return null;
+        var frames = SpriteFrames(entry);
+        if (frames.Count == 0)
+            return "No sprite has that name (a frame like GARDA1, or a sprite's 4 letters like GARD)";
+        return frames.Count == 1 && frames[0].Equals(entry, StringComparison.OrdinalIgnoreCase)
+            ? $"The frame {frames[0]} only"
+            : $"Every frame of {entry.ToUpperInvariant()} without a scale of its own: {string.Join(", ", frames.Take(12))}{(frames.Count > 12 ? $" and {frames.Count - 12} more" : "")}";
+    }
 
     partial void OnFilterChanged(string value) => Refilter();
 
@@ -324,6 +369,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Animations => "animations",
         DefinitionKind.Graphics => "pictures",
         DefinitionKind.Fonts => "fonts",
+        DefinitionKind.SpriteScales => "scales",
         _ => "entries",
     };
 
@@ -410,6 +456,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Animations => DefinitionSchemas.Animation,
         DefinitionKind.Graphics => DefinitionSchemas.Graphic,
         DefinitionKind.Fonts => DefinitionSchemas.Font,
+        DefinitionKind.SpriteScales => DefinitionSchemas.SpriteScale(path[^1]),
         _ => DefinitionSchemas.Actor,
     };
 
@@ -715,6 +762,17 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                     copy.Add("source", SelectedItem.Name);
                 break;
             }
+            case DefinitionKind.SpriteScales:
+            {
+                var name = await _owner.AskText("New sprite scale",
+                    "The sprite's 4 letters, for every frame of it (GARD), or one frame's name (GARDA1), which wins:", "",
+                    candidate => SpriteScaleNameProblem(candidate.Trim(), merged));
+                if (name == null)
+                    return;
+                path = [DefinitionSet.SpriteScalesKey, name.Trim().ToUpperInvariant()];
+                value = new YamlScalarNode("2");
+                break;
+            }
             default:
             {
                 var name = await _owner.AskText("New class", "Its name (as mapdefs and other classes name it):", "",
@@ -731,6 +789,20 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         }
 
         StartNewEntry(path, value);
+    }
+
+    /// <summary>What's wrong with a name for a new sprite scale, or null when a sprite has it and it has no scale yet</summary>
+    internal string? SpriteScaleNameProblem(string name, YamlMappingNode merged)
+    {
+        if (name.Length == 0 || name.Any(c => char.IsWhiteSpace(c) || c is '/' or '\\' or ':'))
+            return "A sprite's name without spaces, slashes or colons";
+        if (YamlNodes.Get(merged, [DefinitionSet.SpriteScalesKey, name]) != null)
+            return $"{name.ToUpperInvariant()} has a scale already";
+        if (_owner.Content != null && SpriteFrames(name).Count == 0)
+            return name.Length == 4
+                ? $"No sprite's frames start {name.ToUpperInvariant()}"
+                : $"No sprite frame is named {name.ToUpperInvariant()} (or give a sprite's 4 letters)";
+        return null;
     }
 
     /// <summary>
@@ -1010,4 +1082,8 @@ public static class DefinitionSchemas
     public static FieldSchema Animation { get; } = AnimationSchema.Build();
     public static FieldSchema Graphic { get; } = GraphicSchema.Build();
     public static FieldSchema Font { get; } = FontSchema.Build();
+
+    /// <summary>A sprite's scale in spritedefs (its key the sprite's name)</summary>
+    public static FieldSchema SpriteScale(string sprite) => FieldSchema.Value(sprite, FieldType.Number,
+        "How many of the sprite's pixels make one of the game's: 2 draws a 128x128 sprite the size of a 64x64 one, sharper. Any number above 0.");
 }

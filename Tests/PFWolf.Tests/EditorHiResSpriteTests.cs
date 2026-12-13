@@ -99,6 +99,71 @@ public class EditorHiResSpriteTests
         Assert.That(bannerA.Points.Max(point => point.Y) - bannerA.Points.Min(point => point.Y), Is.EqualTo(1f));
     }
 
+    [Test, Category("GameData")]
+    public void The_Definitions_Windows_Sprite_Scales_Tab_Lists_The_HiRes_Demos()
+    {
+        // Arrange
+        var mod = Path.Combine(TestPaths.RepoRoot(), "examples", "mods", "hires-demo");
+        var definitions = new PFWolf.Editor.ViewModels.DefinitionsViewModel();
+        definitions.Load(Load(mod), [mod]);
+
+        // Act
+        definitions.SpriteScales.Activate();
+        var items = definitions.SpriteScales.Items;
+        var vase = items.Single(item => item.Name == "HRVB");
+        definitions.SpriteScales.SelectedItem = vase;
+
+        // Assert: each scale on its own, from the mod's file, with the frames it scales
+        Assert.That(items.Select(item => item.Name), Is.EquivalentTo(new[] { "HRVB", "HRCB", "HRBB" }));
+        Assert.That(vase.Detail, Is.EqualTo("×4, 1 frame"));
+        Assert.That(vase.Description, Does.Contain("HRVBA0"));
+        Assert.That(definitions.SpriteScales.Subheading, Does.Contain("hires-demo"));
+        Assert.That(definitions.SpriteScales.Rows.Single().Text, Is.EqualTo("4"));
+        Assert.That(definitions.SpriteScales.CountText, Is.EqualTo("3 scales"));
+
+        // New…'s check of a name: a sprite's 4 letters or a frame, without a scale yet
+        var merged = DefinitionSet.Load(Load(mod), DefinitionKind.SpriteScales).Merged;
+        Assert.That(definitions.SpriteScales.SpriteScaleNameProblem("GARD", merged), Is.Null);
+        Assert.That(definitions.SpriteScales.SpriteScaleNameProblem("HRVAA0", merged), Is.Null);
+        Assert.That(definitions.SpriteScales.SpriteScaleNameProblem("hrvb", merged), Does.Contain("has a scale already"));
+        Assert.That(definitions.SpriteScales.SpriteScaleNameProblem("ZZZZ", merged), Does.Contain("No sprite's frames start ZZZZ"));
+        Assert.That(definitions.SpriteScales.SpriteScaleNameProblem("GARDZ9", merged), Does.Contain("No sprite frame is named GARDZ9"));
+    }
+
+    [Test, Category("GameData")]
+    public void A_Scale_Saved_From_The_Tab_Is_The_Games_When_It_Loads_Again()
+    {
+        // Arrange: the demo copied, so it can be saved to
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-hires-scale-" + Guid.NewGuid().ToString("N"));
+        foreach (var file in Directory.GetFiles(Path.Combine(TestPaths.RepoRoot(), "examples", "mods", "hires-demo"), "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(mod, Path.GetRelativePath(Path.Combine(TestPaths.RepoRoot(), "examples", "mods", "hires-demo"), file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+        try
+        {
+            var set = DefinitionSet.Load(Load(mod), DefinitionKind.SpriteScales);
+
+            // Act: the chalice's scale changed and a new one for the 64 vase's frame
+            DefinitionSaver.Save(set.PlanWrite(["scales", "HRCB"], new YamlDotNet.RepresentationModel.YamlScalarNode("1.5"), mod));
+            set = DefinitionSet.Load(Load(mod), DefinitionKind.SpriteScales);
+            DefinitionSaver.Save(set.PlanWrite(["scales", "HRVAA0"], new YamlDotNet.RepresentationModel.YamlScalarNode("0.5"), mod));
+            var reloaded = Load(mod);
+
+            // Assert: in the mod's own file, and the game's scales
+            Assert.That(Directory.GetFiles(Path.Combine(mod, "spritedefs")).Select(Path.GetFileName), Is.EqualTo(new[] { "hires-demo.yaml" }));
+            Assert.That(reloaded.Find<SpriteAsset>("HRCBA0")!.Scale, Is.EqualTo(1.5));
+            Assert.That(reloaded.Find<SpriteAsset>("HRVAA0")!.Scale, Is.EqualTo(0.5));
+            Assert.That(reloaded.Find<SpriteAsset>("HRVBA0")!.Scale, Is.EqualTo(4.0));
+            Assert.That(reloaded.Assets.SpriteScaleProblems, Is.Empty);
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
+    }
+
     private static List<Billboard> Guards(GameContent content)
     {
         var document = new MapDocument("map01", content.FindMap("map01")!);

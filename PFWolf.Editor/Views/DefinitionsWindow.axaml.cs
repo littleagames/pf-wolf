@@ -46,6 +46,7 @@ public partial class DefinitionsWindow : Window
         Definitions.DefinitionKind.Actors => ActorsTab,
         Definitions.DefinitionKind.Animations => AnimationsTab,
         Definitions.DefinitionKind.Graphics => GraphicsTab,
+        Definitions.DefinitionKind.SpriteScales => SpriteScalesTab,
         Definitions.DefinitionKind.Factions => FactionsTab,
         Definitions.DefinitionKind.Elevator => ElevatorTab,
         Definitions.DefinitionKind.Presenter => PresenterTab,
@@ -63,6 +64,7 @@ public partial class DefinitionsWindow : Window
         : Tabs.SelectedItem == MapDefsTab ? _viewModel.MapDefs
         : Tabs.SelectedItem == AnimationsTab ? _viewModel.Animations
         : Tabs.SelectedItem == GraphicsTab ? _viewModel.Graphics
+        : Tabs.SelectedItem == SpriteScalesTab ? _viewModel.SpriteScales
         : Tabs.SelectedItem == FactionsTab ? _viewModel.Factions
         : Tabs.SelectedItem == ElevatorTab ? _viewModel.Elevator
         : Tabs.SelectedItem == PresenterTab ? _viewModel.Presenter
@@ -76,8 +78,7 @@ public partial class DefinitionsWindow : Window
     {
         if (_viewModel == null || e.Source != Tabs)
             return;
-        foreach (var editor in new[] { _viewModel.GameInfo, _viewModel.Actors, _viewModel.MapDefs, _viewModel.Animations, _viewModel.Graphics, _viewModel.Factions,
-                     _viewModel.Elevator, _viewModel.Presenter, _viewModel.Particles, _viewModel.Fonts, _viewModel.GamePacks })
+        foreach (var editor in _viewModel.Editors)
         {
             if (editor != ShownEditor)
                 editor.Deactivate();

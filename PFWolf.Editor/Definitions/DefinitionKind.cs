@@ -39,6 +39,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's fonts.yaml (a mod's at its root): the fonts text is printed in, by name</summary>
     Fonts,
+
+    /// <summary>spritedefs/: sprites' scales (how many of a sprite's pixels make one of the game's), each listed on its own</summary>
+    SpriteScales,
 }
 
 public static class DefinitionKinds
@@ -57,6 +60,7 @@ public static class DefinitionKinds
         DefinitionKind.Presenter => "Presenter",
         DefinitionKind.Particles => "Particles",
         DefinitionKind.Fonts => "Fonts",
+        DefinitionKind.SpriteScales => "Sprite scales",
         _ => "Map definitions",
     };
 
@@ -109,6 +113,7 @@ public static class DefinitionKinds
         DefinitionKind.MapDefs => "mapdefs/",
         DefinitionKind.Animations => "animdefs/",
         DefinitionKind.Graphics => "graphicdefs/",
+        DefinitionKind.SpriteScales => "spritedefs/",
         _ => null,
     };
 
@@ -163,11 +168,20 @@ public static class DefinitionKinds
             case DefinitionKind.Fonts:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, FontDefinition>>(yaml);
                 break;
+            case DefinitionKind.SpriteScales:
+                // A scale that isn't a number above 0 is left out with a warning, not the file
+                // (AssetManager.BuildSpriteScales): CheckScale says so of one being saved
+                YamlDataEntryLoader.DeserializeQuietly<SpriteDefinitionsAsset.Yaml>(yaml);
+                break;
             default:
                 YamlDataEntryLoader.DeserializeQuietly<MapObjectTranslationAsset>(yaml);
                 break;
         }
     }
+
+    /// <summary>What's wrong with a sprite's scale as written, or null when it's a number above 0</summary>
+    public static string? CheckScale(string name, string? scale)
+        => SpriteDefinitionsAsset.ParseScale(scale ?? "") == null ? $"scales: {name}'s scale '{scale}' isn't a number above 0" : null;
 
     /// <summary>What's wrong reading a document as this kind, or null when it reads</summary>
     public static string? Check(DefinitionKind kind, string yaml)
