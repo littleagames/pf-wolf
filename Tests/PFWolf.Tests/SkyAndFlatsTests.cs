@@ -169,6 +169,51 @@ public class SkyAndFlatsTests
             }
     }
 
+    [TestCase(0, 0)]
+    [TestCase(0x8000, 2048)]                // half way across a tile
+    [TestCase(0x10010, 1)]                  // only the part within its tile, in 16ths of a 64th
+    [TestCase(-0x10, 4095)]                 // just west of a tile's edge: the far side of the one before
+    public void A_Flat_Spot_Is_One_Of_4096_Across_Its_Tile(long global, int fine)
+    {
+        Assert.That(SkyAndFlats.FlatFine(global), Is.EqualTo(fine));
+    }
+
+    [TestCase(64, 5 * 64 + 30, 7 * 64 + 1, 5, 7)]      // 64x64: u >> 6, v >> 6, as vanilla
+    [TestCase(128, 32, 32, 1, 1)]                      // 128x128: every texel, not every other
+    [TestCase(128, 4095, 4095, 127, 127)]
+    [TestCase(96, 4095, 0, 95, 0)]                     // any size fits the tile
+    public void A_Flats_Texel_Is_Where_The_Spot_Is_On_Any_Size_Of_Flat(int size, int u, int v, int column, int row)
+    {
+        var flat = new TextureAsset { Width = size, Height = size, RawData = new byte[size * size] };
+        flat.RawData[column * size + row] = 9;
+        Assert.That(SkyAndFlats.FlatTexel(flat, u, v), Is.EqualTo(9));
+    }
+
+    [Test]
+    public void A_128_Flat_Of_Doubled_Texels_Draws_As_The_64_Flat_It_Was_Made_From()
+    {
+        // Arrange: a 64x64 flat of many colors, and the same at 128x128, each texel 2x2
+        var small = new TextureAsset { Width = 64, Height = 64, RawData = new byte[64 * 64] };
+        for (int u = 0; u < 64; u++)
+            for (int v = 0; v < 64; v++)
+                small.RawData[u * 64 + v] = (byte)((u * 7 + v * 3) % 200 + 2);
+        var big = new TextureAsset { Width = 128, Height = 128, RawData = new byte[128 * 128] };
+        for (int u = 0; u < 128; u++)
+            for (int v = 0; v < 128; v++)
+                big.RawData[u * 128 + v] = small.RawData[u / 2 * 64 + v / 2];
+        _render.PixelAngle = Enumerable.Range(0, Width).Select(x => (short)((x - Width / 2) * 37)).ToArray();
+        _sky.SetupFlatColumns();
+
+        // Act
+        _sky.DrawFlats(Enumerable.Repeat<TextureAsset?>(small, MapConstants.ClassicMapArea).ToArray(), 3, Height / 2, Height - 1, _sky.FloorHalves, behind: false);
+        var fromSmall = (byte[])_screen.Clone();
+        _sky.DrawFlats(Enumerable.Repeat<TextureAsset?>(big, MapConstants.ClassicMapArea).ToArray(), 3, Height / 2, Height - 1, _sky.FloorHalves, behind: false);
+
+        // Assert
+        Assert.That(_screen, Is.EqualTo(fromSmall));
+        Assert.That(fromSmall.Skip((Height - 2) * Width).Distinct().Count(), Is.GreaterThan(1), "the near rows should show more than one texel");
+    }
+
     // A floor sky five rows tall whose row r is color 10 + r, in every column
     private SkyAndFlats FloorSkyView(bool mirror)
     {

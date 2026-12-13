@@ -682,7 +682,7 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
     /// A shape ready to draw: row-major pixels, which of them show (null: all), and whether it's
     /// a picture (which snaps to 8 pixels across)
     /// </summary>
-    sealed record TpShape(byte[] Pixels, byte[]? Mask, int Width, int Height, bool IsPic);
+    internal sealed record TpShape(byte[] Pixels, byte[]? Mask, int Width, int Height, bool IsPic);
 
     readonly Dictionary<int, TpShape?> tpShapes = [];
 
@@ -716,9 +716,37 @@ internal sealed class TextPresenter(AssetManager assets, InputManager input, Aud
         return found;
     }
 
-    /// <summary>A sprite as a shape, or null if there's no such sprite</summary>
-    TpShape? SpriteShape(string name) =>
-        assets.Find<SpriteAsset>(name) is { } sprite ? new TpShape(sprite.RawData, sprite.OpacityMask, sprite.Width, sprite.Height, false) : null;
+    /// <summary>
+    /// A sprite as a shape, or null if there's no such sprite; a sharper one (spritedefs' scale)
+    /// at the game's size, every scale-th pixel
+    /// </summary>
+    TpShape? SpriteShape(string name)
+    {
+        if (assets.Find<SpriteAsset>(name) is not { } sprite)
+            return null;
+        if (sprite.Scale == 1)
+            return new TpShape(sprite.RawData, sprite.OpacityMask, sprite.Width, sprite.Height, false);
+        return ShrunkSprite(sprite);
+    }
+
+    /// <summary>A sprite drawn at the game's size: its pixels over its scale, nearest pixel</summary>
+    internal static TpShape ShrunkSprite(SpriteAsset sprite)
+    {
+        int width = Math.Max(1, (int)(sprite.Width / sprite.Scale)), height = Math.Max(1, (int)(sprite.Height / sprite.Scale));
+        var pixels = new byte[width * height];
+        var mask = new byte[width * height];
+        for (int y = 0; y < height; y++)
+        {
+            int sy = Math.Min((int)(y * sprite.Scale), sprite.Height - 1);
+            for (int x = 0; x < width; x++)
+            {
+                int src = sy * sprite.Width + Math.Min((int)(x * sprite.Scale), sprite.Width - 1);
+                pixels[y * width + x] = sprite.RawData[src];
+                mask[y * width + x] = sprite.OpacityMask[src];
+            }
+        }
+        return new TpShape(pixels, mask, width, height, false);
+    }
 
     readonly Dictionary<int, List<TpShape?>> tpAnimFrames = [];
 

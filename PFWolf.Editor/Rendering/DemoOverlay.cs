@@ -141,16 +141,22 @@ public sealed class DemoOverlay : IMapOverlay
         return null;
     }
 
-    private readonly Dictionary<string, Bitmap?> _sprites = [];
+    private readonly Dictionary<string, (Bitmap Bitmap, double Scale)?> _sprites = [];
 
-    // A frame's picture from the front (view 1), else its single view (0)
-    private Bitmap? Sprite(string sprite)
+    // A frame's picture from the front (view 1), else its single view (0), with its scale
+    // (spritedefs: a sharper one has more pixels to the game's)
+    private (Bitmap Bitmap, double Scale)? Sprite(string sprite)
     {
         if (Art == null || sprite == "-")
             return null;
-        if (!_sprites.TryGetValue(sprite, out var bitmap))
-            _sprites[sprite] = bitmap = Art.Whole(ArtKind.Sprite, sprite + "1") ?? Art.Whole(ArtKind.Sprite, sprite + "0");
-        return bitmap;
+        if (!_sprites.TryGetValue(sprite, out var found))
+        {
+            found = Art.Whole(ArtKind.Sprite, sprite + "1") is { } front ? (front, Art.SpriteScale(sprite + "1"))
+                : Art.Whole(ArtKind.Sprite, sprite + "0") is { } single ? (single, Art.SpriteScale(sprite + "0"))
+                : null;
+            _sprites[sprite] = found;
+        }
+        return found;
     }
 
     /// <summary>The pictures came from another ArtCache: drop the ones kept</summary>
@@ -162,10 +168,10 @@ public sealed class DemoOverlay : IMapOverlay
         foreach (var (_, _, state) in trace.ActorsAt(frame))
         {
             var centre = toScreen(state.X, state.Y);
-            if (Sprite(state.Sprite) is { } bitmap)
+            if (Sprite(state.Sprite) is var (bitmap, spriteScale))
             {
-                // A sprite's 64x64 cell fills a tile
-                double scale = zoom / 64;
+                // A sprite's 64x64 cell fills a tile (128x128 at scale 2)
+                double scale = zoom / 64 / spriteScale;
                 var size = new Size(bitmap.Size.Width * scale, bitmap.Size.Height * scale);
                 context.DrawImage(bitmap, new Rect(bitmap.Size), new Rect(centre.X - size.Width / 2, centre.Y - size.Height / 2, size.Width, size.Height));
             }

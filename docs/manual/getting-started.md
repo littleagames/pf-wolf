@@ -57,7 +57,8 @@ key by key: give only what you change, and what you leave out keeps the game's v
 | `actordefs/` | Actor classes: enemies, items, decorations |
 | `mapdefs/` | What each wall, door and thing number on a map means |
 | `animdefs/` | Animated walls and flats |
-| `textures/`, `flats/`, `sprites/`, `graphics/` | Pictures, as PNG files |
+| `spritedefs/` | Sprites' scales, for sharper sprites ([sizes](./editor/art#picture-sizes)) |
+| `textures/`, `flats/`, `sprites/`, `graphics/` | Pictures, as PNG files. Wall textures and flats are 64x64 like the game's, or 128x128 and 256x256 for sharper ones; sprites too, with a scale in `spritedefs/` ([sizes](./editor/art#picture-sizes)) |
 | `sounds/` | Sounds, and `sound-seq.yaml` naming them |
 | `maps/` | Levels |
 

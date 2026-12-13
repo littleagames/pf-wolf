@@ -348,9 +348,9 @@ public record MapPatchTranslation
     /// <summary>
     /// The picture: a texture as wide as a wall's and any height (a textures/ PNG or a VSWAP
     /// texture), or an animdefs animation. It's lit and shaded as the wall's own texture is, but
-    /// not mirrored on a flipped face. 64 rows cover a story, from its floor up, so a 128-row
-    /// picture covers two; one shorter than 64 rows sits at the bottom of its story. Not drawn on
-    /// a door's jambs.
+    /// not mirrored on a flipped face. A story is as many rows as the picture is wide (64 for a
+    /// 64-wide one, 128 for a sharper 128-wide one), from its floor up, so a 64x128 picture covers
+    /// two; one shorter than a story sits at the bottom of its story. Not drawn on a door's jambs.
     /// </summary>
     public string Texture { get; init; } = "";
 

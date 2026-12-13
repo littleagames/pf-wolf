@@ -40,7 +40,7 @@ public static class YamlFileTypes
         return folder switch
         {
             "language/" => $"gamepacks/{packId}/language/{rest}",
-            "actordefs/" or "mapdefs/" or "animdefs/" or "graphicdefs/" => $"{folder}{packId}/{rest}",
+            "actordefs/" or "mapdefs/" or "animdefs/" or "graphicdefs/" or "spritedefs/" => $"{folder}{packId}/{rest}",
             _ => path,
         };
     }
@@ -73,7 +73,8 @@ public static class YamlFileTypes
         else if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase)
                  || path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase)
                  || path.StartsWith("animdefs/", StringComparison.OrdinalIgnoreCase)
-                 || path.StartsWith("graphicdefs/", StringComparison.OrdinalIgnoreCase))
+                 || path.StartsWith("graphicdefs/", StringComparison.OrdinalIgnoreCase)
+                 || path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
             return $"{parts[0].ToLowerInvariant()}/{parts[^1]}";      // a pack's own, or the shared ones: flat in a mod
         else if (path.StartsWith("language/", StringComparison.OrdinalIgnoreCase) && parts.Length == 2)
             return path;
@@ -150,6 +151,8 @@ public static class YamlFileTypes
             return "animations";
         if (path.StartsWith("graphicdefs/", StringComparison.OrdinalIgnoreCase))
             return "cropped pictures";
+        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
+            return "sprite scales";
         if (path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase))
             return "menu";
         if (path.StartsWith("sounds/", StringComparison.OrdinalIgnoreCase) && name.Contains("sound-seq"))
@@ -185,6 +188,8 @@ public static class YamlFileTypes
             return DefinitionKind.Animations;
         if (path.StartsWith("graphicdefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Graphics;
+        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.SpriteScales;
         return null;
     }
 
@@ -240,6 +245,9 @@ public static class YamlFileTypes
             };
         }
 
+        // Stricter than the game, which leaves a bad scale out with a warning: a bad one here is a mistake
+        if (path.StartsWith("spritedefs/", StringComparison.OrdinalIgnoreCase))
+            return CheckSpriteScales;
         if (KindOf(entryPath, isMod) is { } kind)
             return yaml => DefinitionKinds.Read(kind, yaml);
 
@@ -269,6 +277,18 @@ public static class YamlFileTypes
             "elevator.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<ElevatorAsset>(yaml),
             _ => null,
         };
+    }
+
+    // spritedefs, as the loader reads it, and each scale a number above 0 (the game leaves out
+    // one that isn't, with a warning)
+    private static void CheckSpriteScales(string yaml)
+    {
+        var read = YamlDataEntryLoader.DeserializeQuietly<SpriteDefinitionsAsset.Yaml>(yaml);
+        foreach (var (name, scale) in read?.Scales ?? [])
+        {
+            if (DefinitionKinds.CheckScale(name, scale) is { } problem)
+                throw new FormatException(problem);
+        }
     }
 
     /// <summary>The line (from 1) a key path's key is on in a file's text, or 0 when it isn't there</summary>

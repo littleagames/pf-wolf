@@ -102,6 +102,7 @@ public class AssetManager
             LoadLevels(pfWolfBasePk3Loader, rawDataMap?.Maps ?? [], headerFile: null, dataFile: null);
             ModWarnings.AddRange(pfWolfBasePk3Loader.Warnings);
             BuildCroppedGraphics();
+            BuildSpriteScales();
             BuildAnimations();
             return;
         }
@@ -144,6 +145,7 @@ public class AssetManager
 
         ModWarnings.AddRange(pfWolfBasePk3Loader.Warnings);
         BuildCroppedGraphics();
+        BuildSpriteScales();
         BuildAnimations();
     }
 
@@ -155,7 +157,71 @@ public class AssetManager
             SetAsset(GetKey(name, asset.GetType().Name), asset);
         TranslateUwmfLevels();
         BuildCroppedGraphics();
+        BuildSpriteScales();
         BuildAnimations();
+    }
+
+    /// <summary>spritedefs' scales, merged (the pack's own over the shared), by name as written: valid or not</summary>
+    public IReadOnlyDictionary<string, string> SpriteScales => _spriteScales;
+    private readonly Dictionary<string, string> _spriteScales = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>What's wrong with spritedefs' scales, by name: not a number above 0, or no sprite has the name</summary>
+    public IReadOnlyDictionary<string, string> SpriteScaleProblems => _spriteScaleProblems;
+    private readonly Dictionary<string, string> _spriteScaleProblems = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Stamps spritedefs' scales on the sprites (SpriteAsset.Scale), once every asset is in: a
+    /// frame's own entry, else its 4-letter sprite name's. docs/dev/hires-textures-plan.md, Sprites.
+    /// </summary>
+    internal void BuildSpriteScales()
+    {
+        _spriteScales.Clear();
+        _spriteScaleProblems.Clear();
+        foreach (var name in new[] { "spritedefs", $"{_gamePackId}/spritedefs" })
+            if (Exists<SpriteDefinitionsAsset>(name))
+                foreach (var (sprite, scale) in Find<SpriteDefinitionsAsset>(name)!.Scales)
+                    _spriteScales[sprite] = scale;
+
+        var valid = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, text) in _spriteScales)
+        {
+            if (SpriteDefinitionsAsset.ParseScale(text) is { } scale)
+                valid[name] = scale;
+            else
+                SpriteScaleProblem(name, $"its scale '{text}' isn't a number above 0, so it's left out");
+        }
+
+        const string prefix = nameof(SpriteAsset) + ":";
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var stamped = new List<(string Key, SpriteAsset Sprite)>();
+        foreach (var (key, asset) in _assets)
+        {
+            if (asset is not SpriteAsset sprite || !key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var name = key.Substring(prefix.Length);
+            var entry = SpriteDefinitionsAsset.EntryFor(_spriteScales, name);
+            if (entry == null)
+            {
+                if (sprite.Scale != 1)
+                    stamped.Add((key, sprite with { Scale = 1 }));    // a reload without its entry
+                continue;
+            }
+            used.Add(entry);
+            double scale = valid.GetValueOrDefault(entry, 1);
+            if (sprite.Scale != scale)
+                stamped.Add((key, sprite with { Scale = scale }));
+        }
+        foreach (var (key, sprite) in stamped)
+            SetAsset(key, sprite);
+
+        foreach (var name in valid.Keys.Where(name => !used.Contains(name)))
+            SpriteScaleProblem(name, "no sprite has that name (a frame like GARDA1, or a sprite's 4 letters like GARD)");
+    }
+
+    private void SpriteScaleProblem(string name, string problem)
+    {
+        WarningLog.Write($"Sprite scale {name} (spritedefs): {problem}");
+        _spriteScaleProblems[name] = problem;
     }
 
     /// <summary>The pictures graphicdefs made, by name, with the definition each was cut by</summary>

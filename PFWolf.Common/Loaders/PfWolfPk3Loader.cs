@@ -48,7 +48,7 @@ public class PfWolfPk3Loader
     /// in maps/wolf3d/ and sprites/wolf3d/, so a game that isn't built on it (a standalone one)
     /// doesn't get them. Demos too: demos/wolf3d/DEMO4.dmo is only Wolf3D's (a demo names its map by number).
     /// </summary>
-    private static readonly string[] GamePackFolders = ["gamepacks/", "actordefs/", "mapdefs/", "animdefs/", "graphicdefs/", "menudefs/", "maps/", "sprites/", "scripts/", "demos/"];
+    private static readonly string[] GamePackFolders = ["gamepacks/", "actordefs/", "mapdefs/", "animdefs/", "graphicdefs/", "spritedefs/", "menudefs/", "maps/", "sprites/", "scripts/", "demos/"];
 
     /// <summary>
     /// Picture folders whose subfolders are only for keeping files in order (sprites/guards/,
@@ -301,6 +301,17 @@ public class PfWolfPk3Loader
             var uniqueName = GetPackUniqueAssetName(fullName);
             LoadYaml(entry, uniqueName, isMod, mergeLevels: 1,
                 yaml => new GraphicDefinitionsAsset(YamlDataEntryLoader.Deserialize<Dictionary<string, GraphicDefinition>>(yaml)));
+            return;
+        }
+
+        if (fullName.StartsWith("spritedefs/"))
+        {
+            // spritedefs/*.yaml -> "spritedefs", every pack's; spritedefs/{pack}/*.yaml ->
+            // "{pack}/spritedefs", whose entries win over the shared ones of the same name
+            // (AssetManager.BuildSpriteScales). Merged entry by entry within scales:
+            var uniqueName = GetPackUniqueAssetName(fullName);
+            LoadYaml(entry, uniqueName, isMod, mergeLevels: 2,
+                yaml => SpriteDefinitionsAsset.From(YamlDataEntryLoader.Deserialize<SpriteDefinitionsAsset.Yaml>(yaml)));
             return;
         }
 
@@ -644,11 +655,12 @@ public class PfWolfPk3Loader
             case "mapdefs/":
             case "animdefs/":
             case "graphicdefs/":
+            case "spritedefs/":
             case "language/":
                 if (rest.Contains('/'))
                 {
                     WarnOnce(entry.Source, skippedFolders, path.Substring(0, path.LastIndexOf('/') + 1),
-                        "mods keep these files directly in actordefs/, mapdefs/, animdefs/, graphicdefs/ and language/, without subfolders");
+                        "mods keep these files directly in actordefs/, mapdefs/, animdefs/, graphicdefs/, spritedefs/ and language/, without subfolders");
                     return null;
                 }
                 return folder == "language/"

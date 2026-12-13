@@ -516,10 +516,10 @@ public sealed class LevelMesh
         if (sprite is not { Width: > 0, Height: > 0 })
             return;
 
-        float width = sprite.Width / (float)TextureAsset.StorySize, height = sprite.Height / (float)TextureAsset.StorySize;
+        float width = Stories(sprite, sprite.Width), height = Stories(sprite, sprite.Height);
         var texture = new TextureRef(TextureSource.Sprite, thing.Class);
         var thingRef = new SurfaceRef(SurfaceKind.Thing, x, y);
-        float lift = (sprite.Origin.Y - sprite.Height) / (float)TextureAsset.StorySize + _tiles.ThingStory(x, y, thing.Story) - 1;   // on its story's floor
+        float lift = Stories(sprite, sprite.Origin.Y - sprite.Height) + _tiles.ThingStory(x, y, thing.Story) - 1;   // on its story's floor
 
         if (content.IsWallSprite(thing.Class))
             AddWallSprite(x, y, thing.Angle, content.WallSpriteOffset(thing.Class), width, height, lift, texture, thingRef);
@@ -552,13 +552,19 @@ public sealed class LevelMesh
     private static Billboard Placed(Billboard look, SpriteAsset sprite, TextureRef texture, Vector2 spot, int story)
     {
         var (originX, originY) = sprite.Origin;
-        float lift = (originY - sprite.Height) / (float)TextureAsset.StorySize + story - 1;
+        float lift = Stories(sprite, originY - sprite.Height) + story - 1;
         return look with
         {
-            Base = new Vector3(spot.X, lift, spot.Y), Shift = (sprite.Width / 2f - originX) / TextureAsset.StorySize, Texture = texture,
-            Width = sprite.Width / (float)TextureAsset.StorySize, Height = sprite.Height / (float)TextureAsset.StorySize,
+            Base = new Vector3(spot.X, lift, spot.Y), Shift = Stories(sprite, sprite.Width / 2f - originX), Texture = texture,
+            Width = Stories(sprite, sprite.Width), Height = Stories(sprite, sprite.Height),
         };
     }
+
+    /// <summary>
+    /// A sprite's pixels in stories: 64 to a story, times its scale (spritedefs: a 128x128 at 2
+    /// is the size of a 64x64), as the game draws it
+    /// </summary>
+    internal static float Stories(SpriteAsset sprite, float pixels) => pixels / (float)(TextureAsset.StorySize * sprite.Scale);
 
     //
     // Walls
@@ -855,13 +861,16 @@ public sealed class LevelMesh
             ? new Vector2((float)(-scroller.X / TextureAsset.StorySize), (float)(-scroller.Y / TextureAsset.StorySize))
             : default;
 
-    /// <summary>How many stories tall a wall texture is: 64 rows each (TextureAsset)</summary>
+    /// <summary>
+    /// How many stories tall a wall texture is: StoryTexels rows each (64, or its width for one
+    /// wider: TextureAsset). Under 1 for one shorter than a story, which repeats up it as in the game.
+    /// </summary>
     private float TextureStories(string name)
     {
         if (!_textureStories.TryGetValue(name, out var stories))
         {
             var texture = _tiles.Content.Find<TextureAsset>(name);
-            _textureStories[name] = stories = texture is { Height: > 0 } ? Math.Max(1f, texture.Height / (float)TextureAsset.StorySize) : 1f;
+            _textureStories[name] = stories = texture is { Height: > 0 } ? texture.Height / (float)texture.StoryTexels : 1f;
         }
         return stories;
     }
@@ -1068,6 +1077,9 @@ public sealed class LevelMesh
         var points = polygon.Select(p => new Vector3(p.X, height, p.Y)).ToArray();
         if (!up)
             Array.Reverse(points);
+        // a wall texture laid flat shows its bottom story, or the whole of one shorter than a story
+        // (WallPosts.DrawUnderside)
+        textureStories = Math.Max(1f, textureStories);
         Surfaces.Add(new Surface
         {
             Points = points,
@@ -1098,13 +1110,13 @@ public sealed class LevelMesh
             if (sprite is not { Width: > 0, Height: > 0 })
                 return;     // nothing to see in the game (a patrol point)
 
-            float width = sprite.Width / (float)TextureAsset.StorySize, height = sprite.Height / (float)TextureAsset.StorySize;
+            float width = Stories(sprite, sprite.Width), height = Stories(sprite, sprite.Height);
             var texture = new TextureRef(TextureSource.Sprite, thing.Class);
             var thingRef = new SurfaceRef(SurfaceKind.Thing, x, y);
 
             // As the game places it: its origin pixel (a Wolf3D sprite's middle of the bottom of
             // 64 × 64) on the thing's spot on the floor
-            float lift = (sprite.Origin.Y - sprite.Height) / (float)TextureAsset.StorySize + _tiles.ThingStory(x, y) - 1;   // on its story's floor
+            float lift = Stories(sprite, sprite.Origin.Y - sprite.Height) + _tiles.ThingStory(x, y) - 1;   // on its story's floor
 
             if (content.IsWallSprite(thing.Class))
                 AddWallSprite(x, y, thing.Angles, content.WallSpriteOffset(thing.Class), width, height, lift, texture, thingRef);

@@ -137,9 +137,11 @@ internal sealed class WallSpriteDrawing(
                 column = spriteAsset.Width - 1 - column;
             seeThrough?.DrawBeyond(x, height);
             // on another story, raised (or lowered) by its height over the player's floor
-            int top = vis.Z == 0 ? floorRow(half) - SpriteScaler.TexelsToPixels(spriteAsset.Origin.Y, half)
-                : SpriteScaler.RaisedTop(floorRow(half), spriteAsset.Origin.Y, vis.Z, half);
-            scaler.ScaleColumn((short)x, (short)top, MathUtils.FixedDiv(half, GameConstants.TextureSize / 2), spriteAsset, column,
+            // (its rows by its scale: a 128 high at 2 is a story's 64)
+            double scale = spriteAsset.Scale;
+            int top = vis.Z == 0 ? floorRow(half) - SpriteScaler.TexelsToPixels(spriteAsset.Origin.Y, half, scale)
+                : SpriteScaler.RaisedTop(floorRow(half), spriteAsset.Origin.Y, vis.Z, half, scale);
+            scaler.ScaleColumn((short)x, (short)top, SpriteScaler.FracStep(half, scale), spriteAsset, column,
                 vis.Bright ? Lighting.NoShade : lighting.LightAt(map.TileIndexOrNone(vis.TileX, vis.TileY), vis.WorldX, vis.WorldY),
                 vis.Bright ? 0 : lighting.LightenedShadeOffset(height, vis.Lighten), translation: vis.Translation, depth: offstory ? height : (short)0);
         }

@@ -262,6 +262,7 @@ public class FieldNodeGameTests
                     DefinitionKind.Actors => DefinitionSchemas.Actor,
                     DefinitionKind.Animations => DefinitionSchemas.Animation,
                     DefinitionKind.Fonts => DefinitionSchemas.Font,
+                    DefinitionKind.SpriteScales => DefinitionSchemas.SpriteScale(path[^1]),
                     _ => DefinitionSchemas.MapDefs.Field(path[0]) is { } table && path.Count > 1 ? table.Item : DefinitionSchemas.MapDefs.Field(path[0]),
                 };
 

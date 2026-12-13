@@ -15,6 +15,9 @@ public sealed record IndexedPicture(int Width, int Height, byte[] Indices, bool[
 /// </summary>
 public sealed class ArtCache(GameContent content) : IDisposable
 {
+    /// <summary>How many of a sprite's pixels make one of the game's (spritedefs' scale), 1 if there's no such sprite</summary>
+    public double SpriteScale(string name) => content.Find<SpriteAsset>(name)?.Scale ?? 1;
+
     private readonly Dictionary<string, Bitmap?> _textures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Bitmap?> _sprites = new(StringComparer.OrdinalIgnoreCase);
 

@@ -1,0 +1,57 @@
+# The Hi-Res Demo's sprites, each the same picture at two sizes: the 64 one as Wolf3D's are,
+# the sharper one (128 or 256) drawn the same size by its scale in spritedefs/hires-demo.yaml.
+# The classes are ordinary ones; only the pictures differ. The fields are in the actordefs
+# reference: https://www.littleagames.com/pf-wolf/docs/latest/reference/actordefs
+
+# A vase on a plinth, in the way as Wolf3D's vases are
+HiResVase64:
+  radius: 32
+  flags: [SOLID]
+  states:
+    Spawn:
+      - sprite: HRVA
+        frames: [A]
+        tics-per-frame: -1
+
+HiResVase256:
+  parent: HiResVase64
+  states:
+    Spawn:
+      - sprite: HRVB
+        frames: [A]
+        tics-per-frame: -1
+
+# A chalice to pick up: Wolf3D's Chalice (500 points), in another picture
+HiResChalice64:
+  parent: Chalice
+  states:
+    Spawn:
+      - sprite: HRCA
+        frames: [A]
+        tics-per-frame: -1
+
+HiResChalice128:
+  parent: Chalice
+  states:
+    Spawn:
+      - sprite: HRCB
+        frames: [A]
+        tics-per-frame: -1
+
+# A banner hanging across the hall, a wall sprite (a flat panel): walk through it; it reads the
+# same from both sides
+HiResBanner64:
+  flags: [WALLSPRITE, WALLSPRITE.PASSABLE, WALLSPRITE.TWOSIDED]
+  states:
+    Spawn:
+      - sprite: HRBA
+        frames: [A]
+        tics-per-frame: -1
+
+HiResBanner128:
+  parent: HiResBanner64
+  states:
+    Spawn:
+      - sprite: HRBB
+        frames: [A]
+        tics-per-frame: -1

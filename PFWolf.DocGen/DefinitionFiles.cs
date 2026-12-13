@@ -57,6 +57,8 @@ public static class DefinitionFiles
             "animdefs/*.yaml", "animdefs/{pack}/*.yaml", () => FieldSchema.Entries("", "Animations by name", AnimationSchema.Build())),
         new("graphicdefs", "graphicdefs/*.yaml", "Pictures cut out of sprites, walls and other pictures.",
             "graphicdefs/*.yaml", "graphicdefs/{pack}/*.yaml", () => FieldSchema.Entries("", "Pictures by name", GraphicSchema.Build())),
+        new("spritedefs", "spritedefs/*.yaml", "How sprites are drawn: a scale for sharper sprites (128x128 drawn the size of 64x64). spritedefs/*.yaml are every game's; spritedefs/{pack}/*.yaml are that game's own, whose scales win over the shared ones. A mod keeps its files directly in spritedefs/, merged scale by scale into the running game's.",
+            "spritedefs/*.yaml", "spritedefs/{pack}/*.yaml", () => FieldSchema.For(typeof(SpriteDefinitionsAsset.Yaml))),
         new("colors", "colors.yaml", "Named colors for the menus, automap and other screens.",
             "colors.yaml", "gamepacks/{pack}/colors.yaml", () => Entries("Colors by name: #RRGGBB or a palette index", typeof(string))),
         new("fonts", "fonts.yaml", "The game's fonts, by name. A font not listed is looked up as a Wolf3D font of that name (a VGAGRAPH chunk or a file in fonts/).",

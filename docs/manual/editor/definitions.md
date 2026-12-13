@@ -7,8 +7,8 @@ order: 9
 
 **Resources → Definitions…** (F11) edits the definition files the game is made of, as fields or
 as YAML: game-info, the game packs, actor classes, map definitions, animations, cropped pictures
-(graphicdefs), factions, particles and fonts (the [font window](./fonts) edits fonts too, drawing
-each as it changes). pfwolf.pk3's own are read-only: a change is saved into a mod, as just
+(graphicdefs), sprite scales (spritedefs), factions, particles and fonts (the [font
+window](./fonts) edits fonts too, drawing each as it changes). pfwolf.pk3's own are read-only: a change is saved into a mod, as just
 what it changes, and laid over the game's as the game lays mods over it ([How files
 combine](../combining-files)).
 
@@ -28,7 +28,9 @@ walls, doors, things and the rest. Picking one shows its fields, each with what 
 - *Where it comes from* lists the files the entry is made of, and *Edit YAML* shows it as text.
 
 **New…** makes an entry: a class takes the one picked as its parent, and a map definition asks
-for its table. **Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
+for its table. **Sprite scales** lists each scale on its own, with its sprite and the frames it
+scales ([sizes](./art#picture-sizes)); New… asks for a sprite's 4 letters or one frame's name,
+and a scale that isn't a number above 0 isn't saved. **Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
 *Take out the mod's change* leaves it as the game, and the mods before, make it. **Save**
 (Ctrl+S) writes into the mod just what's changed; *Revert* goes back to it as the files have it.
 

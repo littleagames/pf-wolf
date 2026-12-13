@@ -1,0 +1,8 @@
+# How many of a sprite's pixels make one of the game's (a 64th of a tile), so a sharper sprite is
+# drawn the size of a 64x64 one: by its 4 letters (every frame of it) or by one frame's name
+# (HRVBA0), which wins. A sprite listed nowhere is 1. The fields are in the spritedefs reference:
+# https://www.littleagames.com/pf-wolf/docs/latest/reference/spritedefs
+scales:
+  HRVB: 4       # the vase, 256x256
+  HRCB: 2       # the chalice, 128x128
+  HRBB: 2       # the banner, 128x128

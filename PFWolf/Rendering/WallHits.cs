@@ -33,11 +33,11 @@ internal sealed class WallHits(
         string wallpic;
         int texture;
 
-        texture = ((render.YIntercept - render.TexDelta) >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
+        texture = ((render.YIntercept - render.TexDelta) >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
 
         if (render.XTileStep == -1)
         {
-            texture = GameConstants.TextureMask - texture;
+            texture = GameConstants.FineMask - texture;
             render.XIntercept += (int)MapConstants.TileGlobal;
         }
         render.PostHeight = posts.CalcHeight();
@@ -111,7 +111,7 @@ internal sealed class WallHits(
 
     // A wall face's texture column, mirrored when the wall flips that face (mapdefs walls flip)
     internal int FlipColumn(MapTextureTranslation? mapTexture, string face, int texture) =>
-        mapTexture != null && mapTexture.IsFlipped(face) ? GameConstants.TextureMask - texture : texture;
+        mapTexture != null && mapTexture.IsFlipped(face) ? GameConstants.FineMask - texture : texture;
 
     /*
     ====================
@@ -129,12 +129,12 @@ internal sealed class WallHits(
         string wallpic;
         int texture;
 
-        texture = ((render.XIntercept - render.TexDelta) >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
+        texture = ((render.XIntercept - render.TexDelta) >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
 
         if (render.YTileStep == -1)
             render.YIntercept += (int)MapConstants.TileGlobal;
         else
-            texture = GameConstants.TextureMask - texture;
+            texture = GameConstants.FineMask - texture;
 
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
@@ -197,7 +197,7 @@ internal sealed class WallHits(
         int texture;
 
         doornumtile = render.TileHit & ~GameConstants.BitDoor;
-        texture = (doors.DoorObjList[doornumtile].TextureAlong(render.YIntercept) >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
+        texture = (doors.DoorObjList[doornumtile].TextureAlong(render.YIntercept) >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
 
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
@@ -222,7 +222,7 @@ internal sealed class WallHits(
         int texture;
 
         doornumtile = render.TileHit & ~GameConstants.BitDoor;
-        texture = (doors.DoorObjList[doornumtile].TextureAlong(render.XIntercept) >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
+        texture = (doors.DoorObjList[doornumtile].TextureAlong(render.XIntercept) >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
 
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
@@ -455,7 +455,7 @@ internal sealed class WallHits(
             ? (int)MapConstants.TileGlobal - 1 - render.DiagHitU
             : render.DiagHitU;
         along = Math.Clamp(along, 0, (int)MapConstants.TileGlobal - 1);
-        int texture = (along >> GameConstants.Fixed2TexShift) & GameConstants.TextureMask;
+        int texture = (along >> GameConstants.Fixed2TexShift) & GameConstants.FineMask;
 
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;

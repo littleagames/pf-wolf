@@ -63,14 +63,15 @@ internal sealed class SeeThroughPosts(
         if (y < top) return;
 
         // stepped as DrawPost steps a wall's texels
-        long num = (long)(bottom - y) * (GameConstants.TextureSize / 2);
-        long t = num / half;
+        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long t = num / half;            // 256ths of a story up from the floor
         long rem = num % half;
         int pitch = (int)video.BufferPitch;
 
         TextureAsset lower = render.SeeThroughLower[at], upper = render.SeeThroughUpper[at];
         byte[] lowerdata = lower.RawData, upperdata = upper.RawData;
         int lowerheight = lower.Height, upperheight = upper.Height;
+        int lowerstory = lower.StoryTexels, upperstory = upper.StoryTexels;
         int lowercolumn = WallPosts.TextureColumn(lower, render.SeeThroughLowerOfs[at]);
         int uppercolumn = WallPosts.TextureColumn(upper, render.SeeThroughUpperOfs[at]);
         byte[] shade = render.SeeThroughLight[at];
@@ -85,15 +86,15 @@ internal sealed class SeeThroughPosts(
             {
                 if (t != texelt)
                 {
-                    texel = t < GameConstants.TextureSize
-                        ? lowerdata[lowercolumn + lowerheight - 1 - (int)(t % lowerheight)]
-                        : upperdata[uppercolumn + upperheight - 1 - (int)(t % upperheight)];
+                    texel = t < GameConstants.StoryFine
+                        ? lowerdata[lowercolumn + lowerheight - 1 - (int)(WallPosts.TexelRow(t, lowerstory) % lowerheight)]
+                        : upperdata[uppercolumn + upperheight - 1 - (int)(WallPosts.TexelRow(t, upperstory) % upperheight)];
                     texelt = t;
                 }
                 if (texel != Mask)
                     dest[y * pitch] = shade[shadeofs + texel];
 
-                rem += GameConstants.TextureSize / 2;
+                rem += GameConstants.StoryFine / 2;
                 while (rem >= half)
                 {
                     rem -= half;

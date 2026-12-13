@@ -480,6 +480,20 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
         Show(entry.Kind, frame.Name);
     }
 
+    /// <summary>
+    /// A sprite's spritedefs scale, as a line of its details: how big it's drawn and which entry
+    /// gave it, or what's wrong with that entry; nothing when it's listed nowhere
+    /// </summary>
+    private string SpriteScaleText(string name, SpriteAsset sprite)
+    {
+        if (_content == null || SpriteDefinitionsAsset.EntryFor(_content.Assets.SpriteScales, name) is not { } entry)
+            return "";
+        if (_content.Assets.SpriteScaleProblems.TryGetValue(entry, out var problem))
+            return $"\nspritedefs {entry}: {problem}";
+        return $"\nScale {sprite.Scale:0.##} (spritedefs {entry}): drawn {sprite.Width / sprite.Scale:0.#} × {sprite.Height / sprite.Scale:0.#}"
+               + (sprite.Scale > 1 ? $", {sprite.Scale:0.##}× sharper" : "");
+    }
+
     public double PreviewWidth => (Preview?.PixelSize.Width ?? 0) * Zoom;
     public double PreviewHeight => (Preview?.PixelSize.Height ?? 0) * Zoom;
 
@@ -496,17 +510,22 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
                 var name = CurrentAssetName;
                 var (originX, originY) = sprite.Origin;
                 var sprites = $"Sprite {name}, {sprite.Width} × {sprite.Height}, offset {originX}, {originY}"
-                              + (sprite.HasOffset ? "" : " (it has none: it stands as Wolf3D's do)");
+                              + (sprite.HasOffset ? "" : " (it has none: it stands as Wolf3D's do)")
+                              + SpriteScaleText(name, sprite);
                 if (SelectedRotation is { } side)
                     return sprites + $"\nFrame {entry.Name[^1]} from side {side.Side} of {Rotations.Count} (1 faces you, 5 faces away)";
                 return name.Length >= 2 && name[^1] == '0' ? sprites + "\nThe same from every side" : sprites;
             }
 
             var details = $"{KindName(entry.Kind)}, {entry.Width} × {entry.Height}";
-            if (entry.Kind is ArtKind.Texture && entry.Height > TextureAsset.StorySize)
+            if (entry.Kind is ArtKind.Texture)
             {
-                var stories = (double)entry.Height / Math.Max(1, entry.Width);
-                details += $", {stories:0.##} stories tall";
+                // as a wall: square texels across a tile, so one wider than 64 is sharper (TextureAsset.StoryTexels)
+                int storyTexels = TextureAsset.StoryTexelsFor(entry.Width);
+                if (entry.Height != storyTexels)
+                    details += $", {(double)entry.Height / storyTexels:0.##} stories tall";
+                if (storyTexels > TextureAsset.StorySize)
+                    details += $", {storyTexels} texels a story ({storyTexels / (double)TextureAsset.StorySize:0.##}× sharper)";
             }
             if (entry.Kind == ArtKind.Movie && entry.Animation is { } movie)
             {

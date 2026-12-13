@@ -6,8 +6,10 @@ namespace PFWolf.Assets
 {
     /// <summary>
     /// A wall texture, stored column by column: column x starts at x * Height, top pixel first.
-    /// VSWAP walls are 64x64. Ones from a pack's textures/ folder can be any size: a taller one
-    /// spans a story per 64 pixels, from the floor up.
+    /// VSWAP walls are 64x64. Ones from a pack's textures/ folder can be any size. Its width
+    /// always spans a tile; its texels are square, so one wider than 64 is that much sharper,
+    /// and it spans a story per <see cref="StoryTexels"/> rows from the floor up (a 64x128 is
+    /// two stories, a 128x128 one story, a 128x256 two).
     /// </summary>
     public record TextureAsset : Asset
     {
@@ -15,6 +17,15 @@ namespace PFWolf.Assets
 
         public int Width { get; init; } = StorySize;
         public int Height { get; init; } = StorySize;
+
+        /// <summary>
+        /// How many of its rows make one story: its width (square texels across a tile), or 64
+        /// for one 64 wide or narrower. docs/dev/hires-textures-plan.md
+        /// </summary>
+        public int StoryTexels => StoryTexelsFor(Width);
+
+        /// <summary><see cref="StoryTexels"/> for a texture this many texels wide</summary>
+        public static int StoryTexelsFor(int width) => width > StorySize ? width : StorySize;
 
         /// <summary>
         /// Made from a picture with clear pixels (now 0xFF), which a door jamb shows its wall
@@ -51,7 +62,7 @@ namespace PFWolf.Assets
                 return RawData;
 
             var story = new byte[StorySize * StorySize];
-            int rows = Math.Min(Height, StorySize);
+            int rows = Math.Min(Height, StoryTexels);
             for (int x = 0; x < StorySize; x++)
             {
                 int column = x * Width / StorySize * Height;

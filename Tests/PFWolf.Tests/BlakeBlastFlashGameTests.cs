@@ -54,13 +54,17 @@ public class BlakeBlastFlashGameTests
     [Test]
     public void A_Game_Saved_Mid_Flash_Loads_With_It_And_It_Ends()
     {
-        // Act: the crate blown up beside a cop, saved while the flash is up (it's up from
-        // about 96 to 110 waited tics after the crate starts to break), played on past it, then loaded
+        // Act: the crate blown up beside a cop, saved while the flash is up, played on past it,
+        // then loaded. The crate blows up 96 tics after it starts to break and the flash lasts 10
+        // to 38 tics (6, then four frames of one delay rolled for them all: 10 tics one time in
+        // 8), so it's up from 96 to at least 106. `wait` counts real-time tics, which a slow frame
+        // hands out up to 10 at once, so the save comes soon after 96 to land inside that even
+        // then (at 102, a frame of 5 tics or more with the shortest flash could miss it).
         var output = Play("wait 5; killall; god; tp 38 54 180; wait 2; "
             + "summon RentACop 0 34 54; summon BlakeCrate 0 35 54; wait 2; "
             + "lua for _, a in ipairs(game.actors('RentACop')) do a.speed = 0 end; "
             + "lua for _, c in ipairs(game.actors('BlakeCrate')) do if c.tilex == 35 then c:jump('Death') end end; "
-            + "wait 102; echo SAVED; actors BlastFlash; save midflash; wait 60; "
+            + "wait 98; echo SAVED; actors BlastFlash; save midflash; wait 60; "
             + "load midflash; wait 1; echo LOADED; actors BlastFlash; wait 60; echo LATER; actors BlastFlash; quit");
 
         // Assert: one flash on the cop when saved and again once loaded; gone a little later

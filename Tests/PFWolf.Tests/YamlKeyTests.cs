@@ -77,6 +77,7 @@ public class YamlKeyTests
             "mapdefs" => Schema("mapdefs"),
             "animdefs" => Schema("animdefs"),
             "graphicdefs" => Schema("graphicdefs"),
+            "spritedefs" => Schema("spritedefs"),
             "menudefs" => Schema("menudefs"),
             "language" => Schema("language"),
             "sounds" when name.Contains("sound-seq") => Schema("sound-seq"),

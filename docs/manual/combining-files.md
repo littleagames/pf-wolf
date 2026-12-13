@@ -31,6 +31,7 @@ as `actordefs/wolf3d/guards.yaml` and `bosses.yaml`), each kind of file combines
 | `actordefs` | Class by class: a class replaces one of the same name whole, unless it says `extend: true` (below) |
 | `mapdefs`, `intermission`, `presenter`, `elevator`, a pack's own `sound-seq` | Entry by entry in each section (`things:`, `walls:`, `sound-info:`...) |
 | `language`, `colors`, `fonts`, `hud-messages`, `statusbar`, `movies`, `translations`, `raw-data-map`, `animdefs`, `graphicdefs` | Entry by entry (a string, a color, a font, an animation...) |
+| `spritedefs` | Scale by scale, under `scales:` |
 | `alias`, `sounds/sound-seq.yaml` | The later file replaces the earlier whole |
 | `menudefs` | A pack's own menu (`menudefs/{pack}/NAME.yaml`) is used in place of the shared one of that name |
 
@@ -50,7 +51,7 @@ takes it out. An entry the menu hasn't got is added at the end, or next to anoth
 `before:` or `after:` and that entry's id.
 
 A mod keeps its files at its root, for whichever game is running. `actordefs/`, `mapdefs/`,
-`animdefs/`, `graphicdefs/`, `language/` and `menudefs/` take no subfolders. A mod made for
+`animdefs/`, `graphicdefs/`, `spritedefs/`, `language/` and `menudefs/` take no subfolders. A mod made for
 several games can also keep one game's own files in folders named after it: `gamepacks/{pack}/`
 (`game-info.yaml` and the other root files, and `language/`), `maps/{pack}/`, `sprites/{pack}/`
 and `demos/{pack}/`. Those load only for that game and the games built on it, after the mod's root
@@ -98,5 +99,5 @@ my-game:
 
 `--game my-game --file my-game.pk3` runs it, and so does dropping the mod on `PFWolf.exe`. Its
 files load in `my-game`'s folders, so it starts from nothing but its own files and the shared
-ones directly in `actordefs/`, `animdefs/`, `graphicdefs/`, `language/`, `menudefs/` and
-`sounds/`. The [standalone demo](../../examples/mods/standalone-demo) is one.
+ones directly in `actordefs/`, `animdefs/`, `graphicdefs/`, `spritedefs/`, `language/`,
+`menudefs/` and `sounds/`. The [standalone demo](../../examples/mods/standalone-demo) is one.

@@ -78,6 +78,23 @@ public class SeeThroughPostsTests
     }
 
     [Test]
+    public void A_128_Wide_Doors_Texels_Are_Twice_As_Many_A_Story()
+    {
+        // Arrange: a 128x128 door all clear but rows 0, 32, 64 and 96 from the bottom, in a story
+        // 4 pixels high: each pixel is 32 of its rows
+        var data = Enumerable.Repeat((byte)0xff, 128 * 128).ToArray();
+        foreach (var (row, color) in new[] { (0, (byte)1), (32, (byte)2), (64, (byte)3), (96, (byte)4) })
+            data[127 - row] = color;
+        Keep(3, 16, new TextureAsset { Width = 128, Height = 128, RawData = data, Masked = true });
+
+        // Act
+        _posts.DrawRest();
+
+        // Assert
+        Assert.That(Column(3), Is.EqualTo(new byte[] { 10, 10, 10, 10, 4, 3, 2, 1, 10, 10 }));
+    }
+
+    [Test]
     public void Only_The_Doors_Farther_Than_A_Sprite_Are_Drawn_Before_It()
     {
         // Arrange: a near door (a story 8 high) and a farther one (4 high) behind it

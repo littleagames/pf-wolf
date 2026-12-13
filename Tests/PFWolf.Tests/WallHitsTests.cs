@@ -72,8 +72,9 @@ public class WallHitsTests
         Assert.That(_hits.TraceDiagonal(WallShape.SolidNE, 0, 0, Tile - 10, 0, Tile, Tile / 8), Is.False);
     }
 
-    [TestCase("west", 5 * 64, 58 * 64)]     // flipped: mirrored
+    [TestCase("west", 5 * 64, 58 * 64 + 63)]    // flipped: mirrored, column 58 (ofs runs 0 to 4,095)
     [TestCase("east", 5 * 64, 5 * 64)]
+    [TestCase("west", 5 * 64 + 10, 58 * 64 + 53)]   // within the column too
     public void A_Flipped_Face_Shows_Its_Columns_Mirrored(string face, int column, int shown)
     {
         var wall = new MapTextureTranslation { Flip = ["West"] };

@@ -1,0 +1,10 @@
+# The door to the elevator, a 128x128 texture (the fields are in the mapdefs reference). A door
+# texture wider than 64 is sharper in the same way a wall's is.
+doors:
+    '84':
+        open-sound: doors/open
+        close-sound: doors/close
+        North: HRDOOR
+        South: HRDOOR
+        East: SLOT1_2
+        West: SLOT1_2

@@ -163,15 +163,15 @@ internal sealed class Scrollers(MapManager map)
     }
 
     /// <summary>
-    /// A wall face's column (0 to 63, times 64, as the trace finds it left to right across the
-    /// face, before any flip) moved along by the tile's scroller: the texture slides right.
+    /// Where the trace met a wall face (0 to 4,095 left to right across it, GameConstants.FineMask,
+    /// before any flip) moved along by the tile's scroller, whole 64ths of the tile at a time: the
+    /// texture slides right.
     /// </summary>
     internal int Column(int tilex, int tiley, int texture)
     {
         if (!AnyWalls || map.TileIndexOrNone(tilex, tiley) is not (>= 0 and var i) || WallColumn[i] == 0)
             return texture;
-        int column = ((texture >> GameConstants.TextureShift) - WallColumn[i]) & (TextureSize - 1);
-        return column << GameConstants.TextureShift;
+        return (texture - (WallColumn[i] << GameConstants.TextureShift)) & GameConstants.FineMask;
     }
 
     /// <summary>How many texels down a wall tile's faces have moved (0 if no scroller moves them)</summary>

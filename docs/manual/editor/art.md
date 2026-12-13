@@ -29,9 +29,38 @@ strip goes to a frame. The background behind a sprite's see-through pixels, the 
 palette it's shown in can be changed; a picture the game shows in a palette of its own (a title
 or end screen) is shown in that one.
 
+## Picture sizes
+
+A wall texture always spans one tile across, with square pixels: 64 wide as the game's own, or
+128 or 256 wide for a sharper one. A story is as many rows as it's wide, so 64x64 and 128x128 are
+both one story, and 64x128 and 128x256 both two (a tall wall); one shorter than a story repeats up
+it. A flat always covers one tile: 64x64, or 128x128 and 256x256 for sharper ones. Under a wall
+texture the browser says how many stories tall it is, and for a wider one how many pixels make a
+story. The [Hi-Res Demo](../../../examples/README.md#hi-res-demo-modshires-demo) has the same
+pictures side by side at each size.
+
+A sprite is drawn a 64th of a tile to each of its pixels, so a 128x128 one is a thing twice the
+size. For a sharper one the size of the game's, give it a **scale** in a `spritedefs/` file: how
+many of its pixels make one of the game's, by the sprite's 4 letters (every frame of it) or by one
+frame's name, which wins:
+
+```yaml
+# spritedefs/sharp.yaml
+scales:
+  GARD: 2       # every guard frame: 128x128, drawn the size of 64x64
+  VASEA0: 4     # this one frame: 256x256
+```
+
+Any number above 0 does; a sprite listed nowhere is 1. A mod's scales are merged into the game's
+one by one, and `GARD: !remove` takes one out. The [Definitions window](./definitions)'s
+*Sprite scales* tab edits them. The details under a sprite give its scale, the
+entry it comes from and the size it's drawn, or what's wrong with the entry (a scale that isn't a
+number above 0, or a name no sprite has). Its offset stays in its own pixels. The 3D view and the
+actor browser show it the size the game draws it.
+
 A sprite's **offset** is the point it stands on the floor by, from its top-left: Wolfenstein 3D's
-stand on 32, 64. *Set* writes another into the sprite's PNG (its `grAb` chunk, as ZDoom and SLADE
-keep it), in its mod or, for the game's own, in a mod picked.
+stand on 32, 64 (one with a scale, on 32, 64 times it). *Set* writes another into the sprite's PNG
+(its `grAb` chunk, as ZDoom and SLADE keep it), in its mod or, for the game's own, in a mod picked.
 
 ## Changing pictures
 

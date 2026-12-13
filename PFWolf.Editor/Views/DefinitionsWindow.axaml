@@ -58,6 +58,10 @@
                ToolTip.Tip="graphicdefs: pictures cut out of sprites, walls and other pictures">
         <v:EntryEditorView DataContext="{Binding Graphics}" />
       </TabItem>
+      <TabItem x:Name="SpriteScalesTab" Header="Sprite scales"
+               ToolTip.Tip="spritedefs: how many of a sprite's pixels make one of the game's, for sprites sharper than 64x64">
+        <v:EntryEditorView DataContext="{Binding SpriteScales}" />
+      </TabItem>
       <TabItem x:Name="FactionsTab" Header="Factions">
         <v:EntryEditorView DataContext="{Binding Factions}" />
       </TabItem>
