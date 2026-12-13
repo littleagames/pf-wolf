@@ -172,7 +172,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasSelection => SelectedItem != null;
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
-        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages;
+        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages
+        or DefinitionKind.Colors;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -321,10 +322,32 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 var builtOn = Field("parent") is { } styleParent ? $"← {styleParent}" : null;
                 return (string.Join(", ", new[] { builtOn, Field("anchor"), Field("color"), duration }.Where(part => part != null)), null);
             }
+            case DefinitionKind.Colors:
+            {
+                // "#890000", with a swatch of the palette color the game draws for it
+                var hex = (value as YamlScalarNode)?.Value ?? "";
+                if (ColorsSchema.Check(entry.Name, hex) != null)
+                    return ($"⚠ {hex} isn't a #RRGGBB color", null);
+                var index = PaletteIndexOf(hex);
+                return (index is { } i ? $"{hex}  (palette {i})" : hex, index is { } swatchIndex ? Swatch(swatchIndex) : null);
+            }
             default:
                 return ("", null);
         }
     }
+
+    // The game palette's closest color to a #RRGGBB, as the game draws it (AssetManager.PaletteIndexOf)
+    private byte? PaletteIndexOf(string hex)
+    {
+        if (_owner.Content?.Palette is not { Length: > 0 } palette)
+            return null;
+        var color = PFWolf.Entities.Color.FromHexRGBA(hex);
+        return new Palette { Colors = palette }.ClosestIndex(color.Red, color.Green, color.Blue);
+    }
+
+    // A square of one palette color (the window's art cache makes it)
+    private Avalonia.Media.Imaging.Bitmap? Swatch(byte index)
+        => _owner.Art?.Invoke(FieldHint.Color, index.ToString(CultureInfo.InvariantCulture));
 
     private string? DescriptionOf(DefinitionEntry entry) => Kind switch
     {
@@ -342,6 +365,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.StatusBar => StatusBarSchema.PartOf(entry.Name)?.Description
                                     ?? "Not a part the game draws: it's read, and left alone (a misspelt name?)",
         DefinitionKind.HudMessages => MessageStyleUse(entry.Name),
+        DefinitionKind.Colors => ColorsSchema.UseOf(entry.Name)
+                                 ?? "A color of the game's own (the engine doesn't draw in it by name): menus, texts, fonts, definitions and Lua can name it",
         _ => null,
     };
 
@@ -425,6 +450,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.SpriteScales => "scales",
         DefinitionKind.StatusBar => "parts",
         DefinitionKind.HudMessages => "styles",
+        DefinitionKind.Colors => "colors",
         _ => "entries",
     };
 
@@ -517,6 +543,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.SpriteScales => DefinitionSchemas.SpriteScale(path[^1]),
         DefinitionKind.StatusBar => DefinitionSchemas.StatusBarPart,
         DefinitionKind.HudMessages => DefinitionSchemas.MessageStyle,
+        DefinitionKind.Colors => ColorsSchema.Color(path[^1]),
         _ => DefinitionSchemas.Actor,
     };
 
@@ -911,6 +938,19 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 path = [name.Trim()];
                 // Built on the picked style, so it starts looking like it; change what differs
                 value = new YamlMappingNode { { "parent", SelectedItem?.Name ?? HudMessageSchema.DefaultStyle } };
+                break;
+            }
+            case DefinitionKind.Colors:
+            {
+                var name = await _owner.AskText("New color", "Its name (as menus, texts, definitions and Lua name it):", "",
+                    candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => c is ':' or '#' or '"')
+                        ? "A name without colons, # or quotes"
+                        : YamlNodes.Get(merged, [candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                if (name == null)
+                    return;
+                path = [name.Trim()];
+                // The picked color's, to change from
+                value = new YamlScalarNode(SelectedItem != null && YamlNodes.Get(merged, SelectedItem.Entry.Path) is YamlScalarNode { Value: { } picked } ? picked : "#FFFFFF");
                 break;
             }
             case DefinitionKind.SpriteScales:

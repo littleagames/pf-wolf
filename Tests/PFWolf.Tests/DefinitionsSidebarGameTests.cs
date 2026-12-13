@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PFWolf.Definitions;
 using PFWolf.Editor.Data;
 using PFWolf.Editor.Definitions;
 using PFWolf.Editor.ViewModels;
@@ -52,7 +53,7 @@ public class DefinitionsSidebarGameTests
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
         Assert.That(Unpaged(definitions, "Full-screen bar").IsShown, Is.False);
-        Assert.That(definitions.FileOf(Unpaged(definitions, "Colors").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/colors.yaml"));
+        Assert.That(definitions.FileOf(Unpaged(definitions, "Color translations").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/translations.yaml"));
     }
 
     [Test]
@@ -176,6 +177,26 @@ public class DefinitionsSidebarGameTests
         Assert.That(editor.Items.Single(item => item.Key == "stars").IsSet, Is.False);
         Assert.That(editor.SelectedItem?.Key, Is.EqualTo("bj"));
         Assert.That(RowKeys(editor), Is.EqualTo(new[] { "x", "y", "pics", "breath-tics" }));
+    }
+
+    [Test]
+    public void The_Colors_Page_Lists_The_Colors_With_What_The_Game_Draws_In_Them()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.Colors, ["BORDCOLOR"]);
+        var editor = definitions.Colors;
+
+        // Assert: Wolf3D's colors, each with its #RRGGBB and the palette index drawn (the swatch is
+        // the window's art cache's, which a test has none of)
+        Assert.That(editor.Items.Select(item => item.Name), Is.SupersetOf(new[] { "BORDCOLOR", "VIEWCOLOR", "AutomapWall", "Navy", "player-green" }));
+        Assert.That(editor.SelectedItem?.Detail, Does.StartWith("#890000").And.Contains("palette"));
+        Assert.That(editor.Description, Does.Contain("menus"));
+        Assert.That(RowKeys(editor), Is.EqualTo(new[] { "BORDCOLOR" }));
+        // and a color field anywhere offers them
+        Assert.That(new DefinitionSuggestions(definitions.Content).For(FieldHint.Color), Does.Contain("BORDCOLOR").And.Contain("Navy"));
     }
 
     [Test]

@@ -129,8 +129,8 @@ public class DefinitionsSidebarTests
     [TestCase("Menus", "menudefs/main-menu.yaml", true)]
     [TestCase("Sounds", "sounds/sound-seq.yaml", true)]
     [TestCase("Sounds", "gamepacks/wolf3d/sound-seq.yaml", true)]
-    [TestCase("Colors", "gamepacks/wolf3d/colors.yaml", true)]
-    [TestCase("Colors", "gamepacks/wolf3d/translations.yaml", false)]
+    [TestCase("Color translations", "gamepacks/wolf3d/translations.yaml", true)]
+    [TestCase("Color translations", "gamepacks/wolf3d/colors.yaml", false)]
     [TestCase("Movies", "gamepacks/blake/movies.yaml", false)]
     public void A_Kind_With_No_Page_Matches_The_Running_Games_Files(string title, string loadedPath, bool matches)
     {
@@ -142,8 +142,8 @@ public class DefinitionsSidebarTests
     public void A_Kind_With_No_Page_Matches_The_Files_Of_The_Packs_A_Game_Is_Built_On()
     {
         // Act / Assert: the Spear demo reads Spear's and Wolf3D's
-        Assert.That(Unpaged("Colors").Matches("gamepacks/wolf3d/colors.yaml", ["spear-demo", "spear", "wolf3d"]), Is.True);
-        Assert.That(Unpaged("Colors").Matches("gamepacks/blake/colors.yaml", ["spear-demo", "spear", "wolf3d"]), Is.False);
+        Assert.That(Unpaged("Aliases").Matches("gamepacks/wolf3d/alias.yaml", ["spear-demo", "spear", "wolf3d"]), Is.True);
+        Assert.That(Unpaged("Aliases").Matches("gamepacks/blake/alias.yaml", ["spear-demo", "spear", "wolf3d"]), Is.False);
     }
 
     [Test]
@@ -164,7 +164,7 @@ public class DefinitionsSidebarTests
         // Arrange: what YAML files describes each pfwolf.pk3 file as, for those with no definitions kind
         string[] paths =
         [
-            "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml", "gamepacks/wolf3d/colors.yaml",
+            "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml",
             "gamepacks/wolf3d/translations.yaml",
             "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml",
             "gamepacks/wolf3d/movies.yaml", "gamepacks/wolf3d/language/en-us.yaml", "language/en-us.yaml", "menudefs/main-menu.yaml",

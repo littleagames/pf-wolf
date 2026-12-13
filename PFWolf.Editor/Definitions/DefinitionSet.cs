@@ -1,4 +1,5 @@
 using PFWolf.Assets;
+using PFWolf.Definitions;
 using PFWolf.Editor.Data;
 using PFWolf.Loaders;
 using PFWolf.Managers;
@@ -108,6 +109,7 @@ public sealed class DefinitionSet
         DefinitionKind.Fonts => [($"{packId}/fonts", nameof(FontDefinitionsAsset), "")],
         DefinitionKind.StatusBar => [($"{packId}/statusbar", nameof(StatusBarAsset), "")],
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
+        DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
         DefinitionKind.Actors =>
         [
             ("actordefs", nameof(ActorTranslationAsset), DefinitionFile.SharedLayer),
@@ -216,6 +218,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.Fonts:
                 case DefinitionKind.StatusBar:
                 case DefinitionKind.HudMessages:
+                case DefinitionKind.Colors:
                     // pfwolf.pk3's files replace entries name by name; a mod's merge all the way down
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 1);
@@ -285,7 +288,7 @@ public sealed class DefinitionSet
             var group = Kind switch
             {
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
-                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages
+                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages or DefinitionKind.Colors
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",
                 _ => "",
             };
@@ -336,6 +339,10 @@ public sealed class DefinitionSet
         if (Kind == DefinitionKind.SpriteScales && path.Count == 2 && edited is YamlScalarNode scale
             && DefinitionKinds.CheckScale(path[1], scale.Value) is { } badScale)
             throw new InvalidDataException(badScale);
+        // A color that doesn't read stops the game loading: it isn't saved
+        if (Kind == DefinitionKind.Colors && path.Count == 1 && edited is YamlScalarNode color
+            && ColorsSchema.Check(path[0], color.Value) is { } badColor)
+            throw new InvalidDataException(badColor);
 
         var target = ModTarget(path, modPath);
         if (target.Error != null && !target.IsNew)

@@ -128,8 +128,18 @@ type's fields with sounds' fields hinted as sounds and stars' and unlock-pics' p
 pictures. The font window's "used by" now goes to the Intermission, Status bar and HUD messages
 pages (it had none for those).
 
+### Colors page (done 2026-12-13)
+
+colors.yaml is `DefinitionKind.Colors`, entries of one value each (as sprite scales are),
+merged as fonts are (the loader's mergeLevels: 1). `ColorsSchema` describes the names the engine
+draws in itself (menus, VIEWCOLOR, Automap*, player-NAME) and checks a color as
+Color.FromHexRGBA reads it: one that doesn't read stops the game loading, so PlanWrite refuses
+it and Check (YAML files too) flags it. Each entry shows its hex, the palette index the game
+draws (Palette.ClosestIndex) and a swatch. `FieldHint.Color` now offers colors.yaml's names
+everywhere (it had offered nothing since the field editors began).
+
 Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Color translations, Menus
-(the menu window edits those), Full-screen bar, Colors, Movies.
+(the menu window edits those), Full-screen bar, Movies.
 
 ## Testing
 

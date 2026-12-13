@@ -8,8 +8,8 @@ order: 9
 **Resources → Definitions…** (F11) edits the definition files the game is made of, as fields or
 as YAML: game-info, the game packs, actor classes, map definitions, animations, cropped pictures
 (graphicdefs), sprite scales (spritedefs), factions, particles, fonts (the [font
-window](./fonts) edits fonts too, drawing each as it changes), the status bar, the message styles and the
-level-end screen. pfwolf.pk3's own are read-only: a change is saved into a mod, as just
+window](./fonts) edits fonts too, drawing each as it changes), the status bar, the message styles, the
+level-end screen and the named colors. pfwolf.pk3's own are read-only: a change is saved into a mod, as just
 what it changes, and laid over the game's as the game lays mods over it ([How files
 combine](../combining-files)).
 
@@ -22,11 +22,11 @@ again*).
 The list down the left has the window's pages in groups: **Game** (Game info, Game packs),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
 (Animations, Cropped pictures, Sprite scales, Particles), **Text and screens** (Fonts, Status bar,
-HUD messages, Intermission, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
+HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Language strings, Sounds, Menus, Colors, Movies, the
+The dimmed names under a group (Language strings, Sounds, Menus, Color translations, Movies, the
 full-screen status bar and the rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
@@ -68,7 +68,16 @@ a name and starts the style with the one picked as its parent.
 screen's music, font and color, BJ, its text (labels) and where each figure goes (values), the
 tally's sounds and the bonus points, and the bonus, victory and death cam screens. A game pack
 built on another (Spear on Wolf3D) takes what it leaves out of a section from that one, field by
-field. The [intermission reference](../reference/intermission) has what each value name shows.
+field. The [intermission reference](../../reference/intermission) has what each value name shows.
+
+**Colors** lists colors.yaml's named colors, each with its `#RRGGBB` and a swatch of the palette
+color the game draws for it (the closest it has). The description says what the engine draws in
+it, for the names it uses itself: the menus' (BORDCOLOR, TEXTCOLOR, HIGHLIGHT...), the view's
+border (VIEWCOLOR), the automap's (AutomapWall...) and the multiplayer players' (`player-green`
+and the rest); any other is the game's own, for menus, texts, fonts, definitions and Lua to name.
+New… asks for a name and starts it as the picked color. A color that isn't `#RRGGBB` would stop
+the game loading, so it isn't saved. A color field anywhere in the editor (**…**) offers these
+names; `#RRGGBB` and palette indexes can still be typed.
 
 **Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
 *Take out the mod's change* leaves it as the game, and the mods before, make it. **Save**

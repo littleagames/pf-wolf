@@ -69,6 +69,7 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.StatusBar => StatusBarTab,
             Definitions.DefinitionKind.HudMessages => HudMessagesTab,
             Definitions.DefinitionKind.Intermission => IntermissionTab,
+            Definitions.DefinitionKind.Colors => ColorsTab,
             _ => MapDefsTab,
         };
 

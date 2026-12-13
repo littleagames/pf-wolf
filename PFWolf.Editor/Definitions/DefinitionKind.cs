@@ -1,4 +1,5 @@
 using PFWolf.Assets;
+using PFWolf.Definitions;
 using PFWolf.Loaders;
 using YamlDotNet.Core;
 
@@ -51,6 +52,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's intermission.yaml (a mod's at its root): the level-end screen, and the bonus, victory and death cam screens</summary>
     Intermission,
+
+    /// <summary>The game pack's colors.yaml (a mod's at its root): named #RRGGBB colors, by name</summary>
+    Colors,
 }
 
 public static class DefinitionKinds
@@ -73,6 +77,7 @@ public static class DefinitionKinds
         DefinitionKind.StatusBar => "Status bar",
         DefinitionKind.HudMessages => "HUD messages",
         DefinitionKind.Intermission => "Intermission",
+        DefinitionKind.Colors => "Colors",
         _ => "Map definitions",
     };
 
@@ -109,6 +114,7 @@ public static class DefinitionKinds
         DefinitionKind.StatusBar => "statusbar.yaml",
         DefinitionKind.HudMessages => "hud-messages.yaml",
         DefinitionKind.Intermission => "intermission.yaml",
+        DefinitionKind.Colors => "colors.yaml",
         _ => null,
     };
 
@@ -194,6 +200,12 @@ public static class DefinitionKinds
                 break;
             case DefinitionKind.HudMessages:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, HudMessageStyleDefinition>>(yaml);
+                break;
+            case DefinitionKind.Colors:
+                // A color that doesn't read stops the game loading (PfWolfPk3Loader)
+                foreach (var (name, color) in YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml) ?? [])
+                    if (ColorsSchema.Check(name, color) is { } problem)
+                        throw new FormatException(problem);
                 break;
             case DefinitionKind.SpriteScales:
                 // A scale that isn't a number above 0 is left out with a warning, not the file

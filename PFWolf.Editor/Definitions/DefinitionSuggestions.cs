@@ -15,7 +15,7 @@ public class DefinitionSuggestions
 
     public virtual IReadOnlyList<string> For(FieldHint hint)
     {
-        if (_content == null || hint is FieldHint.None or FieldHint.Color)
+        if (_content == null || hint is FieldHint.None)
             return [];
         if (!_lists.TryGetValue(hint, out var list))
             _lists[hint] = list = Build(_content, hint);
@@ -49,6 +49,8 @@ public class DefinitionSuggestions
             FieldHint.Translation => content.TranslationNames,
             FieldHint.DamageType => content.DamageTypesDealt,
             FieldHint.Puzzle => content.PuzzleNames,
+            // colors.yaml's names; a color field takes #RRGGBB or a palette index as well, typed
+            FieldHint.Color => assets.FindInGamePackIfAny<ColorThemeAsset>("colors")?.Colors.Keys.AsEnumerable() ?? [],
             FieldHint.MessageStyle => assets.FindInGamePackIfAny<HudMessageStylesAsset>("hud-messages")?.Styles.Keys.AsEnumerable() ?? [],
             FieldHint.SwitchAction => GameActions.All.Where(action => action.Use.HasFlag(ActionUse.Switch)).Select(action => action.Name),
             _ => [],

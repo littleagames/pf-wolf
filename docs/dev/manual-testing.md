@@ -1724,6 +1724,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       and silver … offering pictures; standalone-demo's own intermission.yaml shown over the
       game's; the font window's "used by" for IntermissionFont opening this page (and the Status
       bar and HUD messages pages for theirs).
+- [ ] Colors page: Wolf3D's colors with "#890000  (palette n)" and a swatch, BORDCOLOR's
+      description, a color field offering the names (DefinitionsSidebarGameTests). **(never
+      tried)** by hand: the swatches themselves; a changed TEXTCOLOR or AutomapWall saved into a
+      mod and seen in the game; New… starting as the picked color; a bad color ("grey") refused
+      on Save; Planet Strike's MENUBACK over Aliens of Gold's; a color field's … in the font,
+      menu and actor windows offering the names (and #RRGGBB still typed).
 
 ## 2.14 Scripts (F12)
 

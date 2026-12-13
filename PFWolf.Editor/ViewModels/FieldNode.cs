@@ -208,7 +208,7 @@ public sealed partial class FieldNode : ObservableObject
         ? Suggestions
         : Suggestions.Where(name => name.Contains(PickerFilter.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
-    private bool HasSuggestions => Schema != null && !Schema.IsInlineList && Schema.Hint is not (FieldHint.None or FieldHint.Color)
+    private bool HasSuggestions => Schema != null && !Schema.IsInlineList && Schema.Hint is not FieldHint.None
                                    && Suggestions.Count > 0;
 
     /// <summary>A group's one-line summary ("4 entries", "not set")</summary>

@@ -20,6 +20,16 @@ public sealed class ArtCache(GameContent content) : IDisposable
 
     private readonly Dictionary<string, Bitmap?> _textures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Bitmap?> _sprites = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<byte, Bitmap?> _swatches = [];
+
+    /// <summary>A 16x16 square of one of the palette's colors (the Colors page's)</summary>
+    public Bitmap? Swatch(byte index)
+    {
+        const int size = 16;
+        if (!_swatches.TryGetValue(index, out var swatch))
+            _swatches[index] = swatch = MakeBitmap(size, size, (_, _) => index, null);
+        return swatch;
+    }
 
     /// <summary>A wall texture's bottom story (what a map tile shows), or null when there's no such texture</summary>
     public Bitmap? Texture(string name)
@@ -410,8 +420,9 @@ public sealed class ArtCache(GameContent content) : IDisposable
 
     public void Dispose()
     {
-        foreach (var bitmap in _textures.Values.Concat(_sprites.Values).Concat(_whole.Values).Concat(_frames.Values))
+        foreach (var bitmap in _textures.Values.Concat(_sprites.Values).Concat(_whole.Values).Concat(_frames.Values).Concat(_swatches.Values))
             bitmap?.Dispose();
+        _swatches.Clear();
         _textures.Clear();
         _sprites.Clear();
         _whole.Clear();

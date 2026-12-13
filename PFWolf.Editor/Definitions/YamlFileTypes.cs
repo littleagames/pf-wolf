@@ -186,6 +186,8 @@ public static class YamlFileTypes
             return DefinitionKind.HudMessages;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/intermission.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Intermission;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/colors.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.Colors;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))
@@ -271,7 +273,7 @@ public static class YamlFileTypes
         {
             "alias.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<AliasAsset>(yaml),
             "raw-data-map.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<RawDataMapAsset>(yaml),
-            "colors.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml),
+            "colors.yaml" => yaml => DefinitionKinds.Read(DefinitionKind.Colors, yaml),
             "fonts.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, FontDefinition>>(yaml),
             "hud-messages.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, HudMessageStyleDefinition>>(yaml),
             "translations.yaml" => yaml => YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, List<string>>>(yaml),

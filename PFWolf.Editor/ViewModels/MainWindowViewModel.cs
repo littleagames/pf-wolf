@@ -397,6 +397,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     FieldHint.Class => Art?.ThingSprite(name),
                     FieldHint.Picture => Art?.Whole(Data.ArtKind.Picture, name),
                     FieldHint.Sprite => Art?.Whole(Data.ArtKind.Sprite, name),
+                    // a palette index, as a square of its color
+                    FieldHint.Color => byte.TryParse(name, out var index) ? Art?.Swatch(index) : null,
                     _ => Art?.Texture(name),
                 },
             };
