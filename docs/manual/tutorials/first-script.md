@@ -99,28 +99,21 @@ EliteGuard:
     translation: elite-guard
   states:
     Death:
-      - sprite: GARD
-        frames: [K]
-        tics-per-frame: 15
+      - frame: GARD K 15
         action: A_DeathScream
-      - sprite: GARD
-        frames: [L]
-        tics-per-frame: 15
+      - frame: GARD L 15
         action: A_EliteDown
-      - sprite: GARD
-        frames: [M]
-        tics-per-frame: 15
-      - sprite: GARD
-        frames: [N]
-        tics-per-frame: -1
+      - GARD M 15
+      - GARD N -1
 ```
 
 A state of the child's replaces the parent's whole state, so this is the guard's own `Death`,
-copied from pfwolf.pk3's
+from pfwolf.pk3's
 [`actordefs/wolf3d/guards.yaml`](../../../pfwolf-pk3/actordefs/wolf3d/guards.yaml), with one
-action added: four frames of the `GARD` sprite, 15 tics each (70 tics make a second),
-the last held for good (`-1`). The first frame's `A_DeathScream` is his cry; the second's is
-yours.
+action added: four frames of the `GARD` sprite (`GARD K 15` is frame `K`), 15 tics each (70 tics
+make a second), the last held for good (`-1`). The first frame's `A_DeathScream` is his cry; the
+second's is yours. ([Actor states](../actor-states) explains these lines, and the longer way
+guards.yaml writes the same frames.)
 
 Restart the game, and shoot an elite guard: *Elite guard down: 6 left*.
 

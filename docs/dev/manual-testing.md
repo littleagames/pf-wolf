@@ -1019,6 +1019,9 @@ the keypad's note and code open its closet)
       picks, the report, then `--file` the made mod and play a few levels (new walls, sprites,
       pics and sounds by their placeholder names; an edited data file gives the "changed since"
       warning).
+- [ ] **(never tried)** A mod whose actordefs use one-line frames (`- GARD A -1`, `frame: GARD B
+      10` with an action, `goto Chase`): it loads and its actors play as the long form did; a bad
+      line (`GARD A ten`) stops the load with the file and line.
 - [ ] **(never tried)** `--make-mod` on Spear, Blake and Planet Strike files; `--overwrite` after
       renaming chunks keeps the names.
 - [ ] **(never tried)** Hub Demo (`--file hub-demo`), played by hand: each elevator lever and the
@@ -1818,6 +1821,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] **(never tried)** Map Properties → Fade curve: inverse saved into a mod (game-info
       `fade-curve: inverse`), the 3D view and the game both fading the inverse way; a zone with
       only ambient sound keeps the level's light in the 3D view.
+- [ ] **(never tried)** One-line frames in the actor window: a mod class written with `GARD IJK
+      15` lines, `frame:` entries and `goto` lines shows its frames and plays; editing a frame,
+      moving one to another state and adding a state save it back in one-line entries (a `goto`
+      line at the end); a pfwolf.pk3 class edited the same way stays in the long form. F11 shows
+      a one-line entry as text, and a `frame:` entry with its frame field.
 
 ## 2.20 Menus (Ctrl+Shift+M)
 

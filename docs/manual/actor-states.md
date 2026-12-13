@@ -13,21 +13,37 @@ smoke, the weapon in the player's hand. This page is how the engine plays them. 
 
 ## States and frames
 
-A state is a name and a list of entries. Each entry is one or more frames of a sprite:
+A state is a name and a list of entries. Each entry is one or more frames of a sprite, written on
+one line as the sprite, its frame letters and how many tics each shows, as DECORATE writes them:
 
 ```yaml
 Guard:
   states:
+    Attack:
+      - GARD F 20
+      - frame: GARD G 20
+        action: T_Shoot
+      - GARD H 20
+      - goto Chase
+```
+
+That's Wolfenstein 3D's guard shooting: he raises his gun, fires as `G` ends, and lowers it before
+going back to chasing. `GARD ABC 10` would be three frames, one after the other, each for 10 tics.
+Its modifiers, `bright` and `lighten(level)`, go after the tics (`MISL A 4 bright`).
+
+A frame that does more than show (a think, an action, a light...) has the line as its `frame:`,
+with the rest beside it, as `G` has its action above. The same entries can also be written out in
+full, with `sprite`, `frames` and `tics-per-frame`; pfwolf.pk3's own actordefs are, and both can
+be mixed in one state:
+
+```yaml
     Attack:
       - { sprite: GARD, frames: [F], tics-per-frame: 20 }
       - { sprite: GARD, frames: [G], tics-per-frame: 20, action: T_Shoot }
       - { sprite: GARD, frames: [H], tics-per-frame: 20, next-state: Chase }
 ```
 
-That's Wolfenstein 3D's guard shooting (written shorter than pfwolf.pk3's `guards.yaml` has it):
-he raises his gun, fires as `G` ends, and lowers it before going back to chasing.
-`frames: [A, B, C]` would be three frames, one after the other, each with the entry's tics, think
-and action. A frame shows the sprite with its letter and a view: `GARDA1` to `GARDA8` for an actor
+Each entry's think and action go with every one of its frames. A frame shows the sprite with its letter and a view: `GARDA1` to `GARDA8` for an actor
 seen from 8 sides, or `GARDA0` for one that looks the same from all of them. A view a frame
 doesn't have shows its `0` picture, if it has one. A thing that stands still (a decoration, a
 parked vehicle) with views shows the side it's seen from, by the way the map faces it (its
@@ -40,8 +56,8 @@ and [Player classes](./player-classes) say which states each kind of actor has.
 
 ## Time
 
-The game runs at 70 tics a second, and `tics-per-frame` is how many a frame shows for, rounded to
-a whole number. Two numbers mean something else:
+The game runs at 70 tics a second, and a frame's tics (the number on its line, or
+`tics-per-frame`) are how many it shows for, rounded to a whole number. Two numbers mean something else:
 
 - **0** ends the frame the moment it's entered. Its action runs and the actor goes straight on, so
   a 0-tic frame is a way to run an action between two others without being seen.
@@ -70,22 +86,32 @@ never seen.
 
 ## How a state ends
 
-After its last frame, a state goes on to its `next-state`:
+After its last frame, a state loops back to its own first frame, as a flickering lamp does,
+unless it ends with an entry saying otherwise:
+
+- `goto Chase` (or `{ goto: Chase }`) goes on to that state;
+- `stop` stays on the last frame (give it -1 tics, or its action runs again each time round);
+- `loop` goes back to the state's first frame, as leaving it out does.
+
+```yaml
+    Pain:
+      - GARD I 10
+      - goto Chase
+```
+
+The last frame entry can say it with `next-state` instead, as the long form usually does:
 
 ```yaml
     Pain:
       - { sprite: GARD, frames: [I], tics-per-frame: 10, next-state: Chase }
 ```
 
-Left out, the state loops back to its own first frame, as a flickering lamp does. Instead of
-`next-state`, a state can end with an entry of its own:
-
-- `goto: Chase` goes on to that state, as `next-state` does;
-- `stop` stays on the last frame (give it -1 tics, or its action runs again each time round);
-- `loop` goes back to the state's first frame, as leaving it out does.
-
 Only the state's last entry ends it. A `next-state` on an entry before the last is never
 reached, since the next entry's frames follow, and the game warns about it as it loads.
+
+The editor's actor window saves a state the way it was written: a state with any one-line entries
+in one-line entries (ending with a `goto` line), any other in full. A new state it adds is written
+like the class's others.
 
 ## Inherited states
 

@@ -42,12 +42,11 @@ shot is `Fire`, without `Deselect` the weapon is gone the moment it's changed fr
 Pistol:
   states:
     Ready:
-      - sprite: PISG
-        frames: [A]
-        tics-per-frame: 1
+      - frame: PISG A 1
         action: A_WeaponReady
-        next-state: Ready
 ```
+
+(The [Actor states](./actor-states) page explains these entries; a state with no ending loops.)
 
 A longer frame works, but the weapon answers that much more slowly. Each time it runs,
 `A_WeaponReady` does the first of these that applies:
@@ -79,11 +78,13 @@ to `Fire`, for a weapon without `Hold`). Otherwise the attack carries on to its 
 MachineGun:
   states:
     Fire:
-      - { sprite: MCHG, frames: [B], tics-per-frame: 6, next-state: Hold }
+      - MCHG B 6
+      - goto Hold
     Hold:
-      - { sprite: MCHG, frames: [C], tics-per-frame: 6, action: A_GunAttack }
-      - { sprite: MCHG, frames: [D], tics-per-frame: 6, action: A_ReFire }
-      - { sprite: MCHG, frames: [E], tics-per-frame: 6, next-state: Ready }
+      - { frame: MCHG C 6, action: A_GunAttack }
+      - { frame: MCHG D 6, action: A_ReFire }
+      - MCHG E 6
+      - goto Ready
 ```
 
 A weapon with `weapon.chargetics` (Blake Stone's auto charge pistol) only shoots when charged:
@@ -121,8 +122,9 @@ Rifle:
   states:
     # Ready and Fire as the pistol's, with RIFG frames
     Reload:
-      - { sprite: RIFR, frames: [A, B], tics-per-frame: 8 }
-      - { sprite: RIFR, frames: [C], tics-per-frame: 8, action: A_Reload, next-state: Ready }
+      - RIFR AB 8
+      - { frame: RIFR C 8, action: A_Reload }
+      - goto Ready
 ```
 
 Given a state, `A_Reload` goes there while the magazine still has room and there's ammo left.
@@ -130,10 +132,12 @@ This makes a shotgun that loads a shell at a time:
 
 ```yaml
     Reload:
-      - { sprite: SHTR, frames: [A], tics-per-frame: 6, next-state: ReloadLoop }
+      - SHTR A 6
+      - goto ReloadLoop
     ReloadLoop:
-      - { sprite: SHTR, frames: [B], tics-per-frame: 10, action: 'A_Reload(1, "ReloadLoop")' }
-      - { sprite: SHTR, frames: [C], tics-per-frame: 6, next-state: Ready }
+      - { frame: SHTR B 10, action: 'A_Reload(1, "ReloadLoop")' }
+      - SHTR C 6
+      - goto Ready
 ```
 
 Any state whose name starts with `Reload` counts as reloading. While a weapon reloads, use still
@@ -155,9 +159,9 @@ each way.
 Pistol:
   states:
     Deselect:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Lower, next-state: Deselect }
+      - { frame: PISG A 1, action: A_Lower }
     Select:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Raise, next-state: Select }
+      - { frame: PISG A 1, action: A_Raise }
 ```
 
 - **While a weapon goes down or comes up**, fire does nothing. Another change waits until the

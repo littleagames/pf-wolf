@@ -79,19 +79,21 @@ this under the class, after its properties:
 ```yaml
   states:
     Fire:
-      - { sprite: PISG, frames: [B], tics-per-frame: 3 }
-      - { sprite: PISG, frames: [C], tics-per-frame: 3, modifiers: [bright], action: "A_GunAttack(6, 9, 9)" }
-      - { sprite: PISG, frames: [D], tics-per-frame: 3 }
-      - { sprite: PISG, frames: [C], tics-per-frame: 3, modifiers: [bright], action: "A_GunAttack(6, 9, 9)" }
-      - { sprite: PISG, frames: [D], tics-per-frame: 3 }
-      - { sprite: PISG, frames: [C], tics-per-frame: 3, modifiers: [bright], action: "A_GunAttack(6, 9, 9)" }
-      - { sprite: PISG, frames: [D], tics-per-frame: 6, action: A_ReFire }
-      - { sprite: PISG, frames: [E], tics-per-frame: 6, next-state: Ready }
+      - PISG B 3
+      - { frame: PISG C 3 bright, action: "A_GunAttack(6, 9, 9)" }
+      - PISG D 3
+      - { frame: PISG C 3 bright, action: "A_GunAttack(6, 9, 9)" }
+      - PISG D 3
+      - { frame: PISG C 3 bright, action: "A_GunAttack(6, 9, 9)" }
+      - { frame: PISG D 6, action: A_ReFire }
+      - PISG E 6
+      - goto Ready
 ```
 
-Each line is a frame of the pistol's pictures (`PISG`), shown for so many tics, 70 to a second.
-`B` raises the gun, `C` is the muzzle flash (`bright`, so it isn't darkened by the room), and `D`
-and `E` bring it back down. The pistol shows each for 6 tics. The burst pistol shows them for 3,
+Each line is a frame of the pistol's pictures (`PISG`), its letter, and how many tics it shows
+for, 70 to a second. A frame that also does something is written as its `frame:`, with the
+`action` beside it. `B` raises the gun, `C` is the muzzle flash (`bright`, so it isn't darkened by
+the room), and `D` and `E` bring it back down, and `goto Ready` goes back to waiting. The pistol shows each for 6 tics. The burst pistol shows them for 3,
 and goes from `D` back to `C` twice more.
 
 A frame's `action` runs as the frame ends. [`A_GunAttack`](../../reference/actions#a-gunattack)
@@ -132,9 +134,9 @@ instead, and one with a `Select` state is brought up. Add these under `states:`,
 
 ```yaml
     Deselect:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Lower(8), next-state: Deselect }
+      - { frame: PISG A 1, action: A_Lower(8) }
     Select:
-      - { sprite: PISG, frames: [A], tics-per-frame: 1, action: A_Raise(8), next-state: Select }
+      - { frame: PISG A 1, action: A_Raise(8) }
 ```
 
 Each is the gun at rest (`A`), on a frame of 1 tic that loops onto itself, so its action runs

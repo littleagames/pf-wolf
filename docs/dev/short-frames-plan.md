@@ -7,7 +7,9 @@ now: (A) no think/action on the line, (B) keep each state's style, (C) convert e
 Phase 2 done too (uncommitted): StateFrames reads every form and writes a state in the style it
 was read in (`StateSpec.Short`; a short state ends with a `goto` line), new states follow the
 class's style (short with no own states), ActorSchema has `frame`, YamlKeyTests checks lines.
-Full test suite not rerun after phase 2. Phases 3–4 open.
+Phases 0–2 committed b5a45120. Phase 3 done: actor-states.md leads with the short form,
+weapons.md and the first-script / new-weapon tutorials use it, two manual-testing items. Phase 4
+open.
 
 ## Goal
 
