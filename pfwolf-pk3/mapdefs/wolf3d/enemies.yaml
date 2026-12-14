@@ -1,8 +1,4 @@
-# Enemy map-object numbers, converted from the ScanInfoPlane switch in
-# WL_GAME.C to the same things:/class:/angles:/patrol:/min-skill: schema
-# MapActorTranslation actually deserializes (matching decorations.yaml -- this file
-# previously used a different actors:/Actor:/State:/Direction:/Skills:/Flags: shape
-# that the loader never consumed, so enemies never actually spawned through it).
+# Enemy map-object numbers, from the ScanInfoPlane switch in WL_GAME.C.
 #
 # angles: 0=east, 90=north, 180=west, 270=south (dir index * 90, matching
 # `(objdirtypes)(dir * 2)` for dir 0..3 over east/north/west/south).
