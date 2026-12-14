@@ -58,7 +58,7 @@ public class PlanetStrikeCannonGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "planetstrike", (god ? "wait 5; god; " : "wait 5; killall; ") + "tp 9 58 180; wait 2; " + commands,
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--skill", skill.ToString(), "--cheats"]);
             TestContext.Out.WriteLine(Log(output));

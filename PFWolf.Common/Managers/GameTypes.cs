@@ -31,7 +31,7 @@ public enum GameType
 
 /// <summary>
 /// The game that runs: its pack ("wolf3d", the gamepacks/ folder name menudefs and mods list) and
-/// release (its key in gamepack-info.yaml, "wolf3d-apogee"). Type is null for a game a mod adds,
+/// release (its key in gamepack-info.yaml, which is the same id). Type is null for a game a mod adds,
 /// whose pack and release are both its key in the mod's gamepack-info.yaml, and ModPath that mod's
 /// full path (so the game can be started again with it).
 /// </summary>
@@ -59,7 +59,7 @@ public static class GameTypes
     {
         var modGames = ModSource.OpenGameMods(modPaths)
             .SelectMany(mod => mod.Games!.GamePacks.Keys.Select(id => (Id: id, Mod: mod)))
-            .Where(game => !KnownGamePackIds.Concat(Enum.GetValues<GameType>().Select(GetReleaseId))
+            .Where(game => !KnownGamePackIds.Concat(FormerReleaseIdNames)
                 .Contains(game.Id, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
@@ -197,21 +197,27 @@ public static class GameTypes
 
     /// <summary>
     /// Key of a game's release in gamepacks/gamepack-info.yaml, which names its data files and
-    /// palette. Fixed per game until the release is detected from the data files.
+    /// palette: its pack id ("wolf3d-apogee"), as for a game a mod adds
     /// </summary>
-    public static string GetReleaseId(GameType type) => type switch
+    public static string GetReleaseId(GameType type) => GetGamePackId(type);
+
+    /// <summary>
+    /// The release keys Blake Stone's and Planet Strike's entries had before they were named by
+    /// their packs (0.9.5), still taken where a release or base pack is named: a mod's base-pack
+    /// or menus-like, --make-mod's --base
+    /// </summary>
+    private static readonly Dictionary<string, string> FormerReleaseIds = new(StringComparer.OrdinalIgnoreCase)
     {
-        GameType.SpearOfDestiny => "spear",
-        GameType.BlakeStone => "blake-aog",
-        GameType.PlanetStrike => "blake-ps",
-        GameType.WolfShareware => "wolf3d-shareware",
-        GameType.WolfApogee => "wolf3d-apogee",
-        GameType.SpearDemo => "spear-demo",
-        GameType.BlakeShareware => "blake-shareware",
-        GameType.BlakeV1 => "blake-v1",
-        GameType.BlakeV2 => "blake-v2",
-        _ => "wolf3d",
+        ["blake-aog"] = "blake",
+        ["blake-ps"] = "planetstrike",
     };
+
+    /// <summary>A release or pack id as gamepack-info.yaml names it now ("blake-aog" -> "blake")</summary>
+    public static string CurrentReleaseId(string id)
+        => FormerReleaseIds.TryGetValue(id.Trim(), out var current) ? current : id;
+
+    /// <summary>The ids gamepack-info.yaml no longer uses but still takes ("blake-aog", "blake-ps")</summary>
+    public static IEnumerable<string> FormerReleaseIdNames => FormerReleaseIds.Keys;
 
     /// <summary>
     /// The game's own folder under %APPDATA%\PFWolf, for its settings, saves and recorded demos
@@ -240,14 +246,17 @@ public static class GameTypes
     }
 
     /// <summary>
-    /// The release key in gamepack-info.yaml of one of PFWolf's own game packs ("blake" ->
-    /// "blake-aog"), or null for a pack it doesn't know
+    /// The release key in gamepack-info.yaml of one of PFWolf's own game packs (the pack's own
+    /// id, "blake-aog" taken for "blake"), or null for a pack it doesn't know
     /// </summary>
     public static string? ReleaseIdOfPack(string gamePackId)
-        => Enum.GetValues<GameType>()
-            .Where(type => GetGamePackId(type).Equals(gamePackId.Trim(), StringComparison.OrdinalIgnoreCase))
+    {
+        var id = CurrentReleaseId(gamePackId.Trim());
+        return Enum.GetValues<GameType>()
+            .Where(type => GetGamePackId(type).Equals(id, StringComparison.OrdinalIgnoreCase))
             .Select(type => GetReleaseId(type))
             .FirstOrDefault();
+    }
 
     /// <summary>
     /// Every game pack name the engine knows about

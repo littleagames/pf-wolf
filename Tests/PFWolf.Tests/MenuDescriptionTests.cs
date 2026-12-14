@@ -15,8 +15,8 @@ public class MenuDescriptionTests
         MenuMetadata.BuildFromAsset(new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], pack, release)
             .Load<MenuAsset>(name), _ => { })!;
 
-    [TestCase("blake", "blake-aog", "blake/game-options", 143)]
-    [TestCase("planetstrike", "blake-ps", "planetstrike/game-options", 134)]
+    [TestCase("blake", "blake", "blake/game-options", 143)]
+    [TestCase("planetstrike", "planetstrike", "planetstrike/game-options", 134)]
     [Category("Content")]
     public void Blakes_Switches_Each_Say_What_They_Do_Under_The_List(string pack, string release, string name, int lineY)
     {

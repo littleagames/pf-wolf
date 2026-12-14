@@ -56,7 +56,7 @@ public class BlakeReleasesGameTests
         return Encoding.ASCII.GetString(text!.RawData);
     }
 
-    [TestCase("blake", "blake-aog")]
+    [TestCase("blake", "blake")]
     [TestCase("blake-v1", "blake-v1")]
     [TestCase("blake-v2", "blake-v2")]
     public void The_Graphics_Lists_Name_Each_Chunk_As_Blake_Does(string game, string release)
@@ -78,18 +78,18 @@ public class BlakeReleasesGameTests
         Assert.That(Pixels(content, "H_L"), Is.EqualTo(384));
         Assert.That(Pixels(content, "H_Shift"), Is.EqualTo(640));
         Assert.That(Text(content, "BADSAVE"), Does.StartWith("The selected saved game"));
-        if (release == "blake-aog")
+        if (release == "blake")
             Assert.That(Pixels(content, "PSPromo1"), Is.EqualTo(51072));
         else
             Assert.That(content.Find<GraphicAsset>("PSPromo1"), Is.Null);
     }
 
     // statusbar.yaml message-light draws them; a missing picture would draw nothing, quietly
-    [TestCase("blake", "blake-aog")]
+    [TestCase("blake", "blake")]
     [TestCase("blake-v1", "blake-v1")]
     [TestCase("blake-v2", "blake-v2")]
     [TestCase("blake-shareware", "blake-shareware")]
-    [TestCase("planetstrike", "blake-ps")]
+    [TestCase("planetstrike", "planetstrike")]
     public void The_Message_Light_Pictures_Are_Named(string game, string release)
     {
         // Arrange / Act

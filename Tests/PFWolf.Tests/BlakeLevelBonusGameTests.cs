@@ -9,8 +9,8 @@ namespace PFWolf.Tests;
 [Category("GameData")]
 public class BlakeLevelBonusGameTests
 {
-    [TestCase("blake-aog", "blake", "MAP02")]
-    [TestCase("blake-ps", "planetstrike", "MAP01")]
+    [TestCase("blake", "blake", "MAP02")]
+    [TestCase("planetstrike", "planetstrike", "MAP01")]
     public void Killing_Every_Enemy_Shows_The_Enemy_Bonus_Once(string release, string game, string map)
     {
         var workFolder = Path.Combine(Path.GetTempPath(), "pfwolf-bonus-" + Guid.NewGuid().ToString("N"));
@@ -46,7 +46,7 @@ public class BlakeLevelBonusGameTests
         try
         {
             // Act
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; god; summon SpiderMutant; wait 2; killall; wait 10; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", map, "--cheats"]);
@@ -77,7 +77,7 @@ public class BlakeLevelBonusGameTests
             // 7 seconds); `hurt 1` reads the health out. God mode through the waits, off just for
             // that `hurt`: the floor's enemies are left alive (killing them would add their points
             // and bonuses), and their shots made the health read anywhere from 87 to 99
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; hurt 50; god 1; give points 400000; wait 10; give points 100000; wait 450; god 0; hurt 1; god 1; "
                 + "give points 1000000; give points 1000000; give points 1000000; give points 1000000; give points 1000000; "

@@ -22,7 +22,7 @@ public class BlakeDeathRestartGameTests
         try
         {
             // Arrange
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var mod = Path.Combine(workFolder, "get-ready-music");
             Directory.CreateDirectory(mod);
             File.WriteAllText(Path.Combine(mod, "game-info.yaml"), GetReady + setting);

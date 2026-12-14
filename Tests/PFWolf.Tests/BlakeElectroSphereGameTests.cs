@@ -20,7 +20,7 @@ public class BlakeElectroSphereGameTests
         {
             // Act: a sphere put on the player's tile (away from the barriers' reach) and held
             // there for 60 tics; `hurt 1` reads the health out
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; killall; tp 13 31; summon ElectroSphere 0 13 31; "
                 + "lua for _, s in ipairs(game.actors('ElectroSphere')) do if s.state ~= 'Death' then s.speed = 0 end end; "

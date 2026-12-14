@@ -55,7 +55,7 @@ public class BlakeTurnActorsGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var mods = new List<string>();
             if (actorsDuringTurns is { } on)
             {

@@ -20,7 +20,7 @@ public class BlakeBumpGameTests
         try
         {
             // Act: the cop sees the player and closes in; its place and facing each tic
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; killall; god; tp 50 21 90; summon RentACop 270 50 19; "
                 + "lua game.ontick(function(t) for _, a in ipairs(game.actors('RentACop')) do "

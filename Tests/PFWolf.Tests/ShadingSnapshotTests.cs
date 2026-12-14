@@ -26,8 +26,8 @@ public class ShadingSnapshotTests
     [
         ("wolf3d", "wolf3d", "wolfpal"),
         ("spear", "spear", "spearpal"),
-        ("blake", "blake-aog", "blake"),
-        ("planetstrike", "blake-ps", "blake"),
+        ("blake", "blake", "blake"),
+        ("planetstrike", "planetstrike", "blake"),
         ("wolf3d-shareware", "wolf3d-shareware", "wolfpal"),
         ("wolf3d-apogee", "wolf3d-apogee", "wolfpal"),
         ("spear-demo", "spear-demo", "spearpal"),

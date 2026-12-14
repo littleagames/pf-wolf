@@ -41,7 +41,7 @@ public static partial class NewMod
     {
         if (!GameId().IsMatch(id))
             return "A game's id is lower case letters, digits and dashes (it's what --game names it by).";
-        if (GameTypes.KnownGamePackIds.Concat(Enum.GetValues<GameType>().Select(GameTypes.GetReleaseId))
+        if (GameTypes.KnownGamePackIds.Concat(GameTypes.FormerReleaseIdNames)
                 .Append("standalone").Contains(id, StringComparer.OrdinalIgnoreCase))
             return $"{id} is one of PFWolf's own games; pick another id.";
         return null;

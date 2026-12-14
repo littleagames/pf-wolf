@@ -19,7 +19,7 @@ public class BlakePatrolGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake", commands + "; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", map, "--cheats"]);
             foreach (var line in output.Where(line => !line.StartsWith("Movie ")))

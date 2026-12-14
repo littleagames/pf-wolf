@@ -119,8 +119,9 @@ internal static class MakeModCommand
         if (string.IsNullOrWhiteSpace(asked))
             return candidates[0].ReleaseId;
 
-        var release = candidates.FirstOrDefault(candidate => candidate.ReleaseId.Equals(asked.Trim(), StringComparison.OrdinalIgnoreCase)
-                                                             || candidate.PackId.Equals(asked.Trim(), StringComparison.OrdinalIgnoreCase))?.ReleaseId;
+        var id = GameTypes.CurrentReleaseId(asked.Trim());      // blake-aog, as the release was once named, is blake
+        var release = candidates.FirstOrDefault(candidate => candidate.ReleaseId.Equals(id, StringComparison.OrdinalIgnoreCase)
+                                                             || candidate.PackId.Equals(id, StringComparison.OrdinalIgnoreCase))?.ReleaseId;
         if (release == null)
             output.WriteLine($"--make-mod: --base {asked} isn't one the files can be built on ({string.Join(", ", candidates.Select(candidate => candidate.ReleaseId))})");
         return release;

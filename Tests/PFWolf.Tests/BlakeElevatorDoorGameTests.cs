@@ -42,7 +42,7 @@ public class BlakeElevatorDoorGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var mods = new List<string>();
             if (closeDoorOnLeave is { } on)
             {

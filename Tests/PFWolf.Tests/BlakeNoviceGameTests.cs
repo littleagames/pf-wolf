@@ -20,7 +20,7 @@ public class BlakeNoviceGameTests
     public void A_Hit_Is_Quartered_On_Novice_Only(int skill, int expected)
     {
         // Act: a 40-point hit; `hurt` reads the health out
-        var output = Play("blake-aog", "blake", skill, "hurt 40");
+        var output = Play("blake", "blake", skill, "hurt 40");
 
         // Assert
         Assert.That(Healths(output), Is.EqualTo(new[] { expected }));
@@ -30,7 +30,7 @@ public class BlakeNoviceGameTests
     public void Planet_Strike_Has_The_Same_Novice()
     {
         // Act: Planet Strike takes Aliens of Gold's skills (base-pack blake)
-        var output = Play("blake-ps", "planetstrike", Novice, "hurt 40");
+        var output = Play("planetstrike", "planetstrike", Novice, "hurt 40");
 
         // Assert
         Assert.That(Healths(output), Is.EqualTo(new[] { 90 }));
@@ -47,7 +47,7 @@ public class BlakeNoviceGameTests
     public void A_Blast_Next_To_Blake(string thing, int skill, int expected)
     {
         // Act: first the preamble's killall message runs out (as other Blake tests do)
-        var output = Play("blake-aog", "blake", skill, $"summon {thing} 0 36 54; wait 2; killall; wait 200; hurt 4");
+        var output = Play("blake", "blake", skill, $"summon {thing} 0 36 54; wait 2; killall; wait 200; hurt 4");
 
         // Assert: it went up
         Assert.That(output, Has.Some.EqualTo("Killed 1 enemies"));

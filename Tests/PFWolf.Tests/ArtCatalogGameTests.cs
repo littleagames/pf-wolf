@@ -117,7 +117,7 @@ public class ArtCatalogGameTests
 
     [TestCase("wolf3d")]
     [TestCase("spear")]
-    [TestCase("blake-aog")]
+    [TestCase("blake")]
     public void No_Stock_Thing_Shows_As_Broken(string game)
     {
         // Arrange
@@ -134,7 +134,7 @@ public class ArtCatalogGameTests
     }
 
     [TestCase("wolf3d")]
-    [TestCase("blake-aog")]
+    [TestCase("blake")]
     public void Stock_Flats_Have_No_See_Through_Pixels(string game)
     {
         // Arrange

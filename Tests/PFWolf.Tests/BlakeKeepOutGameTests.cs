@@ -19,7 +19,7 @@ public class BlakeKeepOutGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var commands = "wait 5; god; tp 8 16 270; summon ProGuard 90 9 21"
                 + string.Concat(Enumerable.Range(0, 40).Select(_ => "; wait 10; actors Guard"))
                 + "; quit";

@@ -16,7 +16,7 @@ internal static class HeadlessGame
     /// Copies the release's data files (as gamepack-info names them) and a fresh pfwolf.pk3 into
     /// the work folder, from the first folder that has them all (PFWOLF_GAMEDATA, else the game's
     /// own x64 build folder); ignores the test when none does. Failing that, another release's
-    /// files under the same names (blake-aog's v3.0 files, else blake-v1's or blake-v2's), which
+    /// files under the same names (blake's v3.0 files, else blake-v1's or blake-v2's), which
     /// the game, started by pack, then plays. Returns that folder.
     /// </summary>
     public static string PrepareFolder(string workFolder, string release)

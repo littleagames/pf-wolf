@@ -180,7 +180,7 @@ public class DoorAreasTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
 
             // Act
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake", "wait 10; tp 17 4; where; quit",

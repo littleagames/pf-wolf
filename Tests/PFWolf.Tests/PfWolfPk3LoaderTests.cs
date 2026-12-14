@@ -368,7 +368,7 @@ public class PfWolfPk3LoaderTests
     [Test]
     public void A_Mods_Pack_Folder_Is_Named_By_The_Pack_Not_The_Release()
     {
-        // Arrange: delta-r is a release of pack delta (as blake-aog is of blake), built on alpha
+        // Arrange: delta-r is a release of pack delta (as a mod's game can be), built on alpha
         var pk3 = new MemoryAssetSource("pfwolf.pk3", new()
         {
             ["gamepacks/gamepack-info.yaml"] = GamePackInfo + "\ndelta-r:\n  title: Delta\n  game-palette: pal\n  base-pack: alpha\n",

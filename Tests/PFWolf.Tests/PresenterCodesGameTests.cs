@@ -17,7 +17,7 @@ public class PresenterCodesGameTests
     {
         _workFolder = Path.Combine(Path.GetTempPath(), "pfwolf-presenter-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_workFolder);
-        HeadlessGame.PrepareFolder(_workFolder, "blake-aog");
+        HeadlessGame.PrepareFolder(_workFolder, "blake");
     }
 
     [TearDown]

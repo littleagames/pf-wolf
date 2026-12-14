@@ -21,7 +21,7 @@ public class BlakeChargeBlastGameTests
             + "echo BEFORE; actors Charge; summon ChargeExplosion 0 8 58; wait 140; echo AFTER; actors Charge; quit";
 
         // Act
-        var (exitCode, output) = Play("blake-ps", "planetstrike", commands);
+        var (exitCode, output) = Play("planetstrike", "planetstrike", commands);
 
         // Assert: after, only the one at 4,58 (two tiles from 6,58's blast) is left
         static bool Row58(int x, int y) => y == 58 && x <= 8;
@@ -38,7 +38,7 @@ public class BlakeChargeBlastGameTests
             + "echo BEFORE; actors Charge; killall; wait 140; actors BlakeCrate; echo AFTER; actors Charge; quit";
 
         // Act
-        var (exitCode, output) = Play("blake-aog", "blake", commands);
+        var (exitCode, output) = Play("blake", "blake", commands);
 
         // Assert: the crate went, the pickups beside it didn't
         static bool Near(int x, int y) => Math.Abs(x - 11) <= 1 && Math.Abs(y - 60) <= 1;

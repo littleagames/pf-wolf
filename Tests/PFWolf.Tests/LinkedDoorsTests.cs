@@ -97,7 +97,7 @@ public class LinkedDoorsTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
 
             // Act: the trap's smart switch opens 61,59
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake", "wait 10; doors open 61 59; wait 2; doors; quit",

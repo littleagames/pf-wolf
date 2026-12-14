@@ -197,8 +197,8 @@ public class LightGridGameTests
         ("wolf3d", "wolf3d", "MAP01", "weather-demo"),
         ("wolf3d", "wolf3d", "MAP01", "particles-demo"),
         ("wolf3d", "wolf3d", "MAP01", "hub-demo"),
-        ("blake-aog", "blake", "MAP01", null),
-        ("blake-ps", "planetstrike", "MAP01", null),
+        ("blake", "blake", "MAP01", null),
+        ("planetstrike", "planetstrike", "MAP01", null),
     ];
 
     [Test]

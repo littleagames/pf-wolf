@@ -127,13 +127,24 @@ public record GamePackInfoAsset : Asset
 
     /// <summary>
     /// A base-pack's entry: the one of its name, else the release of one of PFWolf's own packs of
-    /// that name (base-pack: blake is the blake-aog release), so a mod's game can be built on any
+    /// that name, so a mod's game can be built on any
     /// pack by its folder name
     /// </summary>
     private GamePack? FindBasePack(string basePack)
-        => GamePacks.TryGetValue(basePack, out var gamePack) ? gamePack
+        => TryGetEntry(basePack, out var gamePack) ? gamePack
             : PFWolf.Managers.GameTypes.ReleaseIdOfPack(basePack) is { } release && GamePacks.TryGetValue(release, out gamePack) ? gamePack
             : null;
+
+    /// <summary>
+    /// A release's entry by its key, or by the key it had before (blake-aog for blake: see
+    /// GameTypes.CurrentReleaseId)
+    /// </summary>
+    public bool TryGetEntry(string releaseId, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out GamePack? gamePack)
+        => GamePacks.TryGetValue(releaseId, out gamePack)
+           || GamePacks.TryGetValue(PFWolf.Managers.GameTypes.CurrentReleaseId(releaseId), out gamePack);
+
+    // A base-pack or menus-like as gamepack-info.yaml names the pack now (blake for blake-aog)
+    private static string? CurrentId(string? id) => id == null ? null : PFWolf.Managers.GameTypes.CurrentReleaseId(id);
 
     /// <summary>
     /// A data file a release's file-pack gives one of its loaders,
@@ -216,13 +227,14 @@ public record GamePackInfoAsset : Asset
     public List<string> GetBasePackChain(string releaseId)
     {
         var chain = new List<string>();
-        var basePack = GamePacks.TryGetValue(releaseId, out var gamePack) ? gamePack.BasePack : null;
+        releaseId = PFWolf.Managers.GameTypes.CurrentReleaseId(releaseId);
+        var basePack = CurrentId(TryGetEntry(releaseId, out var gamePack) ? gamePack.BasePack : null);
         while (!string.IsNullOrWhiteSpace(basePack)
                && !basePack.Equals(releaseId, StringComparison.OrdinalIgnoreCase)
                && !chain.Contains(basePack, StringComparer.OrdinalIgnoreCase))
         {
             chain.Add(basePack);
-            basePack = FindBasePack(basePack)?.BasePack;
+            basePack = CurrentId(FindBasePack(basePack)?.BasePack);
         }
 
         return chain;
@@ -235,7 +247,7 @@ public record GamePackInfoAsset : Asset
     public List<string> GetMenuPackChain(string releaseId)
     {
         var chain = GetBasePackChain(releaseId);
-        var like = GamePacks.TryGetValue(releaseId, out var gamePack) ? gamePack.MenusLike : null;
+        var like = CurrentId(TryGetEntry(releaseId, out var gamePack) ? gamePack.MenusLike : null);
         if (!string.IsNullOrWhiteSpace(like) && !like.Equals(releaseId, StringComparison.OrdinalIgnoreCase)
             && !chain.Contains(like, StringComparer.OrdinalIgnoreCase))
             chain.Add(like);
@@ -243,7 +255,7 @@ public record GamePackInfoAsset : Asset
     }
 
     public GamePack GetGamePack(string releaseId)
-        => GamePacks.TryGetValue(releaseId, out var gamePack)
+        => TryGetEntry(releaseId, out var gamePack)
             ? gamePack
             : throw new KeyNotFoundException($"No '{releaseId}' entry in gamepacks/gamepack-info.yaml");
 }

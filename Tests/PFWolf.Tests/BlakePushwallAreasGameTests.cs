@@ -19,7 +19,7 @@ public class BlakePushwallAreasGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
             var commands = "wait 5; god; tp 9 58 0; wait 2; where; echo BEFORE; actors Warrior; use"
                 + string.Concat(Enumerable.Range(0, 12).Select(_ => "; wait 35; where; actors Warrior"))
                 + "; quit";

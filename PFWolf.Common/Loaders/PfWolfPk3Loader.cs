@@ -122,13 +122,13 @@ public class PfWolfPk3Loader
 
             AddAsset("gamepack-info", gamePackInfo);
             // The releases, and the packs they're built on: a pack's folder is named by its pack id
-            // (gamepacks/blake/), which isn't always a release's (blake-aog, blake-ps)
+            // (gamepacks/blake/), which is its release's key too
             _packIds.UnionWith(gamePackInfo.GamePacks.Keys);
             _packIds.UnionWith(gamePackInfo.GamePacks.Values.Select(pack => pack.BasePack).OfType<string>().Where(id => id.Length > 0));
             _packIds.UnionWith(Enum.GetValues<GameType>().Select(GameTypes.GetGamePackId));
             if (!string.IsNullOrWhiteSpace(gamePackId))
                 _packIds.Add(gamePackId);
-            if (!string.IsNullOrWhiteSpace(gamePackId) && gamePackInfo.GamePacks.ContainsKey(gameReleaseId))
+            if (!string.IsNullOrWhiteSpace(gamePackId) && gamePackInfo.TryGetEntry(gameReleaseId, out _))
                 _basePackIds = gamePackInfo.GetBasePackChain(gameReleaseId);
         }
 

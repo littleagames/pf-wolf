@@ -77,7 +77,7 @@ public static class RawDataModGenerator
         foreach (var type in Enum.GetValues<GameType>())
         {
             var release = GameTypes.GetReleaseId(type);
-            if (!info.GamePacks.TryGetValue(release, out var pack) || info.GetFilePack(release) is not { } filePack)
+            if (!info.TryGetEntry(release, out var pack) || info.GetFilePack(release) is not { } filePack)
                 continue;
 
             var sniffed = 0;
@@ -338,10 +338,8 @@ public static class RawDataModGenerator
     public static string ShareText(double share)
         => share >= 1 ? "100%" : share >= 0.99 ? "over 99%" : $"{Math.Floor(share * 100)}%";
 
-    /// <summary>PFWolf's own pack id of a release ("blake-aog" -> "blake")</summary>
-    public static string PackIdOf(string releaseId)
-        => Enum.GetValues<GameType>().Where(type => GameTypes.GetReleaseId(type) == releaseId).Select(GameTypes.GetGamePackId).FirstOrDefault()
-           ?? releaseId;
+    /// <summary>PFWolf's own pack id of a release: its key ("blake-aog", as it was once named, is "blake")</summary>
+    public static string PackIdOf(string releaseId) => GameTypes.CurrentReleaseId(releaseId);
 
     private static bool HasFileFor(DataFileSet files, ChunkSection section) => section switch
     {

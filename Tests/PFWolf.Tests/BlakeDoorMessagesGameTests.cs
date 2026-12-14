@@ -66,7 +66,7 @@ public class BlakeDoorMessagesGameTests
         Assert.That(Count(output, Operating), Is.EqualTo(1));
     }
 
-    private const string Aog = "blake-aog", Ps = "blake-ps";
+    private const string Aog = "blake", Ps = "planetstrike";
 
     private static List<string> Play(string map, string commands, string release = Aog)
     {

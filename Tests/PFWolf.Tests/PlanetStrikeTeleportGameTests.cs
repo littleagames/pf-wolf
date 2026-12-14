@@ -17,7 +17,7 @@ public class PlanetStrikeTeleportGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
             var commands = "wait 5; god; tp 10 42 0; wait 2; use; wait 300; where; tp 49 4 90; wait 2; use; wait 300; where; quit";
 
             // Act

@@ -22,7 +22,7 @@ public class BlakeOtherFloorBarrierGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake", "wait 5; killall; wait 430; " + commands + "; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP05", "--skill", "3", "--cheats"]);
             foreach (var line in output.Where(line => !line.StartsWith("Movie ")))

@@ -55,7 +55,7 @@ public class BlakeTurretGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "planetstrike", commands,
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--cheats"]);
             TestContext.Out.WriteLine(Log(output));

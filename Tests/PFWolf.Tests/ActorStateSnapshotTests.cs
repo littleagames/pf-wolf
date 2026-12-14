@@ -20,8 +20,8 @@ public class ActorStateSnapshotTests
     [
         ("wolf3d", "wolf3d"),
         ("spear", "spear"),
-        ("blake", "blake-aog"),
-        ("planetstrike", "blake-ps"),
+        ("blake", "blake"),
+        ("planetstrike", "planetstrike"),
         ("wolf3d-shareware", "wolf3d-shareware"),
         ("wolf3d-apogee", "wolf3d-apogee"),
         ("spear-demo", "spear-demo"),

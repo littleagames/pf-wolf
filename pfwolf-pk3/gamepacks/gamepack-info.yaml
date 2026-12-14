@@ -200,7 +200,7 @@ spear-demo:
         data:
           file: vswap.sdm
           md5: 35afda760bea840b547d686a930322dc
-blake-aog:
+blake:
   title: "Blake Stone: Aliens of Gold"
   game-palette: blake
   # Blake Stone's own pack: it doesn't start from wolf3d's files. Its files are v3.0's, the last
@@ -398,7 +398,7 @@ blake-shareware:
             file: ianim.bs1
           ShuttleMovie:
             file: sanim.bs1
-blake-ps:
+planetstrike:
   title: "Blake Stone: Planet Strike"
   game-palette: blake
   base-pack: blake

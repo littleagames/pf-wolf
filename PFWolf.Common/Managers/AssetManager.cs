@@ -67,8 +67,8 @@ public class AssetManager
             // The release can be a game a mod adds, so its base packs are known once the mods are open
             var info = PfWolfPk3Loader.ReadGamePackInfo(basePk3)
                 ?.WithModGames(mods.Where(mod => mod.HasGames).Select(mod => (mod.DisplayName, mod.Games!)));
-            BasePackIds = info?.GamePacks.ContainsKey(gameReleaseId) == true ? info.GetBasePackChain(gameReleaseId) : [];
-            MenuPackIds = info?.GamePacks.ContainsKey(gameReleaseId) == true ? info.GetMenuPackChain(gameReleaseId) : [];
+            BasePackIds = info?.TryGetEntry(gameReleaseId, out _) == true ? info.GetBasePackChain(gameReleaseId) : [];
+            MenuPackIds = info?.TryGetEntry(gameReleaseId, out _) == true ? info.GetMenuPackChain(gameReleaseId) : [];
         });
 
         progress?.Invoke(LoadedMods.Count > 0 ? "Reading pfwolf.pk3 and the mods" : "Reading pfwolf.pk3");
@@ -894,7 +894,7 @@ public class AssetManager
     public string? GetGameTitle()
     {
         var gamePackInfo = Find<GamePackInfoAsset>("gamepack-info");
-        return gamePackInfo != null && gamePackInfo.GamePacks.TryGetValue(_gameReleaseId, out var gamePack)
+        return gamePackInfo != null && gamePackInfo.TryGetEntry(_gameReleaseId, out var gamePack)
             ? gamePack.Title
             : null;
     }
@@ -906,7 +906,7 @@ public class AssetManager
     public string? GetGameDescription()
     {
         var gamePackInfo = Find<GamePackInfoAsset>("gamepack-info");
-        return gamePackInfo != null && gamePackInfo.GamePacks.TryGetValue(_gameReleaseId, out var gamePack)
+        return gamePackInfo != null && gamePackInfo.TryGetEntry(_gameReleaseId, out var gamePack)
             ? (string.IsNullOrWhiteSpace(gamePack.FilePack?.Description) ? gamePack.Title : gamePack.FilePack.Description)
             : null;
     }

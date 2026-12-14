@@ -21,7 +21,7 @@ public class BlakeDoorWalkGameTests
         try
         {
             // Act: the cop sees the player, who then stands south of the door; its place each tic
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; killall; god; tp 50 21 90; summon RentACop 270 50 19; wait 40; tp 50 24 90; "
                 + "lua game.ontick(function(t) for _, a in ipairs(game.actors('RentACop')) do "

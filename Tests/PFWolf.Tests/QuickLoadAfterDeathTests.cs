@@ -22,8 +22,8 @@ public class QuickLoadAfterDeathTests
 
     [TestCase("wolf3d", "wolf3d", false)]
     [TestCase("spear", "spear", false)]
-    [TestCase("blake", "blake-aog", true)]
-    [TestCase("planetstrike", "blake-ps", true)]
+    [TestCase("blake", "blake", true)]
+    [TestCase("planetstrike", "planetstrike", true)]
     [Category("Content")]
     public void Only_Blake_Asks(string pack, string release, bool asks)
     {

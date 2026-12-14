@@ -15,7 +15,7 @@ namespace PFWolf.Tests;
 [Category("GameData")]
 public class BlakeWeaponSwitchingGameTests
 {
-    private const string Aog = "blake-aog", Ps = "blake-ps";
+    private const string Aog = "blake", Ps = "planetstrike";
 
     [Test]
     public void A_Weapon_Key_Says_The_Weapon_Is_Ready()

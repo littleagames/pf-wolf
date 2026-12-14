@@ -50,8 +50,8 @@ public class CheatCodesTests
 
     [TestCase("wolf3d", "wolf3d", null)]
     [TestCase("spear", "spear", null)]
-    [TestCase("blake", "blake-aog", "JAM")]
-    [TestCase("planetstrike", "blake-ps", "JAM")]
+    [TestCase("blake", "blake", "JAM")]
+    [TestCase("planetstrike", "planetstrike", "JAM")]
     [TestCase("blake-shareware", "blake-shareware", "")]
     [Category("Content")]
     public void Each_Game_Has_Its_Own_Codes(string pack, string release, string? codes)

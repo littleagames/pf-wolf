@@ -14,9 +14,9 @@ public class StatusBarLocationTextTests
     private static StatusBarAsset StatusBar(string pack, string release) =>
         new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], pack, release).Load<StatusBarAsset>($"{pack}/statusbar");
 
-    [TestCase("blake", "blake-aog")]
+    [TestCase("blake", "blake")]
     [TestCase("blake-shareware", "blake-shareware")]
-    [TestCase("planetstrike", "blake-ps")]
+    [TestCase("planetstrike", "planetstrike")]
     [Category("Content")]
     public void Blakes_Top_Bar_Has_Bstones_Texts(string pack, string release)
     {

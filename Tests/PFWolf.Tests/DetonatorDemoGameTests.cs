@@ -21,7 +21,7 @@ public class DetonatorDemoGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
 
             // Act: the detonator picked up, dropped on the spot, the player well off down the hall
             // for its 4-second fuse and blast; the doors read out, then again after a save and load

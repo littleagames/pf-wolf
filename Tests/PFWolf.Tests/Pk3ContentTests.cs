@@ -15,8 +15,8 @@ public class Pk3ContentTests
     [
         ("wolf3d", "wolf3d"),
         ("spear", "spear"),
-        ("blake", "blake-aog"),
-        ("planetstrike", "blake-ps"),
+        ("blake", "blake"),
+        ("planetstrike", "planetstrike"),
         ("wolf3d-shareware", "wolf3d-shareware"),
         ("wolf3d-apogee", "wolf3d-apogee"),
         ("spear-demo", "spear-demo"),
@@ -402,8 +402,8 @@ public class Pk3ContentTests
         try
         {
             // Act: Planet Strike's actors, whose extend: true classes build on Blake's
-            var plain = Load("planetstrike", "blake-ps").Load<ActorTranslationAsset>("planetstrike/actordefs").Actors;
-            var modded = new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], "planetstrike", "blake-ps",
+            var plain = Load("planetstrike", "planetstrike").Load<ActorTranslationAsset>("planetstrike/actordefs").Actors;
+            var modded = new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], "planetstrike", "planetstrike",
                 [new DirectoryAssetSource(modFolder)]).Load<ActorTranslationAsset>("planetstrike/actordefs").Actors;
 
             // Assert

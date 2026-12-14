@@ -218,7 +218,7 @@ public class ModFilesTests
 
     [TestCase("my-game", true)]
     [TestCase("wolf3d", false)]
-    [TestCase("blake-aog", false)]
+    [TestCase("blake", false)]
     [TestCase("standalone", false)]
     [TestCase("My Game", false)]
     [TestCase("", false)]

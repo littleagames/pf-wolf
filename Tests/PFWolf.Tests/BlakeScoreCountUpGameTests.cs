@@ -10,8 +10,8 @@ namespace PFWolf.Tests;
 [Category("GameData")]
 public class BlakeScoreCountUpGameTests
 {
-    [TestCase("blake-aog", "blake", "MAP02")]
-    [TestCase("blake-ps", "planetstrike", "MAP01")]
+    [TestCase("blake", "blake", "MAP02")]
+    [TestCase("planetstrike", "planetstrike", "MAP01")]
     public void Points_Scored_Are_Counted_Up_To(string release, string game, string map)
     {
         var workFolder = Path.Combine(Path.GetTempPath(), "pfwolf-score-" + Guid.NewGuid().ToString("N"));

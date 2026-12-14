@@ -77,7 +77,7 @@ public class BlakeBlastRulesGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake", commands,
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--skill", skill.ToString(), "--cheats"]);
             TestContext.Out.WriteLine(Log(output));

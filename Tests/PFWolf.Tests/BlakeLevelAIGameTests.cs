@@ -19,7 +19,7 @@ public class BlakeLevelAIGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
 
             // Act: the waits when saved, 300 tics on, then a few tics after the load
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
@@ -57,7 +57,7 @@ public class BlakeLevelAIGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-aog");
+            HeadlessGame.PrepareFolder(workFolder, "blake");
 
             // Act: the warp sites' wait while he warps out (about 310 tics), 100 tics apart
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
@@ -91,7 +91,7 @@ public class BlakeLevelAIGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            HeadlessGame.PrepareFolder(workFolder, "blake-ps");
+            HeadlessGame.PrepareFolder(workFolder, "planetstrike");
 
             // Act: firing mid-morph, saved there; after the morph; loaded; after the morph again
             var (exitCode, output) = HeadlessGame.Run(workFolder, "planetstrike",

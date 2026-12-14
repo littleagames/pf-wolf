@@ -38,8 +38,8 @@ public class StatusBarIdleGoalTests
     public void Planet_Strikes_Status_Bar_Has_Them_And_Aliens_Of_Golds_Has_None()
     {
         var source = new DirectoryAssetSource(TestPaths.Pk3SourceFolder());
-        var ps = new PfWolfPk3Loader([source], "planetstrike", "blake-ps").Load<StatusBarAsset>("planetstrike/statusbar").Get("info-area")!;
-        var aog = new PfWolfPk3Loader([source], "blake", "blake-aog").Load<StatusBarAsset>("blake/statusbar").Get("info-area")!;
+        var ps = new PfWolfPk3Loader([source], "planetstrike", "planetstrike").Load<StatusBarAsset>("planetstrike/statusbar").Get("info-area")!;
+        var aog = new PfWolfPk3Loader([source], "blake", "blake").Load<StatusBarAsset>("blake/statusbar").Get("info-area")!;
 
         Assert.That(ps.IdleGoals.Select(goal => goal.Text), Is.EqualTo(new[] { "$PS_GOAL_GOLDFIRE", "", "$PS_GOAL_CUBE", "$PS_GOAL_DETONATOR" }));
         Assert.That(ps.IdleGoals[0].Floors, Is.EqualTo(new[] { 19 }));
