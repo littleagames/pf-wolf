@@ -52,7 +52,8 @@ takes it out. An entry the menu hasn't got is added at the end, or next to anoth
 
 A mod keeps its files at its root, for whichever game is running. `actordefs/`, `mapdefs/`,
 `animdefs/`, `graphicdefs/`, `spritedefs/`, `language/` and `menudefs/` take no subfolders. A mod made for
-several games can also keep one game's own files in folders named after it: `gamepacks/{pack}/`
+several games can also keep one game's own files in folders named after its pack (`wolf3d`,
+`spear`, `blake`, `planetstrike`, the folder names pfwolf.pk3's `gamepacks/` uses): `gamepacks/{pack}/`
 (`game-info.yaml` and the other root files, and `language/`), `maps/{pack}/`, `sprites/{pack}/`
 and `demos/{pack}/`. Those load only for that game and the games built on it, after the mod's root
 files. The multiplayer pack's Wolf3D arenas are kept this way.

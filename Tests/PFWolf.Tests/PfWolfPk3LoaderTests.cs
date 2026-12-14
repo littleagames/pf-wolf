@@ -337,6 +337,30 @@ public class PfWolfPk3LoaderTests
     }
 
     [Test]
+    public void A_Mods_Pack_Folder_Is_Named_By_The_Pack_Not_The_Release()
+    {
+        // Arrange: delta-r is a release of pack delta (as blake-aog is of blake), built on alpha
+        var pk3 = new MemoryAssetSource("pfwolf.pk3", new()
+        {
+            ["gamepacks/gamepack-info.yaml"] = GamePackInfo + "\ndelta-r:\n  title: Delta\n  game-palette: pal\n  base-pack: alpha\n",
+            ["gamepacks/delta/language/en-us.yaml"] = "HELLO: delta hello\n",
+        });
+        var mod = new MemoryAssetSource("mymod", new()
+        {
+            ["gamepacks/delta/language/en-us.yaml"] = "HELLO: delta mod hello\n",
+            ["gamepacks/alpha/language/en-us.yaml"] = "BYE: alpha mod bye\n",
+        });
+
+        // Act
+        var loader = new PfWolfPk3Loader([pk3], "delta", "delta-r", [mod]);
+
+        // Assert: both folders load (the pack's own, and the one it's built on), and nothing's left out
+        Assert.That(Strings(loader, "delta/language/en-us")["HELLO"], Is.EqualTo("delta mod hello"));
+        Assert.That(Strings(loader, "delta/language/en-us")["BYE"], Is.EqualTo("alpha mod bye"));
+        Assert.That(loader.Warnings, Is.Empty);
+    }
+
+    [Test]
     public void A_Mods_Pack_Folder_Loads_Only_For_That_Pack_And_Those_Built_On_It()
     {
         // Arrange: root strings for every game, then alpha's and gamma's own
