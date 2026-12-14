@@ -442,8 +442,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         var played = uses.Count == 0
             ? "Nothing in actordefs, mapdefs, game-info or another sound plays it: a script can (game.playsound), and the engine its own"
             : $"Played by {string.Join(", ", uses.Take(6))}{(uses.Count > 6 ? $" and {uses.Count - 6} more" : "")}";
-        var whose = _owner.Set(Kind)?.PackSoundFile(entry.Path) is { } packFile
-            ? $" {packFile.EntryPath.Replace('\\', '/')} has its own, which wins over the shared one and a mod's: a mod can't change it."
+        var set = _owner.Set(Kind);
+        var whose = set?.PackSoundFile(entry.Path) is { } packFile
+            ? $" {packFile.EntryPath.Replace('\\', '/')} has its own, which wins over the shared one: a mod changes it in its {set.ModSoundFile(entry.Path)}."
             : " A mod changes it in its sounds/sound-seq.yaml.";
         return played + "." + whose + " The game plays its digitized sound if digitized sound is on, else its AdLib one, else its PC speaker one.";
     }

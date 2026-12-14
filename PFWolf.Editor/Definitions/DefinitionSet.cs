@@ -110,11 +110,11 @@ public sealed class DefinitionSet
             yield break;
         var paths = source.EntryPaths.ToList();
         foreach (var path in paths.Where(path => DefinitionKinds.IsModFile(kind, path)))
-            yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind));
+            yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind, path));
         foreach (var pack in (packs ?? []).Reverse())
         {
             foreach (var path in paths.Where(path => DefinitionKinds.IsModPackFile(kind, path, pack)))
-                yield return DefinitionFile.Read(source, modPath, path);
+                yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind, path));
         }
     }
 
@@ -384,19 +384,18 @@ public sealed class DefinitionSet
     }
 
     /// <summary>
-    /// For a sound, the game pack's own file that has it: it wins over every sounds/sound-seq.yaml,
-    /// a mod's too, so a mod can't change it (AudioManager.Resolve). Null for one it doesn't have,
-    /// and for the other kinds.
+    /// For a sound, pfwolf.pk3's game pack file that has it: it wins over every
+    /// sounds/sound-seq.yaml, a mod's too (AudioManager.Resolve), so a mod changes it in its own
+    /// gamepacks/{pack}/sound-seq.yaml. Null for one no pack has, and for the other kinds.
     /// </summary>
     public DefinitionFile? PackSoundFile(IReadOnlyList<string> path)
-        => Kind == DefinitionKind.Sounds && path.Count >= 2 ? FilesDefining(path).LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer) : null;
-
-    // Why a mod can't change a sound its game pack has, or null when it can
-    private string? PackSoundRefusal(IReadOnlyList<string> path)
-        => PackSoundFile(path) is { } packFile
-            ? $"{packFile.Label} has its own {path[^1]}, which wins over every sounds/sound-seq.yaml, a mod's too: a mod can't change it. "
-              + "A mod's sounds/ file of a digitized sound's name (F8) plays in that one's place."
+        => Kind == DefinitionKind.Sounds && path.Count >= 2
+            ? FilesDefining(path).LastOrDefault(file => file.IsBase && file.Layer != DefinitionFile.SharedLayer)
             : null;
+
+    /// <summary>The mod file a change to a sound goes in (one a game pack has: the mod's gamepacks/{pack}/sound-seq.yaml)</summary>
+    public string ModSoundFile(IReadOnlyList<string> path)
+        => PackSoundFile(path) is { } packFile ? $"gamepacks/{DefinitionKinds.ModPackOf(packFile.EntryPath) ?? PackId}/{PfWolfPk3Loader.PackSoundSeqFile}" : DefinitionKinds.ModRootFile(Kind)!;
 
     private DefinitionFile? LastFileDefining(IReadOnlyList<string> path, bool baseOnly = false) => FilesDefining(path, baseOnly).LastOrDefault();
 
@@ -441,9 +440,6 @@ public sealed class DefinitionSet
         if (Kind == DefinitionKind.Translations && path.Count == 1 && edited is YamlSequenceNode ranges
             && ColorTranslationSchema.Problems(path[0], ranges.Children.Select(range => (range as YamlScalarNode)?.Value)) is [var badRange, ..])
             throw new InvalidDataException(badRange);
-
-        if (PackSoundRefusal(path) is { } packSound)
-            throw new InvalidDataException(packSound);
 
         var target = ModTarget(path, modPath);
         if (target.Error != null && !target.IsNew)
@@ -509,8 +505,6 @@ public sealed class DefinitionSet
                 return Finish(ModTarget(path, modPath), path, section.StarterValue(), [$"The game had no {path[0]}: it's started in {modName} for you to fill in"]);
             throw new InvalidDataException($"The game has no {YamlNodes.Describe(path)} to copy");
         }
-        if (PackSoundRefusal(path) is { } packSound)
-            throw new InvalidDataException(packSound);
         if (Kind == DefinitionKind.GamePackInfo)
             throw new InvalidDataException("A mod can't change pfwolf.pk3's games; its own gamepack-info.yaml adds games of its own (New…)");
 
@@ -617,13 +611,22 @@ public sealed class DefinitionSet
     private DefinitionFile ModTarget(IReadOnlyList<string> path, string modPath)
     {
         var modFiles = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath)).ToList();
+        if (Kind == DefinitionKind.Sounds && PackSoundFile(path) != null)
+        {
+            // One a game pack has wins over every sounds/sound-seq.yaml: it goes in the mod's file
+            // for that pack (or another of the mod's for a pack, that has it already)
+            var packPath = ModSoundFile(path);
+            return modFiles.LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer && file.Error == null && YamlNodes.Get(file.Tree, path) != null)
+                   ?? modFiles.FirstOrDefault(file => file.Is(modPath, packPath))
+                   ?? new DefinitionFile(modPath, packPath, "", "", isNew: true);
+        }
         if (DefinitionKinds.ModRootFile(Kind) is { } root)
         {
             // The one with the last say on it: a file for one game (gamepacks/wolf3d/colors.yaml)
             // comes after the root one, so a change saved into the root one wouldn't show
             return modFiles.LastOrDefault(file => file.Error == null && YamlNodes.Get(file.Tree, path) != null)
                    ?? modFiles.FirstOrDefault(file => file.Is(modPath, root))
-                   ?? new DefinitionFile(modPath, root, DefinitionKinds.ModLayer(Kind), "", isNew: true);
+                   ?? new DefinitionFile(modPath, root, DefinitionKinds.ModLayer(Kind, root), "", isNew: true);
         }
 
         var defining = modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, path) != null)

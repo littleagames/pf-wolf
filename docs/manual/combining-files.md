@@ -54,9 +54,14 @@ A mod keeps its files at its root, for whichever game is running. `actordefs/`, 
 `animdefs/`, `graphicdefs/`, `spritedefs/`, `language/` and `menudefs/` take no subfolders. A mod made for
 several games can also keep one game's own files in folders named after its pack (`wolf3d`,
 `spear`, `blake`, `planetstrike`, the folder names pfwolf.pk3's `gamepacks/` uses): `gamepacks/{pack}/`
-(`game-info.yaml` and the other root files, and `language/`), `maps/{pack}/`, `sprites/{pack}/`
-and `demos/{pack}/`. Those load only for that game and the games built on it, after the mod's root
-files. The multiplayer pack's Wolf3D arenas are kept this way.
+(`game-info.yaml` and the other root files, `language/`, and `sound-seq.yaml`), `maps/{pack}/`,
+`sprites/{pack}/` and `demos/{pack}/`. Those load only for that game and the games built on it,
+after the mod's root files. The multiplayer pack's Wolf3D arenas are kept this way.
+
+A mod's `sounds/sound-seq.yaml` merges into the sounds every game shares. A game's own sounds
+(pfwolf.pk3's `gamepacks/{pack}/sound-seq.yaml`, such as Blake Stone's `doors/open`) replace a
+shared sound of the same name, so they win over it, a mod's change too. To change one of those, a
+mod keeps it in its own `gamepacks/{pack}/sound-seq.yaml`, which merges into that game's sounds.
 
 ## Taking things out and starting fresh
 

@@ -1723,8 +1723,9 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       (PostMessage screenshots 2026-12-14). **(never tried)** by hand: Play heard by ear (as
       edited: a pitch change, a random list, an alias, AdLib/PC with digitized sound off); the
       … pickers on digitized/adlib/pc/alias; saving a pitch into a mod and hearing it in the game;
-      New… and a mod's new sound played by a class; Blake Stone's doors/open under "blake" refusing
-      to save; an example mod's (ambience-demo) sounds/sound-seq.yaml shown over the shared one.
+      New… and a mod's new sound played by a class; Blake Stone's doors/open under "blake" saved into
+      the mod's gamepacks/blake/sound-seq.yaml (covered by DefinitionSetGameTests) and heard in the
+      game; an example mod's (ambience-demo) sounds/sound-seq.yaml shown over the shared one.
 - [ ] HUD messages page: Wolf3D's styles with "← Center, White, 5 s" details; Obituary's
       description names obituary-style, *From its parents* lists Center's anchor and Default's
       font (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; New… (built on

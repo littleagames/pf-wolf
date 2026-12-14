@@ -1,4 +1,5 @@
 using PFWolf.Assets;
+using PFWolf.Assets.Sounds;
 using PFWolf.Loaders;
 
 namespace PFWolf.Tests;
@@ -178,6 +179,34 @@ public class PfWolfPk3LoaderTests
         Assert.That(fullScreen.Get("health")!.X, Is.EqualTo(40));
         Assert.That(fullScreen.Get("keys")!.KeyPics["GoldKey"], Is.EqualTo("HUDKEY1"));
         Assert.That(loader.Load<StatusBarAsset>("alpha/statusbar").Get("score")!.X, Is.EqualTo(1));
+        Assert.That(loader.Warnings, Is.Empty);
+    }
+
+    [Test]
+    public void A_Mods_Sounds_For_A_Game_Lay_Over_That_Games_Own()
+    {
+        // Arrange: the shared sounds, the pack's own doors/open, and a mod changing both
+        var pk3 = new MemoryAssetSource("pfwolf.pk3", new()
+        {
+            ["gamepacks/gamepack-info.yaml"] = GamePackInfo,
+            ["sounds/sound-seq.yaml"] = "sound-info:\n  doors/open: { digitized: DSDROPN }\n  misc/1up: { digitized: DSBNS1UP }\n",
+            ["gamepacks/alpha/sound-seq.yaml"] = "sound-info:\n  doors/open: { alias: alpha/door }\n",
+        });
+        var mod = new MemoryAssetSource("mod.pk3", new()
+        {
+            ["modinfo.yaml"] = "name: Mod\nversion: \"1\"\n",
+            ["sounds/sound-seq.yaml"] = "sound-info:\n  misc/1up: { volume: 0.5 }\n",
+            ["gamepacks/alpha/sound-seq.yaml"] = "sound-info:\n  doors/open: { volume: 0.25 }\n",
+        });
+
+        // Act
+        var loader = new PfWolfPk3Loader([pk3], "alpha", "alpha", [mod]);
+
+        // Assert: each laid over its own, the pack's doors/open keeping its alias
+        var packSounds = loader.Load<SoundSequenceAsset>("alpha/sound-seq").SoundInfo;
+        Assert.That((packSounds["doors/open"].Alias, packSounds["doors/open"].Volume), Is.EqualTo(("alpha/door", (float?)0.25f)));
+        var shared = loader.Load<SoundSequenceAsset>("sound-seq").SoundInfo;
+        Assert.That((shared["misc/1up"].Digitized, shared["misc/1up"].Volume), Is.EqualTo(("DSBNS1UP", (float?)0.5f)));
         Assert.That(loader.Warnings, Is.Empty);
     }
 

@@ -208,11 +208,13 @@ sound-seq.yaml is `DefinitionKind.Sounds`, in the Game group after Language stri
 spritedefs, its entries sit one key down: each sound is `[sound-info, name]`
 (`SoundSchema.SoundInfoKey`). Two layers, as AudioManager.Resolve reads them: the shared
 sounds/sound-seq.yaml (`SharedLayer`) and the pack's gamepacks/{pack}/sound-seq.yaml, whose sound
-replaces a shared one of the same name whole. A mod's only file is sounds/sound-seq.yaml (the
-loader leaves out a mod's gamepacks/{pack}/sound-seq.yaml), laid over the shared one, so its
-files go in the shared layer too (`DefinitionKinds.ModLayer`, used by ReadModFiles and new files
-in ModTarget) and `IsModPackFile` is false for it. A sound the pack has can't be changed by a
-mod: `PackSoundFile`/`PlanWrite`/`PlanCopyToMod` refuse it, saying so.
+replaces a shared one of the same name whole. A mod's sounds/sound-seq.yaml is laid over the
+shared one, so it goes in the shared layer (`DefinitionKinds.ModLayer(kind, path)`, used by
+ReadModFiles and new files in ModTarget). At first that was a mod's only file, so a sound the pack
+has couldn't be changed by a mod and the page refused it. Since then (the user's call, 2026-12-14)
+the loader also reads a mod's gamepacks/{pack}/sound-seq.yaml (`PfWolfPk3Loader.PackSoundSeqFile`),
+laid over the pack's own: `IsModPackFile` matches it, it's in the pack layer, and ModTarget puts a
+sound pfwolf.pk3's pack has (`PackSoundFile`) in the mod's `ModSoundFile`: gamepacks/{that pack}/sound-seq.yaml.
 
 Entries are grouped by the pack whose own the sound is, else "every game" or the mod. The detail
 is `SoundSchema.Summary` ("DSDROPN · ALDROPN · PCDROPN", "→ switches/normbutn", "one of 2: ...");

@@ -69,6 +69,9 @@ public static class YamlFileTypes
                 return $"language/{parts[3]}";
             if (parts.Length == 3 && ModRootGamePackFiles.Contains(name))
                 return name;
+            // A pack's own sounds: in the mod's folder for the pack (its sounds/sound-seq.yaml goes under them)
+            if (parts.Length == 3 && name == PfWolfPk3Loader.PackSoundSeqFile)
+                return path;
             why = $"Mods can't carry a game pack's {parts[^1]} yet";
         }
         else if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase)

@@ -77,22 +77,25 @@ public class SoundsPageTests
     }
 
     [Test]
-    public void Sound_Seq_Is_A_Kind_Of_Definitions_A_Mod_Keeps_In_Sounds()
+    public void Sound_Seq_Is_A_Kind_Of_Definitions_A_Mod_Keeps_In_Sounds_And_In_A_Games_Folder()
     {
-        // Assert: a mod's goes over the shared sounds; the game leaves out a mod's gamepacks/{pack}/sound-seq.yaml
+        // Assert: a mod's sounds/sound-seq.yaml goes over the shared sounds, its gamepacks/{pack}/sound-seq.yaml over the pack's own
         Assert.That(YamlFileTypes.KindOf("sounds/sound-seq.yaml", isMod: false), Is.EqualTo(DefinitionKind.Sounds));
         Assert.That(YamlFileTypes.KindOf("gamepacks/blake/sound-seq.yaml", isMod: false), Is.EqualTo(DefinitionKind.Sounds));
         Assert.That(YamlFileTypes.KindOf("sounds/sound-seq.yaml", isMod: true), Is.EqualTo(DefinitionKind.Sounds));
         Assert.That(DefinitionKinds.IsModFile(DefinitionKind.Sounds, "sounds/sound-seq.yaml"), Is.True);
+        Assert.That(DefinitionKinds.IsModPackFile(DefinitionKind.Sounds, "gamepacks/wolf3d/sound-seq.yaml", "wolf3d"), Is.True);
         Assert.That(DefinitionKinds.IsModPackFile(DefinitionKind.Sounds, "gamepacks/wolf3d/sounds/sound-seq.yaml", "wolf3d"), Is.False);
-        Assert.That(DefinitionKinds.ModLayer(DefinitionKind.Sounds), Is.EqualTo(DefinitionFile.SharedLayer));
-        Assert.That(DefinitionKinds.ModLayer(DefinitionKind.Colors), Is.Empty);
+        Assert.That(YamlFileTypes.KindOf("gamepacks/blake/sound-seq.yaml", isMod: true), Is.EqualTo(DefinitionKind.Sounds));
+        Assert.That(DefinitionKinds.ModLayer(DefinitionKind.Sounds, "sounds/sound-seq.yaml"), Is.EqualTo(DefinitionFile.SharedLayer));
+        Assert.That(DefinitionKinds.ModLayer(DefinitionKind.Sounds, "gamepacks/blake/sound-seq.yaml"), Is.Empty);
+        Assert.That(DefinitionKinds.ModLayer(DefinitionKind.Colors, "colors.yaml"), Is.Empty);
         Assert.That(DefinitionKinds.Check(DefinitionKind.Sounds, "sound-info:\n  doors/open:\n    volume: loud\n"), Is.Not.Null);
         Assert.That(DefinitionKinds.Title(DefinitionKind.Sounds), Is.EqualTo("Sounds"));
     }
 
     [Test]
-    public void A_Packs_Own_Sound_Wins_Over_A_Mods_And_A_Mod_Cannot_Change_It()
+    public void A_Packs_Own_Sound_Wins_Over_A_Mods_Shared_One_And_Is_Changed_In_The_Mods_File_For_The_Pack()
     {
         // Arrange: the shared doors/open, Blake Stone's own, and a mod's change to the shared one
         var mod = Path.Combine(Path.GetTempPath(), "pfwolf-sounds-" + Guid.NewGuid().ToString("N"));
@@ -116,9 +119,12 @@ public class SoundsPageTests
             Is.EquivalentTo(new[] { ("doors/open", "blake"), ("misc/1up", Path.GetFileName(mod)) }));
         Assert.That(set.PackSoundFile(doors)?.EntryPath, Is.EqualTo("gamepacks/blake/sound-seq.yaml"));
         Assert.That(set.PackSoundFile(oneUp), Is.Null);
-        Assert.That(() => set.PlanWrite(doors, new YamlMappingNode { { "volume", "0.2" } }, mod),
-            Throws.TypeOf<InvalidDataException>().With.Message.Contains("a mod can't change it"));
-        Assert.That(() => set.PlanCopyToMod(doors, mod), Throws.TypeOf<InvalidDataException>());
+        Assert.That(set.ModSoundFile(doors), Is.EqualTo("gamepacks/blake/sound-seq.yaml"));
+        Assert.That(set.ModSoundFile(oneUp), Is.EqualTo("sounds/sound-seq.yaml"));
+        var packWrite = set.PlanWrite(doors, new YamlMappingNode { { "alias", "bs/opendoor" }, { "volume", "0.2" } }, mod);
+        Assert.That((packWrite.File.EntryPath, packWrite.File.Layer, packWrite.File.IsNew), Is.EqualTo(("gamepacks/blake/sound-seq.yaml", "", true)));
+        Assert.That(packWrite.NewText, Does.Contain("0.2").And.Not.Contain("bs/opendoor"));
+        Assert.That(set.PlanCopyToMod(doors, mod + "-other").File.EntryPath, Is.EqualTo("gamepacks/blake/sound-seq.yaml"), "a mod without its own copies it whole");
         var write = set.PlanWrite(oneUp, new YamlMappingNode { { "digitized", "DSBNS1UP" }, { "volume", "0.25" } }, mod);
         Assert.That((write.File.EntryPath, write.File.Layer), Is.EqualTo(("sounds/sound-seq.yaml", DefinitionFile.SharedLayer)));
         Assert.That(write.NewText, Does.Contain("0.25").And.Not.Contain("DSBNS1UP"));

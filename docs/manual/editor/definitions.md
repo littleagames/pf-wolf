@@ -68,10 +68,11 @@ doesn't draw is listed with a ⚠, a misspelling most likely.
 one if digitized sound is on, else AdLib, else PC speaker), or one of a list at random, or another
 sound (alias), with its channel, volume and pitch. A sound says what plays it (a door, a class, a
 switch...), its fields' **…** offer the game's digitized, AdLib and PC speaker sounds, and **▶ Play**
-plays it as the game would, as it's being edited. A mod's changes go in its sounds/sound-seq.yaml.
-A game's own sound (Blake Stone's `doors/open`, listed under the game) wins over the shared one and
-a mod's, so a mod can't change it; a mod's sounds/ file of a digitized sound's name plays in that
-one's place.
+plays it as the game would, as it's being edited. A mod's changes go in its sounds/sound-seq.yaml,
+but for a game's own sound (Blake Stone's `doors/open`, listed under the game), which wins over
+the shared one: that goes in the mod's gamepacks/{pack}/sound-seq.yaml (gamepacks/blake/), laid over
+the game's ([combining files](../combining-files)).
+
 
 **Full-screen bar** is statusbar-fullscreen.yaml: the status bar's parts drawn over the view
 while it's full screen (view size 21). No game has one, so with the view full screen there's no

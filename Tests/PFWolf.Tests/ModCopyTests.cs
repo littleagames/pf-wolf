@@ -19,6 +19,7 @@ public class ModCopyTests
     [TestCase("menudefs/blake/options.yaml", "menudefs/options.yaml")]
     [TestCase("gamepacks/blake/presenter.yaml", "presenter.yaml")]
     [TestCase("gamepacks/planetstrike/elevator.yaml", "elevator.yaml")]
+    [TestCase("gamepacks/wolf3d-shareware/sound-seq.yaml", "gamepacks/wolf3d-shareware/sound-seq.yaml")]     // a pack's own sounds: in its folder
     public void A_Mod_Keeps_Its_Own_Where_The_Game_Lays_It_Over_Pfwolfs(string basePath, string modPath)
     {
         // Act
@@ -30,7 +31,7 @@ public class ModCopyTests
     }
 
     [TestCase("gamepacks/gamepack-info.yaml")]
-    [TestCase("gamepacks/wolf3d-shareware/sound-seq.yaml")]
+    [TestCase("gamepacks/wolf3d/notes.yaml")]
     public void Files_A_Mod_Cannot_Change_Say_Why(string basePath)
     {
         // Act

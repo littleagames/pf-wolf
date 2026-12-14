@@ -140,11 +140,12 @@ public static class DefinitionKinds
     };
 
     /// <summary>
-    /// The layer a mod's files of a kind go in: a mod's sounds/sound-seq.yaml is laid over the
-    /// shared sounds, which a game pack's own replace name by name (the loader leaves out a mod's
-    /// gamepacks/{pack}/sound-seq.yaml); a mod's others are its game pack's
+    /// The layer a mod's file of a kind goes in: a mod's sounds/sound-seq.yaml is laid over the
+    /// shared sounds, which a game pack's own replace name by name (and a mod's
+    /// gamepacks/{pack}/sound-seq.yaml is laid over those); a mod's others are its game pack's
     /// </summary>
-    public static string ModLayer(DefinitionKind kind) => kind == DefinitionKind.Sounds ? DefinitionFile.SharedLayer : "";
+    public static string ModLayer(DefinitionKind kind, string entryPath)
+        => kind == DefinitionKind.Sounds && ModPackOf(entryPath) == null ? DefinitionFile.SharedLayer : "";
 
     /// <summary>
     /// The game pack's asset a game-pack file of a kind loads into ("elevator": blake/elevator),
@@ -188,8 +189,13 @@ public static class DefinitionKinds
     /// Only the kinds a mod keeps at its root (gamepack-info.yaml, the games a mod adds, isn't one).
     /// </summary>
     public static bool IsModPackFile(DefinitionKind kind, string entryPath, string pack)
-        => kind is not (DefinitionKind.GamePackInfo or DefinitionKind.Sounds) && ModRootFile(kind) is { } root
-           && entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{root}", StringComparison.OrdinalIgnoreCase);
+        => kind != DefinitionKind.GamePackInfo && ModRootFile(kind) is { } root
+           && entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{ModPackFile(kind, root)}", StringComparison.OrdinalIgnoreCase);
+
+    // The file a mod keeps for one game in gamepacks/{pack}/: its root file's path, but for the
+    // sounds, which are sound-seq.yaml there (as in pfwolf.pk3), not sounds/sound-seq.yaml
+    private static string ModPackFile(DefinitionKind kind, string root)
+        => kind == DefinitionKind.Sounds ? PFWolf.Loaders.PfWolfPk3Loader.PackSoundSeqFile : root;
 
     /// <summary>The game pack a mod's file is kept for (gamepacks/{pack}/...), or null for one of its root files</summary>
     public static string? ModPackOf(string entryPath)

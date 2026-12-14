@@ -71,6 +71,12 @@ public class PfWolfPk3Loader
     };
 
     /// <summary>
+    /// A game pack's own sounds, which a mod keeps only in gamepacks/{pack}/ (its sounds/sound-seq.yaml
+    /// is laid over the shared sounds, which the pack's own win over)
+    /// </summary>
+    public const string PackSoundSeqFile = "sound-seq.yaml";
+
+    /// <summary>
     /// The running release's palette, which PNG graphics and sprites are matched to.
     /// Only read when those references load in GetAssets, after gamepack-info is parsed.
     /// </summary>
@@ -635,9 +641,13 @@ public class PfWolfPk3Loader
             return $"gamepacks/{_gamePackId}/{rest.ToLowerInvariant()}";
         if (rest.StartsWith("language/", StringComparison.OrdinalIgnoreCase) && rest.IndexOf('/', "language/".Length) < 0)
             return $"gamepacks/{_gamePackId}/language/{rest.Substring("language/".Length)}";
+        // A pack's own sounds (Blake Stone's doors/open) win over every sounds/sound-seq.yaml: a
+        // mod changes those in the pack's folder, laid over the pack's own sound-seq.yaml
+        if (rest.Equals(PackSoundSeqFile, StringComparison.OrdinalIgnoreCase))
+            return $"gamepacks/{_gamePackId}/{PackSoundSeqFile}";
 
         WarnOnce(source, skippedFolders, $"gamepacks/{pack}/{rest}",
-            $"a mod's gamepacks/{pack}/ holds only {string.Join(", ", ModRootGamePackFiles)} and language/");
+            $"a mod's gamepacks/{pack}/ holds only {string.Join(", ", ModRootGamePackFiles)}, {PackSoundSeqFile} and language/");
         return null;
     }
 

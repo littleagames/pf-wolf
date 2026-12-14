@@ -362,21 +362,39 @@ public class DefinitionSetGameTests
     }
 
     [Test]
-    public void Blake_Stones_Own_Sounds_Are_Listed_Under_It_And_A_Mod_Cannot_Change_Them()
+    public void Blake_Stones_Own_Sounds_Are_Listed_Under_It_And_A_Mod_Changes_Them_In_Its_Folder_For_Blake()
     {
         // Arrange
-        var content = Load("blake");
-        var set = DefinitionSet.Load(content, DefinitionKind.Sounds);
-        string[] doors = [PFWolf.Definitions.SoundSchema.SoundInfoKey, "doors/open"];
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-defs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mod);
+        try
+        {
+            var content = Load("blake");
+            var set = DefinitionSet.Load(content, DefinitionKind.Sounds);
+            string[] doors = [PFWolf.Definitions.SoundSchema.SoundInfoKey, "doors/open"];
+            var entries = set.Entries(baseOnly: false);
+            var edited = (YamlMappingNode)YamlNodes.Clone(set.ValueOf(doors, baseOnly: false)!);
+            YamlNodes.Set(edited, ["volume"], new YamlScalarNode("0.5"));
 
-        // Act
-        var entries = set.Entries(baseOnly: false);
+            // Act
+            DefinitionSaver.Save(set.PlanWrite(doors, edited, mod));
+            var reloaded = Load("blake", mod);
 
-        // Assert
-        Assert.That(entries.Single(entry => entry.Name == "doors/open").Group, Is.EqualTo("blake"));
-        Assert.That(entries.Where(entry => entry.Group == "every game"), Is.Not.Empty, "the shared sounds Blake Stone doesn't have its own of");
-        Assert.That(() => set.PlanWrite(doors, new YamlMappingNode { { "volume", "0.5" } }, Path.GetTempPath()),
-            Throws.TypeOf<InvalidDataException>().With.Message.Contains("gamepacks/blake/sound-seq.yaml"));
+            // Assert: listed under Blake Stone; saved in the mod's gamepacks/blake/sound-seq.yaml, which the game lays over Blake Stone's own
+            Assert.That(entries.Single(entry => entry.Name == "doors/open").Group, Is.EqualTo("blake"));
+            Assert.That(entries.Where(entry => entry.Group == "every game"), Is.Not.Empty, "the shared sounds Blake Stone doesn't have its own of");
+            var text = File.ReadAllText(Path.Combine(mod, "gamepacks", "blake", "sound-seq.yaml"));
+            Assert.That(text, Does.Contain("volume").And.Not.Contain("alias"));
+            var played = SoundCatalog.Sequences(reloaded)["doors/open"].Profile;
+            Assert.That((played.Alias, played.Volume), Is.EqualTo(("bs/opendoor", (float?)0.5f)));
+            Assert.That(reloaded.Assets.ModWarnings, Has.None.Contains("sound-seq"));
+            var again = DefinitionSet.Load(reloaded, DefinitionKind.Sounds);
+            Assert.That(again.Entries(baseOnly: false).Single(entry => entry.Name == "doors/open").Group, Is.EqualTo(Path.GetFileName(mod)));
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
     }
 
     [Test]
