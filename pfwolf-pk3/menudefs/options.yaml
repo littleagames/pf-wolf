@@ -9,37 +9,25 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "Center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "Center", y: 184 }
   -
     id: "stripe"
     type: "Stripe"
-    params:
-      - y: 10
+    params: { y: 10 }
   # Window fits the item count: 13 per row plus 6. A mod adding items gives this id a taller
   # height (examples/mods/fonts-demo).
   -
     id: "window"
     type: "Window"
-    params:
-      - x: 68
-      - y: 79
-      - width: 178
-      - height: 84
+    params: { x: 68, y: 79, width: 178, height: 84 }
   -
     id: "title"
     type: "Graphic"
-    params:
-      - name: "c_options"
-      - horizontal-orientation: "Center"
-      - y: 0
+    params: { name: "c_options", horizontal-orientation: "Center", y: 0 }
 # Change View and Video share V: pressing it again moves to the other one
 menu-items:
   -

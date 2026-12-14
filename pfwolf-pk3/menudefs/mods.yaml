@@ -14,36 +14,24 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Label"
-    params:
-      - text: "$MENU_MODS"
-      - horizontal-orientation: "center"
-      - y: 30
-      - color: "READHCOLOR"
+    params: { text: "$MENU_MODS", horizontal-orientation: "center", y: 30, color: "READHCOLOR" }
   # Window fits 8 rows (13 per row) and the catalog's key under them
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 48
-      - width: 288
-      - height: 123
+    params: { x: 16, y: 48, width: 288, height: 123 }
   -
     id: "catalog-hint"
     type: "Label"
     params:
-      - text: "$STR_MODS_CATALOG"
-      - font: "SmallFont"
-      - horizontal-orientation: "center"
-      - y: 159
-      - color: "READCOLOR"
+      text: "$STR_MODS_CATALOG"
+      font: "SmallFont"
+      horizontal-orientation: "center"
+      y: 159
+      color: "READCOLOR"

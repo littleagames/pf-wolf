@@ -8,34 +8,22 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     id: "stripe"
     type: "Stripe"
-    params:
-      - y: 10
+    params: { y: 10 }
   -
     id: "title"
     type: "Graphic"
-    params:
-      - name: "c_customize"
-      - x: 80
-      - y: 0
+    params: { name: "c_customize", x: 80, y: 0 }
   -
     type: "Window"
-    params:
-      - x: 5
-      - y: 46
-      - width: 310
-      - height: 137
+    params: { x: 5, y: 46, width: 310, height: 137 }
 
 # The rows, in order. ControlMenuItem binds the control named in "control" (as bindaction and
 # controls.cfg name it); HeaderMenuItem titles a group; BlankMenuItem leaves a gap; the "reset"

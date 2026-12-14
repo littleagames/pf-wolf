@@ -25,6 +25,7 @@ public class YamlDataEntryLoader
             .IgnoreUnmatchedProperties()
             .WithCaseInsensitivePropertyMatching()
             .WithNodeDeserializer(new StateDataNodeDeserializer(), s => s.OnTop())
+            .WithNodeDeserializer(new MenuParamsNodeDeserializer(), s => s.OnTop())
             .Build();
 
     /// <summary>

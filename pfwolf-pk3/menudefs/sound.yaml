@@ -8,29 +8,18 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 57
-      - width: 288
-      - height: 112
+    params: { x: 16, y: 57, width: 288, height: 112 }
   -
     id: "title"
     type: "Graphic"
-    params:
-      - name: "c_fxtitle"
-      - horizontal-orientation: "center"
-      - y: 38
+    params: { name: "c_fxtitle", horizontal-orientation: "center", y: 38 }
 # Each sound device is an on/off switch. A sound plays its best variant among the devices
 # that are on (digitized, then AdLib, then PC speaker), or nothing if none of them are.
 # Reverb (s_reverb) gives sounds the reverb of the room they're heard in, where a level has any

@@ -8,30 +8,18 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Label"
-    params:
-      - text: "$MENU_VIDEO"
-      - horizontal-orientation: "center"
-      - y: 38
-      - color: "READHCOLOR"
+    params: { text: "$MENU_VIDEO", horizontal-orientation: "center", y: 38, color: "READHCOLOR" }
   # Window fits the item count: 13 per row plus 6
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 57
-      - width: 288
-      - height: 123
+    params: { x: 16, y: 57, width: 288, height: 123 }
 # Values are drawn by code. Fullscreen, window size, resolution and VSync ask to be kept
 # once changed, and go back after a few seconds if nobody answers.
 menu-items:

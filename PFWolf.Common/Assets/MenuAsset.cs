@@ -549,8 +549,8 @@ public record ComponentEntry
     /// </summary>
     public string? Type { get; init; }
     /// <summary>
-    /// Each param entry in YAML is a single-key mapping; represent as a list of dictionaries
-    /// so values can be strings or numbers depending on the YAML file.
+    /// What the component has: one mapping (`params: { x: 68, y: 52 }`) or a list of one-key
+    /// mappings (`- x: 68`), read either way as that list (MenuParamsNodeDeserializer)
     /// </summary>
     public List<Dictionary<string, string>> Params { get; init; } = [];
     /// <summary>

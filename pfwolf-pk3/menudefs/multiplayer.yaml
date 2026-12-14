@@ -8,30 +8,18 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Label"
-    params:
-      - text: "$MENU_MULTIPLAYER"
-      - horizontal-orientation: "center"
-      - y: 48
-      - color: "READHCOLOR"
+    params: { text: "$MENU_MULTIPLAYER", horizontal-orientation: "center", y: 48, color: "READHCOLOR" }
   # Window fits the item count: 13 per row plus 6
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 67
-      - width: 288
-      - height: 84
+    params: { x: 16, y: 67, width: 288, height: 84 }
 # Handled by Ui/MultiplayerMenu.cs, by id; the values (your name, open port, streamer mode) are drawn by code
 # in the small font, as the lobby's are
 menu-items:

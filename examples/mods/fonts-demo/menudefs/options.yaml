@@ -4,11 +4,7 @@
 components:
   -
     id: "window"
-    params:
-      - x: 68
-      - y: 79
-      - width: 178
-      - height: 97
+    params: { x: 68, y: 79, width: 178, height: 97 }
 menu-items:
   -
       id: "fontgallery"

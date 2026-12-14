@@ -12,34 +12,22 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     id: "stripe"
     type: "Stripe"
-    params:
-      - y: 10
+    params: { y: 10 }
   -
     id: "title"
     type: "Graphic"
-    params:
-      - name: "c_control"
-      - horizontal-orientation: "center"
-      - y: 0
+    params: { name: "c_control", horizontal-orientation: "center", y: 0 }
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 85
-      - width: 284
-      - height: 45
+    params: { x: 16, y: 85, width: 284, height: 45 }
   - { type: "Label", params: [ { text: "$STR_JOYMODERNHINT" }, { horizontal-orientation: "center" }, { y: 136 }, { font: "SmallFont" }, { color: "TEXTCOLOR" } ] }
   - { type: "Label", params: [ { text: "$STR_JOYCLASSICHINT" }, { horizontal-orientation: "center" }, { y: 146 }, { font: "SmallFont" }, { color: "TEXTCOLOR" } ] }
 menu-items:

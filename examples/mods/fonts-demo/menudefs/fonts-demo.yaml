@@ -17,55 +17,43 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "Center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "Center", y: 184 }
   # The title in FdGold: a sheet font in its own colors, with a shadow
   -
     type: "Label"
-    params:
-      - text: "FONT GALLERY"
-      - horizontal-orientation: "Center"
-      - y: 10
-      - font: "FdGold"
+    params: { text: "FONT GALLERY", horizontal-orientation: "Center", y: 10, font: "FdGold" }
   -
     type: "Label"
     params:
-      - text: "Each line is a font from the mod's fonts.yaml,"
-      - horizontal-orientation: "Center"
-      - y: 38
-      - font: "FdShadowSmall"
-      - color: "HIGHLIGHT"
+      text: "Each line is a font from the mod's fonts.yaml,"
+      horizontal-orientation: "Center"
+      y: 38
+      font: "FdShadowSmall"
+      color: "HIGHLIGHT"
   -
     type: "Label"
     params:
-      - text: "or a Label's own settings in menudefs/"
-      - horizontal-orientation: "Center"
-      - y: 48
-      - font: "FdShadowSmall"
-      - color: "HIGHLIGHT"
+      text: "or a Label's own settings in menudefs/"
+      horizontal-orientation: "Center"
+      y: 48
+      font: "FdShadowSmall"
+      color: "HIGHLIGHT"
   # 6 items: 13 per row plus 6
   -
     type: "Window"
-    params:
-      - x: 68
-      - y: 63
-      - width: 178
-      - height: 84
+    params: { x: 68, y: 63, width: 178, height: 84 }
   -
     type: "Label"
     params:
-      - text: "Escape goes back a page"
-      - horizontal-orientation: "Center"
-      - y: 158
-      - font: "FdCaps"
-      - color: "READCOLOR"
+      text: "Escape goes back a page"
+      horizontal-orientation: "Center"
+      y: 158
+      font: "FdCaps"
+      color: "READCOLOR"
 menu-items:
   -
       id: "shadows"

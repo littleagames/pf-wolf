@@ -14,30 +14,18 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Label"
-    params:
-      - text: "$MENU_GAMEOPTIONS"
-      - horizontal-orientation: "center"
-      - y: 42
-      - color: "READHCOLOR"
+    params: { text: "$MENU_GAMEOPTIONS", horizontal-orientation: "center", y: 42, color: "READHCOLOR" }
   # Window fits the item count: 13 per row plus 6
   -
     type: "Window"
-    params:
-      - x: 16
-      - y: 61
-      - width: 288
-      - height: 123
+    params: { x: 16, y: 61, width: 288, height: 123 }
 # Checkboxes drawn by code
 menu-items:
   -

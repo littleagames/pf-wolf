@@ -5,9 +5,11 @@ using YamlDotNet.RepresentationModel;
 namespace PFWolf.Editor.Editing;
 
 /// <summary>
-/// A menu as its fields edit it, and back: menudefs give a component's params as a list of
-/// one-key mappings (`- x: 68`), which the fields edit as one mapping (MenuSchema.Params). Back
-/// in menudefs' form, params keep the order they had where they're the same keys.
+/// A menu as its fields edit it, and back: menudefs give a component's params as one mapping
+/// (`params: { x: 68 }`) or a list of one-key mappings (`- x: 68`), which the fields edit as one
+/// mapping (MenuSchema.Params). Back in menudefs' form, each component's params keep the form
+/// they had (a new component's, the form its menu's others have), and a list the order it had
+/// where they're the same keys.
 /// </summary>
 public static class MenuEditing
 {
@@ -30,13 +32,16 @@ public static class MenuEditing
     }
 
     /// <summary>
-    /// The edited menu in menudefs' form: params a list of one-key mappings again, in the order
-    /// <paramref name="reference"/>'s same component had them (by id, else by place), new ones after
+    /// The edited menu in menudefs' form: params as <paramref name="reference"/>'s same component
+    /// had them (by id, else by place): one mapping again, or a list of one-key mappings in the
+    /// order it had them, new ones after. A component the reference hasn't takes the form its
+    /// other components have (a list when they have none).
     /// </summary>
     public static YamlMappingNode FromEditable(YamlMappingNode edited, YamlMappingNode? reference)
     {
         var copy = (YamlMappingNode)YamlNodes.Clone(edited);
         var referenceComponents = reference == null ? [] : Components(reference).ToList();
+        var menuUsesMappings = referenceComponents.Any(other => ParamsKey(other) is { } otherKey && other.Children[otherKey] is YamlMappingNode);
         var components = Components(copy).ToList();
         for (int i = 0; i < components.Count; i++)
         {
@@ -48,6 +53,9 @@ public static class MenuEditing
             var before = id != null
                 ? referenceComponents.FirstOrDefault(other => string.Equals(Scalar(other, "id"), id, StringComparison.OrdinalIgnoreCase))
                 : i < referenceComponents.Count && Scalar(referenceComponents[i], "id") == null ? referenceComponents[i] : null;
+            var beforeParams = before != null && ParamsKey(before) is { } paramsKey ? before.Children[paramsKey] : null;
+            if (beforeParams is YamlMappingNode || (beforeParams == null && menuUsesMappings))
+                continue;   // already one mapping, as the fields edit it
             var order = (before != null && ParamsKey(before) is { } beforeKey && before.Children[beforeKey] is YamlSequenceNode beforeList
                     ? beforeList.Children.OfType<YamlMappingNode>().SelectMany(item => item.Children.Keys).OfType<YamlScalarNode>().Select(name => name.Value ?? "")
                     : [])

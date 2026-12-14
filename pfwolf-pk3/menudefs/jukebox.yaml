@@ -9,36 +9,23 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
     # Wolf3D's key legend picture: Blake Stone and Planet Strike (built on it) haven't got one
     game-packs: [ "*", "!blake" ]
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     id: "stripe"
     type: "Stripe"
-    params:
-      - y: 10
+    params: { y: 10 }
   -
     type: "Window"
-    params:
-      - x: 22
-      - y: 80
-      - width: 280
-      - height: 91
+    params: { x: 22, y: 80, width: 280, height: 91 }
   -
     type: "Label"
-    params:
-      - text: "Robert's Jukebox"
-      - horizontal-orientation: "center"
-      - y: 15
-      - color: "READHCOLOR"
+    params: { text: "Robert's Jukebox", horizontal-orientation: "center", y: 15, color: "READHCOLOR" }
 menu-items:
   # Page 1
   - { type: "MusicMenuItem", text: "Get Them!", music: "GETTHEM", enabled: true }

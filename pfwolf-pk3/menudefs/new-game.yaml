@@ -24,28 +24,16 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     id: "title"
     type: "Label"
-    params:
-      - text: "$STR_HOWTOUGH"
-      - x: 70
-      - y: 68
-      - color: "READHCOLOR"
+    params: { text: "$STR_HOWTOUGH", x: 70, y: 68, color: "READHCOLOR" }
   -
     id: "window"
     type: "Window"
-    params:
-      - x: 45
-      - y: 90
-      - width: 225
-      - height: 67
+    params: { x: 45, y: 90, width: 225, height: 67 }

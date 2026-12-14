@@ -13,27 +13,15 @@ components:
   -
     id: "background"
     type: "Background"
-    params:
-      - color: "BORDCOLOR"
+    params: { color: "BORDCOLOR" }
   -
     id: "legend"
     type: "Graphic"
-    params:
-      - name: "c_mouselback"
-      - horizontal-orientation: "center"
-      - y: 184
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
     type: "Window"
-    params:
-      - x: 6
-      - y: 19
-      - width: 308
-      - height: 162
+    params: { x: 6, y: 19, width: 308, height: 162 }
   -
     id: "title"
     type: "Label"
-    params:
-      - text: "$STR_WHICHEPISODE"
-      - horizontal-orientation: "center"
-      - y: 2
-      - color: "READHCOLOR"
+    params: { text: "$STR_WHICHEPISODE", horizontal-orientation: "center", y: 2, color: "READHCOLOR" }
