@@ -141,6 +141,22 @@ everywhere (it had offered nothing since the field editors began).
 Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Color translations, Menus
 (the menu window edits those), Full-screen bar, Movies.
 
+### Color translations page (done 2026-12-14)
+
+translations.yaml is `DefinitionKind.Translations`, in the Pictures group: entries of a range
+list each (`ColorTranslationSchema.Translation`, a row a range since ranges have commas), merged
+as colors are (a pack's translation replaces its base pack's whole). `ColorTranslationSchema.Problems`
+reads ranges as TranslationTable does, against a grey palette: the game leaves a bad one out with
+a warning, so PlanWrite refuses it. Each entry says its range and changed-color counts (and "some
+from a row down" for `below` bands). Its icon is the first user's sprite drawn through it
+(`TranslationUses`: player-colors → Player, a faction → a member, class-translations, a class's
+property, a mapdefs thing), else a strip of the colors it changes over what they become
+(ArtCache.RecoloredThing / RecolorStrip through DefinitionsViewModel.Recolored). game-info's
+`player-colors` had been hinted a color (its name has "color"): now a translation.
+
+Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Menus, Full-screen bar,
+Movies.
+
 ## Testing
 
 - Tests: `DefinitionsPage` grouping and order (every `DefinitionKind` has exactly one page),

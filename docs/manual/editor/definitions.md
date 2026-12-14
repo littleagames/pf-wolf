@@ -21,12 +21,12 @@ again*).
 
 The list down the left has the window's pages in groups: **Game** (Game info, Game packs),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
-(Animations, Cropped pictures, Sprite scales, Particles), **Text and screens** (Fonts, Status bar,
+(Animations, Cropped pictures, Sprite scales, Particles, Color translations), **Text and screens** (Fonts, Status bar,
 HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Language strings, Sounds, Menus, Color translations, Movies, the
+The dimmed names under a group (Language strings, Sounds, Menus, Movies, the
 full-screen status bar and the rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
@@ -78,6 +78,17 @@ and the rest); any other is the game's own, for menus, texts, fonts, definitions
 New… asks for a name and starts it as the picked color. A color that isn't `#RRGGBB` would stop
 the game loading, so it isn't saved. A color field anywhere in the editor (**…**) offers these
 names; `#RRGGBB` and palette indexes can still be typed.
+
+**Color translations** lists translations.yaml's sprite [color swaps](../sprite-colors.md),
+each a list of ranges with a row each (`207:223=102:111`, `#FF0000:#400000` gradients, `%`
+desaturations, `below 10` bands). Its line says how many palette colors it changes, and its
+picture is the first thing that uses it drawn through it: the player for a player color, a
+member for a faction's, the class or thing that names it. When nothing does, the picture is the
+colors it changes, as they are over what they become. The description lists what uses it. New…
+asks for a name and starts from the picked one's ranges. A range the game can't read would be
+left out with a warning, so it isn't saved. Fields that name a translation (a class's
+`translation`, a faction's, a mapdefs thing's, game-info's `player-colors`) offer these names
+with **…**.
 
 **Delete** takes an entry out once it's saved: from a mod it's written `!remove`.
 *Take out the mod's change* leaves it as the game, and the mods before, make it. **Save**

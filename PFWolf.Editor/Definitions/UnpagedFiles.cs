@@ -28,8 +28,6 @@ public sealed record UnpagedFile(string Title, string Group, string ToolTip, str
         new("Sounds", "Game", "sound-seq.yaml: sound sequences, for doors, lifts and ambience (YAML files: no page of fields yet)", "sound-seq",
             (path, packs) => PackFile("sound-seq.yaml")(path, packs)
                              || path.StartsWith("sounds/", StringComparison.OrdinalIgnoreCase) && path.Contains("sound-seq", StringComparison.OrdinalIgnoreCase)),
-        new("Color translations", "Pictures", "translations.yaml: color swaps for sprites (a faction's, a player's) (YAML files: no page of fields yet)",
-            "translations", PackFile("translations.yaml")),
         new("Menus", "Text and screens", "menudefs: the menus (the menu window, Resources → Menus…, draws and edits them)", "menudefs/",
             (path, _) => path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase)),
         new("Full-screen bar", "Text and screens",

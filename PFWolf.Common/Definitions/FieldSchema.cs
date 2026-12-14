@@ -340,13 +340,16 @@ public sealed class FieldSchema
             return FieldHint.Picture;
         if (name is "font")
             return FieldHint.Font;
+        // game-info player-colors names translations, not colors
+        if (name is "playercolors")
+            return FieldHint.Translation;
         if (name.Contains("color"))
             return FieldHint.Color;
         if (name is "weather")
             return FieldHint.Weather;
         if (name.EndsWith("faction"))
             return FieldHint.Faction;
-        if (name.Contains("translation") || name is "playercolors")
+        if (name.Contains("translation"))
             return FieldHint.Translation;
         if (name is "damagetypes")
             return FieldHint.DamageType;

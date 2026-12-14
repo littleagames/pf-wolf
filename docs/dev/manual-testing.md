@@ -1730,6 +1730,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       mod and seen in the game; New… starting as the picked color; a bad color ("grey") refused
       on Save; Planet Strike's MENUBACK over Aliens of Gold's; a color field's … in the font,
       menu and actor windows offering the names (and #RRGGBB still typed).
+- [ ] Color translations page: Wolf3D's translations with "2 ranges, 26 colors" lines, the
+      player colors drawn on the player, allies on a guard, carriers and grayscale as strips
+      (checked once, 2026-12-14). **(never tried)** by hand: a range changed and the picture
+      redrawn; a bad range ("96:111") refused on Save; New… starting from the picked one's ranges;
+      a mod's translation seen recoloring a guard in the game; game-info's player-colors **…**
+      offering the names; the example mods' translations (boss-demo, hub-demo...) with the mod open.
 
 ## 2.14 Scripts (F12)
 
@@ -1867,8 +1873,11 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] **(never tried)** One-line frames in the actor window: a mod class written with `GARD IJK
       15` lines, `frame:` entries and `goto` lines shows its frames and plays; editing a frame,
       moving one to another state and adding a state save it back in one-line entries (a `goto`
-      line at the end); a pfwolf.pk3 class edited the same way stays in the long form. F11 shows
-      a one-line entry as text, and a `frame:` entry with its frame field.
+      line at the end); a mod class written in the long form (`sprite:`/`frames:`/
+      `tics-per-frame:`) edited the same way stays long. Write states short (button or the
+      class list's right-click) turns a long class into one-line entries as one undo step, plays
+      the same, and says "short already" the second time. F11 shows a one-line entry as text, and
+      a `frame:` entry with its frame field.
 
 ## 2.20 Menus (Ctrl+Shift+M)
 

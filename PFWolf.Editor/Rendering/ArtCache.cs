@@ -22,6 +22,37 @@ public sealed class ArtCache(GameContent content) : IDisposable
     private readonly Dictionary<string, Bitmap?> _sprites = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<byte, Bitmap?> _swatches = [];
 
+    /// <summary>
+    /// A class's sprite drawn through a color translation, each row through its band's table (a
+    /// band's rows counted from the sprite's first row with anything drawn, as the game counts
+    /// them); not kept, since the translation may be being edited
+    /// </summary>
+    public Bitmap? RecoloredThing(string className, SpriteTranslation translation)
+    {
+        if (content.ThingSprite(className) is not { Width: > 0, Height: > 0 } sprite)
+            return null;
+        int width = sprite.Width, height = sprite.Height;
+        bool masked = sprite.OpacityMask.Length > 0;
+        int top = Enumerable.Range(0, height).FirstOrDefault(y => !masked || Enumerable.Range(0, width).Any(x => sprite.OpacityMask[y * width + x] != 0));
+        return MakeBitmap(width, height, (x, y) => translation.ForRow(y - top)[sprite.RawData[y * width + x]],
+            masked ? (x, y) => sprite.OpacityMask[y * width + x] != 0 : null);
+    }
+
+    /// <summary>
+    /// The colors a translation changes, side by side (up to 32 of them, evenly picked): each as
+    /// it is over what it becomes; null when it changes none
+    /// </summary>
+    public Bitmap? RecolorStrip(SpriteTranslation translation)
+    {
+        var table = translation.Tables[^1];
+        var changed = Enumerable.Range(0, 256).Where(i => table[i] != i).ToList();
+        if (changed.Count == 0)
+            return null;
+        const int columns = 32, cell = 3, height = 16;
+        var picked = changed.Count <= columns ? changed : [.. Enumerable.Range(0, columns).Select(i => changed[i * changed.Count / columns])];
+        return MakeBitmap(picked.Count * cell, height, (x, y) => y < height / 2 ? (byte)picked[x / cell] : table[picked[x / cell]], null);
+    }
+
     /// <summary>A 16x16 square of one of the palette's colors (the Colors page's)</summary>
     public Bitmap? Swatch(byte index)
     {

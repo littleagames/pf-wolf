@@ -53,7 +53,7 @@ public class DefinitionsSidebarGameTests
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
         Assert.That(Unpaged(definitions, "Full-screen bar").IsShown, Is.False);
-        Assert.That(definitions.FileOf(Unpaged(definitions, "Color translations").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/translations.yaml"));
+        Assert.That(definitions.FileOf(Unpaged(definitions, "Aliases").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/alias.yaml"));
     }
 
     [Test]
@@ -197,6 +197,29 @@ public class DefinitionsSidebarGameTests
         Assert.That(RowKeys(editor), Is.EqualTo(new[] { "BORDCOLOR" }));
         // and a color field anywhere offers them
         Assert.That(new DefinitionSuggestions(definitions.Content).For(FieldHint.Color), Does.Contain("BORDCOLOR").And.Contain("Navy"));
+    }
+
+    [Test]
+    public void The_Color_Translations_Page_Says_What_Draws_Through_Each()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+        var editor = definitions.Translations;
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.Translations, ["allies"]);
+        EntryItem Item(string name) => editor.Items.Single(item => item.Name == name);
+
+        // Assert: what each recolors, and what uses it (factions.yaml, player-colors, a class)
+        Assert.That(editor.Items.Select(item => item.Name), Is.SupersetOf(new[] { "allies", "allies-ss", "red", "green", "grayscale", "flag-blue" }));
+        Assert.That(Item("allies").Detail, Is.EqualTo("2 ranges, 26 colors, some from a row down"));
+        Assert.That(Item("red").Detail, Is.EqualTo("1 range, 16 colors"));
+        Assert.That(Item("green").Detail, Is.EqualTo("its own colors"));
+        Assert.That(editor.Description, Does.Contain("the allies faction's members"));
+        Assert.That(Item("allies-ss").Description, Does.Contain("SS in the allies faction"));
+        Assert.That(Item("red").Description, Does.Contain("a player color"));
+        Assert.That(Item("grayscale").Description, Does.StartWith("No definition names it"));
+        Assert.That(RowKeys(editor), Is.EqualTo(new[] { "allies" }), "its ranges, as a list");
     }
 
     [Test]

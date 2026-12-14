@@ -173,7 +173,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
         or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages
-        or DefinitionKind.Colors;
+        or DefinitionKind.Colors or DefinitionKind.Translations;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -322,6 +322,23 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 var builtOn = Field("parent") is { } styleParent ? $"← {styleParent}" : null;
                 return (string.Join(", ", new[] { builtOn, Field("anchor"), Field("color"), duration }.Where(part => part != null)), null);
             }
+            case DefinitionKind.Translations:
+            {
+                // "2 ranges, 32 colors", drawn on what uses it (else the colors it changes)
+                var ranges = (value as YamlSequenceNode)?.Children.Select(range => (range as YamlScalarNode)?.Value ?? "").ToList() ?? [];
+                if (ranges.Count == 0)
+                    return ("its own colors", null);
+                if (ColorTranslationSchema.Problems(entry.Name, ranges) is [var problem, ..])
+                    return ("⚠ " + problem[(problem.IndexOf('\"') is var quote and >= 0 ? quote : 0)..], null);
+                var palette = _owner.Content?.Palette ?? [];
+                var (recolored, banded) = ColorTranslationSchema.Summary(ranges, palette);
+                var detail = $"{ranges.Count} range{(ranges.Count == 1 ? "" : "s")}, {recolored} color{(recolored == 1 ? "" : "s")}{(banded ? ", some from a row down" : "")}";
+                if (palette.Length == 0 || _owner.Recolored is not { } draw)
+                    return (detail, null);
+                var translation = TranslationTable.BuildTranslation(ranges, palette, entry.Name, []);
+                var drawnOn = TranslationUses(entry.Name).Select(use => use.Class).FirstOrDefault(cls => cls != null && _owner.Content!.Actors.ContainsKey(cls));
+                return (detail, (drawnOn != null ? draw(drawnOn, translation) : null) ?? draw(null, translation));
+            }
             case DefinitionKind.Colors:
             {
                 // "#890000", with a swatch of the palette color the game draws for it
@@ -367,8 +384,53 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.HudMessages => MessageStyleUse(entry.Name),
         DefinitionKind.Colors => ColorsSchema.UseOf(entry.Name)
                                  ?? "A color of the game's own (the engine doesn't draw in it by name): menus, texts, fonts, definitions and Lua can name it",
+        DefinitionKind.Translations => TranslationUseText(entry.Name),
         _ => null,
     };
+
+    /// <summary>
+    /// What draws through a translation, as the definitions name it: game-info's player colors,
+    /// a faction's (or a class of it), a class's translation property, a mapdefs thing's. Each
+    /// with the class to show it on, where there's one.
+    /// </summary>
+    internal List<(string Text, string? Class)> TranslationUses(string translation)
+    {
+        var uses = new List<(string, string?)>();
+        if (_owner.Content is not { } content)
+            return uses;
+        bool Is(string? name) => translation.Equals(name, StringComparison.OrdinalIgnoreCase);
+        static string? Property(ActorData actor, string key)
+            => actor.Properties.FirstOrDefault(property => property.Key.Equals(key, StringComparison.OrdinalIgnoreCase)).Value?.ToString();
+
+        if (content.GameInfo?.PlayerColors.Any(Is) == true)
+            uses.Add(("a player color (game-info player-colors)", "Player"));
+        foreach (var (faction, definition) in content.Assets.FindInGamePackIfAny<FactionsAsset>("factions")?.Factions ?? [])
+        {
+            if (Is(definition.Translation))
+            {
+                // Shown on a class of the faction's, else on one that isn't on another side
+                var member = content.Actors.FirstOrDefault(actor => faction.Equals(Property(actor.Value, "faction"), StringComparison.OrdinalIgnoreCase)).Key;
+                uses.Add(($"the {faction} faction's members", member ?? (content.Actors.ContainsKey("Guard") ? "Guard" : null)));
+            }
+            foreach (var (className, named) in definition.ClassTranslations.Where(pair => Is(pair.Value)))
+                uses.Add(($"{className} in the {faction} faction", className));
+        }
+        foreach (var (className, actor) in content.Actors.Where(actor => Is(Property(actor.Value, "translation"))).OrderBy(actor => actor.Key, StringComparer.OrdinalIgnoreCase))
+            uses.Add(($"the {className} class", className));
+        foreach (var (id, thing) in content.MapDefs.Things.Where(thing => Is(thing.Value.Translation)).OrderBy(thing => thing.Key))
+            uses.Add(($"mapdefs thing {id} ({thing.Class})", thing.Class));
+        return uses;
+    }
+
+    // What a translation's description says draws through it
+    private string TranslationUseText(string translation)
+    {
+        var uses = TranslationUses(translation);
+        var said = uses.Count == 0
+            ? "No definition names it: a script can (actor.translation), and the game's own may (the team games' flags and carriers)"
+            : $"Drawn on {string.Join(", ", uses.Take(8).Select(use => use.Text))}{(uses.Count > 8 ? $" and {uses.Count - 8} more" : "")}";
+        return said + ". The picture is its first, drawn through it; with none, the colors it changes, as they are over what they become.";
+    }
 
     // What a message style is for: Default's place, and the messages game-info's hud-messages gives it
     private string MessageStyleUse(string style)
@@ -451,6 +513,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.StatusBar => "parts",
         DefinitionKind.HudMessages => "styles",
         DefinitionKind.Colors => "colors",
+        DefinitionKind.Translations => "translations",
         _ => "entries",
     };
 
@@ -544,6 +607,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.StatusBar => DefinitionSchemas.StatusBarPart,
         DefinitionKind.HudMessages => DefinitionSchemas.MessageStyle,
         DefinitionKind.Colors => ColorsSchema.Color(path[^1]),
+        DefinitionKind.Translations => ColorTranslationSchema.Translation(path[^1]),
         _ => DefinitionSchemas.Actor,
     };
 
@@ -938,6 +1002,21 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 path = [name.Trim()];
                 // Built on the picked style, so it starts looking like it; change what differs
                 value = new YamlMappingNode { { "parent", SelectedItem?.Name ?? HudMessageSchema.DefaultStyle } };
+                break;
+            }
+            case DefinitionKind.Translations:
+            {
+                var name = await _owner.AskText("New color translation", "Its name (as classes, factions, things, player-colors and scripts name it):", "",
+                    candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => char.IsWhiteSpace(c) || c is ':' or '"')
+                        ? "A name without spaces, colons or quotes"
+                        : YamlNodes.Get(merged, [candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                if (name == null)
+                    return;
+                path = [name.Trim()];
+                // The picked one's ranges, to change from
+                value = SelectedItem != null && YamlNodes.Get(merged, SelectedItem.Entry.Path) is YamlSequenceNode picked
+                    ? YamlNodes.Clone(picked)
+                    : new YamlSequenceNode();
                 break;
             }
             case DefinitionKind.Colors:

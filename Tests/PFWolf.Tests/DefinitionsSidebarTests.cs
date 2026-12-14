@@ -129,8 +129,8 @@ public class DefinitionsSidebarTests
     [TestCase("Menus", "menudefs/main-menu.yaml", true)]
     [TestCase("Sounds", "sounds/sound-seq.yaml", true)]
     [TestCase("Sounds", "gamepacks/wolf3d/sound-seq.yaml", true)]
-    [TestCase("Color translations", "gamepacks/wolf3d/translations.yaml", true)]
-    [TestCase("Color translations", "gamepacks/wolf3d/colors.yaml", false)]
+    [TestCase("Data file names", "gamepacks/wolf3d/raw-data-map.yaml", true)]
+    [TestCase("Data file names", "gamepacks/wolf3d/alias.yaml", false)]
     [TestCase("Movies", "gamepacks/blake/movies.yaml", false)]
     public void A_Kind_With_No_Page_Matches_The_Running_Games_Files(string title, string loadedPath, bool matches)
     {
@@ -165,7 +165,6 @@ public class DefinitionsSidebarTests
         string[] paths =
         [
             "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml",
-            "gamepacks/wolf3d/translations.yaml",
             "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml",
             "gamepacks/wolf3d/movies.yaml", "gamepacks/wolf3d/language/en-us.yaml", "language/en-us.yaml", "menudefs/main-menu.yaml",
             "sounds/sound-seq.yaml",

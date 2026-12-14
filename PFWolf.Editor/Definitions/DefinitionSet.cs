@@ -110,6 +110,7 @@ public sealed class DefinitionSet
         DefinitionKind.StatusBar => [($"{packId}/statusbar", nameof(StatusBarAsset), "")],
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
+        DefinitionKind.Translations => [($"{packId}/translations", nameof(TranslationsAsset), "")],
         DefinitionKind.Actors =>
         [
             ("actordefs", nameof(ActorTranslationAsset), DefinitionFile.SharedLayer),
@@ -219,6 +220,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.StatusBar:
                 case DefinitionKind.HudMessages:
                 case DefinitionKind.Colors:
+                case DefinitionKind.Translations:
                     // pfwolf.pk3's files replace entries name by name; a mod's merge all the way down
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 1);
@@ -288,7 +290,7 @@ public sealed class DefinitionSet
             var group = Kind switch
             {
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
-                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages or DefinitionKind.Colors
+                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages or DefinitionKind.Colors or DefinitionKind.Translations
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",
                 _ => "",
             };
@@ -343,6 +345,10 @@ public sealed class DefinitionSet
         if (Kind == DefinitionKind.Colors && path.Count == 1 && edited is YamlScalarNode color
             && ColorsSchema.Check(path[0], color.Value) is { } badColor)
             throw new InvalidDataException(badColor);
+        // A range the game can't read is left out with a warning: it isn't saved
+        if (Kind == DefinitionKind.Translations && path.Count == 1 && edited is YamlSequenceNode ranges
+            && ColorTranslationSchema.Problems(path[0], ranges.Children.Select(range => (range as YamlScalarNode)?.Value)) is [var badRange, ..])
+            throw new InvalidDataException(badRange);
 
         var target = ModTarget(path, modPath);
         if (target.Error != null && !target.IsNew)

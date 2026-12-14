@@ -55,6 +55,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's colors.yaml (a mod's at its root): named #RRGGBB colors, by name</summary>
     Colors,
+
+    /// <summary>The game pack's translations.yaml (a mod's at its root): sprite color translations, by name</summary>
+    Translations,
 }
 
 public static class DefinitionKinds
@@ -78,6 +81,7 @@ public static class DefinitionKinds
         DefinitionKind.HudMessages => "HUD messages",
         DefinitionKind.Intermission => "Intermission",
         DefinitionKind.Colors => "Colors",
+        DefinitionKind.Translations => "Color translations",
         _ => "Map definitions",
     };
 
@@ -115,6 +119,7 @@ public static class DefinitionKinds
         DefinitionKind.HudMessages => "hud-messages.yaml",
         DefinitionKind.Intermission => "intermission.yaml",
         DefinitionKind.Colors => "colors.yaml",
+        DefinitionKind.Translations => "translations.yaml",
         _ => null,
     };
 
@@ -206,6 +211,11 @@ public static class DefinitionKinds
                 foreach (var (name, color) in YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml) ?? [])
                     if (ColorsSchema.Check(name, color) is { } problem)
                         throw new FormatException(problem);
+                break;
+            case DefinitionKind.Translations:
+                // A range that doesn't read is left out with a warning, not the file
+                // (TranslationTable): PlanWrite says so of one being saved
+                YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, List<string>>>(yaml);
                 break;
             case DefinitionKind.SpriteScales:
                 // A scale that isn't a number above 0 is left out with a warning, not the file

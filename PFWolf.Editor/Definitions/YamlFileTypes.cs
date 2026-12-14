@@ -188,6 +188,8 @@ public static class YamlFileTypes
             return DefinitionKind.Intermission;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/colors.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Colors;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/translations.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.Translations;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))

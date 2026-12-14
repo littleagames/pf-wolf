@@ -401,6 +401,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     FieldHint.Color => byte.TryParse(name, out var index) ? Art?.Swatch(index) : null,
                     _ => Art?.Texture(name),
                 },
+                Recolored = (className, translation) => className != null ? Art?.RecoloredThing(className, translation) : Art?.RecolorStrip(translation),
             };
             _definitions.SavedToMod += (_, folder) => AddModFolder(folder);
             _definitions.ReloadRequested += async (_, _) => await LoadAsync();

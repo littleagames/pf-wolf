@@ -70,6 +70,7 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.HudMessages => HudMessagesTab,
             Definitions.DefinitionKind.Intermission => IntermissionTab,
             Definitions.DefinitionKind.Colors => ColorsTab,
+            Definitions.DefinitionKind.Translations => TranslationsTab,
             _ => MapDefsTab,
         };
 

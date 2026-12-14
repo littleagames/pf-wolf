@@ -41,6 +41,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         HudMessages = new EntryEditorViewModel(this, DefinitionKind.HudMessages);
         Intermission = new EntryEditorViewModel(this, DefinitionKind.Intermission);
         Colors = new EntryEditorViewModel(this, DefinitionKind.Colors);
+        Translations = new EntryEditorViewModel(this, DefinitionKind.Translations);
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
@@ -60,6 +61,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Definitions(DefinitionKind.Graphics, "graphicdefs: pictures cut out of sprites, walls and other pictures"),
             DefinitionsPage.Definitions(DefinitionKind.SpriteScales, "spritedefs: how many of a sprite's pixels make one of the game's, for sprites sharper than 64x64"),
             DefinitionsPage.Definitions(DefinitionKind.Particles, "particles.yaml: the particle types (how each looks and moves) and the emitters that throw them out"),
+            DefinitionsPage.Definitions(DefinitionKind.Translations, "translations.yaml: sprite color swaps, by name, for a class, a faction, a thing or a player color"),
             DefinitionsPage.Heading("Text and screens"),
             DefinitionsPage.Definitions(DefinitionKind.Fonts, "fonts.yaml: the fonts text is printed in, by name (Resources → Fonts… shows each one drawn)"),
             DefinitionsPage.Definitions(DefinitionKind.StatusBar, "statusbar.yaml: the status bar's parts (its picture, the numbers, the face, the keys...) and where each is drawn"),
@@ -175,6 +177,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.HudMessages => HudMessages,
         DefinitionKind.Intermission => Intermission,
         DefinitionKind.Colors => Colors,
+        DefinitionKind.Translations => Translations,
         _ => MapDefs,
     };
 
@@ -217,6 +220,12 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     /// <summary>A picture for a name: a texture's, a picture's (FieldHint.Picture), or a class's sprite (FieldHint.Class); null when there's none</summary>
     public Func<FieldHint, string, Avalonia.Media.Imaging.Bitmap?>? Art { get; set; }
 
+    /// <summary>
+    /// A class's sprite drawn through a color translation, or with no class (null) the colors it
+    /// changes, before over after; null when there's nothing to draw
+    /// </summary>
+    public Func<string?, PFWolf.Assets.SpriteTranslation, Avalonia.Media.Imaging.Bitmap?>? Recolored { get; set; }
+
     public EntryEditorViewModel GameInfo { get; }
     public EntryEditorViewModel GamePacks { get; }
     public EntryEditorViewModel Actors { get; }
@@ -233,6 +242,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel HudMessages { get; }
     public EntryEditorViewModel Intermission { get; }
     public EntryEditorViewModel Colors { get; }
+    public EntryEditorViewModel Translations { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
     public bool HasElevator => HasPackFile(DefinitionKind.Elevator);
@@ -380,7 +390,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as
