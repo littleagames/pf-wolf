@@ -58,6 +58,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's translations.yaml (a mod's at its root): sprite color translations, by name</summary>
     Translations,
+
+    /// <summary>language/en-us.yaml, shared, and the game pack's own over it (a mod's language/en-us.yaml): the $NAME strings</summary>
+    Language,
 }
 
 public static class DefinitionKinds
@@ -82,6 +85,7 @@ public static class DefinitionKinds
         DefinitionKind.Intermission => "Intermission",
         DefinitionKind.Colors => "Colors",
         DefinitionKind.Translations => "Color translations",
+        DefinitionKind.Language => "Language strings",
         _ => "Map definitions",
     };
 
@@ -120,6 +124,7 @@ public static class DefinitionKinds
         DefinitionKind.Intermission => "intermission.yaml",
         DefinitionKind.Colors => "colors.yaml",
         DefinitionKind.Translations => "translations.yaml",
+        DefinitionKind.Language => $"language/{LanguageSchema.Language}.yaml",
         _ => null,
     };
 
@@ -211,6 +216,9 @@ public static class DefinitionKinds
                 foreach (var (name, color) in YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml) ?? [])
                     if (ColorsSchema.Check(name, color) is { } problem)
                         throw new FormatException(problem);
+                break;
+            case DefinitionKind.Language:
+                YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml);
                 break;
             case DefinitionKind.Translations:
                 // A range that doesn't read is left out with a warning, not the file

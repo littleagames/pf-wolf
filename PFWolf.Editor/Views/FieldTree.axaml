@@ -35,6 +35,8 @@
           </StackPanel>
           <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding IsText}"
                    MinWidth="200" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Text="{Binding Text}" PlaceholderText="{Binding Placeholder}" IsVisible="{Binding IsLines}"
+                   AcceptsReturn="True" NewLine="&#10;" TextWrapping="Wrap" MinWidth="200" MinHeight="60" MaxHeight="240" />
           <!-- Typed, or picked from the names the game has. (An AutoCompleteBox here lost the first key
                typed, and an editable ComboBox emptied the field when an item was picked.) -->
           <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4" IsVisible="{Binding IsSuggested}" VerticalAlignment="Center">

@@ -15,7 +15,7 @@ public sealed partial class EntryItem : ObservableObject
     {
         Entry = entry;
         IsSet = isSet;
-        Description = description;
+        _description = description;
         Detail = detail;
         Icon = icon;
     }
@@ -35,7 +35,25 @@ public sealed partial class EntryItem : ObservableObject
     /// <summary>The game has it (a game-info section can be listed without being set)</summary>
     public bool IsSet { get; }
 
-    public string? Description { get; }
+    /// <summary>One whose description is worked out when it's first shown (a language string's: which files name it)</summary>
+    public static EntryItem Lazy(DefinitionEntry entry, bool isSet, Func<string?> describe, string detail = "", Avalonia.Media.Imaging.Bitmap? icon = null)
+        => new(entry, isSet, null, detail, icon) { _describe = describe };
+
+    private string? _description;
+    private Func<string?>? _describe;
+
+    public string? Description
+    {
+        get
+        {
+            if (_describe != null)
+            {
+                _description = _describe();
+                _describe = null;
+            }
+            return _description;
+        }
+    }
 
     /// <summary>It's been changed here and not saved</summary>
     [ObservableProperty] private bool _hasEdits;
@@ -173,7 +191,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
         or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages
-        or DefinitionKind.Colors or DefinitionKind.Translations;
+        or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -240,7 +258,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         {
             var value = set.ValueOf(entry.Path, baseOnly: false);
             var (detail, icon) = Describe(entry, value);
-            return new EntryItem(entry, true, DescriptionOf(entry), detail, icon);
+            return EntryItem.Lazy(entry, true, () => DescriptionOf(entry), detail, icon);
         }).ToList();
 
         // pfwolf.pk3's that a mod takes out (!remove): listed still, so that can be taken back out of the mod
@@ -322,6 +340,13 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 var builtOn = Field("parent") is { } styleParent ? $"← {styleParent}" : null;
                 return (string.Join(", ", new[] { builtOn, Field("anchor"), Field("color"), duration }.Where(part => part != null)), null);
             }
+            case DefinitionKind.Language:
+            {
+                // Its text on one line, each line break shown
+                var text = (value as YamlScalarNode)?.Value ?? "";
+                var line = text.Replace("\r\n", "\n").TrimEnd('\n').Replace("\n", " ⏎ ");
+                return (line.Length > 90 ? line[..89] + "…" : line.Length == 0 ? "(empty)" : line, null);
+            }
             case DefinitionKind.Translations:
             {
                 // "2 ranges, 32 colors", drawn on what uses it (else the colors it changes)
@@ -385,6 +410,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Colors => ColorsSchema.UseOf(entry.Name)
                                  ?? "A color of the game's own (the engine doesn't draw in it by name): menus, texts, fonts, definitions and Lua can name it",
         DefinitionKind.Translations => TranslationUseText(entry.Name),
+        DefinitionKind.Language => LanguageUseText(entry.Name),
         _ => null,
     };
 
@@ -420,6 +446,16 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         foreach (var (id, thing) in content.MapDefs.Things.Where(thing => Is(thing.Value.Translation)).OrderBy(thing => thing.Key))
             uses.Add(($"mapdefs thing {id} ({thing.Class})", thing.Class));
         return uses;
+    }
+
+    // What a language string's description says names it
+    private string LanguageUseText(string key)
+    {
+        var files = _owner.LanguageUses.GetValueOrDefault(key) ?? [];
+        var named = files.Count == 0
+            ? "No definitions file names it: the engine's own text (its menus, messages and screens) or a script's"
+            : $"Named in {string.Join(", ", files.Take(6))}{(files.Count > 6 ? $" and {files.Count - 6} more" : "")}";
+        return named + ". The game reads " + LanguageSchema.Language + " only: the game pack's string wins over the shared one, and a mod's language/" + LanguageSchema.Language + ".yaml over both.";
     }
 
     // What a translation's description says draws through it
@@ -514,6 +550,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.HudMessages => "styles",
         DefinitionKind.Colors => "colors",
         DefinitionKind.Translations => "translations",
+        DefinitionKind.Language => "strings",
         _ => "entries",
     };
 
@@ -608,6 +645,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.HudMessages => DefinitionSchemas.MessageStyle,
         DefinitionKind.Colors => ColorsSchema.Color(path[^1]),
         DefinitionKind.Translations => ColorTranslationSchema.Translation(path[^1]),
+        DefinitionKind.Language => LanguageSchema.String(path[^1]),
         _ => DefinitionSchemas.Actor,
     };
 
@@ -1004,6 +1042,22 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 value = new YamlMappingNode { { "parent", SelectedItem?.Name ?? HudMessageSchema.DefaultStyle } };
                 break;
             }
+            case DefinitionKind.Language:
+            {
+                static string AsKey(string candidate) => candidate.Trim() is var key && key.StartsWith('$') ? key : "$" + key;
+                var name = await _owner.AskText("New language string", "Its name, as menus, messages and labels give it in place of text ($ added if left off):", "$",
+                    candidate => LanguageSchema.CheckName(AsKey(candidate))
+                                 ?? (YamlNodes.Get(merged, [AsKey(candidate)]) != null ? $"There's a {AsKey(candidate)} already" : null));
+                if (name == null)
+                    return;
+                path = [AsKey(name)];
+                // The picked one's text, to change from
+                value = new YamlScalarNode(SelectedItem != null && YamlNodes.Get(merged, SelectedItem.Entry.Path) is YamlScalarNode { Value: { } picked } ? picked : "")
+                {
+                    Style = YamlDotNet.Core.ScalarStyle.DoubleQuoted,
+                };
+                break;
+            }
             case DefinitionKind.Translations:
             {
                 var name = await _owner.AskText("New color translation", "Its name (as classes, factions, things, player-colors and scripts name it):", "",
@@ -1157,7 +1211,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     private void StartNewEntry(IReadOnlyList<string> path, YamlNode value)
     {
         var entry = new DefinitionEntry(path, path[^1], Kind == DefinitionKind.MapDefs ? path[0] : "new");
-        var item = new EntryItem(entry, true, DescriptionOf(entry));
+        var item = EntryItem.Lazy(entry, true, () => DescriptionOf(entry));
         var root = new FieldNode(SchemaFor(path), path[^1], value, null, null, _context, isEntry: true);
         root.EnsureChildren();
         HideFieldsThatDoNotApply(root, path);

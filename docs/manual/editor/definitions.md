@@ -19,14 +19,14 @@ again*).
 
 ## The pages
 
-The list down the left has the window's pages in groups: **Game** (Game info, Game packs),
+The list down the left has the window's pages in groups: **Game** (Game info, Game packs, Language strings),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
 (Animations, Cropped pictures, Sprite scales, Particles, Color translations), **Text and screens** (Fonts, Status bar,
 HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Language strings, Sounds, Menus, Movies, the
+The dimmed names under a group (Sounds, Menus, Movies, the
 full-screen status bar and the rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
@@ -78,6 +78,16 @@ and the rest); any other is the game's own, for menus, texts, fonts, definitions
 New… asks for a name and starts it as the picked color. A color that isn't `#RRGGBB` would stop
 the game loading, so it isn't saved. A color field anywhere in the editor (**…**) offers these
 names; `#RRGGBB` and palette indexes can still be typed.
+
+**Language strings** lists the game's words by name (`$MENU_QUIT`, `$ENDSTR1`...): the
+shared language/en-us.yaml, then the game pack's own, whose strings win. Menus, messages,
+labels, game-info and scripts give a `$NAME` in place of their text. Each line shows the string on
+one line (⏎ for a line break) and where it's from: *every game*, the pack's name, or a mod. The
+description lists the files that name it. A string no file names is the engine's own text, or a
+script's. The text is edited in a box that takes Enter for a new line, as the game breaks it;
+`{YESBUTTONNAME}` and `{NOBUTTONNAME}` become the confirm keys. A mod's changes go in its
+language/en-us.yaml. New… asks for a `$NAME` and starts from the picked string's text. The game
+reads en-us only: other languages' files are left to YAML files.
 
 **Color translations** lists translations.yaml's sprite [color swaps](../sprite-colors.md),
 each a list of ranges with a row each (`207:223=102:111`, `#FF0000:#400000` gradients, `%`

@@ -123,9 +123,6 @@ public class DefinitionsSidebarTests
     [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar-fullscreen.yaml", true)]
     [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar.yaml", false)]
     [TestCase("Full-screen bar", "gamepacks/blake/statusbar-fullscreen.yaml", false)]
-    [TestCase("Language strings", "language/en-us.yaml", true)]
-    [TestCase("Language strings", "gamepacks/wolf3d/language/en-us.yaml", true)]
-    [TestCase("Language strings", "gamepacks/planetstrike/language/en-us.yaml", false)]
     [TestCase("Menus", "menudefs/main-menu.yaml", true)]
     [TestCase("Sounds", "sounds/sound-seq.yaml", true)]
     [TestCase("Sounds", "gamepacks/wolf3d/sound-seq.yaml", true)]
@@ -149,13 +146,13 @@ public class DefinitionsSidebarTests
     [Test]
     public void A_Mods_File_Of_A_Kind_With_No_Page_Matches_As_It_Loads()
     {
-        // Arrange: a mod keeps statusbar-fullscreen.yaml at its root, language/ beside it
+        // Arrange: a mod keeps statusbar-fullscreen.yaml at its root, sound-seq.yaml in sounds/
         var fullScreen = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("statusbar-fullscreen.yaml", isMod: true, "wolf3d");
-        var language = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("language/en-us.yaml", isMod: true, "wolf3d");
+        var sounds = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("sounds/sound-seq.yaml", isMod: true, "wolf3d");
 
         // Act / Assert
         Assert.That(Unpaged("Full-screen bar").Matches(fullScreen, ["wolf3d"]), Is.True);
-        Assert.That(Unpaged("Language strings").Matches(language, ["wolf3d"]), Is.True);
+        Assert.That(Unpaged("Sounds").Matches(sounds, ["wolf3d"]), Is.True);
     }
 
     [Test]
@@ -166,7 +163,7 @@ public class DefinitionsSidebarTests
         [
             "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml",
             "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml",
-            "gamepacks/wolf3d/movies.yaml", "gamepacks/wolf3d/language/en-us.yaml", "language/en-us.yaml", "menudefs/main-menu.yaml",
+            "gamepacks/wolf3d/movies.yaml", "menudefs/main-menu.yaml",
             "sounds/sound-seq.yaml",
         ];
 

@@ -42,6 +42,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Intermission = new EntryEditorViewModel(this, DefinitionKind.Intermission);
         Colors = new EntryEditorViewModel(this, DefinitionKind.Colors);
         Translations = new EntryEditorViewModel(this, DefinitionKind.Translations);
+        Language = new EntryEditorViewModel(this, DefinitionKind.Language);
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
@@ -50,6 +51,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Heading("Game"),
             DefinitionsPage.Definitions(DefinitionKind.GameInfo, "game-info.yaml: episodes, skills, levels, screens and the rest of the game's own settings"),
             DefinitionsPage.Definitions(DefinitionKind.GamePackInfo, "gamepack-info.yaml: the games and releases, and the data files each needs"),
+            DefinitionsPage.Definitions(DefinitionKind.Language, "language/en-us.yaml: the game's words by name ($MENU_QUIT...), shared and the game pack's own, that menus, messages and labels name"),
             DefinitionsPage.Heading("Levels"),
             DefinitionsPage.Definitions(DefinitionKind.MapDefs, "mapdefs: what each map value is (walls, doors, things, floors, flats...)"),
             LevelOwnPage,
@@ -107,6 +109,54 @@ public sealed partial class DefinitionsViewModel : ObservableObject
 
     /// <summary>The game's pack and the packs it's built on, nearest first, whose files it reads</summary>
     public IReadOnlyList<string> Packs { get; private set; } = [];
+
+    /// <summary>
+    /// Whether the game loaded reads a YAML file: a mod's, or pfwolf.pk3's shared ones and its
+    /// own packs' (pfwolf.pk3 holds every game's: gamepacks/blake/..., actordefs/blake/...)
+    /// </summary>
+    public bool Reads(YamlFileItem item)
+    {
+        if (!item.IsBase)
+            return true;
+        var parts = item.EntryPath.Replace('\\', '/').Split('/');
+        // Every pack pfwolf.pk3 has a gamepacks/ folder for (the folders, not gamepack-info's release ids)
+        _allPacks ??= Files.AllFiles
+            .Where(file => file.IsBase)
+            .Select(file => file.EntryPath.Replace('\\', '/').Split('/'))
+            .Where(path => path is ["gamepacks", _, _, ..])
+            .Select(path => path[1])
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return parts.Length < 3 || !_allPacks.Contains(parts[1]) || Packs.Contains(parts[1], StringComparer.OrdinalIgnoreCase);
+    }
+
+    private HashSet<string>? _allPacks;
+
+    /// <summary>
+    /// The files the game reads that name each $NAME language string (menus, actordefs, game-info...),
+    /// as "pfwolf.pk3: menudefs/main-menu.yaml"; the language files themselves left out. Read once,
+    /// and again after a save.
+    /// </summary>
+    public IReadOnlyDictionary<string, List<string>> LanguageUses => _languageUses ??= ReadLanguageUses();
+
+    private Dictionary<string, List<string>>? _languageUses;
+
+    private Dictionary<string, List<string>> ReadLanguageUses()
+    {
+        var uses = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var item in Files.AllFiles.Where(Reads))
+        {
+            if (YamlFileTypes.KindOf(item.EntryPath, !item.IsBase) == DefinitionKind.Language
+                || item.EntryPath.Replace('\\', '/').Contains("language/", StringComparison.OrdinalIgnoreCase))
+                continue;
+            foreach (var key in LanguageSchema.KeysIn(Files.TextOf(item)))
+            {
+                if (!uses.TryGetValue(key, out var files))
+                    uses[key] = files = [];
+                files.Add($"{item.SourceName}: {item.EntryPath.Replace('\\', '/')}");
+            }
+        }
+        return uses;
+    }
 
     // Whether a file is one of a kind's with no page yet, as the game loaded reads it
     private bool IsOf(UnpagedFile kind, YamlFileItem item)
@@ -178,6 +228,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.Intermission => Intermission,
         DefinitionKind.Colors => Colors,
         DefinitionKind.Translations => Translations,
+        DefinitionKind.Language => Language,
         _ => MapDefs,
     };
 
@@ -243,6 +294,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel Intermission { get; }
     public EntryEditorViewModel Colors { get; }
     public EntryEditorViewModel Translations { get; }
+    public EntryEditorViewModel Language { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
     public bool HasElevator => HasPackFile(DefinitionKind.Elevator);
@@ -298,6 +350,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         _sets.Clear();
         GoToText = "";
         _goToEntries = null;
+        _languageUses = null;
+        _allPacks = null;
         NeedsReload = false;
         Status = "";
         Title = content == null ? "Definitions" : $"Definitions - {content.Title}";
@@ -390,7 +444,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as

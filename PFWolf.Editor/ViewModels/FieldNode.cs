@@ -158,7 +158,9 @@ public sealed partial class FieldNode : ObservableObject
 
     [ObservableProperty] private bool _isExpanded;
 
-    public bool IsText => Kind == FieldKind.Text && !HasSuggestions || Kind == FieldKind.Raw;
+    public bool IsText => Kind == FieldKind.Text && !HasSuggestions && !IsLines || Kind == FieldKind.Raw;
+    /// <summary>Text of more than one line (a language string): a box that takes Enter</summary>
+    public bool IsLines => Kind == FieldKind.Text && Schema?.IsMultiline == true;
     public bool IsSuggested => Kind == FieldKind.Text && HasSuggestions;
     public bool IsChoice => Kind == FieldKind.Choice;
     public bool IsGroup => Kind == FieldKind.Group;
@@ -384,7 +386,9 @@ public sealed partial class FieldNode : ObservableObject
 
             case FieldKind.Raw:
             {
-                var text = Text.Trim();
+                // Lines are kept as typed, a trailing line break and all (with Windows' \r\n as YAML's \n)
+                bool lines = Schema?.IsMultiline == true;
+                var text = lines ? Text.Replace("\r\n", "\n") : Text.Trim();
                 if (text.Length == 0)
                     return IsEntry ? new YamlScalarNode("") : null;
                 if (_original != null && YamlText.Inline(_original) == text)
@@ -413,9 +417,11 @@ public sealed partial class FieldNode : ObservableObject
 
             case FieldKind.Text or FieldKind.Choice:
             {
-                var text = Text.Trim();
+                // Lines are kept as typed, a trailing line break and all (with Windows' \r\n as YAML's \n)
+                bool lines = Schema?.IsMultiline == true;
+                var text = lines ? Text.Replace("\r\n", "\n") : Text.Trim();
                 // Left as it was: the value itself, spaces round it and an empty one too (Blake Stone's high score names)
-                if (_original is YamlScalarNode original && (original.Value ?? "").Trim() == text)
+                if (_original is YamlScalarNode original && (lines ? original.Value ?? "" : (original.Value ?? "").Trim()) == text)
                     return YamlNodes.Clone(original);
                 if (text.Length == 0)
                     return IsEntry ? new YamlScalarNode("") : null;

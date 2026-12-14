@@ -19,9 +19,6 @@ public sealed record UnpagedFile(string Title, string Group, string ToolTip, str
     /// <summary>Every kind with no page yet, in the sidebar's order within each group</summary>
     public static IReadOnlyList<UnpagedFile> All { get; } =
     [
-        new("Language strings", "Game", "language/: the game's words by name, in each language (YAML files: no page of fields yet)", "language",
-            (path, packs) => path.StartsWith("language/", StringComparison.OrdinalIgnoreCase)
-                             || packs.Any(pack => path.StartsWith($"gamepacks/{pack}/language/", StringComparison.OrdinalIgnoreCase))),
         new("Aliases", "Game", "alias.yaml: names for data file chunks the game reaches by number (the help and end texts' pictures) (YAML files: no page of fields yet)", "alias", PackFile("alias.yaml")),
         new("Data file names", "Game", "raw-data-map.yaml: the names the data files' walls, sprites, pictures and sounds go by, in chunk order (YAML files: no page of fields yet)", "raw-data-map",
             PackFile("raw-data-map.yaml")),

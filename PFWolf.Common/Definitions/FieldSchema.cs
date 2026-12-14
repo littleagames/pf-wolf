@@ -125,6 +125,9 @@ public sealed class FieldSchema
     /// </summary>
     public bool IsGroup { get; private init; }
 
+    /// <summary>Text of more than one line, edited in a box that takes Enter (a language string)</summary>
+    public bool IsMultiline { get; private init; }
+
     /// <summary>A Dictionary's key type (int for the mapdefs tables)</summary>
     public Type? KeyType { get; }
 
@@ -161,6 +164,10 @@ public sealed class FieldSchema
     public static FieldSchema Value(string key, FieldType type, string? description, string? defaultText = null, FieldHint hint = FieldHint.None,
         IReadOnlyList<string>? choices = null)
         => new(key, LabelFor(key), description, type, typeof(string), choices ?? (type == FieldType.Boolean ? ["true", "false"] : []), defaultText, hint);
+
+    /// <summary>A field of a hand-made schema: text that can run over lines, kept as typed (spaces and all)</summary>
+    public static FieldSchema Lines(string key, string? description, string? defaultText = null)
+        => new(key, LabelFor(key), description, FieldType.Text, typeof(string), [], defaultText, FieldHint.None) { IsMultiline = true };
 
     /// <summary>An entry of a hand-made reference of things that are called or typed: how it's written, and what it does</summary>
     public static FieldSchema Callable(string name, string signature, string description)

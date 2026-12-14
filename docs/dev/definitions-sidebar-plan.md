@@ -157,6 +157,23 @@ property, a mapdefs thing), else a strip of the colors it changes over what they
 Dimmed rows left: Language strings, Aliases, Data file names, Sounds, Menus, Full-screen bar,
 Movies.
 
+### Language strings page (done 2026-12-14)
+
+`DefinitionKind.Language`: language/en-us.yaml (shared layer) and gamepacks/{pack}/language/en-us.yaml,
+the pack's replacing the shared string by name as LanguageStrings.Load does (Replay as
+animdefs), a mod's language/en-us.yaml over both. Only en-us (the one the game reads); other
+languages' files stay YAML files only. Entries are scalars grouped "every game", the pack, or the
+mod. `LanguageSchema` (Common) checks a $NAME and finds the keys some text names; the
+description lists the files naming the string (`DefinitionsViewModel.LanguageUses`, one pass
+over the YAML files' texts the game reads — `Reads` leaves out other games' pack folders — dropped
+on save). EntryItem descriptions are now worked out when first shown (`EntryItem.Lazy`). New
+`FieldSchema.Lines` / FieldNode.IsLines: a box taking Enter, kept as typed (\r\n → \n, no trim).
+
+Not handled, as on every root-file page: a mod's gamepacks/{pack}/language/en-us.yaml (the loader
+reads a mod's pack folders for that pack and those built on it; the pages read only the root file).
+
+Dimmed rows left: Aliases, Data file names, Sounds, Menus, Full-screen bar, Movies.
+
 ## Testing
 
 - Tests: `DefinitionsPage` grouping and order (every `DefinitionKind` has exactly one page),

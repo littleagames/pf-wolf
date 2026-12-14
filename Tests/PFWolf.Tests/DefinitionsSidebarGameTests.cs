@@ -223,6 +223,29 @@ public class DefinitionsSidebarGameTests
     }
 
     [Test]
+    public void The_Language_Page_Lists_The_Shared_Strings_And_The_Packs_With_What_Names_Each()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+        var editor = definitions.Language;
+
+        // Act
+        definitions.ShowEntry(DefinitionKind.Language, ["$ENDSTR2"]);
+        EntryItem Item(string name) => editor.Items.Single(item => item.Name == name);
+
+        // Assert: shared and Wolf3D's own, their text on one line, and the files naming them
+        Assert.That(Item("$MENU_QUIT").Group, Is.EqualTo("every game"));
+        Assert.That(Item("$ENDSTR2").Group, Is.EqualTo("wolf3d"));
+        Assert.That(Item("$ENDSTR2").Detail, Is.EqualTo("Chickening out... ⏎ already?"));
+        Assert.That(editor.Description, Does.Contain("gamepacks/wolf3d/game-info.yaml"));
+        Assert.That(Item("$MENU_QUIT").Description, Does.Contain("menudefs/main-menu.yaml"));
+        Assert.That(editor.Rows.Single().IsLines, Is.True);
+        // pfwolf.pk3 holds every game's files: only Wolf3D's own (and the shared ones) are read
+        Assert.That(definitions.LanguageUses.Values.SelectMany(files => files),
+            Has.None.Contains("/blake/").And.None.Contains("/planetstrike/").And.None.Contains("/spear/"));
+    }
+
+    [Test]
     public void Go_To_Finds_A_Mapdefs_Entry_By_Its_Table()
     {
         // Arrange

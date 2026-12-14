@@ -1736,6 +1736,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       redrawn; a bad range ("96:111") refused on Save; New… starting from the picked one's ranges;
       a mod's translation seen recoloring a guard in the game; game-info's player-colors **…**
       offering the names; the example mods' translations (boss-demo, hub-demo...) with the mod open.
+- [ ] Language strings page: Wolf3D's 366 strings, "every game" and "wolf3d" groups, $MENU_QUIT
+      named in menudefs/main-menu.yaml, the multi-line box (checked once, 2026-12-14).
+      **(never tried)** by hand: typing Enter in the box and saving (written "…\n…" in the mod's
+      language/en-us.yaml); the changed string seen in the game's menu or quit message; New… with
+      and without the $; Blake Stone and Planet Strike (their pack's strings over the shared ones);
+      key-demo or hub-demo open (their strings listed under the mod); Delete of a shared string from
+      a mod (written !remove, but the shared one still shows: the game does the same).
 
 ## 2.14 Scripts (F12)
 

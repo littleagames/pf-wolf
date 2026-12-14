@@ -1,5 +1,6 @@
 using PFWolf.Assets;
 using PFWolf.Assets.Sounds;
+using PFWolf.Definitions;
 using PFWolf.Loaders;
 using YamlDotNet.Core;
 
@@ -190,6 +191,9 @@ public static class YamlFileTypes
             return DefinitionKind.Colors;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/translations.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Translations;
+        if ((path.StartsWith("language/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.Contains("/language/"))
+            && path.EndsWith($"/{LanguageSchema.Language}.yaml", StringComparison.OrdinalIgnoreCase) && path.Split('/').Length <= 4)
+            return DefinitionKind.Language;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))

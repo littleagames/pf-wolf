@@ -41,6 +41,7 @@ public sealed partial class DefinitionsViewModel
     private void ForgetGoToEntries()
     {
         _goToEntries = null;
+        _languageUses = null;
         if (IsGoingTo)
             FindGoTo();
     }

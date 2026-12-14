@@ -313,8 +313,8 @@ public sealed partial class YamlFilesViewModel : ObservableObject
     // What's searched for in the files' text, when it is
     private string? SearchPhrase => SearchInside && Filter.Trim() is { Length: > 0 } phrase ? phrase : null;
 
-    // A file's text: the one shown as changed in the box, or as read (read now, if the check hasn't yet)
-    private string TextOf(YamlFileItem item)
+    /// <summary>A file's text: the one shown as changed in the box, or as read (read now, if the check hasn't yet)</summary>
+    public string TextOf(YamlFileItem item)
     {
         if (item == SelectedItem)
             return Source;

@@ -111,6 +111,11 @@ public sealed class DefinitionSet
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
         DefinitionKind.Translations => [($"{packId}/translations", nameof(TranslationsAsset), "")],
+        DefinitionKind.Language =>
+        [
+            ($"language/{LanguageSchema.Language}", nameof(LanguageAsset), DefinitionFile.SharedLayer),
+            ($"{packId}/language/{LanguageSchema.Language}", nameof(LanguageAsset), ""),
+        ],
         DefinitionKind.Actors =>
         [
             ("actordefs", nameof(ActorTranslationAsset), DefinitionFile.SharedLayer),
@@ -158,10 +163,10 @@ public sealed class DefinitionSet
     public YamlMappingNode Replay(IEnumerable<DefinitionFile> files)
     {
         var (shared, pack) = ReplayLayers(files);
-        if (Kind is DefinitionKind.Animations or DefinitionKind.Graphics)
+        if (Kind is DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Language)
         {
-            // The pack's animation or picture replaces a shared one of the same name
-            // (AssetManager.BuildAnimations, BuildCroppedGraphics)
+            // The pack's animation, picture or string replaces a shared one of the same name
+            // (AssetManager.BuildAnimations, BuildCroppedGraphics, LanguageStrings.Load)
             var animations = (YamlMappingNode)YamlNodes.Clone(shared);
             foreach (var (key, value) in pack.Children)
                 YamlTree.Set(animations, key, value);
@@ -221,6 +226,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.HudMessages:
                 case DefinitionKind.Colors:
                 case DefinitionKind.Translations:
+                case DefinitionKind.Language:
                     // pfwolf.pk3's files replace entries name by name; a mod's merge all the way down
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 1);
@@ -289,6 +295,7 @@ public sealed class DefinitionSet
 
             var group = Kind switch
             {
+                DefinitionKind.Language => LanguageGroup(LastFileDefining([name], baseOnly)),
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
                     or DefinitionKind.StatusBar or DefinitionKind.HudMessages or DefinitionKind.Colors or DefinitionKind.Translations
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",
@@ -305,6 +312,13 @@ public sealed class DefinitionSet
     /// <summary>The files that have a part in a definition, in load order (the last one's is used, or merged over the rest)</summary>
     public IReadOnlyList<DefinitionFile> FilesDefining(IReadOnlyList<string> path, bool baseOnly = false)
         => Files.Where(file => (!baseOnly || file.IsBase) && file.Error == null && YamlNodes.Get(file.Tree, path) != null).ToList();
+
+    // A string's group: the mod it's from, else "every game" for the shared ones, else the pack's
+    private static string LanguageGroup(DefinitionFile? file)
+        => file == null ? ""
+           : !file.IsBase ? file.SourceName
+           : file.Layer == DefinitionFile.SharedLayer ? "every game"
+           : file.EntryPath.Replace('\\', '/').Split('/') is ["gamepacks", var pack, ..] ? pack : file.SourceName;
 
     private DefinitionFile? LastFileDefining(IReadOnlyList<string> path, bool baseOnly = false) => FilesDefining(path, baseOnly).LastOrDefault();
 
