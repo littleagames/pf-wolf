@@ -54,7 +54,7 @@ Strike's title fizzle), end the intro, or be ignored.
 
 ## Where things stand
 
-- `GameInfoAsset.Intro` / `TitleLoop` (`List<TitleScreenInfo>`, PFWolf.Common/Assets/GameInfoAsset.cs)
+- `GameInfoAsset.Intro` / `TitleLoop` (`List<TitleScreenInfo>`, PFWolf.Common/Assets/GameInfo/GameInfoScreens.cs)
   are read from game-info `intro:` and `title-loop:`. A screen is a movie, a demo, or a drawn page
   (background, high scores, title-pics, a pic at x/y, presenter text), with palette, music,
   fade-from/fade-to colours, `fizzle-pic`, `seconds` / `until-music-ends`.
