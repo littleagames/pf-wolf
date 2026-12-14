@@ -619,7 +619,7 @@ public record Graphic : MenuComponent
 }
 
 /// <summary>
-/// The band across the top of a menu, shaped by game-info menu-stripe; colors left unset come from there too
+/// The band across the top of a menu, shaped by game-info menu.stripe; colors left unset come from there too
 /// </summary>
 public record Stripe : MenuComponent
 {

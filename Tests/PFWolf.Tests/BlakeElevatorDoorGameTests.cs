@@ -8,8 +8,8 @@ public class CloseDoorOnLeaveSettingTests
     [Test]
     public void Off_By_Default_And_Read_From_Game_Info()
     {
-        Assert.That(new GameInfoAsset().CloseDoorOnLeave, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("close-door-on-leave: true\n").CloseDoorOnLeave, Is.True);
+        Assert.That(new GameInfoAsset().Rules.CloseDoorOnLeave, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("close-door-on-leave: true\n").Rules.CloseDoorOnLeave, Is.True);
     }
 }
 

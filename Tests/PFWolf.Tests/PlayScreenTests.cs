@@ -33,7 +33,7 @@ public class PlayScreenTests
     [TestCase(0, 70)]
     public void The_Get_Psyched_Screen_Holds_For_Game_Infos_Tics(int? tics, int held)
     {
-        Assert.That(PlayScreen.LevelStartTics(new GameInfoAsset { LevelStartTics = tics }), Is.EqualTo(held));
+        Assert.That(PlayScreen.LevelStartTics(new GameInfoAsset { LevelStart = new() { Tics = tics } }), Is.EqualTo(held));
     }
 
     [Test]
@@ -48,8 +48,8 @@ public class PlayScreenTests
             """);
 
         // Assert
-        Assert.That(gameInfo.LevelStartTics, Is.EqualTo(210));
-        Assert.That(gameInfo.LevelStartText.Select(l => (l.Text, l.Y)), Is.EqualTo(new[] { ("$STR_LEVEL_PRELOAD_ENTERING", (int?)86), ("%m", 96) }));
+        Assert.That(gameInfo.LevelStart.Tics, Is.EqualTo(210));
+        Assert.That(gameInfo.LevelStart.Text.Select(l => (l.Text, l.Y)), Is.EqualTo(new[] { ("$STR_LEVEL_PRELOAD_ENTERING", (int?)86), ("%m", 96) }));
     }
 
     [TestCase("level-start-message: \"Get Ready\"\nlevel-start-message-after-death: true", true)]   // Blake Stone's

@@ -9,11 +9,11 @@ public class BlastRulesSettingTests
     [Test]
     public void They_Are_Off_By_Default_And_Read_From_Game_Info()
     {
-        Assert.That(new GameInfoAsset().BlastPlayerDamage, Is.Zero);
-        Assert.That(new GameInfoAsset().BlastsThroughMovingDoors, Is.False);
+        Assert.That(new GameInfoAsset().Blasts.PlayerDamage, Is.Zero);
+        Assert.That(new GameInfoAsset().Blasts.ThroughMovingDoors, Is.False);
         var info = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("blast-player-damage: 20\nblasts-through-moving-doors: true\n");
-        Assert.That(info.BlastPlayerDamage, Is.EqualTo(20));
-        Assert.That(info.BlastsThroughMovingDoors, Is.True);
+        Assert.That(info.Blasts.PlayerDamage, Is.EqualTo(20));
+        Assert.That(info.Blasts.ThroughMovingDoors, Is.True);
     }
 }
 

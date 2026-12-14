@@ -388,12 +388,12 @@ public static class SoundCatalog
         {
             foreach (var (mapName, info) in gameInfo.Maps)
                 Add(info.Music, $"{mapName.ToUpperInvariant()}'s music");
-            Add(gameInfo.IntroMusic, "The title, demo loop and menus");
-            Add(gameInfo.HighScoresMusic, "The high scores");
-            Add(gameInfo.MenuMusic, "The menus");
+            Add(gameInfo.Music.Intro, "The title, demo loop and menus");
+            Add(gameInfo.Music.HighScores, "The high scores");
+            Add(gameInfo.Music.Menu, "The menus");
             foreach (var screen in gameInfo.TitleSequence.Intro.Concat(gameInfo.TitleSequence.Loop))
                 Add(screen.Music, "A title screen");
-            foreach (var egg in gameInfo.MenuEasterEggs)
+            foreach (var egg in gameInfo.Menu.EasterEggs)
                 foreach (var screen in egg.Screens)
                     Add(screen.Music, $"The menu easter egg ({string.Join("+", egg.Keys)})");
             foreach (var (number, cluster) in gameInfo.Clusters)

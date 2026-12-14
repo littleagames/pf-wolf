@@ -20,7 +20,7 @@ public class NoiseCarriesOverTests
     [Test]
     public void Game_Info_Turns_It_On_And_Its_Off_Without()
     {
-        Assert.That(new GameInfoAsset().NoiseCarriesOver, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("noise-carries-over: true\n").NoiseCarriesOver, Is.True);
+        Assert.That(new GameInfoAsset().Rules.NoiseCarriesOver, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("noise-carries-over: true\n").Rules.NoiseCarriesOver, Is.True);
     }
 }

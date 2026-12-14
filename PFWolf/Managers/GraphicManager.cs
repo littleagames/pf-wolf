@@ -28,12 +28,12 @@ internal class GraphicManager : IMenuCanvas
     public MenuPainter Menus { get; }
 
     /// <summary>
-    /// Graphic drawn behind the menus in place of their background color (game-info menu-backdrop)
+    /// Graphic drawn behind the menus in place of their background color (game-info menu.backdrop)
     /// </summary>
     public string? MenuBackdrop { get; set; }
 
     /// <summary>
-    /// Shape and colors of the band across the top of the menus (game-info menu-stripe)
+    /// Shape and colors of the band across the top of the menus (game-info menu.stripe)
     /// </summary>
     public MenuStripeInfo MenuStripe { get; set; } = new();
 

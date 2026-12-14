@@ -195,7 +195,7 @@ public class FieldNodeTests
     public void Schema_Has_The_Doc_Comments_And_Defaults()
     {
         // Act
-        var menuStripe = DefinitionSchemas.GameInfo.Field("menu-stripe")!;
+        var menuStripe = DefinitionSchemas.GameInfo.Field("menu")!.Field("stripe")!;
         var height = menuStripe.Field("height")!;
 
         // Assert

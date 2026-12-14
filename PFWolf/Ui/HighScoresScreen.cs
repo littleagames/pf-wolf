@@ -150,7 +150,7 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
 
         if (gameInfo.HighScores.Episodes != null)
         {
-            audio.PlayMusic(gameInfo.HighScoresMusic ?? "");
+            audio.PlayMusic(gameInfo.Music.HighScores ?? "");
             DrawHighScores();
             video.FadeIn();
             input.ClearKeysDown();
@@ -165,7 +165,7 @@ internal sealed class HighScoresScreen(GameEngineManager engine, AssetManager as
         var table = settings.Scores;
         int n = HighScore.Insert(table, myscore);
 
-        audio.PlayMusic(gameInfo.HighScoresMusic ?? "");     // StartCPMusic(HIGHSCORESSONG)
+        audio.PlayMusic(gameInfo.Music.HighScores ?? "");     // StartCPMusic(HIGHSCORESSONG)
         DrawHighScores();
 
         video.FadeIn();

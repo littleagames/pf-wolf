@@ -940,11 +940,11 @@ internal class VideoManager : ITextCanvas
         }
     }
 
-    /// <summary>The style of fades that aren't given one (game-info screen-fade-style)</summary>
+    /// <summary>The style of fades that aren't given one (game-info fades.screen.style)</summary>
     internal FadeStyle FadeStyle { get; set; } = FadeStyle.Palette;
 
     /// <summary>
-    /// How long fades that aren't given a style last, in tics (game-info screen-fade-tics);
+    /// How long fades that aren't given a style last, in tics (game-info fades.screen.tics);
     /// null leaves each fade its own length
     /// </summary>
     internal int? FadeTics { get; set; }

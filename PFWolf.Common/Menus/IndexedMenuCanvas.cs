@@ -22,8 +22,8 @@ public sealed class IndexedMenuCanvas : IMenuCanvas
     /// <param name="theme">The game pack's named colors (colors.yaml), if any</param>
     /// <param name="findFont">A font by name, as the game's FontManager finds it, or null</param>
     /// <param name="findPicture">A picture by name, or null</param>
-    /// <param name="backdrop">game-info menu-backdrop</param>
-    /// <param name="stripe">game-info menu-stripe</param>
+    /// <param name="backdrop">game-info menu.backdrop</param>
+    /// <param name="stripe">game-info menu.stripe</param>
     public IndexedMenuCanvas(int width, int height, PaletteColor[] palette, ColorThemeAsset? theme,
         Func<string, Font?> findFont, Func<string, GraphicAsset?> findPicture, string? backdrop = null, MenuStripeInfo? stripe = null)
     {

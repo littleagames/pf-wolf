@@ -37,12 +37,13 @@ public class YamlDataEntryLoader
         => BuildDeserializer().Deserialize<T>(Expanded<T>(encoded));
 
     // mapdefs' short forms written out (MapDefsShorthand) wherever mapdefs are read, a level's own
-    // too, and gamepack-info as written before 0.9.5 read as it's written now
+    // too, and gamepack-info and game-info as written before 0.9.5 read as they're written now
     private static string Expanded<T>(string encoded)
     {
         Func<YamlDotNet.RepresentationModel.YamlMappingNode, bool>? expand =
             typeof(T) == typeof(Assets.MapObjectTranslationAsset) ? MapDefsShorthand.ExpandRanges
             : typeof(T) == typeof(Dictionary<string, Assets.GamePack>) ? GamePackInfoFormerKeys.Rename
+            : typeof(T) == typeof(Assets.GameInfoAsset) ? GameInfoFormerKeys.Rename
             : null;
         if (expand == null || YamlTree.Parse(encoded) is not { } tree)
             return encoded;

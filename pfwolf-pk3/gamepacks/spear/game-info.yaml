@@ -7,15 +7,28 @@ signon:
   pic: spear-signon
   press-a-key: false
 
-intro-music: XTOWER2
-high-scores-music: XAWARD
-menu-fade-color: "#0000CE"
-menu-backdrop: C_Backdrop
-# id's Spear stripe: a shorter black band, the backdrop showing through one row, then a black line
-menu-stripe:
-  height: 22
-  line-y: 23
-  line-color: Black
+music:
+  intro: XTOWER2
+  high-scores: XAWARD
+fades:
+  menu: { color: "#0000CE" }
+menu:
+  backdrop: C_Backdrop
+  # id's Spear stripe: a shorter black band, the backdrop showing through one row, then a black line
+  stripe:
+    height: 22
+    line-y: 23
+    line-color: Black
+  # "EASTER EGG FOR SPEAR OF DESTINY!": I and D held as a main menu choice is made (in practice,
+  # pressed together to leave View Scores) show the id guys to XJAZNAZI, in their own palette,
+  # until a key once I and D are let go
+  easter-eggs:
+    - keys: [I, D]
+      screens:
+        - pics: [{ pic: IDGUYS1 }, { pic: IDGUYS2, y: 80 }]
+          palette: IDGUYPAL
+          music: XJAZNAZI
+          wait-for-key: true
 
 # Spear was never shareware: no notice, only the rating screen. The loop is Wolf3D's with
 # Spear's title: two halves (id's draws the second 80 down) in its own palette.
@@ -34,17 +47,6 @@ title-sequence:
     - high-scores: true
       seconds: 10
     - demo: true
-
-# "EASTER EGG FOR SPEAR OF DESTINY!": I and D held as a main menu choice is made (in practice,
-# pressed together to leave View Scores) show the id guys to XJAZNAZI, in their own palette,
-# until a key once I and D are let go
-menu-easter-eggs:
-  - keys: [I, D]
-    screens:
-      - pics: [{ pic: IDGUYS1 }, { pic: IDGUYS2, y: 80 }]
-        palette: IDGUYPAL
-        music: XJAZNAZI
-        wait-for-key: true
 
 # id's Spear layout: the title picture carries the column headings, the rows are in the big
 # font, and a game won shows the Spear in place of its floor

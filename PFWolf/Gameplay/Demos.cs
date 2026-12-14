@@ -4,7 +4,7 @@ namespace PFWolf.Gameplay;
 
 /// <summary>What playing and recording demos need from the game</summary>
 /// <param name="NewGame">Starts a game on a skill, from a map, as a player class (GameHost.NewGame)</param>
-/// <param name="DemoSkill">The skill demos play on: game-info's demo-skill, else the hardest</param>
+/// <param name="DemoSkill">The skill demos play on: game-info's demos.skill, else the hardest</param>
 /// <param name="DrawPlayScreen">Draws the status bar and view border</param>
 /// <param name="SetupGameLevel">Loads the level and spawns everything in it</param>
 /// <param name="RunLevelHooks">The scripts' game.onlevel hooks</param>
@@ -56,10 +56,10 @@ internal sealed class Demos(
             return;
         demo.DemoData = found;
         demo.DemoPtr = 0;
-        demo.Jam = string.Equals(engine.GetGameInfo().DemoFormat, "jam", StringComparison.OrdinalIgnoreCase);
+        demo.Jam = string.Equals(engine.GetGameInfo().Demos.Format, "jam", StringComparison.OrdinalIgnoreCase);
 
         // id's header: the floor in the first episode (0 = MAP01), a 16-bit length counting the
-        // header, and a pad byte. Every demo plays on game-info's demo-skill (the hardest, as id's did).
+        // header, and a pad byte. Every demo plays on game-info's demos.skill (the hardest, as id's did).
         if (demo.DemoData.Length < 4)
             return;
 
@@ -303,7 +303,7 @@ internal sealed class Demos(
     }
 
     /// <summary>
-    /// Records a demo of MAP<paramref name="level"/> on game-info's demo-skill until the level ends, then
+    /// Records a demo of MAP<paramref name="level"/> on game-info's demos.skill until the level ends, then
     /// saves it as <paramref name="demonumber"/>, or asks for a number when none is given
     /// </summary>
     internal void RecordDemo(int level, int? demonumber = null)

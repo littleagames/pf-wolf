@@ -11,7 +11,8 @@ weapon-scale: 0.6875
 # start, or where Blake left a floor he's been to: Planet Strike's teleporters don't line up from
 # floor to floor as Aliens of Gold's do (bstone keeps the tile only for AOG: ScanInfoPlane,
 # AlignPlayerOnTransporter)
-teleport-to-floor-start: true
+rules:
+  teleport-to-floor-start: true
 
 # The weapon picked comes back once there's the energy for it (bstone's GiveAmmo, Planet Strike
 # only); the rest of weapon-switching is Aliens of Gold's
@@ -59,8 +60,11 @@ setting-defaults:
 
 # The title loop's music when it's come back to from the menu or a game (bstone's MENUSONG);
 # the intro leaves the title music (PLOT) playing the first time
-intro-music: LASTLAFF
-high-scores-music: HISCORE
+music:
+  intro: LASTLAFF
+  high-scores: HISCORE
+  # The control panel's music, in place of each menu's (blake's menudefs play Aliens of Gold's)
+  menu: LASTLAFF
 
 # Its high score table gives JAM's order line, as Aliens of Gold v1.0's (blake's is v3.0's,
 # 1-800-APOGEE1)
@@ -77,10 +81,9 @@ high-scores:
     - { name: " 1-800-GAME123" }
     - { name: "" }
 
-# The control panel's music, in place of each menu's (blake's menudefs play Aliens of Gold's)
-menu-music: LASTLAFF
 # Leaving the control panel fades to grey, not Aliens of Gold's red (bstone's MenuFadeOut: VGA 40,44,44)
-menu-fade-color: "#A2B2B2"
+fades:
+  menu: { color: "#A2B2B2" }
 
 # TAB's popup has only the stats (bstone's PopupAutoMap with its map-in-stats switch off, as it
 # starts), the floor's score a line further down than Aliens of Gold's

@@ -614,7 +614,7 @@ keeping the version before each save as `NAME.pk3.bak`.
 
 - `game-info.yaml`: the whole of it (a standalone game has none to start from): the episode and
   its one level, the skill, the signon screen and title loop, the high scores (`pic: ""`, its
-  own fonts, its own default table) and `menu-music: ""` for no music.
+  own fonts, its own default table) and `music: { menu: "" }` for no music.
 - `actordefs/player.yaml`: the `Player` class's properties, the blaster, energy cells, a medkit
   and a lamp that lights the room.
 - `mapdefs/map.yaml`: walls 1-4 (stone, panels, the exit switch and the switch thrown), doors 90
@@ -2404,7 +2404,7 @@ powershell -ExecutionPolicy Bypass -File examples/tools/make-attract-demo.ps1
 then check the demo plays as meant: `demotrace DEMO0 trace.txt` in the console writes where the
 player and everyone else were, frame by frame (and the editor's demo browser, Ctrl+Shift+D, draws
 it on the map). `playdemo DEMO0` watches it. A demo only replays right on the skill it was
-recorded for (game-info `demo-skill`, the hardest when unset), so the level was laid out for that.
+recorded for (game-info `demos: skill`, the hardest when unset), so the level was laid out for that.
 
 ## Blake Demo (`mods/blake-demo`)
 
@@ -2739,9 +2739,9 @@ PFWolf.exe --file transitions-demo
   sweeping across) and `blinds` (venetian slats turning over). Iris, doors and CRT shut on the
   old picture and open on the new one.
 - **The game's own fades** (`game-info.yaml`): between screens the screen burns away
-  (`screen-fade-style: burn`), the control panel crossfades (`menu-fade-style`), a level's
-  first view opens in an iris (`level-fade-style`), and being killed melts the view into red
-  (`death-fade-style`). The guard room off the Hall of Fades will show you that one; the
+  (`fades: screen: style: burn`), the control panel crossfades (`fades: menu: style`), a level's
+  first view opens in an iris (`fades: level: style`), and being killed melts the view into red
+  (`fades: death: style`). The guard room off the Hall of Fades will show you that one; the
   elevator at its east end ends the level.
 - `fadetics 140` in the console slows the panels down (70 tics a second; 50 to start). The
   `fade <style> [tics]` console command fades the view out and in in any style, anywhere.

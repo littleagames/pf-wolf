@@ -347,8 +347,8 @@ public static class MenuCatalog
             if (font.Length > 0 && !fonts.Contains(font))
                 problems.Add($"There's no font {font}");
 
-        // game-info menu-music plays in place of every menu's own
-        if (!string.IsNullOrEmpty(menu.Music) && string.IsNullOrEmpty(content.GameInfo?.MenuMusic)
+        // game-info music.menu plays in place of every menu's own
+        if (!string.IsNullOrEmpty(menu.Music) && string.IsNullOrEmpty(content.GameInfo?.Music.Menu)
             && !content.Assets.Exists<MusicFileAsset>(menu.Music) && content.Find<Wolf3dImfAudio>(menu.Music) == null)
             problems.Add($"There's no music {menu.Music}");
 

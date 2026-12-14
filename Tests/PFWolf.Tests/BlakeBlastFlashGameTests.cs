@@ -9,9 +9,9 @@ public class BlastFlashSettingTests
     [Test]
     public void It_Is_Off_By_Default_And_Read_From_Game_Info()
     {
-        Assert.That(new GameInfoAsset().BlastFlash, Is.Null);
+        Assert.That(new GameInfoAsset().Blasts.Flash, Is.Null);
         var info = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("blast-flash: BlastFlash\n");
-        Assert.That(info.BlastFlash, Is.EqualTo("BlastFlash"));
+        Assert.That(info.Blasts.Flash, Is.EqualTo("BlastFlash"));
     }
 }
 

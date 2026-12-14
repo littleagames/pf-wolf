@@ -5,7 +5,7 @@ namespace PFWolf.Ui;
 
 /// <summary>What drawing the play screen needs from the game</summary>
 /// <param name="PresenterMessageBox">Shows a presenter.yaml message box script (Ui/TextPresenter.cs)</param>
-/// <param name="MessageBox">Shows text in the menus' message box (game-info menu-message), centered in an area that many lines high</param>
+/// <param name="MessageBox">Shows text in the menus' message box (game-info menu.message), centered in an area that many lines high</param>
 internal sealed record PlayScreenHooks(
     Action<string, int?> PresenterMessageBox,
     Action<string, int>? MessageBox = null);
@@ -273,7 +273,7 @@ internal sealed class PlayScreen(
     internal void PreloadGraphics()
     {
         // A game with a level start message (Blake Stone) shows it instead of "get psyched"
-        if (engine.GetGameInfo().LevelStartMessage is { Length: > 0 } message)
+        if (engine.GetGameInfo().LevelStart.Message is { Length: > 0 } message)
         {
             ShowLevelStartMessage(message);
             return;
@@ -303,17 +303,17 @@ internal sealed class PlayScreen(
         video.Update();
     }
 
-    /// <summary>How long the "get psyched" screen holds: game-info level-start-tics, else Wolf3D's 70</summary>
-    internal static int LevelStartTics(GameInfoAsset gameInfo) => gameInfo.LevelStartTics is > 0 and var tics ? tics : 70;
+    /// <summary>How long the "get psyched" screen holds: game-info level-start.tics, else Wolf3D's 70</summary>
+    internal static int LevelStartTics(GameInfoAsset gameInfo) => gameInfo.LevelStart.Tics is > 0 and var tics ? tics : 70;
 
     /// <summary>
-    /// game-info's level-start-text over the "get psyched" screen: each line centred across the
+    /// game-info's level-start.text over the "get psyched" screen: each line centred across the
     /// 320-wide layout, the first 2 down and each next under the one before unless it says its own
     /// y; %m is the level's name (End of Destiny's PreloadGraphics: "Now entering" and the name)
     /// </summary>
     void DrawLevelStartText()
     {
-        var lines = engine.GetGameInfo().LevelStartText;
+        var lines = engine.GetGameInfo().LevelStart.Text;
         if (lines.Count == 0)
             return;
 
@@ -333,7 +333,7 @@ internal sealed class PlayScreen(
     }
 
     /// <summary>
-    /// game-info's level-start-message in presenter.yaml's message box as the level comes up
+    /// game-info's level-start.message in presenter.yaml's message box as the level comes up
     /// (Blake Stone's "Get Ready, Blake!"), in place of the "get psyched" picture
     /// </summary>
     internal void ShowLevelStartMessage(string script)

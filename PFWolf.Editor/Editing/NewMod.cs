@@ -164,7 +164,7 @@ public static partial class NewMod
             "      seconds: 6\n" +
             "\n" +
             "# No music until it has some (an empty name keeps the shared menus from asking for Wolf3D's)\n" +
-            "menu-music: \"\"\n" +
+            "music: { menu: \"\" }\n" +
             "\n" +
             "# The high scores in the game's own fonts, with no pictures, and the table a new player starts with\n" +
             "high-scores:\n" +

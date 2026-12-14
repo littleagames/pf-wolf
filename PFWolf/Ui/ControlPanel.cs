@@ -27,9 +27,9 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
     internal ControlPanelItem[] MainMenu = [];
     internal ControlPanelMenuInfo MainItems = null!;
     // Control panel song: the main menu's music in menudefs/main-menu
-    internal string MenuSong => engine.GetGameInfo().MenuMusic ?? assets.GetMenu("main-menu")?.Music ?? "WONDERIN";
-    internal string IntroSong => engine.GetGameInfo().IntroMusic ?? "";
-    internal string HighScoresSong => engine.GetGameInfo().HighScoresMusic ?? "";
+    internal string MenuSong => engine.GetGameInfo().Music.Menu ?? assets.GetMenu("main-menu")?.Music ?? "WONDERIN";
+    internal string IntroSong => engine.GetGameInfo().Music.Intro ?? "";
+    internal string HighScoresSong => engine.GetGameInfo().Music.HighScores ?? "";
 
     internal int StartGame;
 
@@ -197,11 +197,11 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
             EnableEndGameMenuItem();
     }
 
-    /// <summary>menu-easter-eggs keys already warned about, so each is told once</summary>
+    /// <summary>menu.easter-eggs keys already warned about, so each is told once</summary>
     readonly HashSet<string> warnedEggKeys = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// "EASTER EGG FOR SPEAR OF DESTINY!" (game-info menu-easter-eggs): with an egg's keys held as
+    /// "EASTER EGG FOR SPEAR OF DESTINY!" (game-info menu.easter-eggs): with an egg's keys held as
     /// HandleMenu comes back, its screens, then the main menu again to its own music, before the
     /// choice is carried out. HandleMenu clears the keys before a picked item's screen runs, as
     /// id's does, so in practice they're the keys that closed that screen (View Scores, left with
@@ -212,10 +212,10 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
         // DOS's Keyboard[] was kept by the keyboard interrupt; here it's as current as the last
         // events taken, so a D pressed just after the I that ended the screen still counts
         input.ProcessEvents();
-        var held = HeldEasterEgg(engine.GetGameInfo().MenuEasterEggs, input.IsInputDown, key =>
+        var held = HeldEasterEgg(engine.GetGameInfo().Menu.EasterEggs, input.IsInputDown, key =>
         {
             if (warnedEggKeys.Add(key))
-                Console.WriteLine($"game-info menu-easter-eggs: unknown key '{key}'; that egg can't be shown");
+                Console.WriteLine($"game-info menu.easter-eggs: unknown key '{key}'; that egg can't be shown");
         });
         if (held is not { } found)
             return;

@@ -295,12 +295,12 @@ public class DefinitionSetTests
 
         // Act
         var list = set.PlanCopyToMod(["end-strings"], Mod);
-        var record = set.PlanCopyToMod(["menu-stripe"], Mod);
+        var record = set.PlanCopyToMod(["menu"], Mod);
 
         // Assert
         Assert.That(list.NewText, Is.EqualTo("# my game\ndefault-map:\n  floor-color: '#202020'\nend-strings: []\n"));
         Assert.That(list.Notes, Has.Some.Contains("fill in"));
-        Assert.That(((YamlScalarNode)YamlNodes.Get(YamlTree.Parse(record.NewText), ["menu-stripe", "height"])!).Value, Is.EqualTo("24"));
+        Assert.That(((YamlScalarNode)YamlNodes.Get(YamlTree.Parse(record.NewText), ["menu", "stripe", "height"])!).Value, Is.EqualTo("24"));
     }
 
     [Test]

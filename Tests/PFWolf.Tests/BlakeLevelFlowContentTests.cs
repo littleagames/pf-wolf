@@ -35,7 +35,7 @@ public class BlakeLevelFlowContentTests
     [TestCase("wolf3d", "wolf3d", "#AE0000")]
     [TestCase("spear", "spear", "#0000CE")]
     public void The_Menu_Fades_To_The_Games_Own_Color(string pack, string release, string color) =>
-        Assert.That(Load(pack, release).Load<GameInfoAsset>($"{pack}/game-info").MenuFadeColor, Is.EqualTo(color));
+        Assert.That(Load(pack, release).Load<GameInfoAsset>($"{pack}/game-info").Fades.Menu.Color, Is.EqualTo(color));
 
     [TestCase("wolf3d", "wolf3d")]
     [TestCase("spear", "spear")]

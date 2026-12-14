@@ -30,7 +30,7 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
 
     internal void MenuFadeOut()
     {
-        var fadeColor = engine.GetGameInfo().MenuFadeColor;
+        var fadeColor = engine.GetGameInfo().Fades.Menu.Color;
         video.FadeOut(settings().MenuFadeStyle, string.IsNullOrEmpty(fadeColor) ? new Color { Alpha = 255 } : Color.FromHexRGBA(fadeColor), 10, settings().MenuFadeTics);
     }
     internal void MenuFadeIn() => video.FadeIn(settings().MenuFadeStyle, 10, settings().MenuFadeTics);
@@ -84,7 +84,7 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
 
     internal void DrawMenuGun(ControlPanelMenuInfo iteminfo) => Painter.DrawMenuGun(iteminfo, settings().MenuGun);
 
-    /// <summary>The gun cursor's shape, unless game-info's menu-cursor is none</summary>
+    /// <summary>The gun cursor's shape, unless game-info's menu.cursor is none</summary>
     internal void DrawGunPic(string shape, int x, int y)
     {
         if (settings().MenuGun)
@@ -99,7 +99,7 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
     internal TextWindow Message(string text, int areaHeight = 200)
     {
         int h = 0, w = 0, mw = 0, i, len = text.Length;
-        var box = engine.GetGameInfo().MenuMessage;
+        var box = engine.GetGameInfo().Menu.Message;
         var style = box == null
             ? new TextStyle(UiFonts.LargeFont, "Black", "TEXTCOLOR")
             : new TextStyle(box.Font, box.Color, box.Med, Shadow: box.Shadow.Equals("none", StringComparison.OrdinalIgnoreCase)

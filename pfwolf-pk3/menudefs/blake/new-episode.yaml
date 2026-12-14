@@ -15,7 +15,7 @@ spacer-rows: false
 selection-pic: { x: 176, y: 72 }
 default-selection: 0
 components:
-  # The LINC screen (game-info menu-backdrop) with its terminal cleared
+  # The LINC screen (game-info menu.backdrop) with its terminal cleared
   - { type: "Background", params: [ { color: "MENUBACK" } ] }
   - { type: "Fill", params: [ { x: 32 }, { y: 28 }, { width: 244 }, { height: 132 }, { color: "MENUBACK" } ] }
   - { type: "Label", params: [ { text: "CHOOSE A MISSION" }, { font: "BlakeTitle" }, { horizontal-orientation: "center" }, { x: 31 }, { width: 244 }, { y: 31 }, { color: "86" }, { shadow-color: "1" } ] }

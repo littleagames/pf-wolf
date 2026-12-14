@@ -164,8 +164,8 @@ public class MenuDrawingSnapshotTests
             var fonts = new FontManager(assets, screen);
             var graphics = new GraphicManager(screen, assets, fonts)
             {
-                MenuBackdrop = gameInfo?.MenuBackdrop,
-                MenuStripe = gameInfo?.MenuStripe ?? new(),
+                MenuBackdrop = gameInfo?.Menu.Backdrop,
+                MenuStripe = gameInfo?.Menu.Stripe ?? new(),
             };
             var ui = new UiText(graphics, fonts);
             var settings = gameInfo != null ? GameInfoSettings.Read(gameInfo) : new GameInfoSettings();
@@ -270,7 +270,7 @@ public class MenuDrawingSnapshotTests
 
         var theme = assets.Exists<ColorThemeAsset>($"{assets.GamePackId}/colors") ? assets.FindInGamePack<ColorThemeAsset>("colors") : null;
         canvas = new IndexedMenuCanvas(width, height, content.Palette, theme, FindFont, picture => assets.Find<GraphicAsset>(picture),
-            gameInfo?.MenuBackdrop, gameInfo?.MenuStripe);
+            gameInfo?.Menu.Backdrop, gameInfo?.Menu.Stripe);
         var painter = new MenuPainter(canvas);
         painter.DrawComponents(menu, defs.FitOf(name), defs.InCurrentGamePack, translate);
         painter.DrawMenu(info, items);

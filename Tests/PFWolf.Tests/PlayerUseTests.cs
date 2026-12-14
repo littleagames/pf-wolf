@@ -767,8 +767,8 @@ public class PlayerUseTests
     [Test]
     public void Use_Wall_Sound_Is_Unset_By_Default_And_Read_From_Game_Info()
     {
-        Assert.That(new GameInfoAsset().UseWallSound, Is.Null);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("use-wall-sound: world/hitwall\n").UseWallSound,
+        Assert.That(new GameInfoAsset().Rules.UseWallSound, Is.Null);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("use-wall-sound: world/hitwall\n").Rules.UseWallSound,
             Is.EqualTo("world/hitwall"));
     }
 

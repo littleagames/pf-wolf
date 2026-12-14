@@ -320,9 +320,9 @@ internal sealed class PlayerMovement(
             player.AreaNumber = map.AreaOfCode(player.TileX, player.TileY, areatile);
 
             // Into an area no open door joins to theirs (another floor code with no door
-            // between, or a teleport's far end): with game-info areas-follow-player, the areas
+            // between, or a teleport's far end): with game-info rules.areas-follow-player, the areas
             // are joined up again from it, as Midnight Assault's Thrust did, so enemies there see
-            // and hear them. With areas-mark-player it's just added, keeping the ones they came
+            // and hear them. With rules.areas-mark-player it's just added, keeping the ones they came
             // from, as Blake Stone's Thrust did. Wolf3D left it to the doors.
             var byplayer = session.Areas.AreaByPlayer;
             if (player.AreaNumber < byplayer.Length && byplayer[player.AreaNumber] == 0)

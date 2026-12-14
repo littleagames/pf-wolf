@@ -181,7 +181,7 @@ internal sealed class MenuDefs(AssetManager assets, GameEngineManager engine, Gr
         if (string.IsNullOrEmpty(menu.Music))
             return;
 
-        var music = engine.GetGameInfo().MenuMusic ?? menu.Music;
+        var music = engine.GetGameInfo().Music.Menu ?? menu.Music;
         if (string.Equals(audio.CurrentMusicTrack, music, StringComparison.OrdinalIgnoreCase))
         {
             audio.SetPaused(false);

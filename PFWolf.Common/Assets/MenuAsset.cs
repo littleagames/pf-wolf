@@ -92,7 +92,7 @@ public record MenuAsset : Asset
 
     /// <summary>
     /// The music played on entering the menu; a track already playing carries on, and with none
-    /// what's playing keeps on. game-info menu-music plays in its place when set.
+    /// what's playing keeps on. game-info music.menu plays in its place when set.
     /// </summary>
     public string? Music { get; init; }
 
@@ -542,10 +542,10 @@ public record MenuDescriptionLine : MenuPoint
 public record ComponentEntry
 {
     /// <summary>
-    /// What's drawn: Background (the screen filled with color, or game-info's menu-backdrop with
+    /// What's drawn: Background (the screen filled with color, or game-info's menu.backdrop with
     /// the color round it on a wide screen), Window (a rectangle with an
     /// outline), Fill (a plain rectangle), Graphic (a picture), Stripe (the band across the top,
-    /// game-info menu-stripe) or Label (a line of text). Its params set what it has.
+    /// game-info menu.stripe) or Label (a line of text). Its params set what it has.
     /// </summary>
     public string? Type { get; init; }
     /// <summary>

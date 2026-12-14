@@ -8,7 +8,7 @@ public record GameInfoAsset : Asset
     /// </summary>
     public DefaultMapInfo DefaultMap { get; init; } = new();
 
-    /// <summary>The skills by id (the name demo-skill gives), easiest first, as the New Game menu lists them</summary>
+    /// <summary>The skills by id (the name demos.skill gives), easiest first, as the New Game menu lists them</summary>
     public Dictionary<string, SkillInfo> Skills { get; init; } = [];
 
     /// <summary>
@@ -106,40 +106,32 @@ public record GameInfoAsset : Asset
     /// <summary>The signon screen shown as the game starts up</summary>
     public SignonInfo Signon { get; init; } = new();
 
-    /// <summary>
-    /// How many tiles a pushwall slides, unless something stops it sooner (default 2, Wolf3D's;
-    /// End of Destiny's go 3)
-    /// </summary>
-    public int? PushwallDistance { get; init; }
+    /// <summary>How the screen fades between screens, in and out of the menus, as a level starts and as the player dies</summary>
+    public FadesInfo Fades { get; init; } = new();
 
-    /// <summary>
-    /// How fast a pushwall slides, as a multiple of Wolf3D's tile per 128 tics (default 1; Blake
-    /// Stone's go 4, a tile per 32 tics). 128 must divide by it for a whole number of tics a tile.
-    /// </summary>
-    public int? PushwallSpeed { get; init; }
+    /// <summary>What happens when the player dies: the view turning and dropping, what's kept, and the quick-load question</summary>
+    public DeathInfo Death { get; init; } = new();
 
-    /// <summary>
-    /// A pushwall starting to move joins the areas (floor codes) in front of and behind it for good,
-    /// and the players' areas are worked out again at once, so enemies in the room it opens onto see
-    /// and hear them straight away -- Blake Stone's way (bstone's PushWall calls TransformAreas).
-    /// Off (Wolf3D's way, which its demos play back by), the room beyond joins only when a player
-    /// steps into it or a door opens or closes.
-    /// </summary>
-    public bool PushwallJoinsAreas { get; init; }
+    /// <summary>How the menus look: their cursor, backdrop, stripe, message box and easter eggs</summary>
+    public MenuInfo Menu { get; init; } = new();
 
-    /// <summary>
-    /// A teleporter wall to another floor (A_Teleport, 0xF4nn) puts the player at that floor's own
-    /// start, or where they were left on a floor they've been to -- Planet Strike's way, whose
-    /// teleporters don't line up from floor to floor. Off (Aliens of Gold's, bstone's
-    /// AlignPlayerOnTransporter), they come out on the same tile they left from.
-    /// </summary>
-    public bool TeleportToFloorStart { get; init; }
+    /// <summary>The music for the title and demo loop, the menus and the high scores</summary>
+    public MusicInfo Music { get; init; } = new();
 
-    /// <summary>
-    /// Music for the title, demo loop and control panel
-    /// </summary>
-    public string? IntroMusic { get; init; }
+    /// <summary>What's shown as a level starts: the "get psyched" screen's text and length, or a message in its place</summary>
+    public LevelStartInfo LevelStart { get; init; } = new();
 
+    /// <summary>How far and fast pushwalls slide, and whether one joins the areas it opens up</summary>
+    public PushwallsInfo Pushwalls { get; init; } = new();
+
+    /// <summary>The skill and layout of the game's demos</summary>
+    public DemosInfo Demos { get; init; } = new();
+
+    /// <summary>How blasts (A_Explode) hurt the player, spread through doors and flash</summary>
+    public BlastsInfo Blasts { get; init; } = new();
+
+    /// <summary>The ways the game plays that differ from Wolf3D's, each off unless set (most of them Blake Stone's)</summary>
+    public RulesInfo Rules { get; init; } = new();
     /// <summary>The screens from the signon to the menu: the intro, then the title loop</summary>
     public TitleSequenceInfo TitleSequence { get; init; } = new();
 
@@ -151,100 +143,11 @@ public record GameInfoAsset : Asset
     /// </summary>
     public Dictionary<string, List<string>> DefaultControls { get; init; } = [];
 
-    /// <summary>Music for the high scores screen</summary>
-    public string? HighScoresMusic { get; init; }
-
-    /// <summary>
-    /// The control panel's music in place of what each menudef plays (a pack built on another
-    /// pack's menus, with its own song); the menudefs' own when unset
-    /// </summary>
-    public string? MenuMusic { get; init; }
-
-    /// <summary>
-    /// Secret screens on the main menu (Spear's I+D picture of id): when every one of an egg's
-    /// keys is held as a menu choice is made, its screens are shown, then the main menu comes
-    /// back to its own music. None by default.
-    /// </summary>
-    public List<MenuEasterEggInfo> MenuEasterEggs { get; init; } = [];
-
-    /// <summary>
-    /// #RRGGBB the screen fades to when leaving the control panel
-    /// </summary>
-    public string? MenuFadeColor { get; init; }
-
-    // Fade styles (see FadeStyle) are palette, fizzle, melt, mosaic, crossfade, dither, burn,
-    // iris, doors, crt, clock, spiral, wipe-left, wipe-right, wipe-up, wipe-down or blinds. Each
-    // has a length in tics (70 a second) beside it; a palette fade takes a step every 2 tics or so.
-
-    /// <summary>
-    /// How the screen fades out and back in between screens (default palette). Every fade style
-    /// here is palette, fizzle, melt, mosaic, crossfade, dither, burn, iris, doors, crt, clock,
-    /// spiral, wipe-left, wipe-right, wipe-up, wipe-down or blinds, and each -tics beside one is
-    /// its length in tics (70 a second). Iris, doors and crt shut on the color a fade goes to and
-    /// open from it; between two pictures (a level's first view) they shut to black and open.
-    /// </summary>
-    public string? ScreenFadeStyle { get; init; }
-
-    /// <summary>
-    /// Length of every screen fade, when set; otherwise each keeps its own (mostly 60 tics)
-    /// </summary>
-    public int? ScreenFadeTics { get; init; }
-
-    /// <summary>
-    /// How the control panel fades out and in (default screen-fade-style)
-    /// </summary>
-    public string? MenuFadeStyle { get; init; }
-
-    /// <summary>
-    /// Length of the control panel's fades (default 20)
-    /// </summary>
-    public int? MenuFadeTics { get; init; }
-
-    /// <summary>
-    /// How the view changes over to red when the player dies, and to the death cam after a
-    /// boss dies (default fizzle). Palette has nothing to fade here, so it cuts straight over.
-    /// </summary>
-    public string? DeathFadeStyle { get; init; }
-
-    /// <summary>
-    /// Length of the death fade (default 70)
-    /// </summary>
-    public int? DeathFadeTics { get; init; }
-
-    /// <summary>
-    /// The color the view fades to when the player dies: a color name, #RRGGBB or palette
-    /// index (default Maroon)
-    /// </summary>
-    public string? DeathFadeColor { get; init; }
-
-    /// <summary>
-    /// How fast the dead player turns to face their killer, in degrees a tic (default 2)
-    /// </summary>
-    public int? DeathTurnSpeed { get; init; }
-
-    /// <summary>
-    /// How high the dead player's view drops to, as Doom's does, while they turn to face their
-    /// killer: in texels above the floor (64 a story, 32 standing; 4-60). Left out, the view
-    /// stays where it is, as in Wolf3D.
-    /// </summary>
-    public int? DeathDropHeight { get; init; }
-
-    /// <summary>
-    /// How fast the dead player's view drops, in texels a tic (default 1)
-    /// </summary>
-    public int? DeathDropSpeed { get; init; }
-
     /// <summary>
     /// The weapon in hand's height as a share of the view's, standing on the view's bottom edge
     /// (default 1, as Wolf3D; Planet Strike's are drawn at 88 of Aliens of Gold's 128)
     /// </summary>
     public double? WeaponScale { get; init; }
-
-    /// <summary>
-    /// The menus' gun cursor (c_cursor1/c_cursor2): "none" leaves it out, the chosen item shown
-    /// by its color alone (End of Destiny's HIDEMENUSTUFF). Left out, the gun.
-    /// </summary>
-    public string? MenuCursor { get; init; }
 
     /// <summary>
     /// What the Game Options menu's settings are before the player changes them: a mod can turn
@@ -254,32 +157,6 @@ public record GameInfoAsset : Asset
 
     /// <summary>The crosshair's color: a color name, #RRGGBB or palette index (default White)</summary>
     public string? CrosshairColor { get; init; }
-
-    /// <summary>
-    /// How long the death fade's color stays up before the level restarts or the game ends,
-    /// in tics, unless a key is pressed (default 100)
-    /// </summary>
-    public int? DeathHoldTics { get; init; }
-
-    /// <summary>
-    /// How the view appears when a level starts, or restarts after dying (default fizzle)
-    /// </summary>
-    public string? LevelFadeStyle { get; init; }
-
-    /// <summary>
-    /// Length of the level start fade (default 20)
-    /// </summary>
-    public int? LevelFadeTics { get; init; }
-
-    /// <summary>
-    /// Graphic drawn behind the menus in place of their background color, when set
-    /// </summary>
-    public string? MenuBackdrop { get; init; }
-
-    /// <summary>
-    /// The band across the top of the menus and high scores; Wolf3D's when unset
-    /// </summary>
-    public MenuStripeInfo MenuStripe { get; init; } = new();
 
     /// <summary>
     /// The messages shown over the view (hud-messages.yaml): whether they're on until the
@@ -351,31 +228,6 @@ public record GameInfoAsset : Asset
     public float? SoundMuffle { get; init; }
 
     /// <summary>
-    /// The skill (a key in skills) demos are recorded and played back on; the hardest (last)
-    /// one when unset. A demo only replays right on the skill it was recorded on.
-    /// </summary>
-    public string? DemoSkill { get; init; }
-
-    /// <summary>
-    /// How the game's demos are laid out: "id" (the default; 3 bytes a frame, each frame 4 tics)
-    /// or "jam" (Blake Stone's: 4 bytes a frame, the fourth the frame's tics)
-    /// </summary>
-    public string? DemoFormat { get; init; }
-
-    /// <summary>
-    /// A presenter script (presenter.yaml's message box) shown as a level loads, in place of the
-    /// "get psyched" picture: Blake Stone's "Get Ready, Blake!"
-    /// </summary>
-    public string? LevelStartMessage { get; init; }
-
-    /// <summary>
-    /// Whether the level-start-message shows again when a level starts over after a death, the
-    /// view then fading in (bstone's GameLoop: "Get Ready, Blake!" on every level load, deaths
-    /// included). Off (Wolf3D's): a death's restart shows nothing and the view fizzles in.
-    /// </summary>
-    public bool LevelStartMessageAfterDeath { get; init; }
-
-    /// <summary>
     /// What a new game's first level says once its view is up, in presenter.yaml's message box
     /// over the view (Blake Stone's "You must find the RED access card..."); none when unset
     /// </summary>
@@ -396,30 +248,10 @@ public record GameInfoAsset : Asset
     public List<CheatCodeInfo>? Cheats { get; init; }
 
     /// <summary>
-    /// Asked after a death with lives left, once the player has quick-saved or quick-loaded in
-    /// this game: yes loads the quicksave (Blake Stone's "Auto Quick Load?", bstone's pickquick);
-    /// never asked when unset
-    /// </summary>
-    public string? QuickLoadAfterDeath { get; init; }
-
-    /// <summary>
     /// Shown when an enemy hurts the player, while the Attack Info setting is on (Blake Stone's
     /// REBA "attacking:"): a $NAME language key or the text, %k the attacker's tag. None when left out.
     /// </summary>
     public string? AttackMessage { get; init; }
-
-    /// <summary>
-    /// Lines of text over the "get psyched" screen, each centred, the first at the top (2 down)
-    /// and each next one under it (End of Destiny's "Now entering" and the level's name). %m in a
-    /// line is the level's name as the player sees it. None: the picture alone, as Wolf3D's.
-    /// </summary>
-    public List<LevelStartLine> LevelStartText { get; init; } = [];
-
-    /// <summary>
-    /// How long the "get psyched" screen holds, in tics (70 a second), unless a key's pressed:
-    /// Wolf3D's 70 when unset (Midnight Assault's "Now entering..." held 3 seconds)
-    /// </summary>
-    public int? LevelStartTics { get; init; }
 
     /// <summary>
     /// A presenter script (a VGAGRAPH text) shown in presenter.yaml's message box when an episode
@@ -428,42 +260,10 @@ public record GameInfoAsset : Asset
     public string? MissionWonMessage { get; init; }
 
     /// <summary>
-    /// Dying puts the player back as they came into the level (health, score, items), less a
-    /// life, as Blake Stone does; otherwise they restart with the starting health and items
-    /// </summary>
-    public bool DeathRestoresLevelStart { get; init; }
-
-    /// <summary>
     /// Whether the game counts lives. False (Midnight Assault): dying never costs one, so the
     /// level just starts again as often as it takes and the game's never over.
     /// </summary>
     public bool Lives { get; init; } = true;
-
-    /// <summary>
-    /// A player stepping into an area (floor code) no open door joins to the one they were in
-    /// joins up the areas again from it, so enemies there see and hear them -- walking from one
-    /// floor code to another with no door between, or teleporting -- as Midnight Assault does.
-    /// Off (Wolf3D's way, which its demos play back by), only doors opening and closing do, so
-    /// enemies in an area the player crossed into stay blind and deaf until shot.
-    /// </summary>
-    public bool AreasFollowPlayer { get; init; }
-
-    /// <summary>
-    /// A player stepping into an area (floor code) no open door joins to theirs adds just that area
-    /// to the ones enemies see and hear them from, keeping the ones they came from, until the next
-    /// door opens or closes works them out afresh -- Blake Stone's way (bstone's Thrust marks
-    /// areabyplayer[player->areanumber]), for maps whose rooms run across several floor codes with
-    /// no door between. Used when areas-follow-player is off.
-    /// </summary>
-    public bool AreasMarkPlayer { get; init; }
-
-    /// <summary>
-    /// A noise (gunfire, a scream) is still heard through the next tic, so every enemy in an area
-    /// joined to the player's hears it, wherever it thinks in the actor list. Off (as the original
-    /// games), it's heard only in the tic it was made, by those thinking after whoever made it, so
-    /// an enemy placed earlier on the map stays deaf to its neighbours' shots.
-    /// </summary>
-    public bool NoiseCarriesOver { get; init; }
 
     /// <summary>
     /// The smallest view size there is (4 to 21, as Change View counts them; 20 = the full
@@ -472,84 +272,6 @@ public record GameInfoAsset : Asset
     /// viewsize = 20). 0 (unset) leaves every size, down to 4.
     /// </summary>
     public int MinViewSize { get; init; }
-
-    /// <summary>
-    /// The weapon in hand ends at most one of its timed frames each tic, however many tics the
-    /// tic took (Blake Stone's T_Attack: `if`, where Wolf3D's has `while`), so time left over
-    /// carries into the next tic and a slow machine's shots come no sooner. Off, a long tic can
-    /// end several frames at once, firing as soon as the time's up.
-    /// </summary>
-    public bool WeaponFramePerTic { get; init; }
-
-    /// <summary>
-    /// While the view turns by itself -- the player dying and turning to face their killer, a
-    /// warp out turning away from the teleporter, the victory run's turn toward the way out --
-    /// every other actor goes on thinking (enemies chase and shoot, projectiles fly), and the
-    /// player can't be hurt meanwhile: Blake Stone's way (bstone's RotateView runs DoActor for each
-    /// with godmode on). Off (as Wolf3D), the world holds still while it turns. Playing alone only.
-    /// </summary>
-    public bool ActorsDuringTurns { get; init; }
-
-    /// <summary>
-    /// Leaving a kept (hub) level, by its elevator, a warp or its exit, shuts the first door on a
-    /// tile diagonal to the player's (north-west, south-west, north-east, then south-east) in the
-    /// level as it's kept, so it's closed coming back: Blake Stone's elevator door (bstone's
-    /// ClearNClose). A door with something standing in it, or blown open, is left as it is. Off
-    /// (as Wolf3D), the level is kept just as it was left.
-    /// </summary>
-    public bool CloseDoorOnLeave { get; init; }
-
-    /// <summary>
-    /// A sound the player makes pressing use at a wall (any wall, a switch or panel too, but not a
-    /// door), every tic it's held, unless it's still sounding from before: Blake Stone's thud
-    /// (bstone's Cmd_Use and HITWALLSND). Unset (as Wolf3D), use at a wall makes no sound.
-    /// </summary>
-    public string? UseWallSound { get; init; }
-
-    /// <summary>
-    /// What a player standing in a blast (A_Explode "hurtplayer") takes, whatever the blast deals
-    /// to anything else, before the skill's blast-damage-taken and damage-taken: Blake Stone's 20
-    /// (bstone's ExplodeFill hurts Blake by EXPLODE_DAMAGE). A blast's playermax still caps it.
-    /// 0 (the default): the blast's own damage.
-    /// </summary>
-    public int BlastPlayerDamage { get; init; }
-
-    /// <summary>
-    /// A blast (A_Explode) spreads through a door that's opening or closing, as through an open
-    /// one; only a shut door stops it: Blake Stone's way (bstone's ExplodeFill takes any door
-    /// that isn't fully closed as open). Off (the default), only an open door lets it through.
-    /// On, a blast going off on a door's tile, open or not, does nothing, as one in a wall
-    /// (bstone's ExplodeRadius gave up on any tile its tilemap held, doors' too), and it spreads
-    /// as bstone's ExplodeFill: depth first (east, west, south, north), hurting on each tile the
-    /// player standing there, else the one thing the tile holds.
-    /// </summary>
-    public bool BlastsThroughMovingDoors { get; init; }
-
-    /// <summary>
-    /// A player's missile (A_Missile) flies its frame's tics one at a time, and is stopped at the
-    /// first step whose box (ProjSize either way) touches a wall or the tile a solid thing holds:
-    /// a shootable one it hurts, any other it just bursts on. Blake Stone's way (bstone's
-    /// ProjectileTryMove for the grenade and the anti-plasma cannon's shot), so a fast missile
-    /// can't step over an enemy between frames. Off (the default), it moves the whole frame at
-    /// once and hits what's within half a projectile's size of where it ends up.
-    /// </summary>
-    public bool MissilesStepEachTic { get; init; }
-
-    /// <summary>
-    /// A class spawned on each shootable thing a blast (A_Explode) hurts, where it stands: Blake
-    /// Stone's small burst (bstone's SpawnFlash, from ExplodeFill). None on a cloaked actor
-    /// (Planet Strike's) or one with the actor property `blast.noflash` (bstone's floating bombs,
-    /// transports and armed detonators, which its ExplodeFill deals with apart). Unset (the
-    /// default): no flash.
-    /// </summary>
-    public string? BlastFlash { get; init; }
-
-    /// <summary>
-    /// Items a death gives back as the player had them coming into the level, after the
-    /// starting items (Midnight Assault's medkits: oldmedkits). Not with death-restores-level-start,
-    /// which puts everything back.
-    /// </summary>
-    public List<string> DeathKeeps { get; init; } = [];
 
     /// <summary>
     /// Level objectives by name (Gameplay/Objectives.cs): things a level counts and the player
@@ -578,9 +300,4 @@ public record GameInfoAsset : Asset
     /// </summary>
     public LoseScreenInfo? LoseScreen { get; init; }
 
-    /// <summary>
-    /// The box the menus' questions and messages are shown in (Blake Stone's bevelled one); the
-    /// Wolf3D window when unset
-    /// </summary>
-    public MenuMessageInfo? MenuMessage { get; init; }
 }

@@ -271,7 +271,7 @@ public class GameInfoSettingsTests
     public void The_Menu_Fade_Follows_The_Screen_Fade()
     {
         // Act
-        var settings = GameInfoSettings.Read(new GameInfoAsset { ScreenFadeStyle = "Fizzle" });
+        var settings = GameInfoSettings.Read(new GameInfoAsset { Fades = new() { Screen = new() { Style = "Fizzle" } } });
 
         // Assert
         Assert.That(settings.MenuFadeStyle, Is.EqualTo(FadeStyle.Fizzle));
@@ -280,14 +280,14 @@ public class GameInfoSettingsTests
     [Test]
     public void Styles_Are_Read_By_Name_Whatever_The_Case()
     {
-        Assert.That(GameInfoSettings.Read(new GameInfoAsset { DeathFadeStyle = "palette" }).DeathFadeStyle, Is.EqualTo(FadeStyle.Palette));
+        Assert.That(GameInfoSettings.Read(new GameInfoAsset { Fades = new() { Death = new() { Style = "palette" } } }).DeathFadeStyle, Is.EqualTo(FadeStyle.Palette));
     }
 
     [TestCase("sparkle")]
     [TestCase("0")]         // not by number
     public void An_Unknown_Style_Is_The_Default(string style)
     {
-        Assert.That(GameInfoSettings.Read(new GameInfoAsset { LevelFadeStyle = style }).LevelFadeStyle, Is.EqualTo(FadeStyle.Fizzle));
+        Assert.That(GameInfoSettings.Read(new GameInfoAsset { Fades = new() { Level = new() { Style = style } } }).LevelFadeStyle, Is.EqualTo(FadeStyle.Fizzle));
     }
 
     [TestCase(0)]
@@ -295,7 +295,7 @@ public class GameInfoSettingsTests
     public void Fades_Of_No_Tics_Are_The_Default(int tics)
     {
         // Act
-        var settings = GameInfoSettings.Read(new GameInfoAsset { ScreenFadeTics = tics, MenuFadeTics = tics });
+        var settings = GameInfoSettings.Read(new GameInfoAsset { Fades = new() { Screen = new() { Tics = tics }, Menu = new() { Tics = tics } } });
 
         // Assert
         Assert.That(settings.ScreenFadeTics, Is.Null);
@@ -308,10 +308,7 @@ public class GameInfoSettingsTests
         // Act
         var settings = GameInfoSettings.Read(new GameInfoAsset
         {
-            DeathTurnSpeed = 0,
-            DeathHoldTics = -1,
-            DeathDropHeight = 1000,
-            DeathDropSpeed = 0,
+            Death = new() { TurnSpeed = 0, HoldTics = -1, DropHeight = 1000, DropSpeed = 0 },
             WeaponScale = 5,
         });
 
@@ -326,6 +323,6 @@ public class GameInfoSettingsTests
     [Test]
     public void A_Blank_Death_Color_Is_Maroon()
     {
-        Assert.That(GameInfoSettings.Read(new GameInfoAsset { DeathFadeColor = " " }).DeathFadeColor, Is.EqualTo("Maroon"));
+        Assert.That(GameInfoSettings.Read(new GameInfoAsset { Fades = new() { Death = new() { Color = " " } } }).DeathFadeColor, Is.EqualTo("Maroon"));
     }
 }

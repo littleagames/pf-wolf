@@ -25,7 +25,7 @@ title-sequence:
       seconds: 6
 
 # No music: an empty name keeps the menus from asking for the shared menus' WONDERIN
-menu-music: ""
+music: { menu: "" }
 
 # The high scores in the mod's own fonts, with no pictures (Wolf3D's are pictures from its
 # VGAGRAPH), and the table a new player starts with

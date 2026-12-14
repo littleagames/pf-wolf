@@ -12,7 +12,7 @@ one finds it as the player left it (Blake Stone's floors). Each level left is ke
 save's level body, with its counts, until the game moves to another cluster or starts anew.
 Saves hold the kept levels, the maps the player has been on (the elevator's unlocked
 floors) and the player as they came into the level, which game-info's
-death-restores-level-start puts them back to when they die.
+death.restores-level-start puts them back to when they die.
 
 =============================================================================
 */
@@ -49,7 +49,7 @@ internal sealed class Hubs(GameEngineManager engine, MapManager mapManager, Game
     /// <summary>The map the level in play came from</summary>
     internal string? LevelMap;
 
-    /// <summary>The player as they came into the level (GameState, inventory), for death-restores-level-start</summary>
+    /// <summary>The player as they came into the level (GameState, inventory), for death.restores-level-start</summary>
     internal byte[]? LevelStart;
 
     /// <summary>How many informants the level started with</summary>

@@ -70,6 +70,6 @@ public class PlayerDeathTests
     {
         Assert.That(new Assets.GameInfoAsset().Lives, Is.True);
         var noLives = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<Assets.GameInfoAsset>("lives: false\ndeath-keeps: [Medkit]\n");
-        Assert.That((noLives.Lives, noLives.DeathKeeps.Single()), Is.EqualTo((false, "Medkit")));
+        Assert.That((noLives.Lives, noLives.Death.Keeps.Single()), Is.EqualTo((false, "Medkit")));
     }
 }

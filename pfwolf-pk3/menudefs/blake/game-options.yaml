@@ -18,7 +18,7 @@ checkbox-offset: { x: -16, y: -1 }
 # The highlighted switch's description, as bstone's DrawSwitchDescription (y 143 here)
 description-line: { x: 47, y: 143, width: 236, height: 8, font: "BlakeSmall", color: "83", shadow-color: "1", background: "MENUBACK" }
 components:
-  # The LINC screen (game-info menu-backdrop) with its terminal cleared
+  # The LINC screen (game-info menu.backdrop) with its terminal cleared
   - { type: "Background", params: [ { color: "MENUBACK" } ] }
   - { type: "Fill", params: [ { x: 32 }, { y: 28 }, { width: 244 }, { height: 132 }, { color: "MENUBACK" } ] }
   - { type: "Label", params: [ { text: "GAME SWITCHES" }, { font: "BlakeTitle" }, { horizontal-orientation: "center" }, { x: 31 }, { width: 244 }, { y: 31 }, { color: "86" }, { shadow-color: "1" } ] }

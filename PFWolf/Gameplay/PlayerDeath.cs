@@ -8,8 +8,8 @@ namespace PFWolf.Gameplay;
 /// <param name="Settings">game-info's death settings: turn and drop speeds, fade, hold</param>
 /// <param name="ShowObituary">Says who killed the player</param>
 /// <param name="DrawHudMessages">The obituary, kept up on the red</param>
-/// <param name="RestoreLevelStart">Puts the player back as they came into the level (death-restores-level-start); false if it can't</param>
-/// <param name="LevelStartItems">The items the player had coming into the level (for death-keeps), or null</param>
+/// <param name="RestoreLevelStart">Puts the player back as they came into the level (death.restores-level-start); false if it can't</param>
+/// <param name="LevelStartItems">The items the player had coming into the level (for death.keeps), or null</param>
 internal sealed record PlayerDeathHooks(
     Func<GameInfoSettings> Settings,
     Action ShowObituary,
@@ -100,7 +100,7 @@ internal sealed class PlayerDeath(
         curangle = session.Player.Angle;
 
         //
-        // rotate the shorter way round, while the view drops (game-info death-drop-height)
+        // rotate the shorter way round, while the view drops (game-info death.drop-height)
         //
         bool rotateclockwise = clockwise < counter;
         if (rotateclockwise && curangle > iangle)
@@ -128,7 +128,7 @@ internal sealed class PlayerDeath(
             if (session.PlayerState.EyeZ > dropto)
                 session.PlayerState.EyeZ = Math.Max(session.PlayerState.EyeZ - (int)session.Tics * hooks.Settings().DeathDropSpeed, dropto);
 
-            map.ActorsWhileTurning(session.Tics);      // the others go on (game-info actors-during-turns)
+            map.ActorsWhileTurning(session.Tics);      // the others go on (game-info rules.actors-during-turns)
             frame.ThreeDRefresh();
             frame.CalcTics();
             hudMessages.Tick((int)session.Tics);
@@ -171,13 +171,13 @@ internal sealed class PlayerDeath(
         if (session.PlayerState.Lives > -1)
         {
             // Back as they came into the level (Blake Stone), or fresh with the starting items and
-            // the death-keeps items as they came in (Midnight Assault's medkits)
-            if (!gameInfo.DeathRestoresLevelStart || !hooks.RestoreLevelStart())
+            // the death.keeps items as they came in (Midnight Assault's medkits)
+            if (!gameInfo.Death.RestoresLevelStart || !hooks.RestoreLevelStart())
             {
                 session.PlayerState.Health = classes.StartingHealth;
                 stats.GiveStartingInventory();
-                if (gameInfo.DeathKeeps.Count > 0 && hooks.LevelStartItems() is { } cameWith)
-                    KeepItems(gameInfo.DeathKeeps, cameWith);
+                if (gameInfo.Death.Keeps.Count > 0 && hooks.LevelStartItems() is { } cameWith)
+                    KeepItems(gameInfo.Death.Keeps, cameWith);
             }
             pushWalls.ClearPushWalls();
             session.PlayerState.WeaponSprite = null;            // the weapon in hand starts on its Ready state

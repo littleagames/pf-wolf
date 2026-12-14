@@ -242,6 +242,8 @@ public sealed class DefinitionSet
             var tree = (YamlMappingNode)YamlNodes.Clone(file.Tree);
             if (Kind == DefinitionKind.MapDefs)
                 MapDefsShorthand.Expand(tree);   // as the loader does, so a mod's entry merges over each
+            else if (Kind == DefinitionKind.GameInfo)
+                GameInfoFormerKeys.Rename(tree);    // keys as written before 0.9.5 in their groups, as the loader reads them
             var target = file.Layer == DefinitionFile.SharedLayer ? shared : pack;
             switch (Kind)
             {
@@ -370,15 +372,24 @@ public sealed class DefinitionSet
     /// <summary>The value a definition has: as the game has it, or (base only) as pfwolf.pk3's files alone make it</summary>
     public YamlNode? ValueOf(IReadOnlyList<string> path, bool baseOnly) => YamlNodes.Get(baseOnly ? MergedBase : Merged, path);
 
-    // mapdefs files with their short forms written out, as the game reads them (MapDefsShorthand)
+    // mapdefs files with their short forms written out, as the game reads them (MapDefsShorthand),
+    // and game-info files with their former keys in their groups (GameInfoFormerKeys)
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionFile, YamlMappingNode> _expanded = new();
 
     /// <summary>
     /// A file's own say in a definition, as the game reads the file: for mapdefs, an id the file
-    /// gives in a range (things 108-115) is one it has
+    /// gives in a range (things 108-115) is one it has; for game-info, a setting it gives by its
+    /// former key (death-fade-style for fades death style)
     /// </summary>
     private YamlNode? Own(DefinitionFile file, IReadOnlyList<string> path)
     {
+        if (Kind == DefinitionKind.GameInfo && file.Tree != null && HasFormerKeys(file))
+            return YamlNodes.Get(_expanded.GetValue(file, f =>
+            {
+                var tree = (YamlMappingNode)YamlNodes.Clone(f.Tree!);
+                GameInfoFormerKeys.Rename(tree);
+                return tree;
+            }), path);
         if (Kind != DefinitionKind.MapDefs || file.Tree == null || !InRange(file, path))
             return YamlNodes.Get(file.Tree, path);
         var expanded = _expanded.GetValue(file, f =>
@@ -395,6 +406,34 @@ public sealed class DefinitionSet
             return tree;
         });
         return YamlNodes.Get(expanded, path);
+    }
+
+    // A game-info file with settings by their keys before 0.9.5 (death-fade-style)
+    private static bool HasFormerKeys(DefinitionFile file)
+        => file.Tree?.Children.Keys.Any(key => key is YamlScalarNode { Value: { } name } && GameInfoFormerKeys.Moves.ContainsKey(name)) == true;
+
+    /// <summary>
+    /// A mod's game-info file about to be changed, with its settings by former keys
+    /// (death-fade-style) written the grouped way (fades: death: style), so the change goes in
+    /// beside them; the file as it is when it has none
+    /// </summary>
+    private DefinitionFile Migrated(DefinitionFile target, List<string> notes)
+    {
+        if (Kind != DefinitionKind.GameInfo || target.IsNew || target.Error != null || !HasFormerKeys(target))
+            return target;
+        var text = target.Text;
+        var moved = new List<string>();
+        foreach (var (key, value) in target.Tree!.Children.ToList())
+        {
+            if (key is not YamlScalarNode { Value: { } name } || !GameInfoFormerKeys.Moves.TryGetValue(name, out var path))
+                continue;
+            text = YamlText.Sync(text, [name], null);
+            if (YamlNodes.Get(target.Tree, path) == null)
+                text = YamlText.Sync(text, path, value);
+            moved.Add(name);
+        }
+        notes.Add($"{target.Label}'s {string.Join(", ", moved)} {(moved.Count == 1 ? "is" : "are")} written the way game-info groups them now");
+        return target.WithText(text);
     }
 
     /// <summary>Whether a mapdefs file gives the entry at <paramref name="path"/> (things 110) in a range of ids (108-115)</summary>
@@ -486,6 +525,7 @@ public sealed class DefinitionSet
 
         var notes = new List<string>();
         var before = FilesBefore(target).ToList();
+        target = Migrated(target, notes);
         var existing = YamlNodes.Get(target.Tree, path);
         // What the files before it make of the definition (for extend: true, what it changes);
         // for an id the file gives in a range, with the range's laid over that, as its own is
@@ -516,17 +556,17 @@ public sealed class DefinitionSet
     /// </summary>
     public DefinitionWrite PlanTakeOut(IReadOnlyList<string> path, string modPath)
     {
-        var target = ModTarget(path, modPath);
-        if (Kind == DefinitionKind.MapDefs && !target.IsNew && InRange(target, path))
-            throw new InvalidDataException($"{YamlNodes.Describe(path)} is one of a range of ids in {target.Label}: change the range in its YAML");
-        if (target.IsNew || YamlNodes.Get(target.Tree, path) == null)
+        var found = ModTarget(path, modPath);
+        if (Kind == DefinitionKind.MapDefs && !found.IsNew && InRange(found, path))
+            throw new InvalidDataException($"{YamlNodes.Describe(path)} is one of a range of ids in {found.Label}: change the range in its YAML");
+        if (found.IsNew || Own(found, path) == null)
             throw new InvalidDataException($"{Path.GetFileName(modPath.TrimEnd('\\', '/'))} doesn't change {YamlNodes.Describe(path)}");
         // Its root file and one for a game (gamepacks/wolf3d/) can both have it: one at a time
-        var others = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath) && file != target && file.Error == null
+        var others = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath) && file != found && file.Error == null
                                          && Own(file, path) != null).ToList();
         List<string> notes = others.Count == 0 ? [] :
             [$"{string.Join(", ", others.Select(file => file.EntryPath.Replace('\\', '/')))} in the mod changes it too: take it out again for that"];
-        return Finish(target, path, null, notes);
+        return Finish(Migrated(found, notes), path, null, notes);
     }
 
     /// <summary>

@@ -320,7 +320,7 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
 
     /// <summary>
     /// Shuts the first door on a tile diagonal to (<paramref name="x"/>, <paramref name="y"/>)
-    /// at once, solid and drawn closed, as a kept level is left (game-info close-door-on-leave:
+    /// at once, solid and drawn closed, as a kept level is left (game-info rules.close-door-on-leave:
     /// Blake Stone's elevator door beside its panel, bstone's ClearNClose). One with something in
     /// its doorway, or blown open, stays as it is. Unlike bstone, a door that was open parts its
     /// areas again, so the kept level's enemies don't hear through it shut. True when it shut one.

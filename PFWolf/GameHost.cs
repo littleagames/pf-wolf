@@ -192,12 +192,12 @@ internal static partial class GameHost
         doors = new Doors(GameEngineManager, AudioManager, MapManager, InventoryManager, HudMessageManager, Session,
             new DoorHooks(PlaySoundLocTile, DrawKeys, (x, y, opening, by) => gameScripts?.RunDoorHooks(x, y, opening, by) != false,
                 DoorSeesThrough));
-        pushWalls = new PushWalls(MapManager, AudioManager, Session, () => GameEngineManager.GetGameInfo().PushwallDistance,
-            () => GameEngineManager.GetGameInfo().PushwallSpeed)
+        pushWalls = new PushWalls(MapManager, AudioManager, Session, () => GameEngineManager.GetGameInfo().Pushwalls.Distance,
+            () => GameEngineManager.GetGameInfo().Pushwalls.Speed)
         {
             MayPush = (x, y, dir) => gameScripts?.RunPushWallHooks(Session.Player, x, y, dir) != false,
             IsDoorSide = doors.IsDoorSide,
-            JoinsAreas = () => GameEngineManager.GetGameInfo().PushwallJoinsAreas,
+            JoinsAreas = () => GameEngineManager.GetGameInfo().Pushwalls.JoinsAreas,
             AreaNumberAt = doors.AreaNumberAt,
             ConnectAreas = doors.ConnectAreas,
         };
@@ -527,8 +527,8 @@ internal static partial class GameHost
         var theme = AssetManager.FindInGamePack<ColorThemeAsset>("colors");
         loadingScreen.Close();      // the game's renderer takes the window over
         _videoManager.Init(theme, GameEngineManager.ReadVideoConfig());
-        _graphicManager.MenuBackdrop = GameEngineManager.GetGameInfo().MenuBackdrop;
-        _graphicManager.MenuStripe = GameEngineManager.GetGameInfo().MenuStripe;
+        _graphicManager.MenuBackdrop = GameEngineManager.GetGameInfo().Menu.Backdrop;
+        _graphicManager.MenuStripe = GameEngineManager.GetGameInfo().Menu.Stripe;
         ReadFadeStyles();
         _inputManager.Init(_videoManager.FullScreen);
         

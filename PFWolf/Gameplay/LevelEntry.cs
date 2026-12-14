@@ -9,7 +9,7 @@ namespace PFWolf.Gameplay;
 /// <param name="WriteLevelBody">The level as it is: its tiles, doors, actors (SaveGames/LevelBodies.cs)</param>
 /// <param name="ReadLevelBody">Reads one back</param>
 /// <param name="ApplyLevelBody">Lays one over the level just built from its map</param>
-/// <param name="CloseDoorOnLeave">With game-info close-door-on-leave, shuts the door diagonal to the player (Doors.ShutDiagonalDoor)</param>
+/// <param name="CloseDoorOnLeave">With game-info rules.close-door-on-leave, shuts the door diagonal to the player (Doors.ShutDiagonalDoor)</param>
 internal sealed record LevelEntryHooks(
     Action ClearVictoryRun,
     Func<byte[]> CaptureOverhead,
@@ -181,7 +181,7 @@ internal sealed class LevelEntry(
     }
 
     /// <summary>
-    /// Remembers the player as they come into the level (GameLoop), for death-restores-level-start,
+    /// Remembers the player as they come into the level (GameLoop), for death.restores-level-start,
     /// and the things switched from other floors (bstone's barrier table goes back with its gamestate)
     /// </summary>
     internal void MarkLevelStart()
@@ -217,7 +217,7 @@ internal sealed class LevelEntry(
 
     /// <summary>
     /// Puts the player back as they came into the level, but with the lives they have now
-    /// (Died, with death-restores-level-start). False if there's nothing to go back to.
+    /// (Died, with death.restores-level-start). False if there's nothing to go back to.
     /// </summary>
     internal bool RestoreLevelStart()
     {

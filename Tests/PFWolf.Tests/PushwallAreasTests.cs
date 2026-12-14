@@ -119,7 +119,7 @@ public class PushwallAreasTests
     [Test]
     public void Game_Info_Reads_Pushwall_Joins_Areas()
     {
-        Assert.That(new GameInfoAsset().PushwallJoinsAreas, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("pushwall-joins-areas: true\n").PushwallJoinsAreas, Is.True);
+        Assert.That(new GameInfoAsset().Pushwalls.JoinsAreas, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("pushwall-joins-areas: true\n").Pushwalls.JoinsAreas, Is.True);
     }
 }

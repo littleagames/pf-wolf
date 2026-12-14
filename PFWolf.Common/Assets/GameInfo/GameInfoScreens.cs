@@ -48,13 +48,13 @@ public record TitleSequenceInfo
 
     /// <summary>
     /// Screens shown over and over until a key goes to the menu (unless a screen's on-key says
-    /// otherwise). Played to intro-music when nothing else is playing.
+    /// otherwise). Played to music.intro when nothing else is playing.
     /// </summary>
     public List<TitleScreenInfo> Loop { get; init; } = [];
 }
 
 /// <summary>
-/// One of game-info's menu-easter-eggs: keys that, all held as a main menu choice is made (an
+/// One of game-info's menu.easter-eggs: keys that, all held as a main menu choice is made (an
 /// item picked or Esc, as id's Spear checks after HandleMenu), show screens before the choice is
 /// carried out
 /// </summary>
@@ -135,10 +135,10 @@ public record TitleScreenInfo
     /// <summary>Fills the screen first: a color name, #RRGGBB or palette index</summary>
     public string? Background { get; init; }
 
-    /// <summary>Draws the control panel's background (menu-backdrop, or its border color) in place of a background</summary>
+    /// <summary>Draws the control panel's background (menu.backdrop, or its border color) in place of a background</summary>
     public bool MenuBackground { get; init; }
 
-    /// <summary>Draws the menu's stripe (game-info menu-stripe) across the screen at this y</summary>
+    /// <summary>Draws the menu's stripe (game-info menu.stripe) across the screen at this y</summary>
     public int? Stripe { get; init; }
 
     /// <summary>Text printed at points on the screen (Wolf3D's non-shareware notice)</summary>
@@ -382,7 +382,7 @@ public record SignonTextArea
     public string Background { get; init; } = "BKGDCOLOR";
 }
 
-/// <summary>A line of game-info level-start-text: its text (a $language key or the text; %m the level's name), font and color</summary>
+/// <summary>A line of game-info level-start.text: its text (a $language key or the text; %m the level's name), font and color</summary>
 public record LevelStartLine
 {
     /// <summary>The text, or a $language key; %m in it is the level's name</summary>

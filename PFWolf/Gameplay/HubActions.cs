@@ -140,7 +140,7 @@ internal sealed class HubActions(
     /// <summary>
     /// A_Teleport: Blake Stone's teleporter wall (32), by the object-plane value on it. 0xF4nn
     /// takes the player to floor nn of the cluster, where they come out at the same spot (Aliens
-    /// of Gold's floors' teleporters line up), or with game-info teleport-to-floor-start at the
+    /// of Gold's floors' teleporters line up), or with game-info rules.teleport-to-floor-start at the
     /// floor's start (Planet Strike's); 0xF5nn moves them to the tile on this floor that the
     /// object-plane value after it gives, its x in the high byte and y in the low byte.
     /// </summary>
@@ -162,9 +162,9 @@ internal sealed class HubActions(
             // The warp out, and the new floor comes up with the warp in (WarpIn). Aliens of Gold's
             // floors' teleporters line up, so the player keeps their tile; Planet Strike's don't,
             // so they come out at the floor's start, or where they left a floor been to
-            // (game-info teleport-to-floor-start)
+            // (game-info rules.teleport-to-floor-start)
             WarpOut();
-            bool keepPosition = !gameInfo.TeleportToFloorStart;
+            bool keepPosition = !gameInfo.Rules.TeleportToFloorStart;
             hooks.SetPendingMapChange(new PendingMapChange(map, keepPosition, session.Player.X, session.Player.Y, session.Player.Angle, WaitTics: 0, WarpIn: true));
             session.GameState.MapOn = map;
             session.GameState.Entrance = "";       // by no entrance in particular: the level's own start
@@ -521,7 +521,7 @@ internal sealed class HubActions(
             int step = Math.Min(Math.Abs(diff), Math.Max(1, (int)(speed * session.Tics))) * Math.Sign(diff);
             diff -= step;
             session.Player.Angle = (short)(((session.Player.Angle + step) % GameConstants.Angles + GameConstants.Angles) % GameConstants.Angles);
-            mapManager.ActorsWhileTurning(session.Tics);       // the others go on (game-info actors-during-turns)
+            mapManager.ActorsWhileTurning(session.Tics);       // the others go on (game-info rules.actors-during-turns)
             frame.ThreeDRefresh();
             frame.CalcTics();
         }

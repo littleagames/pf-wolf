@@ -79,15 +79,15 @@ internal enum PushwallStories
 
                                 PUSHABLE WALLS
 
-A pushwall slides two tiles (game-info pushwall-distance; unless something stops it sooner), a
-tile per 128 session.tics (game-info pushwall-speed: Blake Stone's 4 times as fast, a tile per 32).
+A pushwall slides two tiles (game-info pushwalls.distance; unless something stops it sooner), a
+tile per 128 session.tics (game-info pushwalls.speed: Blake Stone's 4 times as fast, a tile per 32).
 Any number can move at once; demos keep the original game's one at a time.
 
 =============================================================================
 */
 
-/// <param name="distance">How many tiles a pushwall slides (game-info pushwall-distance); 2 when left out</param>
-/// <param name="speed">How much a pushwall's state goes up a tic (game-info pushwall-speed); 1 when left out</param>
+/// <param name="distance">How many tiles a pushwall slides (game-info pushwalls.distance); 2 when left out</param>
+/// <param name="speed">How much a pushwall's state goes up a tic (game-info pushwalls.speed); 1 when left out</param>
 internal sealed class PushWalls(MapManager map, AudioManager audio, GameSession session, Func<int?>? distance = null,
     Func<int?>? speed = null)
 {
@@ -103,7 +103,7 @@ internal sealed class PushWalls(MapManager map, AudioManager audio, GameSession 
     /// <summary>Whether a wall stopping on a tile is a door's side (Doors.IsDoorSide), so it's drawn with the door-side texture</summary>
     internal Func<int, int, bool>? IsDoorSide { get; init; }
 
-    /// <summary>Whether a pushwall starting to move joins the areas either side of it (game-info pushwall-joins-areas)</summary>
+    /// <summary>Whether a pushwall starting to move joins the areas either side of it (game-info pushwalls.joins-areas)</summary>
     internal Func<bool>? JoinsAreas { get; init; }
 
     /// <summary>A tile's area as bstone's GetAreaNumber finds it (Doors.AreaNumberAt): -1 for a wall</summary>
@@ -416,7 +416,7 @@ internal sealed class PushWalls(MapManager map, AudioManager audio, GameSession 
             //
             // see if it should be pushed farther
             //
-            if (wall.State >= Distance * 128)    // only move two tiles fix (pushwall-distance)
+            if (wall.State >= Distance * 128)    // only move two tiles fix (pushwalls.distance)
             {
                 //
                 // the block has been pushed as far as it goes

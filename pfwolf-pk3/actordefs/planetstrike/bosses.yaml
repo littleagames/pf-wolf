@@ -179,7 +179,7 @@ SecurityCube:
 # A dropped fission detonator: it flashes for four seconds, then goes off, blowing open the
 # closed doors around it (A_BlastDoors: bstone's BlastNearDoors) and breaking a security cube
 # within two tiles. Shot, it goes off at once; caught in another blast, 20 tics later, as bstone's.
-# Its blast deals PLASMA_DETONATOR_DAMAGE 500 to enemies; Blake takes blast-player-damage's 20.
+# Its blast deals PLASMA_DETONATOR_DAMAGE 500 to enemies; Blake takes blasts.player-damage's 20.
 # It doesn't block the way, and isn't on the side of the player who drops it (no "your ally was
 # killed").
 PlasmaDetonatorArmed:
@@ -189,7 +189,7 @@ PlasmaDetonatorArmed:
     attackinfo: "$BS_ATTACK_DETONATOR"
     health: 1
     faction: goldfire
-    blast.noflash: true     # with no blast-flash on it, as bstone's
+    blast.noflash: true     # with no blasts.flash on it, as bstone's
   states:
     Spawn:
       - DBOM ABABABABABAB 20

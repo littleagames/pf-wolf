@@ -10,10 +10,10 @@ namespace PFWolf.Menus;
 /// </summary>
 public interface IMenuCanvas : ITextSurface
 {
-    /// <summary>The picture drawn behind the menus in place of their background color (game-info menu-backdrop)</summary>
+    /// <summary>The picture drawn behind the menus in place of their background color (game-info menu.backdrop)</summary>
     string? MenuBackdrop { get; }
 
-    /// <summary>The shape and colors of the band across the top of the menus (game-info menu-stripe)</summary>
+    /// <summary>The shape and colors of the band across the top of the menus (game-info menu.stripe)</summary>
     MenuStripeInfo MenuStripe { get; }
 
     /// <summary>Whether the screen has room beyond the 320x200 layout</summary>

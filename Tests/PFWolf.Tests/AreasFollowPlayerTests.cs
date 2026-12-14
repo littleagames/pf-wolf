@@ -75,10 +75,10 @@ public class AreasFollowPlayerTests
     [Test]
     public void Game_Info_Turns_It_On_And_Its_Off_Without()
     {
-        Assert.That(new GameInfoAsset().AreasFollowPlayer, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("areas-follow-player: true\n").AreasFollowPlayer, Is.True);
-        Assert.That(new GameInfoAsset().AreasMarkPlayer, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("areas-mark-player: true\n").AreasMarkPlayer, Is.True);
+        Assert.That(new GameInfoAsset().Rules.AreasFollowPlayer, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("areas-follow-player: true\n").Rules.AreasFollowPlayer, Is.True);
+        Assert.That(new GameInfoAsset().Rules.AreasMarkPlayer, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("areas-mark-player: true\n").Rules.AreasMarkPlayer, Is.True);
     }
 
     [Test]

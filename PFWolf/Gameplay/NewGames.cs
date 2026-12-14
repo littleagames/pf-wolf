@@ -20,7 +20,7 @@ internal sealed class NewGames(
 
     /// <summary>
     /// The skill demos are recorded and played back on (they only replay right on the skill they
-    /// were made on): game-info's demo-skill, else the hardest (last) skill
+    /// were made on): game-info's demos.skill, else the hardest (last) skill
     /// </summary>
     internal short DemoSkill
     {
@@ -28,10 +28,10 @@ internal sealed class NewGames(
         {
             var gameInfo = engine.GetGameInfo();
             var keys = gameInfo.Skills.Keys.ToList();
-            var index = gameInfo.DemoSkill == null ? -1
-                : keys.FindIndex(k => k.Equals(gameInfo.DemoSkill, StringComparison.OrdinalIgnoreCase));
-            if (index < 0 && gameInfo.DemoSkill != null)
-                Console.WriteLine($"game-info demo-skill '{gameInfo.DemoSkill}' isn't one of the skills; using the hardest");
+            var index = gameInfo.Demos.Skill == null ? -1
+                : keys.FindIndex(k => k.Equals(gameInfo.Demos.Skill, StringComparison.OrdinalIgnoreCase));
+            if (index < 0 && gameInfo.Demos.Skill != null)
+                Console.WriteLine($"game-info demos.skill '{gameInfo.Demos.Skill}' isn't one of the skills; using the hardest");
             return (short)(index >= 0 ? index : Math.Max(keys.Count - 1, 0));
         }
     }

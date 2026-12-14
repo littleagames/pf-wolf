@@ -28,7 +28,7 @@ public class QuickLoadAfterDeathTests
     public void Only_Blake_Asks(string pack, string release, bool asks)
     {
         var question = new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], pack, release)
-            .Load<GameInfoAsset>($"{pack}/game-info").QuickLoadAfterDeath;
+            .Load<GameInfoAsset>($"{pack}/game-info").Death.QuickLoad;
 
         Assert.That(question?.Trim(), asks ? Is.EqualTo("Auto Quick Load?") : Is.Null);
     }

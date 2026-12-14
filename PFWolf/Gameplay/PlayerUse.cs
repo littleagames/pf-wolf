@@ -22,7 +22,7 @@ namespace PFWolf.Gameplay;
 /// <param name="MaySwitch">Whether the scripts let a switch at a tile with a tag be thrown (game.onswitch)</param>
 /// <param name="MayExit">Whether the scripts let an exit ("exit" or "secret") end the level (game.onexit)</param>
 /// <param name="VehicleMessage">Riding, the message kept up while a dock is beside them (vehicle.dockmessage), else null</param>
-/// <param name="UseWallSound">The sound use at a wall makes (game-info use-wall-sound), else null for none</param>
+/// <param name="UseWallSound">The sound use at a wall makes (game-info rules.use-wall-sound), else null for none</param>
 /// <param name="SoundPlaying">Whether a sound is still sounding, so use held down doesn't start it again over itself</param>
 internal sealed record PlayerUseHooks(
     Action<string> PlayPlayerSound,
@@ -580,7 +580,7 @@ internal sealed class PlayerUse(
 
     /// <summary>
     /// Use at a wall (any, a switch or a pushwall too, not a door; tile the faced tile's) makes
-    /// the game-info use-wall-sound, each tic it's held, unless the last is still sounding:
+    /// the game-info rules.use-wall-sound, each tic it's held, unless the last is still sounding:
     /// bstone's Cmd_Use, whatever else the press does there
     /// </summary>
     internal void ThudAtWall(int tile)

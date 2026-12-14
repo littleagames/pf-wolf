@@ -152,7 +152,7 @@ public class PfWolfPk3Loader
             // A part of the pack's game-info (its maps in game-info/maps.yaml, say), laid over its
             // game-info.yaml all the way down, as that is over its base pack's
             LoadYaml(entry, $"{fullName.Split('/')[1].ToLowerInvariant()}/game-info", isMod, mergeLevels: AllLevels,
-                YamlDataEntryLoader.Deserialize<GameInfoAsset>);
+                YamlDataEntryLoader.Deserialize<GameInfoAsset>, expand: GameInfoFormerKeys.Rename);
             return;
         }
         if (fullName.StartsWith("gamepacks/") && fullName.Contains("alias"))
@@ -166,7 +166,8 @@ public class PfWolfPk3Loader
             // A pack's game-info is laid over its base pack's all the way down, so it gives only
             // what it changes (and tags what it doesn't have !remove)
             var uniqueName = GetAssetReadyName(fullName, ignoreFirstDirectory: true);
-            LoadYaml(entry, uniqueName, isMod, mergeLevels: AllLevels, YamlDataEntryLoader.Deserialize<GameInfoAsset>);
+            LoadYaml(entry, uniqueName, isMod, mergeLevels: AllLevels, YamlDataEntryLoader.Deserialize<GameInfoAsset>,
+                expand: GameInfoFormerKeys.Rename);   // keys as written before 0.9.5 read in their groups, before any merge
             return;
         }
         if (fullName.StartsWith("gamepacks/") && fullName.Contains("raw-data-map"))

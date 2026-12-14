@@ -38,7 +38,7 @@ PlasmaGrenade:
       - { frame: GREN EFGHI 4 bright, smart-anim: true }
       - { frame: TNT1 A 0, action: A_Remove }
 
-# A small burst on each thing a blast hurts (bstone's SpawnFlash; game-info blast-flash), never
+# A small burst on each thing a blast hurts (bstone's SpawnFlash; game-info blasts.flash), never
 # shaded, that alerts enemies as it comes, as every bstone SpawnCusExplosion does. Its random
 # numbers are drawn as the blast hurts that thing (Missiles.BlastHit runs its 0-tic frames then):
 # SpawnNewObj's countdown (spawn.rolls), then how long each frame after the first lasts, rnd & 7

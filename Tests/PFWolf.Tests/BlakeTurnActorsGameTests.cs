@@ -10,8 +10,8 @@ public class ActorsDuringTurnsSettingTests
     [Test]
     public void Off_By_Default_And_Read_From_Game_Info()
     {
-        Assert.That(new GameInfoAsset().ActorsDuringTurns, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("actors-during-turns: true\n").ActorsDuringTurns, Is.True);
+        Assert.That(new GameInfoAsset().Rules.ActorsDuringTurns, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<GameInfoAsset>("actors-during-turns: true\n").Rules.ActorsDuringTurns, Is.True);
     }
 }
 

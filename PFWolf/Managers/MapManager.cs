@@ -2808,7 +2808,7 @@ internal class MapManager
 
     /// <summary>
     /// One step of the view turning by itself (the death turn, a warp out, the victory run's
-    /// turn): with game-info actors-during-turns, playing alone, every actor but the players
+    /// turn): with game-info rules.actors-during-turns, playing alone, every actor but the players
     /// thinks for the step's tics while the player can't be hurt, as bstone's RotateView. Called
     /// from inside the player's own think for a warp or the victory run; the actors then think
     /// again in the rest of that tic, as bstone's do.

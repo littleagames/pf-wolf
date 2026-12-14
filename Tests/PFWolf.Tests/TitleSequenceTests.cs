@@ -247,7 +247,7 @@ public class TitleSequenceTests
     public void Spears_I_D_Easter_Egg_Shows_The_Id_Guys_In_Their_Palette()
     {
         // Act
-        var eggs = ReadPack("wolf3d", "spear").MenuEasterEggs;
+        var eggs = ReadPack("wolf3d", "spear").Menu.EasterEggs;
 
         // Assert
         var egg = eggs.Single();
@@ -261,7 +261,7 @@ public class TitleSequenceTests
     [TestCase("wolf3d", "spear", "spear-demo")]
     public void Wolf3D_And_The_Spear_Demo_Have_No_Menu_Easter_Egg(params string[] packsFromBase)
     {
-        Assert.That(ReadPack(packsFromBase).MenuEasterEggs, Is.Empty);
+        Assert.That(ReadPack(packsFromBase).Menu.EasterEggs, Is.Empty);
     }
 
     [Test]

@@ -425,13 +425,13 @@ internal sealed class GameSaves(
     }
 
     /// <summary>
-    /// After a death with lives left, game-info quick-load-after-death's question (Blake Stone's
+    /// After a death with lives left, game-info death.quick-load's question (Blake Stone's
     /// "Auto Quick Load?"), once the player has quick-saved or quick-loaded in this game; yes
     /// loads the quicksave, as a loaded game the game loop goes on with. True if it was loaded.
     /// </summary>
     internal bool QuickLoadAfterDeath(Func<string, bool> confirm)
     {
-        var question = engine.GetGameInfo().QuickLoadAfterDeath;
+        var question = engine.GetGameInfo().Death.QuickLoad;
         if (!AsksQuickLoadAfterDeath(question, session.QuickSaveUsed, File.Exists(QuickSavePath),
                 session.DemoPlayback || session.DemoRecord || session.NetGame)
             || !confirm(question!.ToLanguageText(assets.GetText("en-us"))))

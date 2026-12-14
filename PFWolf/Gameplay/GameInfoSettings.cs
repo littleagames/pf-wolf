@@ -9,7 +9,7 @@ namespace PFWolf.Gameplay;
 /// </summary>
 internal sealed class GameInfoSettings
 {
-    // Ordinary fades (screen-fade-style, screen-fade-tics), which VideoManager does
+    // Ordinary fades (fades.screen.style, fades.screen.tics), which VideoManager does
     internal FadeStyle ScreenFadeStyle = FadeStyle.Palette;
     internal int? ScreenFadeTics;
 
@@ -22,26 +22,26 @@ internal sealed class GameInfoSettings
     internal int? DeathDropHeight;
     internal int DeathDropSpeed = 1;
     internal double WeaponScale = 1;    // game-info weapon-scale
-    internal bool MenuGun = true;       // game-info menu-cursor (none: no gun)
+    internal bool MenuGun = true;       // game-info menu.cursor (none: no gun)
 
     internal static GameInfoSettings Read(GameInfoAsset gameInfo)
     {
         var settings = new GameInfoSettings();
-        settings.ScreenFadeStyle = ParseFadeStyle(gameInfo.ScreenFadeStyle, "screen-fade-style", FadeStyle.Palette);
-        settings.ScreenFadeTics = ParseFadeTics(gameInfo.ScreenFadeTics, "screen-fade-tics");
-        settings.MenuFadeStyle = ParseFadeStyle(gameInfo.MenuFadeStyle, "menu-fade-style", settings.ScreenFadeStyle);
-        settings.MenuFadeTics = ParseFadeTics(gameInfo.MenuFadeTics, "menu-fade-tics") ?? 20;
-        settings.DeathFadeStyle = ParseFadeStyle(gameInfo.DeathFadeStyle, "death-fade-style", FadeStyle.Fizzle);
-        settings.DeathFadeTics = ParseFadeTics(gameInfo.DeathFadeTics, "death-fade-tics") ?? 70;
-        settings.DeathFadeColor = string.IsNullOrWhiteSpace(gameInfo.DeathFadeColor) ? "Maroon" : gameInfo.DeathFadeColor;
-        settings.DeathTurnSpeed = Math.Max(gameInfo.DeathTurnSpeed ?? 2, 1);    // 0 would never finish turning
-        settings.DeathHoldTics = Math.Max(gameInfo.DeathHoldTics ?? 100, 0);
-        settings.DeathDropHeight = gameInfo.DeathDropHeight is { } drop ? Math.Clamp(drop, GameConstants.MinEye, GameConstants.MaxEye) : null;
-        settings.DeathDropSpeed = Math.Max(gameInfo.DeathDropSpeed ?? 1, 1);    // 0 would never finish dropping
+        settings.ScreenFadeStyle = ParseFadeStyle(gameInfo.Fades.Screen.Style, "fades.screen.style", FadeStyle.Palette);
+        settings.ScreenFadeTics = ParseFadeTics(gameInfo.Fades.Screen.Tics, "fades.screen.tics");
+        settings.MenuFadeStyle = ParseFadeStyle(gameInfo.Fades.Menu.Style, "fades.menu.style", settings.ScreenFadeStyle);
+        settings.MenuFadeTics = ParseFadeTics(gameInfo.Fades.Menu.Tics, "fades.menu.tics") ?? 20;
+        settings.DeathFadeStyle = ParseFadeStyle(gameInfo.Fades.Death.Style, "fades.death.style", FadeStyle.Fizzle);
+        settings.DeathFadeTics = ParseFadeTics(gameInfo.Fades.Death.Tics, "fades.death.tics") ?? 70;
+        settings.DeathFadeColor = string.IsNullOrWhiteSpace(gameInfo.Fades.Death.Color) ? "Maroon" : gameInfo.Fades.Death.Color;
+        settings.DeathTurnSpeed = Math.Max(gameInfo.Death.TurnSpeed ?? 2, 1);    // 0 would never finish turning
+        settings.DeathHoldTics = Math.Max(gameInfo.Death.HoldTics ?? 100, 0);
+        settings.DeathDropHeight = gameInfo.Death.DropHeight is { } drop ? Math.Clamp(drop, GameConstants.MinEye, GameConstants.MaxEye) : null;
+        settings.DeathDropSpeed = Math.Max(gameInfo.Death.DropSpeed ?? 1, 1);    // 0 would never finish dropping
         settings.WeaponScale = Math.Clamp(gameInfo.WeaponScale ?? 1, 0.1, 2);
-        settings.LevelFadeStyle = ParseFadeStyle(gameInfo.LevelFadeStyle, "level-fade-style", FadeStyle.Fizzle);
-        settings.LevelFadeTics = ParseFadeTics(gameInfo.LevelFadeTics, "level-fade-tics") ?? 20;
-        settings.MenuGun = gameInfo.MenuCursor?.Trim().ToLowerInvariant() switch
+        settings.LevelFadeStyle = ParseFadeStyle(gameInfo.Fades.Level.Style, "fades.level.style", FadeStyle.Fizzle);
+        settings.LevelFadeTics = ParseFadeTics(gameInfo.Fades.Level.Tics, "fades.level.tics") ?? 20;
+        settings.MenuGun = gameInfo.Menu.Cursor?.Trim().ToLowerInvariant() switch
         {
             null or "" or "gun" => true,
             "none" => false,
@@ -51,7 +51,7 @@ internal sealed class GameInfoSettings
 
         static bool Warn(string value)
         {
-            Console.WriteLine($"Unknown menu-cursor '{value}' in game-info (gun or none); using the gun");
+            Console.WriteLine($"Unknown menu.cursor '{value}' in game-info (gun or none); using the gun");
             return true;
         }
     }

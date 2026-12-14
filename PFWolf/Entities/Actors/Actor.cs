@@ -186,7 +186,7 @@ internal record Actor : Thinker
 
     /// <summary>
     /// AdvanceFrames ends at most one timed frame each call, leaving any time still owed (a
-    /// negative TicCount) for the next: the weapon in hand with game-info weapon-frame-per-tic
+    /// negative TicCount) for the next: the weapon in hand with game-info rules.weapon-frame-per-tic
     /// </summary>
     internal bool OneFramePerTic;
 
@@ -336,7 +336,7 @@ internal record Actor : Thinker
                     return;
                 }
 
-                // One timed frame a tic (the weapon in hand with game-info weapon-frame-per-tic):
+                // One timed frame a tic (the weapon in hand with game-info rules.weapon-frame-per-tic):
                 // time still owed waits for the next tic
                 if (OneFramePerTic && next.TicTime > 0)
                     return;

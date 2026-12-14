@@ -217,9 +217,16 @@ public sealed class FieldSchema
                 return new YamlDotNet.RepresentationModel.YamlMappingNode();
             case FieldType.Record:
             {
+                // Its values with defaults, and those of the records in it (a group, as game-info's
+                // menu: its stripe's height and colors)
                 var mapping = new YamlDotNet.RepresentationModel.YamlMappingNode();
-                foreach (var field in Fields.Where(field => field.IsScalar && field.Default != null))
-                    mapping.Add(field.Key, field.StarterValue());
+                foreach (var field in Fields)
+                {
+                    if (field.IsScalar && field.Default != null)
+                        mapping.Add(field.Key, field.StarterValue());
+                    else if (field.Type == FieldType.Record && field.StarterValue() is YamlDotNet.RepresentationModel.YamlMappingNode { Children.Count: > 0 } record)
+                        mapping.Add(field.Key, record);
+                }
                 return mapping;
             }
             default:

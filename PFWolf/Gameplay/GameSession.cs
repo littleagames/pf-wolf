@@ -193,20 +193,20 @@ internal sealed class GameSession
     /// <summary>A noise was made last tic (bstone's `alerted` counting down): security lights still hear it</summary>
     internal bool NoiseLastTic;
 
-    /// <summary>Enemies hear last tic's noise too (game-info noise-carries-over, Blake Stone), whatever their place in the actor list</summary>
+    /// <summary>Enemies hear last tic's noise too (game-info rules.noise-carries-over, Blake Stone), whatever their place in the actor list</summary>
     internal bool NoiseCarriesOver;
 
-    /// <summary>The weapon in hand ends at most one timed frame a tic (game-info weapon-frame-per-tic, Blake Stone)</summary>
+    /// <summary>The weapon in hand ends at most one timed frame a tic (game-info rules.weapon-frame-per-tic, Blake Stone)</summary>
     internal bool WeaponFramePerTic;
 
     /// <summary>
-    /// A noise an enemy in the players' areas hears now: this tic's, or with noise-carries-over
+    /// A noise an enemy in the players' areas hears now: this tic's, or with rules.noise-carries-over
     /// last tic's. Not in demos: the DOS games cleared the noise before the actors' turn each
     /// frame, and the demos depend on that.
     /// </summary>
     internal bool NoiseHeard => MadeNoise || NoiseCarriesOver && NoiseLastTic && !(DemoPlayback || DemoRecord);
 
-    /// <summary>The other actors go on while the view turns by itself (game-info actors-during-turns, Blake Stone): MapManager.ActorsWhileTurning</summary>
+    /// <summary>The other actors go on while the view turns by itself (game-info rules.actors-during-turns, Blake Stone): MapManager.ActorsWhileTurning</summary>
     internal bool ActorsDuringTurns;
 
     /// <summary>The player can't be hurt: the view's turning by itself with the actors going on (bstone's godmode in RotateView)</summary>
@@ -232,7 +232,7 @@ internal sealed class GameSession
 
     /// <summary>
     /// The player quick-saved or quick-loaded in this game (bstone's pickquick): game-info
-    /// quick-load-after-death offers the quicksave after a death. A new game clears it.
+    /// death.quick-load offers the quicksave after a death. A new game clears it.
     /// </summary>
     internal bool QuickSaveUsed;
 

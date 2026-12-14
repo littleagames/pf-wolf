@@ -11,9 +11,9 @@ namespace PFWolf.Gameplay;
 /// <param name="MayRespawn">Whether a dead player may come back yet (Horde: between waves)</param>
 /// <param name="ShowObituary">Says what killed the acting player</param>
 /// <param name="ConnectAreas">Works out again which areas join the players' (a player came or went)</param>
-/// <param name="DeathTurnSpeed">How fast a dead player turns to face their killer (game-info death-turn-speed)</param>
-/// <param name="DeathDropHeight">How low a dead player's view sinks, or null for not at all (game-info death-drop-height)</param>
-/// <param name="DeathDropSpeed">How fast it sinks (game-info death-drop-speed)</param>
+/// <param name="DeathTurnSpeed">How fast a dead player turns to face their killer (game-info death.turn-speed)</param>
+/// <param name="DeathDropHeight">How low a dead player's view sinks, or null for not at all (game-info death.drop-height)</param>
+/// <param name="DeathDropSpeed">How fast it sinks (game-info death.drop-speed)</param>
 /// <param name="PlayerColor">A player's color as this machine has it: the translation, or null if there's no such one</param>
 /// <param name="Spawned">A player's been put on the level mid-game, and why: "respawn" or "join" (game.onspawn)</param>
 /// <param name="ShowKillFeed">A versus match: tells everyone who killed the acting player</param>
@@ -189,7 +189,7 @@ internal sealed class Players(
     =
     = Alone, dying ends the level (Died). With others, the game plays on: the dead player lies
     = where they fell, turning to face their killer as their view sinks (game-info
-    = death-turn-speed, death-drop-height and death-drop-speed, as Died), and a press of use or
+    = death.turn-speed, death.drop-height and death.drop-speed, as Died), and a press of use or
     = fire once RespawnTics have passed brings them back at the level's start with the class's
     = starting loadout: whatever else they carried is lost. Their score stays; lives don't count.
     =
@@ -246,7 +246,7 @@ internal sealed class Players(
             player.Angle = (short)(((player.Angle + (diff <= Angles / 2 ? step : -step)) % Angles + Angles) % Angles);
         }
 
-        // and the view sinks (only with a death-drop-height)
+        // and the view sinks (only with a death.drop-height)
         if (hooks.DeathDropHeight() is { } dropto && playerstate.EyeZ > dropto)
             playerstate.EyeZ = Math.Max(playerstate.EyeZ - (int)tics * hooks.DeathDropSpeed(), dropto);
 

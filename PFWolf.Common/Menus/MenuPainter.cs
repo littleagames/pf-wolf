@@ -418,7 +418,7 @@ public sealed class MenuPainter(IMenuCanvas canvas)
     }
 
     /// <summary>Wolf3D's gun cursor by the item the cursor's on, unless the menu has a highlight bar</summary>
-    /// <param name="gun">Whether the game draws the gun at all (game-info menu-cursor isn't none)</param>
+    /// <param name="gun">Whether the game draws the gun at all (game-info menu.cursor isn't none)</param>
     public void DrawMenuGun(ControlPanelMenuInfo iteminfo, bool gun)
     {
         // A highlight bar goes on with its item's text when HandleMenu starts

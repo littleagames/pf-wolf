@@ -100,7 +100,7 @@ mod with its own levels in place of the game's has this in its `game-info.yaml`:
 ```yaml
 skills: !replace
   NORMAL: { name: "Normal" }
-demo-skill: NORMAL          # the game's own names one of the skills just taken out
+demos: { skill: NORMAL }    # the game's own names one of the skills just taken out
 episodes: !replace
   EP01: { name: "My Episode", start-map: MAP01 }
 clusters: !remove

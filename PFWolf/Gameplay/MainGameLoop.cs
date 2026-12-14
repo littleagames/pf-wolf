@@ -114,11 +114,11 @@ internal sealed class MainGameLoop(
         levelStart == "new" && !warped && !demo && !netGame;
 
     /// <summary>
-    /// Whether a level starting over after a death shows game-info's level-start-message (with
-    /// level-start-message-after-death), rather than fizzling straight in
+    /// Whether a level starting over after a death shows game-info's level-start.message (with
+    /// level-start.message-after-death), rather than fizzling straight in
     /// </summary>
     internal static bool ShowsLevelStartMessageAfterDeath(GameInfoAsset gameInfo) =>
-        gameInfo.LevelStartMessageAfterDeath && !string.IsNullOrEmpty(gameInfo.LevelStartMessage);
+        gameInfo.LevelStart.MessageAfterDeath && !string.IsNullOrEmpty(gameInfo.LevelStart.Message);
 
     /// <summary>A level's briefing: its entrance-briefings' for the entrance it's entered by, else its own</summary>
     internal static string? BriefingFor(MapInfo map, string? entrance) =>
@@ -147,7 +147,7 @@ internal sealed class MainGameLoop(
         died = false;
         do
         {
-            // Back after dying: game-info quick-load-after-death may load the quicksave instead
+            // Back after dying: game-info death.quick-load may load the quicksave instead
             // (Blake Stone's "Auto Quick Load?"; SaveGames/GameSaves.cs)
             if (died && hooks.QuickLoadAfterDeath?.Invoke() == true)
                 died = false;
@@ -170,7 +170,7 @@ internal sealed class MainGameLoop(
                 ApplyPendingMapChange();
                 hooks.ApplyPendingWarpStart();    // --start's tile, the first time (TitleLoop.ApplyPendingWarpStart)
                 if (!died)
-                    hooks.MarkLevelStart();       // what dying puts the player back to, with death-restores-level-start
+                    hooks.MarkLevelStart();       // what dying puts the player back to, with death.restores-level-start
                 levelStart = died ? "restarted" : kept ? "returned" : "new";
             }
             scripts.RunLevelHooks(levelStart);      // the scripts' game.onlevel hooks (Scripting/GameScripts.cs)
@@ -201,7 +201,7 @@ internal sealed class MainGameLoop(
             // Stone's "ALL SYSTEMS READY."); a level gone on to doesn't
             statusBar.ShowingReadyText = died || session.ShowQuickInstructions;
 
-            var levelStartMessage = engine.GetGameInfo().LevelStartMessage;
+            var levelStartMessage = engine.GetGameInfo().LevelStart.Message;
             if (warped)
             {
                 warped = false;                 // an A_ChangeMap switch loads silently, no "get psyched!"

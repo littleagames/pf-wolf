@@ -12,10 +12,10 @@ namespace PFWolf.Gameplay;
 /// <param name="BlastHitWall">A blast reaching the wall on a tile: the same</param>
 /// <param name="ClearLine3D">Whether a line in 3D (global coordinates, heights in texels from the ground) is clear (LineOfSight.CheckLine3D); a blast reaches other stories along one</param>
 /// <param name="SkillBlastDamageTaken">The skill's blast-damage-taken: how much of a blast that isn't an attack a player takes (none given: all of it)</param>
-/// <param name="BlastPlayerDamage">game-info blast-player-damage: what a player in any blast takes, whatever the blast deals (0 or none given: the blast's own)</param>
-/// <param name="BlastsThroughMovingDoors">game-info blasts-through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one), and does nothing going off on a door's tile</param>
-/// <param name="BlastFlash">game-info blast-flash: the class spawned on each thing a blast hurts (none given or empty: no flash)</param>
-/// <param name="MissilesStepEachTic">game-info missiles-step-each-tic: whether a missile flies its tics one at a time, stopped by the tiles solid things hold (none given: the whole frame at once)</param>
+/// <param name="BlastPlayerDamage">game-info blasts.player-damage: what a player in any blast takes, whatever the blast deals (0 or none given: the blast's own)</param>
+/// <param name="BlastsThroughMovingDoors">game-info blasts.through-moving-doors: whether a blast spreads through a door that's opening or closing (none given: only an open one), and does nothing going off on a door's tile</param>
+/// <param name="BlastFlash">game-info blasts.flash: the class spawned on each thing a blast hurts (none given or empty: no flash)</param>
+/// <param name="MissilesStepEachTic">game-info rules.missiles-step-each-tic: whether a missile flies its tics one at a time, stopped by the tiles solid things hold (none given: the whole frame at once)</param>
 /// <param name="TileStopsMissile">Whether what's on a tile a missile flying a tic at a time touches stops it, a solid static only once its middle's in that tile (Projectiles.TileStops; none given: ProjectileTryMove for the whole box)</param>
 internal sealed record MissileHooks(
     Func<Entities.Actors.Actor, bool> ProjectileTryMove,
@@ -192,7 +192,7 @@ internal sealed class Missiles(
         if (ob.Temp1 == 0 && ob.Temp2 == 0 && ob.PropertyInt("missile.range", 0) > 0)
             (ob.Temp1, ob.Temp2) = (ob.TileX, ob.TileY);
 
-        // With game-info missiles-step-each-tic (Blake Stone) it flies the frame's tics a tic at a
+        // With game-info rules.missiles-step-each-tic (Blake Stone) it flies the frame's tics a tic at a
         // time, each step checked (bstone's ProjectileTryMove), so a fast one can't pass over an
         // enemy between frames; else the whole frame's flight at once
         bool stepped = hooks.MissilesStepEachTic?.Invoke() == true;
@@ -498,10 +498,10 @@ internal sealed class Missiles(
     /// of it (the original's quarter of the most). A player takes the skill's blast-damage-taken
     /// share of it (Blake Stone's Novice: none), unless the blast is an "attack" (the floating
     /// bomb's, bstone's ExplodeRadius exception); damage-taken applies after, as to any hurt.
-    /// game-info blast-player-damage puts a set amount in place of the blast's own for the
+    /// game-info blasts.player-damage puts a set amount in place of the blast's own for the
     /// players (Blake Stone's EXPLODE_DAMAGE 20), and a thing with `blast.damage` takes that
     /// instead (bstone's floating bombs and transports: 500, so blasts set them off in a chain).
-    /// game-info blast-flash spawns its class on each thing the blast hurts (bstone's SpawnFlash),
+    /// game-info blasts.flash spawns its class on each thing the blast hurts (bstone's SpawnFlash),
     /// not on a cloaked one or one with `blast.noflash`. With "noise" the blast alerts enemies as a
     /// shot does, even when it hurts nothing or goes off in a wall (bstone's MakeAlertNoise after
     /// an explosion's ExplodeRadius). With "modulo" the damage is min plus a random number's
@@ -539,14 +539,14 @@ internal sealed class Missiles(
         int DamageTo(Entities.Actors.Actor target) => falloff
             ? BlastFalloffAt(damage, radius, ob.X, ob.Y, target.X, target.Y, map.StoryOf(target) - band) : damage;
 
-        // What a player in reach takes: blast-player-damage in place of the blast's own when set
+        // What a player in reach takes: blasts.player-damage in place of the blast's own when set
         // (bstone's ExplodeFill: TakeDamage(EXPLODE_DAMAGE) whatever the blast), capped by
         // playermax, then the skill's share
         int playerDamage = Math.Max(hooks.BlastPlayerDamage?.Invoke() ?? 0, 0);
         int PlayerHit(Entities.Actors.PlayerPawn pawn) => DamageTo(pawn) is > 0 and var reach
             ? (int)(Math.Min(playerDamage > 0 ? playerDamage : reach, playerMax) * playerShare) : 0;
 
-        // One going off in a wall does nothing; with blasts-through-moving-doors (bstone's
+        // One going off in a wall does nothing; with blasts.through-moving-doors (bstone's
         // ExplodeRadius, which gave up on any tile its tilemap held) nor does one on a door's tile,
         // open or not
         int cx = ob.TileX, cy = ob.TileY;
@@ -562,7 +562,7 @@ internal sealed class Missiles(
                 || ReferenceEquals(pawn, shooter) || session.AreRivals(shooter.State, pawn.State))).ToList();
         using var _ = ActAsShooter(ob);
 
-        // With blasts-through-moving-doors, as bstone's ExplodeFill: tile by tile depth first (east,
+        // With blasts.through-moving-doors, as bstone's ExplodeFill: tile by tile depth first (east,
         // west, south, north), on each the player if they're in it, else the one thing on it the
         // tile holds (actorat). Else breadth first, everything shootable on each tile, the players too
         bool bstoneFill = band == map.Story && hooks.BlastsThroughMovingDoors?.Invoke() == true;
@@ -668,7 +668,7 @@ internal sealed class Missiles(
             // by concussion weapons")
             if (target.PropertyBool("blast.immune"))
                 return;
-            // game-info blast-flash: a small burst where it stands (bstone's SpawnFlash), not on a
+            // game-info blasts.flash: a small burst where it stands (bstone's SpawnFlash), not on a
             // cloaked one (Planet Strike's) or one with blast.noflash (bstone's floating bombs,
             // transports and armed detonators, which ExplodeFill deals with apart)
             // Its first 0-tic frames run there and then, so the random numbers it draws (its
@@ -713,7 +713,7 @@ internal sealed class Missiles(
     }
 
     /// <summary>
-    /// Whether game-info blast-flash shows on a thing a blast hurts: not on a cloaked one (bstone
+    /// Whether game-info blasts.flash shows on a thing a blast hurts: not on a cloaked one (bstone
     /// skips Planet Strike's FL2_CLOAKED) or one with `blast.noflash` (the floating bombs,
     /// transports and armed detonators bstone's ExplodeFill deals with apart)
     /// </summary>
@@ -759,7 +759,7 @@ internal sealed class Missiles(
     }
 
     // A wall, a moving pushwall or a door that isn't open stops a blast; with game-info
-    // blasts-through-moving-doors only a shut door does (bstone's ExplodeFill: action != dr_closed)
+    // blasts.through-moving-doors only a shut door does (bstone's ExplodeFill: action != dr_closed)
     internal bool IsSolidForBlast(int x, int y) => map.ActorAt[x, y] switch
     {
         Wall => true,

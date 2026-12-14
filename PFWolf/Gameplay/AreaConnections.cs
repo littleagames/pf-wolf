@@ -8,9 +8,9 @@ namespace PFWolf.Gameplay;
 Map tile values 0x6a through 0xa3 (mapdefs floors) are area numbers. Enemies only notice and
 hear the player from areas connected to the player's. Each door counts in AreaConnect while
 it's open, joining the two areas it stands between; AreaByPlayer is worked out afresh from
-the players' areas each time a door opens or closes, and (game-info areas-follow-player, as
+the players' areas each time a door opens or closes, and (game-info rules.areas-follow-player, as
 Midnight Assault) when a player steps or teleports into an area it doesn't take in. With
-game-info areas-mark-player (Blake Stone) such an area is just added to it instead, keeping
+game-info rules.areas-mark-player (Blake Stone) such an area is just added to it instead, keeping
 the ones the player came from.
 
 A see-through door (Rendering/SeeThroughPosts.cs) joins its two areas for sight even while it's
@@ -171,7 +171,7 @@ internal sealed class AreaConnections
     }
 
     /// <summary>
-    /// Adds one area to the players' (game-info areas-mark-player, bstone's Thrust): only it, not
+    /// Adds one area to the players' (game-info rules.areas-mark-player, bstone's Thrust): only it, not
     /// the areas its open doors join, which the next door to open or close takes in
     /// </summary>
     internal void MarkArea(int area)

@@ -115,7 +115,7 @@ public sealed class MenuPreview
         var gameInfo = _content.GameInfo;
         var canvas = new IndexedMenuCanvas(state.Wide ? WideWidth : IndexedMenuCanvas.LayoutWidth, IndexedMenuCanvas.LayoutHeight,
             _content.Palette, Theme(_content), FindFont, picture => _content.Find<GraphicAsset>(picture),
-            gameInfo?.MenuBackdrop, gameInfo?.MenuStripe);
+            gameInfo?.Menu.Backdrop, gameInfo?.Menu.Stripe);
         var painter = new MenuPainter(canvas);
         var parts = new List<MenuPart>();
 
@@ -154,7 +154,7 @@ public sealed class MenuPreview
             }
             else
             {
-                bool gun = !string.Equals(gameInfo?.MenuCursor?.Trim(), "none", StringComparison.OrdinalIgnoreCase);
+                bool gun = !string.Equals(gameInfo?.Menu.Cursor?.Trim(), "none", StringComparison.OrdinalIgnoreCase);
                 painter.DrawMenuGun(info, gun);
                 if (gun && canvas.PictureSize("c_cursor1") is { } size)
                     parts.Add(new MenuPart(MenuPartKind.Cursor, 0, info.X & -8, info.RowY(info.CurPos) - 2, size.Width, size.Height, "The gun (cursor)"));

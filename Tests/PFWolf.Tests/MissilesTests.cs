@@ -87,9 +87,9 @@ public class MissilesTests
     [Test]
     public void Missiles_Step_Each_Tic_Is_Off_Unless_Set()
     {
-        Assert.That(new PFWolf.Assets.GameInfoAsset().MissilesStepEachTic, Is.False);
+        Assert.That(new PFWolf.Assets.GameInfoAsset().Rules.MissilesStepEachTic, Is.False);
         var info = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<PFWolf.Assets.GameInfoAsset>("missiles-step-each-tic: true\n");
-        Assert.That(info.MissilesStepEachTic, Is.True);
+        Assert.That(info.Rules.MissilesStepEachTic, Is.True);
     }
 
     [Test]

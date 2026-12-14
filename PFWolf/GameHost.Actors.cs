@@ -51,7 +51,7 @@ internal static partial class GameHost
             (xl, yl, xh, yh, x, y, size) => WallSpriteHitByBox(xl, yl, xh, yh, x, y, size, player: true),
             (x, y) => (WallSpriteFromX, WallSpriteFromY) = (x, y),
             ActivateTrigger, (controlY, tics) => Vehicles.Throttle(controlY, tics), () => Vehicles.Stalled(),
-            () => GameEngineManager.GetGameInfo().AreasFollowPlayer, () => GameEngineManager.GetGameInfo().AreasMarkPlayer));
+            () => GameEngineManager.GetGameInfo().Rules.AreasFollowPlayer, () => GameEngineManager.GetGameInfo().Rules.AreasMarkPlayer));
 
     static ControlDir FacingDir(int angle) => PlayerMovement.FacingDir(angle);
 
@@ -413,7 +413,7 @@ internal static partial class GameHost
                 (x, y, tag) => gameScripts.RunSwitchHooks(Session.Player, x, y, tag),
                 kind => gameScripts.RunExitHooks(Session.Player, kind),
                 () => Vehicles.DockMessage(),
-                () => GameEngineManager.GetGameInfo().UseWallSound,
+                () => GameEngineManager.GetGameInfo().Rules.UseWallSound,
                 name => AudioManager.IsPlaying(name)));
 
     private static void ActivateTrigger(MapTriggerTranslation trigger, int tilex, int tiley, ControlDir dir) => playerUse.ActivateTrigger(trigger, tilex, tiley, dir);
@@ -731,10 +731,10 @@ internal static partial class GameHost
                 (ob, x, y, damage) => destructibleWalls.HitByBlast(ob, x, y, damage),
                 (fx, fy, fz, tx, ty, tz) => lineOfSight.CheckLine3D(fx, fy, fz, tx, ty, tz),
                 () => CurrentSkill.BlastDamageTaken,
-                () => GameEngineManager.GetGameInfo().BlastPlayerDamage,
-                () => GameEngineManager.GetGameInfo().BlastsThroughMovingDoors,
-                () => GameEngineManager.GetGameInfo().BlastFlash,
-                () => GameEngineManager.GetGameInfo().MissilesStepEachTic,
+                () => GameEngineManager.GetGameInfo().Blasts.PlayerDamage,
+                () => GameEngineManager.GetGameInfo().Blasts.ThroughMovingDoors,
+                () => GameEngineManager.GetGameInfo().Blasts.Flash,
+                () => GameEngineManager.GetGameInfo().Rules.MissilesStepEachTic,
                 (ob, x, y) => projectiles.TileStops(ob, x, y, staticsByCentre: true)));
 
     static void RegisterMissileActions() => (missiles ??= MakeMissiles()).Register();

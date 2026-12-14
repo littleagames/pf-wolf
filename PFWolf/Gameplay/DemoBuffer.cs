@@ -10,7 +10,7 @@ internal sealed class DemoBuffer
     internal int DemoPtr, LastDemoPtr;
 
     /// <summary>
-    /// JAM's format (Blake Stone, game-info demo-format: jam): each frame has a fourth byte, the
+    /// JAM's format (Blake Stone, game-info demos.format: jam): each frame has a fourth byte, the
     /// tics it ran for, where id's ran every frame for a fixed 4
     /// </summary>
     internal bool Jam;

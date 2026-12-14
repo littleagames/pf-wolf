@@ -42,7 +42,7 @@ public class PlanetStrikeTeleportGameTests
     [Test]
     public void Teleport_To_Floor_Start_Is_Off_Unless_Set()
     {
-        Assert.That(new PFWolf.Assets.GameInfoAsset().TeleportToFloorStart, Is.False);
-        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<PFWolf.Assets.GameInfoAsset>("teleport-to-floor-start: true\n").TeleportToFloorStart, Is.True);
+        Assert.That(new PFWolf.Assets.GameInfoAsset().Rules.TeleportToFloorStart, Is.False);
+        Assert.That(PFWolf.Loaders.YamlDataEntryLoader.Deserialize<PFWolf.Assets.GameInfoAsset>("teleport-to-floor-start: true\n").Rules.TeleportToFloorStart, Is.True);
     }
 }

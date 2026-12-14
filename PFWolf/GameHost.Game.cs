@@ -516,7 +516,7 @@ internal static partial class GameHost
             WriteLevelBody, ReadLevelBody, body => ApplyLevelBody(body),
             () =>
             {
-                if (GameEngineManager.GetGameInfo().CloseDoorOnLeave)
+                if (GameEngineManager.GetGameInfo().Rules.CloseDoorOnLeave)
                     doors.ShutDiagonalDoor(Session.Player.TileX, Session.Player.TileY);
             }));
 

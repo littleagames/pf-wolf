@@ -186,7 +186,7 @@ internal static partial class GameHost
             if (menu == null)
                 continue;
 
-            var music = GameEngineManager.GetGameInfo().MenuMusic ?? menu.Music;
+            var music = GameEngineManager.GetGameInfo().Music.Menu ?? menu.Music;
             if (!string.IsNullOrEmpty(music) && !AudioManager.HasMusic(music))
                 Console.WriteLine($"Menu '{menuName}': unknown music '{music}'");
 

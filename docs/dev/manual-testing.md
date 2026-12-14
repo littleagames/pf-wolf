@@ -1387,6 +1387,16 @@ can reach), not played by hand.
       far side), killing a large part of an army (dropped clips, the score past six digits on
       Floor 3), saving and loading with thousands of actors, a high resolution (the sprite
       cost grows with it), and the levels in the editor (2D, 3D view and the actor list).
+- [ ] **(never tried)** Mods written before 0.9.5's YAML renames still load (2026-12-14, checked
+      only by tests and by reading pfwolf.pk3's old files through the new loader):
+      - a mod whose gamepack-info.yaml names `base-pack: blake-aog` or `blake-ps`, and
+        `--game blake-aog` / `--game blake-ps` on the command line (read as `blake` /
+        `planetstrike`); a saved game and high scores from before still load and show;
+      - a mod's own game with gamepack-info's old `file-loaders:` block (Wolf3DVgaFileLoader and
+        the rest, JamMovieFileLoader's movies) starts and shows its movies;
+      - a mod's game-info.yaml with the old flat keys (`death-fade-style`, `menu-music`,
+        `demo-skill`, `menu-easter-eggs: !remove`...) does what it did: the transitions-demo
+        mod's fades as they were in 0.9.4's copy of it, Spear demo's I+D egg still gone.
 
 ## 1.15 Multiplayer
 
@@ -1789,6 +1799,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       applies, spear's own over it); the shareware's own file taking the arenas out; a Blake Stone
       mod's gamepacks/blake/ (left out before the loader fix) seen in the game; *Take out the mod's
       change* with the root file and a pack file both setting it (the note, then a second take out).
+- [ ] **(never tried)** A mod's game-info.yaml with pre-0.9.5 flat keys (`death-fade-style: melt`,
+      `menu-music: X`) in Game info: the values show under Fades → death and Music, marked as the
+      mod's; saving any change to that file writes them the grouped way (`fades: death: style`)
+      with the note saying so, comments kept; *Take out the mod's change* on one of them.
+- [ ] **(never tried)** *Copy to mod* of Menu in a standalone game with none: the mod gets
+      `menu:` with the stripe's defaults (height 24 and its colors) to fill in.
 
 ## 2.14 Scripts (F12)
 

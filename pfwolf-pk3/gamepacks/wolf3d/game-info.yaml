@@ -35,14 +35,16 @@ signon:
   press-a-key: true
   text-area: { x: 16, y: 79, width: 290, height: 101 }
 
-# pushwall-distance: 2
-# pushwall-speed: 1          # times Wolf3D's tile per 128 tics (Blake Stone's 4)
-# pushwall-joins-areas: false  # true: the areas either side of a pushwall join as it moves (Blake Stone)
-# teleport-to-floor-start: false  # true: A_Teleport to another floor comes out at its start (Planet Strike), not the same tile
+# pushwalls:
+#   distance: 2
+#   speed: 1             # times Wolf3D's tile per 128 tics (Blake Stone's 4)
+#   joins-areas: false   # true: the areas either side of a pushwall join as it moves (Blake Stone)
+# rules:                 # the ways a game plays that differ from Wolf3D's, each off here
+#   teleport-to-floor-start: false  # true: A_Teleport to another floor comes out at its start (Planet Strike), not the same tile
 
-intro-music: NAZI_NOR
-high-scores-music: ROSTER
-menu-fade-color: "#AE0000"
+music:
+  intro: NAZI_NOR
+  high-scores: ROSTER
 
 title-sequence:
   intro:
@@ -67,19 +69,17 @@ title-sequence:
       seconds: 10
     - demo: true
 
-screen-fade-style: palette
-# screen-fade-tics: 60
-menu-fade-style: palette
-menu-fade-tics: 20
-death-fade-style: fizzle
-death-fade-tics: 70
-death-fade-color: Maroon
-death-turn-speed: 2
-death-hold-tics: 100
-# death-drop-height: 8
-# death-drop-speed: 1
-level-fade-style: fizzle
-level-fade-tics: 20
+fades:
+  screen: { style: palette }      # tics: 60
+  menu: { style: palette, tics: 20, color: "#AE0000" }
+  death: { style: fizzle, tics: 70, color: Maroon }
+  level: { style: fizzle, tics: 20 }
+
+death:
+  turn-speed: 2
+  hold-tics: 100
+  # drop-height: 8
+  # drop-speed: 1
 
 extra-life-score: 40000
 
@@ -169,7 +169,8 @@ announcer:
   match-draw: {}
 
 # id's demos were recorded on HARD
-demo-skill: HARD
+demos:
+  skill: HARD
 
 article:
   background: BACKCOLOR
