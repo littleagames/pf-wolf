@@ -155,8 +155,11 @@
                         ToolTip.Tip="Its sounds play as the preview passes the actions that make them (A_PlaySound, its deathsound on A_DeathScream, attacksound on T_Shoot, seesound going from Spawn to Chase)" />
               <CheckBox Content="Follow next-state" IsChecked="{Binding FollowNext}"
                         ToolTip.Tip="Going on into the state its frames lead to (Attack into Chase), as the game does; off, the state picked plays again" />
-              <TextBlock Text="Zoom" VerticalAlignment="Center" />
-              <NumericUpDown Value="{Binding Zoom}" Minimum="1" Maximum="6" Increment="1" FormatString="0" Width="100" />
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="6,0,0,0"
+                          ToolTip.Tip="How big the preview draws the frame: 1× to 6×">
+                <TextBlock Text="Zoom" VerticalAlignment="Center" />
+                <NumericUpDown Value="{Binding Zoom}" Minimum="1" Maximum="6" Increment="1" FormatString="0" Width="100" />
+              </StackPanel>
             </WrapPanel>
             <StackPanel Orientation="Horizontal" Spacing="6" IsEnabled="{Binding Turns}">
               <TextBlock Text="View" VerticalAlignment="Center" />
@@ -185,10 +188,12 @@
               <TextBlock Text="{Binding Distance, StringFormat='{}{0:0.###} tiles'}" VerticalAlignment="Center" IsVisible="{Binding SeenFromPlayer}" />
             </StackPanel>
             <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding SeenFromPlayer}">
-              <TextBlock Text="Shading from" VerticalAlignment="Center" />
-              <ComboBox ItemsSource="{Binding ShadingSources}" SelectedItem="{Binding SelectedShadingSource}" MinWidth="200"
-                        AutomationProperties.AutomationId="ShadingSource"
-                        ToolTip.Tip="Whose shading: the default map's (every level without its own), or a level with shading or light zones of its own (with the loaded mods')" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Shading from" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding ShadingSources}" SelectedItem="{Binding SelectedShadingSource}" MinWidth="200"
+                          AutomationProperties.AutomationId="ShadingSource"
+                          ToolTip.Tip="Whose shading: the default map's (every level without its own), or a level with shading or light zones of its own (with the loaded mods')" />
+              </StackPanel>
               <ComboBox ItemsSource="{Binding PreviewZones}" SelectedItem="{Binding SelectedPreviewZone}" MinWidth="180"
                         AutomationProperties.AutomationId="PreviewZone"
                         ToolTip.Tip="A light zone of that level to stand it in: lit (and tinted) by the zone, its flicker, pulse or strobe playing with the preview" />
@@ -196,20 +201,32 @@
             <Expander Header="Set by hand" IsVisible="{Binding SeenFromPlayer}" HorizontalAlignment="Stretch"
                       ToolTip.Tip="Values over the level's, as if its game-info shading said them; never saved (Map Properties is where shading is set)">
               <StackPanel Spacing="6">
-                <WrapPanel ItemSpacing="6" LineSpacing="6">
-                  <TextBlock Text="Light" VerticalAlignment="Center" />
-                  <TextBox Text="{Binding HandLight}" Width="60" PlaceholderText="0-255" AutomationProperties.AutomationId="HandLight" />
-                  <TextBlock Text="Fade color" VerticalAlignment="Center" />
-                  <TextBox Text="{Binding HandFadeColor}" Width="90" PlaceholderText="#RRGGBB" AutomationProperties.AutomationId="HandFadeColor" />
-                  <TextBlock Text="Start" VerticalAlignment="Center" />
-                  <TextBox Text="{Binding HandFadeStart}" Width="60" PlaceholderText="tiles" AutomationProperties.AutomationId="HandFadeStart" />
-                  <TextBlock Text="End" VerticalAlignment="Center" />
-                  <TextBox Text="{Binding HandFadeEnd}" Width="60" PlaceholderText="tiles" AutomationProperties.AutomationId="HandFadeEnd" />
-                  <TextBlock Text="Max fade" VerticalAlignment="Center" />
-                  <TextBox Text="{Binding HandMaxFade}" Width="60" PlaceholderText="%" AutomationProperties.AutomationId="HandMaxFade" />
-                  <TextBlock Text="Curve" VerticalAlignment="Center" />
-                  <AutoCompleteBox Text="{Binding HandFadeCurve}" ItemsSource="{Binding FadeCurveNames}" FilterMode="StartsWith" Width="90"
-                                   PlaceholderText="linear" AutomationProperties.AutomationId="HandFadeCurve" />
+                <WrapPanel ItemSpacing="14" LineSpacing="6">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Light" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HandLight}" Width="60" PlaceholderText="0-255" AutomationProperties.AutomationId="HandLight" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Fade color" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HandFadeColor}" Width="90" PlaceholderText="#RRGGBB" AutomationProperties.AutomationId="HandFadeColor" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Start" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HandFadeStart}" Width="60" PlaceholderText="tiles" AutomationProperties.AutomationId="HandFadeStart" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="End" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HandFadeEnd}" Width="60" PlaceholderText="tiles" AutomationProperties.AutomationId="HandFadeEnd" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Max fade" VerticalAlignment="Center" />
+                    <TextBox Text="{Binding HandMaxFade}" Width="60" PlaceholderText="%" AutomationProperties.AutomationId="HandMaxFade" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="Curve" VerticalAlignment="Center" />
+                    <AutoCompleteBox Text="{Binding HandFadeCurve}" ItemsSource="{Binding FadeCurveNames}" FilterMode="StartsWith" Width="90"
+                                     PlaceholderText="linear" AutomationProperties.AutomationId="HandFadeCurve" />
+                  </StackPanel>
                   <Button Content="Clear" Command="{Binding ClearHandShadingCommand}" />
                 </WrapPanel>
               </StackPanel>
@@ -322,9 +339,11 @@
                 <Button Content="Take out state" Command="{Binding DeleteStateCommand}" ToolTip.Tip="Its own state taken out: a parent's of the name comes back" />
                 <Button Content="Write states short" Command="{Binding WriteStatesShortCommand}"
                         ToolTip.Tip="Its own states written with one-line frames (GARD A 10; frame: GARD B 10 with an action beside it; goto Chase), as one change to undo. They play the same." />
-                <TextBlock Text="After its last frame it" VerticalAlignment="Center" Margin="12,0,0,0" />
-                <ComboBox ItemsSource="{Binding EndChoices}" SelectedItem="{Binding SelectedEnd}" MinWidth="200" IsEnabled="{Binding StateEditable}"
-                          ToolTip.Tip="Loops back to its first frame, stops on its last (the stop marker), or goes on to another state (next-state)" />
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="12,0,0,0">
+                  <TextBlock Text="After its last frame it" VerticalAlignment="Center" />
+                  <ComboBox ItemsSource="{Binding EndChoices}" SelectedItem="{Binding SelectedEnd}" MinWidth="200" IsEnabled="{Binding StateEditable}"
+                            ToolTip.Tip="Loops back to its first frame, stops on its last (the stop marker), or goes on to another state (next-state)" />
+                </StackPanel>
               </WrapPanel>
               <TextBlock Text="Pause on a frame (click it in the timeline, or Next frame) to change it" Opacity="0.6" FontSize="12"
                          IsVisible="{Binding !CanEditFrame}" />
