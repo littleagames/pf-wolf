@@ -552,7 +552,7 @@ public class DefinitionSetGameTests
             var reloaded = Load("wolf3d", mod);
 
             // Assert
-            Assert.That(File.ReadAllText(Path.Combine(mod, "actordefs", "actors.yaml")), Is.EqualTo("Guard:\n  properties:\n    \"health\": 99\n"));
+            Assert.That(File.ReadAllText(Path.Combine(mod, "actordefs", "actors.yaml")), Is.EqualTo("Guard:\n  properties:\n    health: 99\n"));
             Assert.That(Convert.ToString(reloaded.Actors["Guard"].Properties["health"]), Is.EqualTo("99"));
             Assert.That(reloaded.Actors["Guard"].Parent, Is.EqualTo(content.Actors["Guard"].Parent));
             Assert.That(DefinitionSet.Load(reloaded, DefinitionKind.Actors).FilesDefining(["Guard"]).Last().ModPath, Is.EqualTo(mod));
