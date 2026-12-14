@@ -5,7 +5,7 @@ namespace PFWolf.Definitions;
 
 /// <summary>
 /// movies.yaml's movies: how a game pack plays each of Blake Stone's JAM movies (gamepack-info's
-/// JamMovieFileLoader names them), by that name: how long each frame stays up, the palette it's
+/// gamepack-info's movies list names them), by that name: how long each frame stays up, the palette it's
 /// shown in, and the sound each of its sound numbers plays. A game pack's entry replaces its base
 /// pack's whole; a mod's movies.yaml (or gamepacks/{pack}/movies.yaml) is laid over the game's.
 /// </summary>

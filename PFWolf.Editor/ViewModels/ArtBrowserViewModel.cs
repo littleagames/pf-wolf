@@ -276,7 +276,7 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
 
     /// <summary>Where a change to the picture shown goes</summary>
     public string FileText => SelectedItem?.Entry.Kind == ArtKind.Movie
-        ? "One of the game's movie files (gamepack-info's JamMovieFileLoader): the editor only plays it"
+        ? "One of the game's movie files (gamepack-info's movies list): the editor only plays it"
         : IsAnimation
         ? "Its frames are pictures of their own (change those); animdefs says how it plays (Definitions, F11: Animations)"
         : IsCrop

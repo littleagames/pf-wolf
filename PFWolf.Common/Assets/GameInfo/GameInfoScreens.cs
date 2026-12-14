@@ -124,7 +124,7 @@ public record TitleScreenInfo
     /// </summary>
     public string? OnKey { get; init; }
 
-    /// <summary>A movie to play (gamepack-info's JamMovieFileLoader names them)</summary>
+    /// <summary>A movie to play (gamepack-info's movies list names them)</summary>
     public string? Movie { get; init; }
 
     /// <summary>

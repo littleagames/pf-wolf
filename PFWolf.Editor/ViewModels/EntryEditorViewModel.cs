@@ -464,7 +464,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             ? "game-info doesn't play it (a title screen's movie, an episode's end-movie)"
             : $"Played {string.Join("; ", uses)}";
         return content.Find<JamMovieAsset>(name) == null
-            ? $"{played}. The game has no movie by this name (gamepack-info's JamMovieFileLoader names them), so it's never played"
+            ? $"{played}. The game has no movie by this name (gamepack-info's movies list names them), so it's never played"
             : $"{played}. ▶ Play plays it in the art browser (as it's saved, without its fades and sounds)";
     }
 
@@ -1264,13 +1264,13 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             }
             case DefinitionKind.Movies:
             {
-                // One of the game's movies (gamepack-info's JamMovieFileLoader names them) not listed yet
+                // One of the game's movies (gamepack-info's movies list names them) not listed yet
                 var movies = _owner.Content?.Assets is { } assets
                     ? assets.AssetNames.Where(asset => !asset.Contains('/') && assets.Exists<JamMovieAsset>(asset)).Order(StringComparer.OrdinalIgnoreCase).ToList()
                     : [];
                 var unlisted = movies.Where(movie => YamlNodes.Get(merged, [movie]) == null).ToList();
                 var name = await _owner.AskText("New movie",
-                    unlisted.Count > 0 ? $"The movie's name (the game's not listed here: {string.Join(", ", unlisted)}):" : "The movie's name, as gamepack-info's JamMovieFileLoader gives it:",
+                    unlisted.Count > 0 ? $"The movie's name (the game's not listed here: {string.Join(", ", unlisted)}):" : "The movie's name, as gamepack-info's movies list gives it:",
                     unlisted.FirstOrDefault() ?? "",
                     candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => char.IsWhiteSpace(c) || c is ':' or '/' or '#' or '\"')
                         ? "A name without spaces, slashes, colons or quotes"
@@ -1280,7 +1280,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 path = [name.Trim()];
                 value = new YamlMappingNode { { "frame-tics", "3" } };
                 if (!movies.Contains(name.Trim(), StringComparer.OrdinalIgnoreCase))
-                    note = $"The game has no movie called {name.Trim()}: gamepack-info's JamMovieFileLoader names the movies it plays";
+                    note = $"The game has no movie called {name.Trim()}: gamepack-info's movies list names the movies it plays";
                 break;
             }
             case DefinitionKind.SpriteScales:

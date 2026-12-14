@@ -51,14 +51,14 @@ public static class RawDataModGenerator
     /// <summary>The data file loaders' file kinds, by the names a release's files have without their extension</summary>
     private static readonly (DataFileKind Kind, string Loader, string Part, string[] Stems)[] FileKinds =
     [
-        (DataFileKind.Vswap, "Wolf3DVswapFileLoader", "data", ["VSWAP"]),
-        (DataFileKind.VgaDict, "Wolf3DVgaFileLoader", "dict", ["VGADICT"]),
-        (DataFileKind.VgaHead, "Wolf3DVgaFileLoader", "header", ["VGAHEAD"]),
-        (DataFileKind.VgaGraph, "Wolf3DVgaFileLoader", "data", ["VGAGRAPH"]),
-        (DataFileKind.AudioHed, "Wolf3DAudioFileLoader", "header", ["AUDIOHED"]),
-        (DataFileKind.AudioT, "Wolf3DAudioFileLoader", "data", ["AUDIOT"]),
-        (DataFileKind.MapHead, "Wolf3DMapFileLoader", "header", ["MAPHEAD"]),
-        (DataFileKind.GameMaps, "Wolf3DMapFileLoader", "data", ["GAMEMAPS", "MAPTEMP"]),
+        (DataFileKind.Vswap, FilePack.VswapKind, "data", ["VSWAP"]),
+        (DataFileKind.VgaDict, FilePack.GraphicsKind, "dict", ["VGADICT"]),
+        (DataFileKind.VgaHead, FilePack.GraphicsKind, "header", ["VGAHEAD"]),
+        (DataFileKind.VgaGraph, FilePack.GraphicsKind, "data", ["VGAGRAPH"]),
+        (DataFileKind.AudioHed, FilePack.AudioKind, "header", ["AUDIOHED"]),
+        (DataFileKind.AudioT, FilePack.AudioKind, "data", ["AUDIOT"]),
+        (DataFileKind.MapHead, FilePack.MapsKind, "header", ["MAPHEAD"]),
+        (DataFileKind.GameMaps, FilePack.MapsKind, "data", ["GAMEMAPS", "MAPTEMP"]),
     ];
 
     /// <summary>
@@ -355,11 +355,11 @@ public static class RawDataModGenerator
            ?? throw new KeyNotFoundException($"gamepacks/gamepack-info.yaml is missing from {AssetManager.BasePk3FileName}");
 
     private static int FontCount(GamePackInfoAsset info, string releaseId)
-        => info.FindFileLoader(releaseId, "Wolf3DVgaFileLoader")?.FontCount ?? 2;
+        => info.FindFileLoader(releaseId, FilePack.GraphicsKind)?.FontCount ?? 2;
 
     private static string? FileName(FilePack filePack, string loader, string part)
     {
-        var details = filePack.FileLoaders.FirstOrDefault(kvp => kvp.Key.Equals(loader, StringComparison.OrdinalIgnoreCase)).Value;
+        var details = filePack.Files(loader);
         return part switch
         {
             "header" => details?.Header?.File,
@@ -375,10 +375,10 @@ public static class RawDataModGenerator
         string? There(string loader, string part)
             => FileName(filePack, loader, part) is { } name && UserDataFolder.FindBesideGame(name) is var found && File.Exists(found) ? Path.GetFullPath(found) : null;
         return new DataFileSet(
-            There("Wolf3DVswapFileLoader", "data"),
-            There("Wolf3DVgaFileLoader", "dict"), There("Wolf3DVgaFileLoader", "header"), There("Wolf3DVgaFileLoader", "data"),
-            There("Wolf3DAudioFileLoader", "header"), There("Wolf3DAudioFileLoader", "data"),
-            There("Wolf3DMapFileLoader", "header"), There("Wolf3DMapFileLoader", "data"));
+            There(FilePack.VswapKind, "data"),
+            There(FilePack.GraphicsKind, "dict"), There(FilePack.GraphicsKind, "header"), There(FilePack.GraphicsKind, "data"),
+            There(FilePack.AudioKind, "header"), There(FilePack.AudioKind, "data"),
+            There(FilePack.MapsKind, "header"), There(FilePack.MapsKind, "data"));
     }
 
     // The base game's files can be another release's that won't read with these settings

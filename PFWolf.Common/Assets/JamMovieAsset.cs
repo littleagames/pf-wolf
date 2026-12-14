@@ -99,7 +99,7 @@ public record JamMovieAsset : Asset
 
 /// <summary>
 /// How a game pack plays its movies (gamepacks/{pack}/movies.yaml), by the names gamepack-info's
-/// JamMovieFileLoader gives them
+/// gamepack-info's movies list gives them
 /// </summary>
 public record MoviesAsset : Asset
 {

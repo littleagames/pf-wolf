@@ -67,7 +67,7 @@ public enum FieldHint
     AdLibSound,
     /// <summary>A PC speaker sound (AUDIOT's PCDROPN) by its name</summary>
     PcSound,
-    /// <summary>A JAM movie, by the name gamepack-info's JamMovieFileLoader gives it</summary>
+    /// <summary>A JAM movie, by the name gamepack-info's movies list gives it</summary>
     Movie,
     /// <summary>A palette, by its name</summary>
     Palette,

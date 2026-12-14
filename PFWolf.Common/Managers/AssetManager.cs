@@ -92,8 +92,8 @@ public class AssetManager
         // The release's data files, named by its file-pack in gamepack-info
         var gamePackInfo = Find<GamePackInfoAsset>("gamepack-info")
             ?? throw new KeyNotFoundException("gamepacks/gamepack-info.yaml is missing from pfwolf.pk3");
-        string DataFile(string loaderName, Func<FileLoaderDetails, FileReference?> selectFile)
-            => gamePackInfo.GetDataFile(gameReleaseId, loaderName, selectFile);
+        string DataFile(string kind, Func<FileLoaderDetails, FileReference?> selectFile)
+            => gamePackInfo.GetDataFile(gameReleaseId, kind, selectFile);
 
         // A standalone game has no data files: everything it has is in the pk3s
         if (!gamePackInfo.HasDataFiles(gameReleaseId))
@@ -111,8 +111,8 @@ public class AssetManager
 
         progress?.Invoke("Reading the sounds and music");
 
-        var audioT = DataFile("Wolf3DAudioFileLoader", d => d.Data);
-        var audioHed = DataFile("Wolf3DAudioFileLoader", d => d.Header);
+        var audioT = DataFile(FilePack.AudioKind, d => d.Data);
+        var audioHed = DataFile(FilePack.AudioKind, d => d.Header);
         AddDataFileAssets(DataFileReadException.Reading(DataFileKind.AudioT, audioT,
                 () => new Wolf3dAudioFileLoader(audioT, audioHed).GetAssets(rawDataMap?.Audio ?? [], rawDataMap?.Music ?? [], DataFileWarning(audioT)),
                 audioHed),
@@ -120,28 +120,28 @@ public class AssetManager
 
         progress?.Invoke("Reading the levels");
         LoadLevels(pfWolfBasePk3Loader, rawDataMap?.Maps ?? [],
-            DataFile("Wolf3DMapFileLoader", d => d.Header),
-            DataFile("Wolf3DMapFileLoader", d => d.Data));
+            DataFile(FilePack.MapsKind, d => d.Header),
+            DataFile(FilePack.MapsKind, d => d.Data));
 
         progress?.Invoke("Reading the pictures");
         // numFonts isn't stored in the VGAGRAPH file itself, so the file-pack gives it (font-count)
-        var vgaHead = DataFile("Wolf3DVgaFileLoader", d => d.Header);
-        var vgaGraph = DataFile("Wolf3DVgaFileLoader", d => d.Data);
-        var vgaDict = DataFile("Wolf3DVgaFileLoader", d => d.Dict);
-        var fontCount = gamePackInfo.GetFileLoader(gameReleaseId, "Wolf3DVgaFileLoader").FontCount ?? 2;
+        var vgaHead = DataFile(FilePack.GraphicsKind, d => d.Header);
+        var vgaGraph = DataFile(FilePack.GraphicsKind, d => d.Data);
+        var vgaDict = DataFile(FilePack.GraphicsKind, d => d.Dict);
+        var fontCount = gamePackInfo.GetFileLoader(gameReleaseId, FilePack.GraphicsKind).FontCount ?? 2;
         AddDataFileAssets(DataFileReadException.Reading(DataFileKind.VgaGraph, vgaGraph,
                 () => new Wolf3dVgaFileLoader(vgaHead, vgaGraph, vgaDict, fontCount).GetAssets(rawDataMap?.Graphics ?? [], DataFileWarning(vgaGraph)),
                 vgaHead, vgaDict),
             vgaGraph);
 
         progress?.Invoke("Reading the walls and sprites");
-        var vswap = DataFile("Wolf3DVswapFileLoader", d => d.Data);
+        var vswap = DataFile(FilePack.VswapKind, d => d.Data);
         AddDataFileAssets(DataFileReadException.Reading(DataFileKind.Vswap, vswap,
                 () => new Wolf3dVswapFileLoader(vswap).GetAssets(rawDataMap?.Walls ?? [], rawDataMap?.Sprites ?? [], rawDataMap?.DigitizedAudio ?? [],
                     DataFileWarning(vswap))),
             vswap);
 
-        LoadMovies(gamePackInfo.FindFileLoader(gameReleaseId, "JamMovieFileLoader")?.Movies, file => gamePackInfo.ResolveDataFile(gameReleaseId, file));
+        LoadMovies(gamePackInfo.GetFilePack(gameReleaseId)?.Movies, file => gamePackInfo.ResolveDataFile(gameReleaseId, file));
 
         ModWarnings.AddRange(pfWolfBasePk3Loader.Warnings);
         BuildCroppedGraphics();

@@ -147,30 +147,25 @@ public record GamePackInfoAsset : Asset
     private static string? CurrentId(string? id) => id == null ? null : PFWolf.Managers.GameTypes.CurrentReleaseId(id);
 
     /// <summary>
-    /// A data file a release's file-pack gives one of its loaders,
-    /// e.g. ("wolf3d-apogee", "Wolf3DAudioFileLoader", d => d.Data) -> "audiot.wl6"
+    /// A data file a release's file-pack gives one of its kinds of files,
+    /// e.g. ("wolf3d-apogee", "audio", d => d.Data) -> "audiot.wl6"
     /// </summary>
-    public string GetDataFile(string releaseId, string loaderName, Func<FileLoaderDetails, FileReference?> selectFile)
+    public string GetDataFile(string releaseId, string kind, Func<FileLoaderDetails, FileReference?> selectFile)
     {
-        var file = selectFile(GetFileLoader(releaseId, loaderName))?.File;
+        var file = selectFile(GetFileLoader(releaseId, kind))?.File;
         if (string.IsNullOrWhiteSpace(file))
-            throw new KeyNotFoundException($"'{releaseId}' in gamepacks/gamepack-info.yaml is missing a file name for {loaderName}");
+            throw new KeyNotFoundException($"'{releaseId}' in gamepacks/gamepack-info.yaml is missing a file name for its {kind} files");
 
         return ResolveDataFile(releaseId, file);
     }
 
-    /// <summary>A release's file-pack entry for one of its loaders, or null when it has none</summary>
-    public FileLoaderDetails? FindFileLoader(string releaseId, string loaderName)
-        => (GetFilePack(releaseId)?.FileLoaders ?? [])
-            .FirstOrDefault(kvp => kvp.Key.Equals(loaderName, StringComparison.OrdinalIgnoreCase)).Value;
+    /// <summary>A release's file-pack files of one kind (audio, maps, graphics, vswap), or null when it has none</summary>
+    public FileLoaderDetails? FindFileLoader(string releaseId, string kind) => GetFilePack(releaseId)?.Files(kind);
 
-    /// <summary>A release's file-pack entry for one of its loaders</summary>
-    public FileLoaderDetails GetFileLoader(string releaseId, string loaderName)
-    {
-        var fileLoaders = GetFilePack(releaseId)?.FileLoaders ?? [];
-        return fileLoaders.FirstOrDefault(kvp => kvp.Key.Equals(loaderName, StringComparison.OrdinalIgnoreCase)).Value
-            ?? throw new KeyNotFoundException($"'{releaseId}' in gamepacks/gamepack-info.yaml has no file-pack entry for {loaderName}");
-    }
+    /// <summary>A release's file-pack files of one kind (audio, maps, graphics, vswap)</summary>
+    public FileLoaderDetails GetFileLoader(string releaseId, string kind)
+        => FindFileLoader(releaseId, kind)
+           ?? throw new KeyNotFoundException($"'{releaseId}' in gamepacks/gamepack-info.yaml has no {kind}: in its file-pack");
 
     /// <summary>
     /// The release's data files that aren't in the game folder, its movies apart (it can go
@@ -207,9 +202,9 @@ public record GamePackInfoAsset : Asset
     }
 
     private IEnumerable<FileReference> DataFiles(string releaseId, bool includeMaps)
-        => (GetFilePack(releaseId)?.FileLoaders ?? [])
-            .Where(kvp => includeMaps || !kvp.Key.Equals("Wolf3DMapFileLoader", StringComparison.OrdinalIgnoreCase))
-            .SelectMany(kvp => new[] { kvp.Value.Header, kvp.Value.Data, kvp.Value.Dict })
+        => (GetFilePack(releaseId)?.AllFiles ?? [])
+            .Where(files => includeMaps || files.Kind != FilePack.MapsKind)
+            .SelectMany(files => new[] { files.Files.Header, files.Files.Data, files.Files.Dict })
             .Where(file => !string.IsNullOrWhiteSpace(file?.File))
             .Select(file => file!);
 
@@ -260,7 +255,10 @@ public record GamePackInfoAsset : Asset
             : throw new KeyNotFoundException($"No '{releaseId}' entry in gamepacks/gamepack-info.yaml");
 }
 
-/// <summary>A data file in the game folder</summary>
+/// <summary>
+/// A data file in the game folder: { file: audiohed.wl6, md5: ... }, or its name alone when it
+/// needs no md5 (IntroMovie: ianim.bs6)
+/// </summary>
 public record FileReference
 {
     /// <summary>The file's name (audiohed.wl6)</summary>
@@ -275,10 +273,9 @@ public record FileReference
 }
 
 /// <summary>
-/// The files one of the data file loaders reads. Which it uses depends on the loader: the audio
-/// and map loaders a header and data (audiohed and audiot, maphead and gamemaps), the VGA loader
-/// a dict, header and data (vgadict, vgahead, vgagraph), the VSWAP loader data, and the JAM
-/// movie loader movies.
+/// One kind of a release's data files. Which it has depends on the kind: audio and maps a header
+/// and data (audiohed and audiot, maphead and gamemaps), graphics a dict, header and data
+/// (vgadict, vgahead, vgagraph), and vswap data.
 /// </summary>
 public record FileLoaderDetails
 {
@@ -288,23 +285,21 @@ public record FileLoaderDetails
     /// <summary>The data file itself</summary>
     public FileReference? Data { get; init; }
 
-    /// <summary>The VGA loader's dictionary file (vgadict), its pictures' compression table</summary>
+    /// <summary>The graphics' dictionary file (vgadict), its pictures' compression table</summary>
     public FileReference? Dict { get; init; }
 
     /// <summary>
-    /// "font-count": Wolf3DVgaFileLoader's number of font chunks after STRUCTPIC, which the file
-    /// itself doesn't record (2 when left out, as in Wolf3D and Spear; Blake Stone has 5)
+    /// "font-count": the graphics' number of font chunks after STRUCTPIC, which the file itself
+    /// doesn't record (2 when left out, as in Wolf3D and Spear; Blake Stone has 5)
     /// </summary>
     public int? FontCount { get; init; }
-
-    /// <summary>
-    /// JamMovieFileLoader's movie files, by the name the game plays them by (Blake Stone's
-    /// IntroMovie: ianim.bs6). The game goes without one that's missing.
-    /// </summary>
-    public Dictionary<string, FileReference>? Movies { get; init; }
 }
 
-/// <summary>A release's data files, the ones the game folder has to hold to play it</summary>
+/// <summary>
+/// A release's data files, the ones the game folder has to hold to play it. Before 0.9.5 the
+/// kinds were under file-loaders:, by their loaders' names (Wolf3DAudioFileLoader: for audio:,
+/// JamMovieFileLoader: { movies: } for movies:), which is still read.
+/// </summary>
 public record FilePack
 {
     /// <summary>
@@ -319,11 +314,52 @@ public record FilePack
     /// </summary>
     public bool StrictMd5 { get; init; }
 
+    /// <summary>The sounds and music: header (audiohed) and data (audiot)</summary>
+    public FileLoaderDetails? Audio { get; init; }
+
+    /// <summary>The levels: header (maphead) and data (gamemaps, or Blake Stone's maptemp)</summary>
+    public FileLoaderDetails? Maps { get; init; }
+
+    /// <summary>The pictures and fonts: dict (vgadict), header (vgahead), data (vgagraph) and font-count</summary>
+    public FileLoaderDetails? Graphics { get; init; }
+
+    /// <summary>The walls, sprites and digitized sounds: data (vswap)</summary>
+    public FileLoaderDetails? Vswap { get; init; }
+
     /// <summary>
-    /// The files each loader reads, by the loader's name: Wolf3DAudioFileLoader,
-    /// Wolf3DMapFileLoader, Wolf3DVgaFileLoader, Wolf3DVswapFileLoader, JamMovieFileLoader
+    /// Blake Stone's JAM movies, by the name game-info and movies.yaml play them by
+    /// (IntroMovie: ianim.bs6). The game goes without one that's missing.
     /// </summary>
-    public Dictionary<string, FileLoaderDetails> FileLoaders { get; init; } = [];
+    public Dictionary<string, FileReference>? Movies { get; init; }
+
+    /// <summary>The kinds' keys: audio, maps, graphics, vswap</summary>
+    public const string AudioKind = "audio", MapsKind = "maps", GraphicsKind = "graphics", VswapKind = "vswap";
+
+    /// <summary>
+    /// One kind of files by its key (audio) or by the loader's name gamepack-info gave it before
+    /// (Wolf3DAudioFileLoader); null when the release has none
+    /// </summary>
+    public FileLoaderDetails? Files(string kind) => GamePackInfoFormerKeys.FileKind(kind) switch
+    {
+        AudioKind => Audio,
+        MapsKind => Maps,
+        GraphicsKind => Graphics,
+        VswapKind => Vswap,
+        _ => null,
+    };
+
+    /// <summary>Every kind of files the release gives, by its key</summary>
+    [YamlDotNet.Serialization.YamlIgnore]
+    public IEnumerable<(string Kind, FileLoaderDetails Files)> AllFiles
+    {
+        get
+        {
+            if (Audio != null) yield return (AudioKind, Audio);
+            if (Maps != null) yield return (MapsKind, Maps);
+            if (Graphics != null) yield return (GraphicsKind, Graphics);
+            if (Vswap != null) yield return (VswapKind, Vswap);
+        }
+    }
 }
 
 public record GamePack

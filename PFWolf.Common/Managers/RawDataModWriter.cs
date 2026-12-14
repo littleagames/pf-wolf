@@ -229,38 +229,35 @@ public static partial class RawDataModWriter
         text.AppendLine($"  game-palette: {match.GamePalette}");
         text.AppendLine("  file-pack:");
         text.AppendLine($"    description: {Quote(title)}");
-        text.AppendLine("    file-loaders:");
 
         string Ref(string? modFile, FileReference? baseFile)
             => modFile != null ? $"{{ file: {Quote(Path.GetFileName(modFile))}, md5: {GamePackInfoAsset.Md5Of(modFile)} }}"
-                : $"{{ file: {Quote(baseFile?.File ?? "")} }}";
-        FileLoaderDetails? Base(string loader)
-            => match.BaseFilePack.FileLoaders.FirstOrDefault(kvp => kvp.Key.Equals(loader, StringComparison.OrdinalIgnoreCase)).Value;
+                : baseFile?.File is { Length: > 0 } baseName ? Quote(baseName) : "{ file: \"\" }";
+        FileLoaderDetails? Base(string kind) => match.BaseFilePack.Files(kind);
 
         var files = match.ModFiles;
-        text.AppendLine("      Wolf3DAudioFileLoader:");
-        text.AppendLine($"        header: {Ref(files.AudioHed, Base("Wolf3DAudioFileLoader")?.Header)}");
-        text.AppendLine($"        data: {Ref(files.AudioT, Base("Wolf3DAudioFileLoader")?.Data)}");
-        text.AppendLine("      Wolf3DMapFileLoader:");
-        text.AppendLine($"        header: {Ref(files.MapHead, Base("Wolf3DMapFileLoader")?.Header)}");
-        text.AppendLine($"        data: {Ref(files.GameMaps, Base("Wolf3DMapFileLoader")?.Data)}");
-        text.AppendLine("      Wolf3DVgaFileLoader:");
-        text.AppendLine($"        dict: {Ref(files.VgaDict, Base("Wolf3DVgaFileLoader")?.Dict)}");
-        text.AppendLine($"        header: {Ref(files.VgaHead, Base("Wolf3DVgaFileLoader")?.Header)}");
-        text.AppendLine($"        data: {Ref(files.VgaGraph, Base("Wolf3DVgaFileLoader")?.Data)}");
-        text.AppendLine($"        font-count: {match.FontCount}");
-        text.AppendLine("      Wolf3DVswapFileLoader:");
-        text.AppendLine($"        data: {Ref(files.Vswap, Base("Wolf3DVswapFileLoader")?.Data)}");
+        text.AppendLine($"    {FilePack.AudioKind}:");
+        text.AppendLine($"      header: {Ref(files.AudioHed, Base(FilePack.AudioKind)?.Header)}");
+        text.AppendLine($"      data: {Ref(files.AudioT, Base(FilePack.AudioKind)?.Data)}");
+        text.AppendLine($"    {FilePack.MapsKind}:");
+        text.AppendLine($"      header: {Ref(files.MapHead, Base(FilePack.MapsKind)?.Header)}");
+        text.AppendLine($"      data: {Ref(files.GameMaps, Base(FilePack.MapsKind)?.Data)}");
+        text.AppendLine($"    {FilePack.GraphicsKind}:");
+        text.AppendLine($"      dict: {Ref(files.VgaDict, Base(FilePack.GraphicsKind)?.Dict)}");
+        text.AppendLine($"      header: {Ref(files.VgaHead, Base(FilePack.GraphicsKind)?.Header)}");
+        text.AppendLine($"      data: {Ref(files.VgaGraph, Base(FilePack.GraphicsKind)?.Data)}");
+        text.AppendLine($"      font-count: {match.FontCount}");
+        text.AppendLine($"    {FilePack.VswapKind}:");
+        text.AppendLine($"      data: {Ref(files.Vswap, Base(FilePack.VswapKind)?.Data)}");
 
         // The base game's movies (Blake Stone's), the mod's own copies when it has them
-        if (Base("JamMovieFileLoader")?.Movies is { Count: > 0 } movies)
+        if (match.BaseFilePack.Movies is { Count: > 0 } movies)
         {
-            text.AppendLine("      JamMovieFileLoader:");
-            text.AppendLine("        movies:");
+            text.AppendLine("    movies:");
             foreach (var (name, movie) in movies)
             {
                 var own = movie.File is { } file && File.Exists(CaseInsensitiveFile.Find(Path.Combine(match.DataFolder, file)));
-                text.AppendLine($"          {name}: {{ file: {Quote(movie.File ?? "")} }}{(own ? "" : "   # the game folder's")}");
+                text.AppendLine($"      {name}: {Quote(movie.File ?? "")}{(own ? "" : "   # the game folder's")}");
             }
         }
 

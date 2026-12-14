@@ -23,9 +23,8 @@ internal static class HeadlessGame
     {
         var info = PfWolfPk3Loader.ReadGamePackInfo(new DirectoryAssetSource(TestPaths.Pk3SourceFolder()))
             ?? throw new InvalidOperationException("pfwolf-pk3 has no gamepack-info");
-        List<PFWolf.Assets.FileReference> FilesOf(string id) => (info.GetGamePack(id).FilePack?.FileLoaders ?? [])
-            .Where(loader => !loader.Key.Equals("JamMovieFileLoader", StringComparison.OrdinalIgnoreCase))
-            .SelectMany(loader => new[] { loader.Value.Header, loader.Value.Data, loader.Value.Dict })
+        List<PFWolf.Assets.FileReference> FilesOf(string id) => (info.GetGamePack(id).FilePack?.AllFiles ?? [])
+            .SelectMany(loader => new[] { loader.Files.Header, loader.Files.Data, loader.Files.Dict })
             .Where(file => !string.IsNullOrWhiteSpace(file?.File))
             .Select(file => file!)
             .ToList();

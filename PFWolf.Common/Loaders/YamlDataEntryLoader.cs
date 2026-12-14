@@ -36,12 +36,17 @@ public class YamlDataEntryLoader
     public static T DeserializeQuietly<T>(string encoded) where T : new()
         => BuildDeserializer().Deserialize<T>(Expanded<T>(encoded));
 
-    // mapdefs' short forms written out (MapDefsShorthand) wherever mapdefs are read, a level's own too
+    // mapdefs' short forms written out (MapDefsShorthand) wherever mapdefs are read, a level's own
+    // too, and gamepack-info as written before 0.9.5 read as it's written now
     private static string Expanded<T>(string encoded)
     {
-        if (typeof(T) != typeof(Assets.MapObjectTranslationAsset) || YamlTree.Parse(encoded) is not { } tree)
+        Func<YamlDotNet.RepresentationModel.YamlMappingNode, bool>? expand =
+            typeof(T) == typeof(Assets.MapObjectTranslationAsset) ? MapDefsShorthand.ExpandRanges
+            : typeof(T) == typeof(Dictionary<string, Assets.GamePack>) ? GamePackInfoFormerKeys.Rename
+            : null;
+        if (expand == null || YamlTree.Parse(encoded) is not { } tree)
             return encoded;
-        return MapDefsShorthand.ExpandRanges(tree) ? YamlTree.ToText(tree) : encoded;
+        return expand(tree) ? YamlTree.ToText(tree) : encoded;
     }
 
     public static T Deserialize<T>(string encoded) where T : new()
