@@ -120,13 +120,13 @@ public class DefinitionsSidebarTests
     // The kinds with no page yet, by title
     private static UnpagedFile Unpaged(string title) => UnpagedFile.All.Single(file => file.Title == title);
 
-    [TestCase("Movies", "gamepacks/wolf3d/movies.yaml", true)]
+    [TestCase("Aliases", "gamepacks/wolf3d/alias.yaml", true)]
     [TestCase("Aliases", "gamepacks/wolf3d/raw-data-map.yaml", false)]
     [TestCase("Menus", "menudefs/main-menu.yaml", true)]
     [TestCase("Menus", "sounds/sound-seq.yaml", false)]
     [TestCase("Data file names", "gamepacks/wolf3d/raw-data-map.yaml", true)]
     [TestCase("Data file names", "gamepacks/wolf3d/alias.yaml", false)]
-    [TestCase("Movies", "gamepacks/blake/movies.yaml", false)]
+    [TestCase("Aliases", "gamepacks/blake/alias.yaml", false)]
     public void A_Kind_With_No_Page_Matches_The_Running_Games_Files(string title, string loadedPath, bool matches)
     {
         // Act / Assert (the game is Wolf3D: only its pack's files, and the shared ones, are its)
@@ -144,12 +144,12 @@ public class DefinitionsSidebarTests
     [Test]
     public void A_Mods_File_Of_A_Kind_With_No_Page_Matches_As_It_Loads()
     {
-        // Arrange: a mod keeps movies.yaml at its root, its menus in menudefs/
-        var movies = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("movies.yaml", isMod: true, "wolf3d");
+        // Arrange: a mod keeps alias.yaml at its root, its menus in menudefs/
+        var aliases = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("alias.yaml", isMod: true, "wolf3d");
         var menus = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("menudefs/my-menu.yaml", isMod: true, "wolf3d");
 
         // Act / Assert
-        Assert.That(Unpaged("Movies").Matches(movies, ["wolf3d"]), Is.True);
+        Assert.That(Unpaged("Aliases").Matches(aliases, ["wolf3d"]), Is.True);
         Assert.That(Unpaged("Menus").Matches(menus, ["wolf3d"]), Is.True);
     }
 
@@ -160,7 +160,7 @@ public class DefinitionsSidebarTests
         string[] paths =
         [
             "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml",
-            "gamepacks/wolf3d/movies.yaml", "menudefs/main-menu.yaml",
+            "menudefs/main-menu.yaml",
         ];
 
         // Assert

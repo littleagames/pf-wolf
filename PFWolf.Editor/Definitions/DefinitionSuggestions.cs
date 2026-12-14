@@ -50,6 +50,8 @@ public class DefinitionSuggestions
                 .Select(name => name.ToUpperInvariant()),
             FieldHint.AdLibSound => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<AdLibSound>(name)).Select(name => name.ToUpperInvariant()),
             FieldHint.PcSound => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<PcSound>(name)).Select(name => name.ToUpperInvariant()),
+            FieldHint.Movie => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<JamMovieAsset>(name)),
+            FieldHint.Palette => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<Palette>(name)),
             FieldHint.Weather => content.WeatherNames,
             FieldHint.Faction => content.FactionNames,
             FieldHint.Translation => content.TranslationNames,

@@ -8,7 +8,8 @@ namespace PFWolf.Definitions;
 /// digitized, AdLib and PC speaker sounds it is (or one of a list at random, or another sound),
 /// with its channel, volume, pitch and reverb. The shared sounds/sound-seq.yaml has every game's;
 /// a game pack's own gamepacks/{pack}/sound-seq.yaml replaces one of the same name whole
-/// (AudioManager.Resolve). A mod has only sounds/sound-seq.yaml, laid over the shared one.
+/// (AudioManager.Resolve). A mod's sounds/sound-seq.yaml is laid over the shared one, and its
+/// gamepacks/{pack}/sound-seq.yaml over that pack's own.
 /// </summary>
 public static class SoundSchema
 {

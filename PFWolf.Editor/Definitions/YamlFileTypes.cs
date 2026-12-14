@@ -196,6 +196,8 @@ public static class YamlFileTypes
             return DefinitionKind.Colors;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/translations.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Translations;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/movies.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.Movies;
         if ((path.StartsWith("language/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.Contains("/language/"))
             && path.EndsWith($"/{LanguageSchema.Language}.yaml", StringComparison.OrdinalIgnoreCase) && path.Split('/').Length <= 4)
             return DefinitionKind.Language;

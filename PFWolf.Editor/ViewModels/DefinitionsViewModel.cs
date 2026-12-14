@@ -45,6 +45,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Translations = new EntryEditorViewModel(this, DefinitionKind.Translations);
         Language = new EntryEditorViewModel(this, DefinitionKind.Language);
         Sounds = new EntryEditorViewModel(this, DefinitionKind.Sounds);
+        Movies = new EntryEditorViewModel(this, DefinitionKind.Movies);
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
@@ -76,6 +77,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Definitions(DefinitionKind.Colors, "colors.yaml: named colors (the menus', the automap's, the players') that any color field can name"),
             DefinitionsPage.Definitions(DefinitionKind.Presenter, "presenter.yaml: the text presenter's fonts, shapes and sounds, the message box and the briefing window"),
             DefinitionsPage.Definitions(DefinitionKind.Elevator, "elevator.yaml: Blake Stone's floor-select panel, or Planet Strike's teleporter map"),
+            DefinitionsPage.Definitions(DefinitionKind.Movies, "movies.yaml: how Blake Stone's movies play (how long each frame stays up, their palette, their sounds)"),
             DefinitionsPage.Heading("Files"),
             FilesPage,
         ]);
@@ -227,7 +229,11 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(ShownEditor));
                 if (value.File is { } file)
+                {
                     ShowUnpaged(file);
+                    if (file.Window is { } window)
+                        OpenWindow?.Invoke(window);
+                }
             }
             else if (value != _selectedPage)
                 OnPropertyChanged();        // (the list goes back to the one shown)
@@ -254,6 +260,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.StatusBar => StatusBar,
         DefinitionKind.FullScreenBar => FullScreenBar,
         DefinitionKind.Sounds => Sounds,
+        DefinitionKind.Movies => Movies,
         DefinitionKind.HudMessages => HudMessages,
         DefinitionKind.Intermission => Intermission,
         DefinitionKind.Colors => Colors,
@@ -272,6 +279,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         PageOf(DefinitionKind.Elevator).IsShown = HasElevator;
         PageOf(DefinitionKind.Presenter).IsShown = HasPresenter;
         PageOf(DefinitionKind.Intermission).IsShown = HasPackFile(DefinitionKind.Intermission);
+        PageOf(DefinitionKind.Movies).IsShown = HasPackFile(DefinitionKind.Movies);
         foreach (var page in Pages.Where(page => page.File != null))
             page.IsShown = Files.AllFiles.Any(item => IsOf(page.File!, item));
         if (!SelectedPage.IsShown)
@@ -307,6 +315,12 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     /// </summary>
     public Func<string?, PFWolf.Assets.SpriteTranslation, Avalonia.Media.Imaging.Bitmap?>? Recolored { get; set; }
 
+    /// <summary>Shows a picture, an animation or a movie in the art browser (which plays an animation or movie)</summary>
+    public Action<ArtKind, string>? ShowInArtBrowser { get; set; }
+
+    /// <summary>Opens another of the editor's windows: "menus", the menu window</summary>
+    public Action<string>? OpenWindow { get; set; }
+
     public EntryEditorViewModel GameInfo { get; }
     public EntryEditorViewModel GamePacks { get; }
     public EntryEditorViewModel Actors { get; }
@@ -326,6 +340,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel Translations { get; }
     public EntryEditorViewModel FullScreenBar { get; }
     public EntryEditorViewModel Sounds { get; }
+    public EntryEditorViewModel Movies { get; }
     public EntryEditorViewModel Language { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
@@ -478,7 +493,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, FullScreenBar, Sounds, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, FullScreenBar, Sounds, Movies, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as

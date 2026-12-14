@@ -67,6 +67,10 @@ public enum FieldHint
     AdLibSound,
     /// <summary>A PC speaker sound (AUDIOT's PCDROPN) by its name</summary>
     PcSound,
+    /// <summary>A JAM movie, by the name gamepack-info's JamMovieFileLoader gives it</summary>
+    Movie,
+    /// <summary>A palette, by its name</summary>
+    Palette,
 }
 
 /// <summary>
@@ -336,6 +340,10 @@ public sealed class FieldSchema
             return FieldHint.MessageStyle;
         if (name.EndsWith("music"))
             return FieldHint.Music;
+        if (name is "movie" or "endmovie")
+            return FieldHint.Movie;
+        if (name is "palette")
+            return FieldHint.Palette;
         if (name is "next" or "secretnext" or "startmap")
             return FieldHint.Map;
         if (name.EndsWith("sound"))

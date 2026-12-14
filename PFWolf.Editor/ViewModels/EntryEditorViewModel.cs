@@ -200,7 +200,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
         or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.FullScreenBar or DefinitionKind.HudMessages
-        or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language or DefinitionKind.Sounds;
+        or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language or DefinitionKind.Sounds or DefinitionKind.Movies;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -380,6 +380,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             case DefinitionKind.Sounds:
                 // "DSDROPN · ALDROPN · PCDROPN", "→ switches/normbutn", "one of 2: guard/death1, guard/death2"
                 return (SoundSchema.Summary(ProfileOf(value)), null);
+            case DefinitionKind.Movies:
+                // "52 frames, 2.6 s, 4 sounds, in EndPAL", with its first frame
+                return (MovieSchema.Summary(MovieOf(value), _owner.Content?.Find<JamMovieAsset>(entry.Name)), _owner.Art?.Invoke(FieldHint.Movie, entry.Name));
             case DefinitionKind.Colors:
             {
                 // "#890000", with a swatch of the palette color the game draws for it
@@ -432,8 +435,38 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Translations => TranslationUseText(entry.Name),
         DefinitionKind.Language => LanguageUseText(entry.Name),
         DefinitionKind.Sounds => SoundUseText(entry),
+        DefinitionKind.Movies => MovieUseText(entry.Name),
         _ => null,
     };
+
+    // Where the game plays a movie: game-info's title sequence and episodes' end-movie name it
+    private string MovieUseText(string name)
+    {
+        if (_owner.Content is not { } content)
+            return "";
+        bool Is(string? movie) => name.Equals(movie, StringComparison.OrdinalIgnoreCase);
+        var uses = new List<string>();
+        if (content.GameInfo?.TitleSequence is { } titles)
+        {
+            if (titles.Intro.Any(screen => Is(screen.Movie)))
+                uses.Add("in the title sequence's intro");
+            if (titles.Loop.Any(screen => Is(screen.Movie)))
+                uses.Add("in the title loop");
+            if (titles.Quit.Any(screen => Is(screen.Movie)))
+                uses.Add("on quitting");
+        }
+        // "Mission 1:\nSTAR Institute" as "Mission 1"
+        var episodes = (content.GameInfo?.Episodes ?? []).Where(episode => Is(episode.Value.EndMovie))
+            .Select(episode => (episode.Value.Name ?? episode.Key).Split('\n')[0].Trim().TrimEnd(':')).ToList();
+        if (episodes.Count > 0)
+            uses.Add($"after {(episodes.Count == 1 ? episodes[0] : $"{string.Join(", ", episodes.SkipLast(1))} and {episodes[^1]}")} {(episodes.Count == 1 ? "is" : "are")} won");
+        var played = uses.Count == 0
+            ? "game-info doesn't play it (a title screen's movie, an episode's end-movie)"
+            : $"Played {string.Join("; ", uses)}";
+        return content.Find<JamMovieAsset>(name) == null
+            ? $"{played}. The game has no movie by this name (gamepack-info's JamMovieFileLoader names them), so it's never played"
+            : $"{played}. ▶ Play plays it in the art browser (as it's saved, without its fades and sounds)";
+    }
 
     // What a sound's description says plays it, and whose it is
     private string SoundUseText(DefinitionEntry entry)
@@ -450,6 +483,24 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     }
 
     // A sound's fields as the game reads them (left out: unset)
+    // A movie's fields as the game reads them (its frame-tics, palette and sounds)
+    internal static MovieInfo MovieOf(YamlNode? value)
+    {
+        var info = new MovieInfo();
+        if (int.TryParse((YamlNodes.Get(value, ["frame-tics"]) as YamlScalarNode)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var tics))
+            info.FrameTics = tics;
+        info.Palette = (YamlNodes.Get(value, ["palette"]) as YamlScalarNode)?.Value;
+        if (YamlNodes.Get(value, ["sounds"]) is YamlMappingNode sounds)
+        {
+            foreach (var (key, sound) in sounds.Children)
+            {
+                if (int.TryParse((key as YamlScalarNode)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && sound is YamlScalarNode { Value: { } soundName })
+                    info.Sounds[number] = soundName;
+            }
+        }
+        return info;
+    }
+
     internal static SoundProfile ProfileOf(YamlNode? value)
     {
         string? Text(string key) => (YamlNodes.Get(value, [key]) as YamlScalarNode)?.Value is { Length: > 0 } text ? text : null;
@@ -471,14 +522,31 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         };
     }
 
-    /// <summary>The sounds page: the sound picked can be played, as it's being edited</summary>
-    public bool CanPlay => Kind == DefinitionKind.Sounds;
+    /// <summary>The sounds page: the sound picked can be played, as it's being edited; the movies page: the movie, in the art browser</summary>
+    public bool CanPlay => Kind is DefinitionKind.Sounds or DefinitionKind.Movies;
 
-    /// <summary>Plays the sound picked as the game would (its fields as they're being edited), and says what played</summary>
+    public string PlayToolTip => Kind == DefinitionKind.Movies
+        ? "Plays it in the art browser, as it's saved (frame-tics and palette), without its fades and sounds"
+        : "Plays it as the game would (its fields as they are here): its digitized sound, else AdLib, else PC speaker";
+
+    /// <summary>Plays the sound picked as the game would (its fields as they're being edited), and says what played; shows the movie picked in the art browser</summary>
     [RelayCommand]
-    private void PlaySound()
+    private void Play()
     {
-        if (Kind != DefinitionKind.Sounds || SelectedItem is not { } item)
+        if (SelectedItem is not { } item)
+            return;
+        if (Kind == DefinitionKind.Movies)
+        {
+            if (_owner.Content?.Find<JamMovieAsset>(item.Name) == null)
+            {
+                _owner.Status = $"The game has no movie called {item.Name} to play";
+                return;
+            }
+            _owner.ShowInArtBrowser?.Invoke(ArtKind.Movie, item.Name);
+            _owner.Status = $"{item.Name} is playing in the art browser";
+            return;
+        }
+        if (Kind != DefinitionKind.Sounds)
             return;
         var edited = _open.TryGetValue(item.Key, out var open) ? open.Root?.Build([]) : null;
         _owner.Status = _owner.PlaySound(item.Name, edited != null ? ProfileOf(edited) : null) is { } played
@@ -628,6 +696,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Translations => "translations",
         DefinitionKind.Language => "strings",
         DefinitionKind.Sounds => "sounds",
+        DefinitionKind.Movies => "movies",
         _ => "entries",
     };
 
@@ -724,6 +793,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Translations => ColorTranslationSchema.Translation(path[^1]),
         DefinitionKind.Language => LanguageSchema.String(path[^1]),
         DefinitionKind.Sounds => DefinitionSchemas.Sound,
+        DefinitionKind.Movies => DefinitionSchemas.Movie,
         _ => DefinitionSchemas.Actor,
     };
 
@@ -987,6 +1057,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
 
         IReadOnlyList<string> path;
         YamlNode value;
+        string? note = null;     // said in place of "is new"
         switch (Kind)
         {
             case DefinitionKind.MapDefs:
@@ -1191,6 +1262,27 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 value = new YamlMappingNode();
                 break;
             }
+            case DefinitionKind.Movies:
+            {
+                // One of the game's movies (gamepack-info's JamMovieFileLoader names them) not listed yet
+                var movies = _owner.Content?.Assets is { } assets
+                    ? assets.AssetNames.Where(asset => !asset.Contains('/') && assets.Exists<JamMovieAsset>(asset)).Order(StringComparer.OrdinalIgnoreCase).ToList()
+                    : [];
+                var unlisted = movies.Where(movie => YamlNodes.Get(merged, [movie]) == null).ToList();
+                var name = await _owner.AskText("New movie",
+                    unlisted.Count > 0 ? $"The movie's name (the game's not listed here: {string.Join(", ", unlisted)}):" : "The movie's name, as gamepack-info's JamMovieFileLoader gives it:",
+                    unlisted.FirstOrDefault() ?? "",
+                    candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => char.IsWhiteSpace(c) || c is ':' or '/' or '#' or '\"')
+                        ? "A name without spaces, slashes, colons or quotes"
+                        : YamlNodes.Get(merged, [candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                if (name == null)
+                    return;
+                path = [name.Trim()];
+                value = new YamlMappingNode { { "frame-tics", "3" } };
+                if (!movies.Contains(name.Trim(), StringComparer.OrdinalIgnoreCase))
+                    note = $"The game has no movie called {name.Trim()}: gamepack-info's JamMovieFileLoader names the movies it plays";
+                break;
+            }
             case DefinitionKind.SpriteScales:
             {
                 var name = await _owner.AskText("New sprite scale",
@@ -1218,6 +1310,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         }
 
         StartNewEntry(path, value);
+        if (note != null)
+            _owner.Status = note;
     }
 
     /// <summary>What's wrong with a name for a new sprite scale, or null when a sprite has it and it has no scale yet</summary>
@@ -1515,6 +1609,7 @@ public static class DefinitionSchemas
     public static FieldSchema Font { get; } = FontSchema.Build();
     public static FieldSchema StatusBarPart { get; } = StatusBarSchema.Build();
     public static FieldSchema Sound { get; } = SoundSchema.Build();
+    public static FieldSchema Movie { get; } = MovieSchema.Build();
     public static FieldSchema MessageStyle { get; } = HudMessageSchema.Build();
 
     /// <summary>A sprite's scale in spritedefs (its key the sprite's name)</summary>

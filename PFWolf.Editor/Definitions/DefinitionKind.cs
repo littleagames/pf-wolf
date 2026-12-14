@@ -68,6 +68,9 @@ public enum DefinitionKind
 
     /// <summary>sounds/sound-seq.yaml, with the game pack's own gamepacks/{pack}/sound-seq.yaml over it: the sounds by name</summary>
     Sounds,
+
+    /// <summary>The game pack's movies.yaml (a mod's at its root): how Blake Stone's JAM movies play, by name</summary>
+    Movies,
 }
 
 public static class DefinitionKinds
@@ -90,6 +93,7 @@ public static class DefinitionKinds
         DefinitionKind.StatusBar => "Status bar",
         DefinitionKind.FullScreenBar => "Full-screen bar",
         DefinitionKind.Sounds => "Sounds",
+        DefinitionKind.Movies => "Movies",
         DefinitionKind.HudMessages => "HUD messages",
         DefinitionKind.Intermission => "Intermission",
         DefinitionKind.Colors => "Colors",
@@ -136,6 +140,7 @@ public static class DefinitionKinds
         DefinitionKind.Translations => "translations.yaml",
         DefinitionKind.Language => $"language/{LanguageSchema.Language}.yaml",
         DefinitionKind.Sounds => "sounds/sound-seq.yaml",
+        DefinitionKind.Movies => "movies.yaml",
         _ => null,
     };
 
@@ -156,6 +161,7 @@ public static class DefinitionKinds
         DefinitionKind.Elevator => "elevator",
         DefinitionKind.Presenter => "presenter",
         DefinitionKind.Intermission => "intermission",
+        DefinitionKind.Movies => "movies",
         _ => null,
     };
 
@@ -260,6 +266,9 @@ public static class DefinitionKinds
                 break;
             case DefinitionKind.Sounds:
                 YamlDataEntryLoader.DeserializeQuietly<SoundSequenceAsset>(yaml);
+                break;
+            case DefinitionKind.Movies:
+                YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, MovieInfo>>(yaml);
                 break;
             case DefinitionKind.Translations:
                 // A range that doesn't read is left out with a warning, not the file

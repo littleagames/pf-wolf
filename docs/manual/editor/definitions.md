@@ -33,9 +33,10 @@ Full-screen bar, HUD messages, Intermission, Colors, and for Blake Stone the Pre
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Menus, Movies and the
-rest) are files the game reads that have no page of fields yet: picking one opens it in
-YAML files, the mod's own if the mod being saved into has one, else the game's.
+The dimmed names under a group (Aliases, Data file names, Menus) are files the game reads that
+have no page of fields yet: picking one opens it in YAML files, the mod's own if the mod being
+saved into has one, else the game's. **Menus** opens the menu window as well (Resources →
+Menus…), which draws and edits the menus.
 
 **Go to** (Ctrl+P), at the top of the list, finds a page or any entry of any page by name: a
 class, a cropped picture, a sprite's scale, a game-info section, a mapdefs entry by its table and
@@ -72,6 +73,15 @@ plays it as the game would, as it's being edited. A mod's changes go in its soun
 but for a game's own sound (Blake Stone's `doors/open`, listed under the game), which wins over
 the shared one: that goes in the mod's gamepacks/{pack}/sound-seq.yaml (gamepacks/blake/), laid over
 the game's ([combining files](../combining-files)).
+
+**Movies** (Blake Stone and Planet Strike only) is movies.yaml: how the game plays each of its
+movies (the JAM logo, the shuttle and Goldfire movies between missions, the ending), by the name
+gamepack-info gives its file. A movie shows its first frame, its frames and running time, and
+where game-info plays it (the title sequence, an episode's end-movie); its fields are how long each
+frame stays up (frame-tics, 70 a second), the palette it's shown in, and the sound each of its sound
+numbers plays. **▶ Play** plays it in the art browser, as it's saved (without its fades and sounds).
+Planet Strike's ending, in its own palette, is listed under it; its other movies are Blake Stone's.
+A mod's changes go in its movies.yaml. game-info's movie and end-movie fields offer the game's movies.
 
 
 **Full-screen bar** is statusbar-fullscreen.yaml: the status bar's parts drawn over the view

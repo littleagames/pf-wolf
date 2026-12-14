@@ -399,9 +399,21 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     FieldHint.Sprite => Art?.Whole(Data.ArtKind.Sprite, name),
                     // a palette index, as a square of its color
                     FieldHint.Color => byte.TryParse(name, out var index) ? Art?.Swatch(index) : null,
+                    // a movie's first frame
+                    FieldHint.Movie => Art?.Whole(Data.ArtKind.Movie, name),
                     _ => Art?.Texture(name),
                 },
                 Recolored = (className, translation) => className != null ? Art?.RecoloredThing(className, translation) : Art?.RecolorStrip(translation),
+                ShowInArtBrowser = (kind, name) =>
+                {
+                    ShowArt();
+                    _artBrowser?.Show(kind, name);
+                },
+                OpenWindow = window =>
+                {
+                    if (window == "menus")
+                        ShowMenus();
+                },
             };
             _definitions.SavedToMod += (_, folder) => AddModFolder(folder);
             _definitions.ReloadRequested += async (_, _) => await LoadAsync();

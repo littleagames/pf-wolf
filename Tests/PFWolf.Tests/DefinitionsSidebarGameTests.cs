@@ -52,7 +52,7 @@ public class DefinitionsSidebarGameTests
         // Assert
         Assert.That(definitions.Packs[0], Is.EqualTo("wolf3d"));
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
-        Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
+        Assert.That(definitions.PageOf(DefinitionKind.Movies).IsShown, Is.False);
         Assert.That(definitions.FileOf(Unpaged(definitions, "Aliases").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/alias.yaml"));
     }
 
@@ -63,9 +63,8 @@ public class DefinitionsSidebarGameTests
         var definitions = Load("blake");
 
         // Assert
-        Assert.That(Unpaged(definitions, "Movies").IsShown, Is.True);
+        Assert.That(definitions.PageOf(DefinitionKind.Movies).IsShown, Is.True);
         Assert.That(definitions.PageOf(DefinitionKind.Elevator).IsShown, Is.True);
-        Assert.That(definitions.FileOf(Unpaged(definitions, "Movies").File!)?.EntryPath, Is.EqualTo("gamepacks/blake/movies.yaml"));
     }
 
     [Test]
@@ -242,6 +241,45 @@ public class DefinitionsSidebarGameTests
         Assert.That(editor.SelectedItem?.Name, Is.EqualTo("ambience/drip"));
         Assert.That(editor.SelectedItem!.Entry.Path, Is.EqualTo(new[] { PFWolf.Definitions.SoundSchema.SoundInfoKey, "ambience/drip" }));
         Assert.That(RowKeys(editor), Does.Contain("digitized").And.Contain("adlib").And.Contain("pc").And.Contain("random"));
+    }
+
+    [Test]
+    public async Task The_Movies_Page_Lists_Blake_Stones_Movies_With_Where_Each_Plays_And_Play_Shows_It()
+    {
+        // Arrange
+        var definitions = Load("blake");
+        var editor = definitions.Movies;
+        string? asked = null;
+        definitions.AskText = (_, prompt, _, check) =>
+        {
+            asked = prompt;
+            return Task.FromResult<string?>(check("IntroMovie") == null ? null : "MyMovie");
+        };
+        (ArtKind Kind, string Name)? shown = null;
+        definitions.ShowInArtBrowser = (kind, name) => shown = (kind, name);
+        definitions.SelectedPage = definitions.PageOf(DefinitionKind.Movies);
+        editor.Activate();
+        var shuttle = editor.Items.Single(item => item.Name == "ShuttleMovie");
+        var end = editor.Items.Single(item => item.Name == "EndMovie");
+
+        // Act
+        editor.SelectedItem = shuttle;
+        editor.PlayCommand.Execute(null);
+        await editor.NewEntryCommand.ExecuteAsync(null);
+
+        // Assert: the four movies, each with its frames and time, where game-info plays it; Play shows it in the art browser
+        Assert.That(editor.Items.Select(item => item.Name), Is.EquivalentTo(new[] { "IntroMovie", "EndMovie", "ShuttleMovie", "GoldfireMovie", "MyMovie" }));
+        Assert.That(shuttle.Detail, Does.Match(@"^\d+ frames, [\d.]+ s, 3 sounds$"));
+        Assert.That(shuttle.Icon, Is.Null, "no art in this test");
+        Assert.That(shuttle.Description, Does.StartWith("Played after Mission 1, Mission 2 and Mission 4 are won"));
+        Assert.That(end.Description, Does.StartWith("Played after Mission 6 is won"));
+        Assert.That(editor.Items.Single(item => item.Name == "IntroMovie").Description, Does.StartWith("Played in the title sequence's intro"));
+        Assert.That(shown, Is.EqualTo(((ArtKind, string)?)(ArtKind.Movie, "ShuttleMovie")));
+        Assert.That(editor.CanPlay, Is.True);
+        Assert.That(asked, Does.StartWith("The movie's name"));
+        Assert.That(editor.SelectedItem?.Name, Is.EqualTo("MyMovie"));
+        Assert.That(definitions.Status, Does.Contain("no movie called MyMovie"));
+        Assert.That(RowKeys(editor), Does.Contain("frame-tics").And.Contain("palette").And.Contain("sounds"));
     }
 
     [Test]

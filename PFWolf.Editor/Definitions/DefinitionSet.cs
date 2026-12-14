@@ -133,6 +133,7 @@ public sealed class DefinitionSet
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
         DefinitionKind.Translations => [($"{packId}/translations", nameof(TranslationsAsset), "")],
+        DefinitionKind.Movies => [($"{packId}/movies", nameof(MoviesAsset), "")],
         DefinitionKind.Sounds =>
         [
             ("sound-seq", nameof(SoundSequenceAsset), DefinitionFile.SharedLayer),
@@ -269,6 +270,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.Colors:
                 case DefinitionKind.Translations:
                 case DefinitionKind.Language:
+                case DefinitionKind.Movies:
                     // pfwolf.pk3's files replace entries name by name; a mod's merge all the way down
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 1);
@@ -351,7 +353,8 @@ public sealed class DefinitionSet
 
             var group = Kind switch
             {
-                DefinitionKind.Language => LanguageGroup(LastFileDefining([name], baseOnly)),
+                // (a movie under the game pack whose it is: Planet Strike's ending, Blake Stone's others)
+                DefinitionKind.Language or DefinitionKind.Movies => LanguageGroup(LastFileDefining([name], baseOnly)),
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
                     or DefinitionKind.StatusBar or DefinitionKind.FullScreenBar or DefinitionKind.HudMessages or DefinitionKind.Colors or DefinitionKind.Translations
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",

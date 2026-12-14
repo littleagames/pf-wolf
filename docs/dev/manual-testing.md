@@ -1726,6 +1726,14 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       New… and a mod's new sound played by a class; Blake Stone's doors/open under "blake" saved into
       the mod's gamepacks/blake/sound-seq.yaml (covered by DefinitionSetGameTests) and heard in the
       game; an example mod's (ambience-demo) sounds/sound-seq.yaml shown over the shared one.
+- [ ] Movies page: Blake Stone's 4 movies with first frames and "142 frames, 6.1 s, 3 sounds",
+      ShuttleMovie "Played after Mission 1, Mission 2 and Mission 4 are won", its sounds 42/58/81,
+      ▶ Play opening the art browser on it playing, and the Menus row opening the menu window
+      (PostMessage screenshots 2026-12-14). **(never tried)** by hand: Planet Strike's EndMovie
+      under "planetstrike" in EndPAL; New… for a movie the game has no file of (the warning);
+      saving a frame-tics change into a mod (covered by DefinitionSetGameTests) and seeing the
+      movie slower in the game (after mission 1, or the title intro); a changed sound number heard
+      in the movie; game-info's end-movie … picker offering the movies.
 - [ ] HUD messages page: Wolf3D's styles with "← Center, White, 5 s" details; Obituary's
       description names obituary-style, *From its parents* lists Center's anchor and Default's
       font (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; New… (built on

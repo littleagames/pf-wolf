@@ -226,6 +226,27 @@ played in the status line.
 
 Dimmed rows left: Aliases, Data file names, Menus, Movies.
 
+### Movies page (done 2026-12-14)
+
+movies.yaml is `DefinitionKind.Movies`, in Text and screens after Elevator, shown only for a game
+with a `{pack}/movies` asset (`PackAsset`, like the elevator). Entries by name, merged like HUD
+messages (pfwolf.pk3's replace whole, a mod's deep merge), grouped as language strings are, by
+the pack whose movie it is (Planet Strike's EndMovie under planetstrike, the rest under blake).
+`MovieSchema` builds the fields (palette with the new `FieldHint.Palette`; sounds a number-keyed
+dictionary of sounds) and the detail (`Summary`: frames and seconds from `JamMovieAsset.FrameTics`,
+sounds, palette); the icon is the first frame (the new `FieldHint.Movie` through the Art delegate:
+`ArtCache.Whole(ArtKind.Movie)`). The description says where game-info plays it (title sequence
+intro/loop/quit, episodes' end-movie). **▶ Play** is the Sounds page's button, now `PlayCommand`:
+for a movie it calls `DefinitionsViewModel.ShowInArtBrowser`, which the main window sets to open
+the art browser on it (it plays animations and movies there). game-info's movie/end-movie fields
+now offer movies and palette fields palettes (`FieldSchema.HintFor`).
+
+The Menus row stays a dimmed row, but `UnpagedFile.Window` ("menus") has picking it open the menu
+window as well (`DefinitionsViewModel.OpenWindow`).
+
+Dimmed rows left: Aliases, Data file names (long chunk tables: a read-only list at most), Menus
+(the menu window).
+
 ## Testing
 
 - Tests: `DefinitionsPage` grouping and order (every `DefinitionKind` has exactly one page),

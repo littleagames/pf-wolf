@@ -330,6 +330,57 @@ public class DefinitionSetGameTests
     }
 
     [Test]
+    public void Planet_Strikes_Movies_Are_Blake_Stones_With_Its_Own_Ending()
+    {
+        // Arrange
+        var content = Load("planetstrike");
+        var set = DefinitionSet.Load(content, DefinitionKind.Movies);
+
+        // Act
+        var entries = set.Entries(baseOnly: false);
+
+        // Assert: its EndMovie replaces Blake Stone's whole; the rest are Blake Stone's
+        Assert.That(entries.Select(entry => entry.Name), Is.EquivalentTo(new[] { "IntroMovie", "EndMovie", "ShuttleMovie", "GoldfireMovie" }));
+        Assert.That(entries.Single(entry => entry.Name == "EndMovie").Group, Is.EqualTo("planetstrike"));
+        Assert.That(entries.Single(entry => entry.Name == "ShuttleMovie").Group, Is.EqualTo("blake"));
+        var end = (YamlMappingNode)set.ValueOf(["EndMovie"], baseOnly: false)!;
+        Assert.That(((YamlScalarNode)end["palette"]).Value, Is.EqualTo("EndPAL"));
+        var game = content.Assets.FindInGamePackIfAny<MoviesAsset>("movies")!.Movies;
+        Assert.That(game.Keys, Is.EquivalentTo(entries.Select(entry => entry.Name)));
+    }
+
+    [Test]
+    public void A_Movie_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
+    {
+        // Arrange
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-defs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mod);
+        try
+        {
+            var content = Load("blake");
+            var set = DefinitionSet.Load(content, DefinitionKind.Movies);
+            string[] path = ["ShuttleMovie"];
+            var edited = (YamlMappingNode)YamlNodes.Clone(set.ValueOf(path, baseOnly: false)!);
+            YamlNodes.Set(edited, ["frame-tics"], new YamlScalarNode("5"));
+
+            // Act
+            DefinitionSaver.Save(set.PlanWrite(path, edited, mod));
+            var reloaded = Load("blake", mod);
+
+            // Assert: the mod's movies.yaml has the frame-tics only, and the game reads it with the sounds kept
+            var text = File.ReadAllText(Path.Combine(mod, "movies.yaml"));
+            Assert.That(text, Does.Contain("ShuttleMovie").And.Contain("frame-tics").And.Not.Contain("bs/elev_button"));
+            var shuttle = reloaded.Assets.FindInGamePackIfAny<MoviesAsset>("movies")!.Movies["ShuttleMovie"];
+            Assert.That((shuttle.FrameTics, shuttle.Sounds.GetValueOrDefault(42)), Is.EqualTo((5, "bs/elev_button")));
+            var again = DefinitionSet.Load(reloaded, DefinitionKind.Movies);
+            Assert.That(again.Entries(baseOnly: false).Single(entry => entry.Name == "ShuttleMovie").Group, Is.EqualTo(Path.GetFileName(mod)));
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
+    }
+    [Test]
     public void A_Sound_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
     {
         // Arrange

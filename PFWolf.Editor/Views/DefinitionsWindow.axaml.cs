@@ -74,6 +74,7 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.Language => LanguageTab,
             Definitions.DefinitionKind.FullScreenBar => FullScreenBarTab,
             Definitions.DefinitionKind.Sounds => SoundsTab,
+            Definitions.DefinitionKind.Movies => MoviesTab,
             _ => MapDefsTab,
         };
 
