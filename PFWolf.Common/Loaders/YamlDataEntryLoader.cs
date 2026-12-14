@@ -34,7 +34,15 @@ public class YamlDataEntryLoader
     /// writing the text to the warning log when it can't (the editor checks files as they're typed)
     /// </summary>
     public static T DeserializeQuietly<T>(string encoded) where T : new()
-        => BuildDeserializer().Deserialize<T>(encoded);
+        => BuildDeserializer().Deserialize<T>(Expanded<T>(encoded));
+
+    // mapdefs' short forms written out (MapDefsShorthand) wherever mapdefs are read, a level's own too
+    private static string Expanded<T>(string encoded)
+    {
+        if (typeof(T) != typeof(Assets.MapObjectTranslationAsset) || YamlTree.Parse(encoded) is not { } tree)
+            return encoded;
+        return MapDefsShorthand.ExpandRanges(tree) ? YamlTree.ToText(tree) : encoded;
+    }
 
     public static T Deserialize<T>(string encoded) where T : new()
     {
@@ -42,7 +50,7 @@ public class YamlDataEntryLoader
 
         try
         {
-            var deserializedValue = deserializer.Deserialize<T>(encoded);
+            var deserializedValue = deserializer.Deserialize<T>(Expanded<T>(encoded));
             return deserializedValue;
         }
         catch (YamlDotNet.Core.YamlException ex)

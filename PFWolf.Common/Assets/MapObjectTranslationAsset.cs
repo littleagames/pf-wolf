@@ -4,7 +4,11 @@ public record MapObjectTranslationAsset : Asset
 {
     /// <summary>
     /// Things by object-plane (plane 1) value: the enemies, items and decorations placed on the
-    /// tiles that have it
+    /// tiles that have it. Several values in a row can be given as a range: `108-111: { class:
+    /// Guard, angles: [0, 90, 180, 270] }` is 108 to 111, each a Guard, a list giving each value
+    /// its own in turn (so it lists one for each) and anything else the same for all. A value
+    /// also given on its own is the range's with that laid over it, and a mod's file changes the
+    /// values one by one, whichever way either file gives them.
     /// </summary>
     public Dictionary<int, MapActorTranslation> Things { get; internal set; } = new();
 
@@ -26,7 +30,10 @@ public record MapObjectTranslationAsset : Asset
     /// </summary>
     public Dictionary<int, MapTextureTranslation> Doors { get; internal set; } = new();
 
-    /// <summary>The object-plane values the player starts the level on, facing their angles</summary>
+    /// <summary>
+    /// The object-plane values the player starts the level on, facing their angles. A range of
+    /// values is given as things' are: `19-22: { angles: [90, 0, 270, 180] }`.
+    /// </summary>
     public Dictionary<int, MapPlayerStartTranslation> PlayerStarts { get; internal set; } = new();
 
     /// <summary>Object-plane values the player sets off, by using or walking onto their tile (a pushwall, an exit)</summary>

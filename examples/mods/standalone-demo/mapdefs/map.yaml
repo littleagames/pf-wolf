@@ -39,14 +39,7 @@ floors:
   secret-exit: -1
 
 player-starts:
-  19:
-    angles: 90
-  20:
-    angles: 0
-  21:
-    angles: 270
-  22:
-    angles: 180
+  19-22: { angles: [90, 0, 270, 180] }
 
 things:
   23:

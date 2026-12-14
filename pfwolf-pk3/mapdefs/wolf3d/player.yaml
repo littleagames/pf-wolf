@@ -3,52 +3,12 @@
 # Starting weapons and ammo are a new game's, not the map's: `player.startitem` in
 # actordefs/wolf3d/player.yaml.
 player-starts:
-  19:
-    angles: 90
-  20:
-    angles: 0
-  21:
-    angles: 270
-  22:
-    angles: 180
+  19-22: { angles: [90, 0, 270, 180] }
   # Deathmatch starts: where players come into a deathmatch (and come back after dying), a
   # free one at random. Single-player levels don't use them.
-  410:
-    angles: 90
-    deathmatch: true
-  411:
-    angles: 0
-    deathmatch: true
-  412:
-    angles: 270
-    deathmatch: true
-  413:
-    angles: 180
-    deathmatch: true
+  410-413: { angles: [90, 0, 270, 180], deathmatch: true }
   # Team starts: where a team's players come into a team game (and come back after dying), a
   # free one at random; red's 430-433, blue's 434-437 (facing north, east, south, west). Other
   # games don't use them.
-  430:
-    angles: 90
-    team: red
-  431:
-    angles: 0
-    team: red
-  432:
-    angles: 270
-    team: red
-  433:
-    angles: 180
-    team: red
-  434:
-    angles: 90
-    team: blue
-  435:
-    angles: 0
-    team: blue
-  436:
-    angles: 270
-    team: blue
-  437:
-    angles: 180
-    team: blue
+  430-433: { angles: [90, 0, 270, 180], team: red }
+  434-437: { angles: [90, 0, 270, 180], team: blue }

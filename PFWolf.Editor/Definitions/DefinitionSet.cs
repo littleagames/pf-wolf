@@ -241,7 +241,7 @@ public sealed class DefinitionSet
             // Merged from a copy: the merge puts the file's own nodes into what it makes, and later files change those
             var tree = (YamlMappingNode)YamlNodes.Clone(file.Tree);
             if (Kind == DefinitionKind.MapDefs)
-                WallFacesShorthand.Expand(tree);   // as the loader does, so a mod's face merges over a face
+                MapDefsShorthand.Expand(tree);   // as the loader does, so a mod's entry merges over each
             var target = file.Layer == DefinitionFile.SharedLayer ? shared : pack;
             switch (Kind)
             {
@@ -370,9 +370,43 @@ public sealed class DefinitionSet
     /// <summary>The value a definition has: as the game has it, or (base only) as pfwolf.pk3's files alone make it</summary>
     public YamlNode? ValueOf(IReadOnlyList<string> path, bool baseOnly) => YamlNodes.Get(baseOnly ? MergedBase : Merged, path);
 
+    // mapdefs files with their short forms written out, as the game reads them (MapDefsShorthand)
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DefinitionFile, YamlMappingNode> _expanded = new();
+
+    /// <summary>
+    /// A file's own say in a definition, as the game reads the file: for mapdefs, an id the file
+    /// gives in a range (things 108-115) is one it has
+    /// </summary>
+    private YamlNode? Own(DefinitionFile file, IReadOnlyList<string> path)
+    {
+        if (Kind != DefinitionKind.MapDefs || file.Tree == null || !InRange(file, path))
+            return YamlNodes.Get(file.Tree, path);
+        var expanded = _expanded.GetValue(file, f =>
+        {
+            var tree = (YamlMappingNode)YamlNodes.Clone(f.Tree!);
+            try
+            {
+                MapDefsShorthand.ExpandRanges(tree);
+            }
+            catch (FormatException)
+            {
+                // A range written wrong: the file doesn't read (CheckReads), so it has no say
+            }
+            return tree;
+        });
+        return YamlNodes.Get(expanded, path);
+    }
+
+    /// <summary>Whether a mapdefs file gives the entry at <paramref name="path"/> (things 110) in a range of ids (108-115)</summary>
+    private static bool InRange(DefinitionFile file, IReadOnlyList<string> path)
+        => path.Count >= 2 && int.TryParse(path[1], out var id)
+           && MapDefsShorthand.RangeTables.Contains(path[0], StringComparer.OrdinalIgnoreCase)
+           && YamlNodes.Get(file.Tree, [path[0]]) is YamlMappingNode table
+           && table.Children.Keys.Any(key => MapDefsShorthand.Range((key as YamlScalarNode)?.Value) is { } range && id >= range.First && id <= range.Last);
+
     /// <summary>The files that have a part in a definition, in load order (the last one's is used, or merged over the rest)</summary>
     public IReadOnlyList<DefinitionFile> FilesDefining(IReadOnlyList<string> path, bool baseOnly = false)
-        => Files.Where(file => (!baseOnly || file.IsBase) && file.Error == null && YamlNodes.Get(file.Tree, path) != null).ToList();
+        => Files.Where(file => (!baseOnly || file.IsBase) && file.Error == null && Own(file, path) != null).ToList();
 
     // A string's group: the mod it's from, else "every game" for the shared ones, else the pack's
     private static string LanguageGroup(DefinitionFile? file)
@@ -453,8 +487,12 @@ public sealed class DefinitionSet
         var notes = new List<string>();
         var before = FilesBefore(target).ToList();
         var existing = YamlNodes.Get(target.Tree, path);
-        // What the files before it make of the definition (for extend: true, what it changes)
-        var baseValue = YamlNodes.Get(Replay(before), path);
+        // What the files before it make of the definition (for extend: true, what it changes);
+        // for an id the file gives in a range, with the range's laid over that, as its own is
+        var baseFiles = Kind == DefinitionKind.MapDefs && !target.IsNew && target.Error == null && InRange(target, path)
+            ? [.. before, existing == null ? target : target.WithText(YamlText.Sync(target.Text, path, null))]
+            : before;
+        var baseValue = YamlNodes.Get(Replay(baseFiles), path);
         YamlNode? value;
         if (Kind == DefinitionKind.GamePackInfo)
             value = edited;
@@ -479,11 +517,13 @@ public sealed class DefinitionSet
     public DefinitionWrite PlanTakeOut(IReadOnlyList<string> path, string modPath)
     {
         var target = ModTarget(path, modPath);
+        if (Kind == DefinitionKind.MapDefs && !target.IsNew && InRange(target, path))
+            throw new InvalidDataException($"{YamlNodes.Describe(path)} is one of a range of ids in {target.Label}: change the range in its YAML");
         if (target.IsNew || YamlNodes.Get(target.Tree, path) == null)
             throw new InvalidDataException($"{Path.GetFileName(modPath.TrimEnd('\\', '/'))} doesn't change {YamlNodes.Describe(path)}");
         // Its root file and one for a game (gamepacks/wolf3d/) can both have it: one at a time
         var others = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath) && file != target && file.Error == null
-                                         && YamlNodes.Get(file.Tree, path) != null).ToList();
+                                         && Own(file, path) != null).ToList();
         List<string> notes = others.Count == 0 ? [] :
             [$"{string.Join(", ", others.Select(file => file.EntryPath.Replace('\\', '/')))} in the mod changes it too: take it out again for that"];
         return Finish(target, path, null, notes);
@@ -522,11 +562,11 @@ public sealed class DefinitionSet
 
     /// <summary>The mod's file with its own of a definition, or null when it has none</summary>
     public DefinitionFile? ModFileDefining(IReadOnlyList<string> path, string modPath)
-        => Files.LastOrDefault(file => DefinitionFile.SameMod(file.ModPath, modPath) && file.Error == null && YamlNodes.Get(file.Tree, path) != null);
+        => Files.LastOrDefault(file => DefinitionFile.SameMod(file.ModPath, modPath) && file.Error == null && Own(file, path) != null);
 
     /// <summary>Whether a mod has a say in a definition</summary>
     public bool ModChanges(IReadOnlyList<string> path, string modPath)
-        => Files.Any(file => DefinitionFile.SameMod(file.ModPath, modPath) && file.Error == null && YamlNodes.Get(file.Tree, path) != null);
+        => Files.Any(file => DefinitionFile.SameMod(file.ModPath, modPath) && file.Error == null && Own(file, path) != null);
 
     // The file's new text with the value set, checked as the game would read it
     private DefinitionWrite Finish(DefinitionFile target, IReadOnlyList<string> path, YamlNode? value, List<string> notes)
@@ -548,7 +588,7 @@ public sealed class DefinitionSet
         int targetIndex = after.Files.ToList().IndexOf(savedFile);
         foreach (var later in after.Files.Skip(targetIndex + 1))
         {
-            if (later.Error == null && YamlNodes.Get(later.Tree, path) != null)
+            if (later.Error == null && Own(later, path) != null)
                 notes.Add($"{later.Label} is loaded after it and changes {YamlNodes.Describe(path)} too, so that's what the game has");
         }
 
@@ -621,7 +661,7 @@ public sealed class DefinitionSet
             // One a game pack has wins over every sounds/sound-seq.yaml: it goes in the mod's file
             // for that pack (or another of the mod's for a pack, that has it already)
             var packPath = ModSoundFile(path);
-            return modFiles.LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer && file.Error == null && YamlNodes.Get(file.Tree, path) != null)
+            return modFiles.LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer && file.Error == null && Own(file, path) != null)
                    ?? modFiles.FirstOrDefault(file => file.Is(modPath, packPath))
                    ?? new DefinitionFile(modPath, packPath, "", "", isNew: true);
         }
@@ -629,12 +669,12 @@ public sealed class DefinitionSet
         {
             // The one with the last say on it: a file for one game (gamepacks/wolf3d/colors.yaml)
             // comes after the root one, so a change saved into the root one wouldn't show
-            return modFiles.LastOrDefault(file => file.Error == null && YamlNodes.Get(file.Tree, path) != null)
+            return modFiles.LastOrDefault(file => file.Error == null && Own(file, path) != null)
                    ?? modFiles.FirstOrDefault(file => file.Is(modPath, root))
                    ?? new DefinitionFile(modPath, root, DefinitionKinds.ModLayer(Kind, root), "", isNew: true);
         }
 
-        var defining = modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, path) != null)
+        var defining = modFiles.LastOrDefault(file => Own(file, path) != null)
                        ?? (Kind is DefinitionKind.MapDefs or DefinitionKind.SpriteScales
                            ? modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, [path[0]]) != null)
                            : null);

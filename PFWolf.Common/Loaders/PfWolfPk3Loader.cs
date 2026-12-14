@@ -298,9 +298,9 @@ public class PfWolfPk3Loader
             // TODO: Get the folder after mapdefs to determine the mapdef type (Wolf3d, spear), if there's a second folder, then its map01, map02
             // If there is no folders, then it is the base/default
             var uniqueName = GetPackUniqueAssetName(fullName);
-            // Walls written short are written out first, so a mod's face merges over a face
+            // Short forms (walls, id ranges) are written out first, so a mod's entry merges over each
             LoadYaml(entry, uniqueName, isMod, mergeLevels: 2, YamlDataEntryLoader.Deserialize<MapObjectTranslationAsset>,
-                expand: WallFacesShorthand.Expand);
+                expand: MapDefsShorthand.Expand);
             return;
         }
 
