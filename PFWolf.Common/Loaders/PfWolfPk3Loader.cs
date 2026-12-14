@@ -298,7 +298,9 @@ public class PfWolfPk3Loader
             // TODO: Get the folder after mapdefs to determine the mapdef type (Wolf3d, spear), if there's a second folder, then its map01, map02
             // If there is no folders, then it is the base/default
             var uniqueName = GetPackUniqueAssetName(fullName);
-            LoadYaml(entry, uniqueName, isMod, mergeLevels: 2, YamlDataEntryLoader.Deserialize<MapObjectTranslationAsset>);
+            // Walls written short are written out first, so a mod's face merges over a face
+            LoadYaml(entry, uniqueName, isMod, mergeLevels: 2, YamlDataEntryLoader.Deserialize<MapObjectTranslationAsset>,
+                expand: WallFacesShorthand.Expand);
             return;
         }
 
@@ -481,11 +483,14 @@ public class PfWolfPk3Loader
     // mergeLevels for files that merge all the way down, as a mod's do
     private const int AllLevels = int.MaxValue;
 
+    /// <param name="expand">Writes out a file's short forms in its document before it's merged (and says whether it did)</param>
     private void LoadYaml(AssetSourceEntry entry, string assetName, bool isMod, int mergeLevels, Func<string, Asset> read,
-        Action<YamlMappingNode, YamlMappingNode, bool>? merge = null)
+        Action<YamlMappingNode, YamlMappingNode, bool>? merge = null, Func<YamlMappingNode, bool>? expand = null)
     {
         var yaml = YamlDataEntryLoader.ReadText(entry.Open());
         var tree = YamlTree.Parse(yaml) ?? (YamlTree.IsEmptyDocument(yaml) ? new YamlMappingNode() : null);
+        if (tree != null && expand != null && expand(tree))
+            yaml = YamlTree.ToText(tree);
         if (isMod && tree != null)
             WarnOfUnreadKeys(entry, tree);
 

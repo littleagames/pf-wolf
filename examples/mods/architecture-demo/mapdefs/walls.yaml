@@ -4,11 +4,7 @@
 #        the arrow points east from both sides (from the south, east is to your right; from the
 #        north, to your left)
 walls:
-    '200':
-        North: ATSTONE
-        South: ATSTONE
-        East: ATSTONE
-        West: ATSTONE
+    '200': ATSTONE
     '201':
         North: ATARROW
         South: ATARROW

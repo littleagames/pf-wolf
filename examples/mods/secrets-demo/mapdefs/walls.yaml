@@ -12,8 +12,4 @@ walls:
             sound: switches/elevbutn
             actions:
                 - A_MoveWall("north", "world/pushwall")
-    '141':
-        North: ELEV2_2
-        South: ELEV2_2
-        East: ELEV2_2
-        West: ELEV2_2
+    '141': ELEV2_2

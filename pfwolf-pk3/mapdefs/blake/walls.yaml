@@ -3,76 +3,20 @@
 # Blake Stone's maps use walls 1 to 63. The barrier switches (45 on, 57 off) and food units (15,
 # 18), the elevator panel (21) and teleporters (32) work as in bstone.
 walls:
-    '1':    # Prison Wall
-        North: PRIWALA1
-        South: PRIWALA1
-        East: PRIWALA2
-        West: PRIWALA2
-    '2':    # Prison Wall w/ Windows
-        North: PRIWALB1
-        South: PRIWALB1
-        East: PRIWALB2
-        West: PRIWALB2
-    '3':    # Red Brick
-        North: RBRICKA1
-        South: RBRICKA1
-        East: RBRICKA2
-        West: RBRICKA2
-    '4':    # Red Brick (Variation)
-        North: RBRICKB1
-        South: RBRICKB1
-        East: RBRICKB2
-        West: RBRICKB2
-    '5':    # Red Brick w/ Blood
-        North: RBRKBLD1
-        South: RBRKBLD1
-        East: RBRKBLD2
-        West: RBRKBLD2
-    '6':    # Prison Wall w/ Blood
-        North: PRIBLDA1
-        South: PRIBLDA1
-        East: PRIBLDA2
-        West: PRIBLDA2
-    '7':    # Gray Brick
-        North: GBRICKA1
-        South: GBRICKA1
-        East: GBRICKA2
-        West: GBRICKA2
-    '8':    # Gray Brick (Variation)
-        North: GBRICKB1
-        South: GBRICKB1
-        East: GBRICKB2
-        West: GBRICKB2
-    '9':    # Prison Vent
-        North: PRIVENA1
-        South: PRIVENA1
-        East: PRIVENA2
-        West: PRIVENA2
-    '10':    # Prison Wall w/ Light
-        North: PRILITE1
-        South: PRILITE1
-        East: PRILITE2
-        West: PRILITE2
-    '11':    # Institute Wall w/ Light
-        North: INSLITE1
-        South: INSLITE1
-        East: INSLITE2
-        West: INSLITE2
-    '12':    # Institute Wall 1
-        North: INSWALA1
-        South: INSWALA1
-        East: INSWALA2
-        West: INSWALA2
-    '13':    # Teleporter Wall
-        North: TELEWAL1
-        South: TELEWAL1
-        East: TELEWAL2
-        West: TELEWAL2
-    '14':    # Prison Wall Span
-        North: PRISPAN1
-        South: PRISPAN1
-        East: PRISPAN2
-        West: PRISPAN2
+    '1': [PRIWALA1, PRIWALA2]    # Prison Wall
+    '2': [PRIWALB1, PRIWALB2]    # Prison Wall w/ Windows
+    '3': [RBRICKA1, RBRICKA2]    # Red Brick
+    '4': [RBRICKB1, RBRICKB2]    # Red Brick (Variation)
+    '5': [RBRKBLD1, RBRKBLD2]    # Red Brick w/ Blood
+    '6': [PRIBLDA1, PRIBLDA2]    # Prison Wall w/ Blood
+    '7': [GBRICKA1, GBRICKA2]    # Gray Brick
+    '8': [GBRICKB1, GBRICKB2]    # Gray Brick (Variation)
+    '9': [PRIVENA1, PRIVENA2]    # Prison Vent
+    '10': [PRILITE1, PRILITE2]    # Prison Wall w/ Light
+    '11': [INSLITE1, INSLITE2]    # Institute Wall w/ Light
+    '12': [INSWALA1, INSWALA2]    # Institute Wall 1
+    '13': [TELEWAL1, TELEWAL2]    # Teleporter Wall
+    '14': [PRISPAN1, PRISPAN2]    # Prison Wall Span
     '15':    # Food Unit (Beverage)
         North: FOODBEV1
         South: FOODBEV1
@@ -83,16 +27,8 @@ walls:
             # (252) gives it nn uses; anything else and it's out of order, as in bstone
             actions:
                 - A_Vend("FoodToken", "FoodUnitDrink", "$BS_NOTOKENS", "$BS_NOTHUNGRY", "$BS_OUTOFORDER", 252)
-    '16':    # Metal Wall w/ Panel 1
-        North: METPNLA1
-        South: METPNLA1
-        East: METPNLA2
-        West: METPNLA2
-    '17':    # Computer Console
-        North: COMPCON1
-        South: COMPCON1
-        East: COMPCON2
-        West: COMPCON2
+    '16': [METPNLA1, METPNLA2]    # Metal Wall w/ Panel 1
+    '17': [COMPCON1, COMPCON2]    # Computer Console
     '18':    # Food Unit (Snack)
         North: FOODSNK1
         South: FOODSNK1
@@ -102,16 +38,8 @@ walls:
             # A snack for a food token: 10 health (bstone's food unit); uses as wall 15's
             actions:
                 - A_Vend("FoodToken", "FoodUnitSnack", "$BS_NOTOKENS", "$BS_NOTHUNGRY", "$BS_OUTOFORDER", 252)
-    '19':    # Metal Wall w/ Lights
-        North: METLITE1
-        South: METLITE1
-        East: METLITE2
-        West: METLITE2
-    '20':    # Metal Wall
-        North: METWALL1
-        South: METWALL1
-        East: METWALL2
-        West: METWALL2
+    '19': [METLITE1, METLITE2]    # Metal Wall w/ Lights
+    '20': [METWALL1, METWALL2]    # Metal Wall
     '21':    # Elevator Wall w/ Emblem
         North: ELEVEMBL
         South: ELEVEMBL
@@ -122,16 +50,8 @@ walls:
             sides: [east, west]
             actions:
                 - A_FloorSelect
-    '22':    # Elevator Wall 1
-        North: ELEVWAL1
-        South: ELEVWAL1
-        East: ELEVWAL2
-        West: ELEVWAL2
-    '23':    # Gray Bricks w/ Blood
-        North: GBRKBLD1
-        South: GBRKBLD1
-        East: GBRKBLD2
-        West: GBRKBLD2
+    '22': [ELEVWAL1, ELEVWAL2]    # Elevator Wall 1
+    '23': [GBRKBLD1, GBRKBLD2]    # Gray Bricks w/ Blood
     '24':    # Plasma Alien Spawner
         North: PLASMSP1
         South: PLASMSP1
@@ -144,41 +64,13 @@ walls:
             delay: [8, 30]
             max: [1, 2, 3, 4]
             sound: bs/elecappear
-    '25':    # Elevator Outside Wall
-        North: ELEVOUT1
-        South: ELEVOUT1
-        East: ELEVOUT2
-        West: ELEVOUT2
-    '26':    # Computer w/ Lights
-        North: COMPLIT1
-        South: COMPLIT1
-        East: COMPLIT2
-        West: COMPLIT2
-    '27':    # Computer Elevator? (Same as #0054)
-        North: COMPELE1
-        South: COMPELE1
-        East: COMPELE2
-        West: COMPELE2
-    '28':    # Computer Room Wall
-        North: COMPWAL1
-        South: COMPWAL1
-        East: COMPWAL2
-        West: COMPWAL2
-    '29':    # Episode Segue Art
-        North: XHANGAR1
-        South: XHANGAR1
-        East: XPASSAG1
-        West: XPASSAG1
-    '30':
-        North: XHANGAR2
-        South: XHANGAR2
-        East: XPASSAG2
-        West: XPASSAG2
-    '31':
-        North: XHANGAR3
-        South: XHANGAR3
-        East: XPASSAG3
-        West: XPASSAG3
+    '25': [ELEVOUT1, ELEVOUT2]    # Elevator Outside Wall
+    '26': [COMPLIT1, COMPLIT2]    # Computer w/ Lights
+    '27': [COMPELE1, COMPELE2]    # Computer Elevator? (Same as #0054)
+    '28': [COMPWAL1, COMPWAL2]    # Computer Room Wall
+    '29': [XHANGAR1, XPASSAG1]    # Episode Segue Art
+    '30': [XHANGAR2, XPASSAG2]
+    '31': [XHANGAR3, XPASSAG3]
     '32':    # Teleporter
         North: TELEPOR1
         South: TELEPOR1
@@ -188,66 +80,18 @@ walls:
             # To the floor (0xF4nn) or the tile (x high byte, y low) its object-plane value says
             actions:
                 - A_Teleport
-    '33':    # Institute Wall w/ "Danger"
-        North: INSDANG1
-        South: INSDANG1
-        East: INSDANG2
-        West: INSDANG2
-    '34':    # Shipping Crate
-        North: SHCRATE1
-        South: SHCRATE1
-        East: SHCRATE2
-        West: SHCRATE2
-    '35':    # Biotech Wall w/ Gold Deco
-        North: BIOTECH1
-        South: BIOTECH1
-        East: BIOTECH2
-        West: BIOTECH2
-    '36':    # Biotech Wall w/ Emblem
-        North: BIOEMBL1
-        South: BIOEMBL1
-        East: BIOEMBL2
-        West: BIOEMBL2
-    '37':    # Prison Vent w/ Blood
-        North: PRIVENB1
-        South: PRIVENB1
-        East: PRIVENB2
-        West: PRIVENB2
-    '38':    # Metal Wall w/ Panel 2
-        North: METPNLB1
-        South: METPNLB1
-        East: METPNLB2
-        West: METPNLB2
-    '39':    # Metal Wall w/ Panel 3
-        North: METPNLC1
-        South: METPNLC1
-        East: METPNLC2
-        West: METPNLC2
-    '40':    # Biotech Wall w/ Lights
-        North: BIOLITE1
-        South: BIOLITE1
-        East: BIOLITE2
-        West: BIOLITE2
-    '41':    # Metal Wall w/ Tech
-        North: METTECH1
-        South: METTECH1
-        East: METTECH2
-        West: METTECH2
-    '42':    # Space Wall 1
-        North: SPCWALA1
-        South: SPCWALA1
-        East: SPCWALA2
-        West: SPCWALA2
-    '43':    # Space Wall 2
-        North: SPCWALB1
-        South: SPCWALB1
-        East: SPCWALB2
-        West: SPCWALB2
-    '44':    # Space Wall 3
-        North: SPCWALC1
-        South: SPCWALC1
-        East: SPCWALC2
-        West: SPCWALC2
+    '33': [INSDANG1, INSDANG2]    # Institute Wall w/ "Danger"
+    '34': [SHCRATE1, SHCRATE2]    # Shipping Crate
+    '35': [BIOTECH1, BIOTECH2]    # Biotech Wall w/ Gold Deco
+    '36': [BIOEMBL1, BIOEMBL2]    # Biotech Wall w/ Emblem
+    '37': [PRIVENB1, PRIVENB2]    # Prison Vent w/ Blood
+    '38': [METPNLB1, METPNLB2]    # Metal Wall w/ Panel 2
+    '39': [METPNLC1, METPNLC2]    # Metal Wall w/ Panel 3
+    '40': [BIOLITE1, BIOLITE2]    # Biotech Wall w/ Lights
+    '41': [METTECH1, METTECH2]    # Metal Wall w/ Tech
+    '42': [SPCWALA1, SPCWALA2]    # Space Wall 1
+    '43': [SPCWALB1, SPCWALB2]    # Space Wall 2
+    '44': [SPCWALC1, SPCWALC2]    # Space Wall 3
     '45':    # Switch Active
         North: SWITCHA1
         South: SWITCHA1
@@ -266,61 +110,17 @@ walls:
             actions:
                 - A_ToggleActive
                 - A_Message("$BS_BARRIEROFF")
-    '46':    # Biotech Wall 1
-        North: BIOWALA1
-        South: BIOWALA1
-        East: BIOWALA2
-        West: BIOWALA2
-    '47':    # Cave w/ Sign
-        North: CAVESIN1
-        South: CAVESIN1
-        East: CAVESIN2
-        West: CAVESIN2
-    '48':    # Biotech Wall 2
-        North: BIOWALB1
-        South: BIOWALB1
-        East: BIOWALB2
-        West: BIOWALB2
-    '49':    # Biotech Wall w/ "Danger"
-        North: BIODANG1
-        South: BIODANG1
-        East: BIODANG2
-        West: BIODANG2
-    '50':    # Biotech Wall 3
-        North: BIOWALC1
-        South: BIOWALC1
-        East: BIOWALC2
-        West: BIOWALC2
-    '51':    # Gold Wall w/ Lights
-        North: GLDLITE1
-        South: GLDLITE1
-        East: GLDLITE2
-        West: GLDLITE2
-    '52':    # Gold Wall w/ Emblem
-        North: GLDEMBL1
-        South: GLDEMBL1
-        East: GLDEMBL2
-        West: GLDEMBL2
-    '53':    # Gold Wall 1
-        North: GLDWALA1
-        South: GLDWALA1
-        East: GLDWALA2
-        West: GLDWALA2
-    '54':    # Cave Wall 1
-        North: CAVERNA1
-        South: CAVERNA1
-        East: CAVERNA2
-        West: CAVERNA2
-    '55':    # Cave Wall w/ Blood
-        North: CAVEBLD1
-        South: CAVEBLD1
-        East: CAVEBLD2
-        West: CAVEBLD2
-    '56':    # Cave Wall 2
-        North: CAVERNB1
-        South: CAVERNB1
-        East: CAVERNB2
-        West: CAVERNB2
+    '46': [BIOWALA1, BIOWALA2]    # Biotech Wall 1
+    '47': [CAVESIN1, CAVESIN2]    # Cave w/ Sign
+    '48': [BIOWALB1, BIOWALB2]    # Biotech Wall 2
+    '49': [BIODANG1, BIODANG2]    # Biotech Wall w/ "Danger"
+    '50': [BIOWALC1, BIOWALC2]    # Biotech Wall 3
+    '51': [GLDLITE1, GLDLITE2]    # Gold Wall w/ Lights
+    '52': [GLDEMBL1, GLDEMBL2]    # Gold Wall w/ Emblem
+    '53': [GLDWALA1, GLDWALA2]    # Gold Wall 1
+    '54': [CAVERNA1, CAVERNA2]    # Cave Wall 1
+    '55': [CAVEBLD1, CAVEBLD2]    # Cave Wall w/ Blood
+    '56': [CAVERNB1, CAVERNB2]    # Cave Wall 2
     '57':    # Switch Inactive
         North: SWITCHI1
         South: SWITCHI1
@@ -337,33 +137,9 @@ walls:
             actions:
                 - A_ToggleActive
                 - A_Message("$BS_BARRIERON")
-    '58':    # Gold Wall 2
-        North: GLDWALB1
-        South: GLDWALB1
-        East: GLDWALB2
-        West: GLDWALB2
-    '59':    # Institute Wall 2
-        North: INSWALB1
-        South: INSWALB1
-        East: INSWALB2
-        West: INSWALB2
-    '60':    # Gold Wall w/ Comm Screen
-        North: GLDCOMM1
-        South: GLDCOMM1
-        East: GLDCOMM2
-        West: GLDCOMM2
-    '61':    # Institute Wall w/ Emblem
-        North: INSEMBL1
-        South: INSEMBL1
-        East: INSEMBL2
-        West: INSEMBL2
-    '62':    # Space Wall 4
-        North: SPCWALD1
-        South: SPCWALD1
-        East: SPCWALD2
-        West: SPCWALD2
-    '63':    # Space Wall w/ Emblem
-        North: SPCEMBL1
-        South: SPCEMBL1
-        East: SPCEMBL2
-        West: SPCEMBL2
+    '58': [GLDWALB1, GLDWALB2]    # Gold Wall 2
+    '59': [INSWALB1, INSWALB2]    # Institute Wall 2
+    '60': [GLDCOMM1, GLDCOMM2]    # Gold Wall w/ Comm Screen
+    '61': [INSEMBL1, INSEMBL2]    # Institute Wall w/ Emblem
+    '62': [SPCWALD1, SPCWALD2]    # Space Wall 4
+    '63': [SPCEMBL1, SPCEMBL2]    # Space Wall w/ Emblem

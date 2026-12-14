@@ -14,11 +14,7 @@ walls:
             to: 145
             sound: mission/zap
             objective: radios
-    '145':
-        North: MDRADIOX
-        South: MDRADIOX
-        East: MDRADIOX
-        West: MDRADIOX
+    '145': MDRADIOX
 
     # MAP02's transmitter: the radio set again, but the "transmitter" objective, which keeps
     # the elevator shut until it's wrecked (wall 147)
@@ -33,11 +29,7 @@ walls:
             to: 147
             sound: mission/zap
             objective: transmitter
-    '147':
-        North: MDRADIOX
-        South: MDRADIOX
-        East: MDRADIOX
-        West: MDRADIOX
+    '147': MDRADIOX
 
     # MAP02's elevator switch: Wolf3D's (wall 21), the elevator's east end wall, but locked by
     # the gold key, which it uses up (takes-key). Used while the transmitter's still sending, the
@@ -56,8 +48,4 @@ walls:
             takes-key: true
             actions:
                 - A_Exit
-    '149':
-        North: ELEV2_1
-        South: ELEV2_1
-        East: ELEV2_2
-        West: ELEV2_2
+    '149': [ELEV2_1, ELEV2_2]

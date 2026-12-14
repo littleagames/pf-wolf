@@ -166,22 +166,10 @@ walls:
                 - A_Puzzle("power", "vault", "medbay", "armory")
 
     # Done: a green screen, no longer a switch
-    '75':
-        North: PZTERMOK
-        South: PZTERMOK
-        East: PZTERMOK
-        West: PZTERMOK
+    '75': PZTERMOK
 
     # Broken for good
-    '76':
-        North: PZTERMX
-        South: PZTERMX
-        East: PZTERMX
-        West: PZTERMX
+    '76': PZTERMX
 
     # The note with the keypad's code (scripts/notes.lua shows it, by its tag, 50)
-    '77':
-        North: PZNOTE
-        South: PZNOTE
-        East: PZNOTE
-        West: PZNOTE
+    '77': PZNOTE

@@ -240,6 +240,8 @@ public sealed class DefinitionSet
                 continue;
             // Merged from a copy: the merge puts the file's own nodes into what it makes, and later files change those
             var tree = (YamlMappingNode)YamlNodes.Clone(file.Tree);
+            if (Kind == DefinitionKind.MapDefs)
+                WallFacesShorthand.Expand(tree);   // as the loader does, so a mod's face merges over a face
             var target = file.Layer == DefinitionFile.SharedLayer ? shared : pack;
             switch (Kind)
             {

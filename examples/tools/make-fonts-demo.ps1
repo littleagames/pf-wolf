@@ -282,18 +282,27 @@ $Pages = [ordered]@{
     }
 }
 
+# A component's params: on one line when they fit, else a line each
+function Format-Params($Pairs) {
+    $line = '    params: { ' + (($Pairs | ForEach-Object { "$($_[0]): $($_[1])" }) -join ', ') + ' }'
+    if ($line.Length -le 110) { return , $line }
+    $lines = @('    params:')
+    foreach ($pair in $Pairs) { $lines += "      $($pair[0]): $($pair[1])" }
+    $lines
+}
+
 function Format-Label([string]$Text, [int]$X, [int]$Y, [string]$Font, [string]$Color, $More = @(), [string]$Comment = $null) {
     $lines = @()
     if ($Comment) { $lines += "  # $Comment" }
     $lines += '  -'
     $lines += '    type: "Label"'
-    $lines += '    params:'
-    $lines += "      - text: `"$($Text -replace '"', '\"')`""
-    if ($X -ge 0) { $lines += "      - x: $X" } else { $lines += '      - horizontal-orientation: "Center"' }
-    $lines += "      - y: $Y"
-    $lines += "      - font: `"$Font`""
-    $lines += "      - color: `"$Color`""
-    foreach ($param in $More) { $lines += "      - $($param[0]): $($param[1])" }
+    $pairs = @(, @('text', "`"$($Text -replace '"', '\"')`""))
+    if ($X -ge 0) { $pairs += , @('x', $X) } else { $pairs += , @('horizontal-orientation', '"Center"') }
+    $pairs += , @('y', $Y)
+    $pairs += , @('font', "`"$Font`"")
+    $pairs += , @('color', "`"$Color`"")
+    foreach ($param in $More) { $pairs += , @($param[0], $param[1]) }
+    $lines += Format-Params $pairs
     $lines
 }
 
@@ -323,23 +332,15 @@ foreach ($id in $Pages.Keys) {
     $out += '  -'
     $out += '    id: "background"'
     $out += '    type: "Background"'
-    $out += '    params:'
-    $out += '      - color: "BORDCOLOR"'
+    $out += Format-Params @(, @('color', '"BORDCOLOR"'))
     $out += '  -'
     $out += '    id: "legend"'
     $out += '    type: "Graphic"'
-    $out += '    params:'
-    $out += '      - name: "c_mouselback"'
-    $out += '      - horizontal-orientation: "Center"'
-    $out += '      - y: 184'
+    $out += Format-Params @(@('name', '"c_mouselback"'), @('horizontal-orientation', '"Center"'), @('y', 184))
     $out += Format-Label $page.Title -1 4 'FdShadowDeep' 'READHCOLOR'
     $out += '  -'
     $out += '    type: "Window"'
-    $out += '    params:'
-    $out += '      - x: 6'
-    $out += '      - y: 22'
-    $out += '      - width: 308'
-    $out += '      - height: 134'
+    $out += Format-Params @(@('x', 6), @('y', 22), @('width', 308), @('height', 134))
 
     $gap = [Math]::Floor(128 / $page.Rows.Count)
     for ($r = 0; $r -lt $page.Rows.Count; $r++) {
@@ -360,11 +361,7 @@ foreach ($id in $Pages.Keys) {
     $out += '  # One item: 13 pixels plus 6'
     $out += '  -'
     $out += '    type: "Window"'
-    $out += '    params:'
-    $out += '      - x: 50'
-    $out += '      - y: 160'
-    $out += '      - width: 220'
-    $out += '      - height: 19'
+    $out += Format-Params @(@('x', 50), @('y', 160), @('width', 220), @('height', 19))
     $out += 'menu-items:'
     if ($page.Next) {
         $out += '  -'

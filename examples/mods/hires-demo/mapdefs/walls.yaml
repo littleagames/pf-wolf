@@ -5,33 +5,9 @@
 #   212, 213  the emblem, 64x64 and 256x256
 #   214, 215  the tall window, 64x128 and 128x256 (2 stories each)
 walls:
-    '210':
-        North: HRBRK64
-        South: HRBRK64
-        East: HRBRK64
-        West: HRBRK64
-    '211':
-        North: HRBRK128
-        South: HRBRK128
-        East: HRBRK128
-        West: HRBRK128
-    '212':
-        North: HREMB64
-        South: HREMB64
-        East: HREMB64
-        West: HREMB64
-    '213':
-        North: HREMB256
-        South: HREMB256
-        East: HREMB256
-        West: HREMB256
-    '214':
-        North: HRWIN64
-        South: HRWIN64
-        East: HRWIN64
-        West: HRWIN64
-    '215':
-        North: HRWIN128
-        South: HRWIN128
-        East: HRWIN128
-        West: HRWIN128
+    '210': HRBRK64
+    '211': HRBRK128
+    '212': HREMB64
+    '213': HREMB256
+    '214': HRWIN64
+    '215': HRWIN128

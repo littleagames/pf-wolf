@@ -2,11 +2,7 @@
 walls:
     # A ladder end: just the picture. Climbing it is the use trigger on its tile (object 853,
     # mapdefs/triggers.yaml), as A_TeleportTag finds the other end by its trigger.
-    '150':
-        North: TPLADDR
-        South: TPLADDR
-        East: TPLADDR
-        West: TPLADDR
+    '150': TPLADDR
     # The vending machine: a token (VendToken) for a box of ammo; it says so when you have no
     # token, or can't carry more ammo
     '151':

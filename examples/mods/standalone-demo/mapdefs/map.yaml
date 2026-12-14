@@ -1,16 +1,8 @@
 # What the level's tile numbers mean. A standalone game starts from no game's mapdefs, so every
 # number the map uses is given here. See pfwolf.pk3's mapdefs/wolf3d/ for each table's settings.
 walls:
-  '1':                          # the vault's stone
-    North: SDSTON1
-    South: SDSTON1
-    East: SDSTON2
-    West: SDSTON2
-  '2':                          # its metal panels
-    North: SDPANL1
-    South: SDPANL1
-    East: SDPANL2
-    West: SDPANL2
+  '1': [SDSTON1, SDSTON2]    # the vault's stone
+  '2': [SDPANL1, SDPANL2]    # its metal panels
   '3':                          # the exit switch: ends the level
     North: SDEXIT1
     South: SDEXIT1
@@ -21,11 +13,7 @@ walls:
       sound: switches/elevbutn
       actions:
         - A_Exit
-  '4':                          # the switch thrown
-    North: SDEXON1
-    South: SDEXON1
-    East: SDEXON2
-    West: SDEXON2
+  '4': [SDEXON1, SDEXON2]    # the switch thrown
 
 doors:
   '90':

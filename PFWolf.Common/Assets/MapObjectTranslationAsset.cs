@@ -10,7 +10,11 @@ public record MapObjectTranslationAsset : Asset
 
     /// <summary>
     /// Walls by plane 0 value (1 to 255): every tile with one listed is a solid wall, with these
-    /// textures. A plane 0 value that isn't a wall or a door is open floor (floors).
+    /// textures. A plane 0 value that isn't a wall or a door is open floor (floors). A wall with
+    /// nothing but its textures can be written short: `'1': [GSTONEA1, GSTONEA2]` for north and
+    /// south, then east and west; `'3': GSTONEA1` for all four; or four going round from north,
+    /// `[north, east, south, west]`. A mod's file changing a face or adding a switch is laid over
+    /// it as over the four written out.
     /// </summary>
     public Dictionary<int, MapTextureTranslation> Walls { get; internal set; } = new();
 

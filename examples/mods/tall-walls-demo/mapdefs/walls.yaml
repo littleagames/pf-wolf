@@ -5,22 +5,10 @@
 # on the map's height plane (plane 3), not here.
 walls:
     # The courtyard's curtain wall: 3 stories (64x192), rough stone, a banner, battlements
-    '50':
-        North: TWTOWR1
-        South: TWTOWR1
-        East: TWTOWR2
-        West: TWTOWR2
+    '50': [TWTOWR1, TWTOWR2]
     # The keep: 2 stories (64x128), with a window in the upper one
-    '51':
-        North: TWSTON1
-        South: TWSTON1
-        East: TWSTON2
-        West: TWSTON2
+    '51': [TWSTON1, TWSTON2]
     # Brick pillars: 2 stories (64x128), with voussoirs at the bottom of the upper story. Arches
     # take their face from the wall at the end of their run, so arches between these pillars
     # show the voussoirs just over the opening.
-    '52':
-        North: TWARCH1
-        South: TWARCH1
-        East: TWARCH2
-        West: TWARCH2
+    '52': [TWARCH1, TWARCH2]

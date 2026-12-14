@@ -60,11 +60,7 @@ walls:
             sound: switches/elevbutn
             actions:
                 - A_MoveWall("west", "world/pushwall")
-    '55':
-        North: STICKYLEVER
-        South: STICKYLEVER
-        East: STICKYLEVER
-        West: STICKYLEVER
+    '55': STICKYLEVER
 
     # Station 4, tag 4: hangs flags on a row of walls (wall 3), and takes them down (wall 1)
     '56':
@@ -101,11 +97,7 @@ walls:
             lock: SilverKey
             actions:
                 - A_OpenDoor("hold")
-    '59':
-        North: ELEV2_2
-        South: ELEV2_2
-        East: ELEV2_2
-        West: ELEV2_2
+    '59': ELEV2_2
 
     # Stations 6 and 7 change light zones (the zone plane, plane 5, and game-info.yaml's zones),
     # which they name themselves, so they need no tag.

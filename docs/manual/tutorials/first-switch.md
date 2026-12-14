@@ -24,15 +24,20 @@ looks like. The skeleton's cell is wall 7 in pfwolf.pk3's
 [`mapdefs/wolf3d/walls.yaml`](../../../pfwolf-pk3/mapdefs/wolf3d/walls.yaml):
 
 ```yaml
+    '7': [BSTCELB1, BSTCELB2]
+```
+
+its textures: the first for the north and south sides, the second for the east and west ones
+(darker, as all of Wolfenstein 3D's walls are). Written out, that's a texture for each side the
+wall is seen from:
+
+```yaml
     '7':
         North: BSTCELB1
         South: BSTCELB1
         East: BSTCELB2
         West: BSTCELB2
 ```
-
-a texture for each side the wall is seen from (the east and west ones darker, as all of
-Wolfenstein 3D's walls are).
 
 ## 2. Make it a switch
 
@@ -59,7 +64,10 @@ walls:
 ```
 
 A `switch` makes a wall one the player can use, as they'd open a door. Wall 7 keeps its textures:
-this file is laid over the game's, key by key, so it only adds the switch.
+this file is laid over the game's, key by key (the game's short `[BSTCELB1, BSTCELB2]` read as
+the four sides written out), so it only adds the switch. Wall 70 could be written short too,
+`'70': [BSTCELA1, BSTCELA2]`, but not with a switch: a wall with more than its textures is
+written out.
 
 - `to` is the wall it turns into once it's used: 70, a new wall, which is the same cell, empty
   (`BSTCELA`, the cell the other cells on Floor 1 are). Wall 70 has a switch of its own, back to

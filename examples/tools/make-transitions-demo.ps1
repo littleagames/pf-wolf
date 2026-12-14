@@ -199,8 +199,7 @@ foreach ($hall in $Halls) {
         $texture = '{0}{1:D2}' -f $hall.Prefix, ($i + 1)
         Save-Panel $texture $Styles[$i] $hall.Plate
         $walls += "    # $($Styles[$i]), tag $($i + 1)"
-        $walls += "    '$($hall.First + $i)':"
-        foreach ($face in 'North', 'South', 'East', 'West') { $walls += "        ${face}: $texture" }
+        $walls += "    '$($hall.First + $i)': $texture"     # the one texture on all four faces
     }
 }
 # YamlDotNet won't read a byte order mark, which PowerShell 5's UTF-8 writes: no BOM
