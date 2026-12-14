@@ -4,9 +4,9 @@
 FlickeringLamp:
   parent: FloorLamp
   properties:
-    "light.intensity": 170
-    "light.radius": 3
-    "light.color": "#FFB060"
-    "light.effect": flicker
-    "light.low": 90
-    "light.tics": 6
+    light.intensity: 170
+    light.radius: 3
+    light.color: "#FFB060"
+    light.effect: flicker
+    light.low: 90
+    light.tics: 6

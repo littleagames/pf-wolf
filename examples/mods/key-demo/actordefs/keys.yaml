@@ -10,11 +10,11 @@ RedKey:
   parent: Key
   properties:
     translation: red-key
-    "inventory.pickupmessage": "$GOTREDKEY"
-    "key.lockedmessage": "$NEEDREDKEY"
-    "key.switchlockedmessage": "$SWITCHNEEDREDKEY"
-    "key.statusbarpic": "redkey"
-    "key.statusbarslot": 2
+    inventory.pickupmessage: "$GOTREDKEY"
+    key.lockedmessage: "$NEEDREDKEY"
+    key.switchlockedmessage: "$SWITCHNEEDREDKEY"
+    key.statusbarpic: "redkey"
+    key.statusbarslot: 2
   states:
     Spawn:
       - GKEY A -1
@@ -23,11 +23,11 @@ BlueKey:
   parent: Key
   properties:
     translation: blue-key
-    "inventory.pickupmessage": "$GOTBLUEKEY"
-    "key.lockedmessage": "$NEEDBLUEKEY"
-    "key.switchlockedmessage": "$SWITCHNEEDBLUEKEY"
-    "key.statusbarpic": "bluekey"
-    "key.statusbarslot": 3
+    inventory.pickupmessage: "$GOTBLUEKEY"
+    key.lockedmessage: "$NEEDBLUEKEY"
+    key.switchlockedmessage: "$SWITCHNEEDBLUEKEY"
+    key.statusbarpic: "bluekey"
+    key.statusbarslot: 3
   states:
     Spawn:
       - GKEY A -1

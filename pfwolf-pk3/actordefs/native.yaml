@@ -4,10 +4,10 @@
 # https://www.littleagames.com/pf-wolf/docs/latest/reference/actor-properties
 Inventory:
   properties:
-    "inventory.amount": 1
-    "inventory.maxamount": 1
-    "inventory.interhubamount": 1
-    "inventory.pickupsound": "misc/i_pkup"
+    inventory.amount: 1
+    inventory.maxamount: 1
+    inventory.interhubamount: 1
+    inventory.pickupsound: "misc/i_pkup"
   states:
     Hide:
       - TNT1 A -1
@@ -16,41 +16,41 @@ CustomInventory:
 Ammo:
   parent: Inventory
   properties:
-    "inventory.pickupsound": "misc/ammo_pkup"
-    "inventory.interhubamount": 9999
+    inventory.pickupsound: "misc/ammo_pkup"
+    inventory.interhubamount: 9999
 
 Health:
   parent: Inventory
   properties:
-    "inventory.amount": 1
-    "inventory.maxamount": 0
-    "inventory.pickupsound": "misc/health_pkup"
+    inventory.amount: 1
+    inventory.maxamount: 0
+    inventory.pickupsound: "misc/health_pkup"
 
 BasicArmor:
   parent: Inventory
   properties:
-    "armor.saveamount": 100
-    "armor.savepercent": 33
+    armor.saveamount: 100
+    armor.savepercent: 33
 
 Key:
   parent: Inventory
   properties:
-    "inventory.pickupsound": "misc/k_pkup"
-    "inventory.interhubamount": 0
-    "key.lockedmessage": "$LOCKEDDOOR"
-    "key.switchlockedmessage": "$LOCKEDSWITCH"
-    "key.lockedsound": "player/usefail"
-    "key.statusbaremptypic": "nokey"
+    inventory.pickupsound: "misc/k_pkup"
+    inventory.interhubamount: 0
+    key.lockedmessage: "$LOCKEDDOOR"
+    key.switchlockedmessage: "$LOCKEDSWITCH"
+    key.lockedsound: "player/usefail"
+    key.statusbaremptypic: "nokey"
 
 
 GoldKey:
   parent: Key
   properties:
-    "inventory.pickupmessage": "$GOTGOLDKEY"
-    "key.lockedmessage": "$NEEDGOLDKEY"
-    "key.switchlockedmessage": "$SWITCHNEEDGOLDKEY"
-    "key.statusbarpic": "goldkey"
-    "key.statusbarslot": 0
+    inventory.pickupmessage: "$GOTGOLDKEY"
+    key.lockedmessage: "$NEEDGOLDKEY"
+    key.switchlockedmessage: "$SWITCHNEEDGOLDKEY"
+    key.statusbarpic: "goldkey"
+    key.statusbarslot: 0
   states:
     Spawn:
       - GKEY A -1
@@ -58,11 +58,11 @@ GoldKey:
 SilverKey:
   parent: Key
   properties:
-    "inventory.pickupmessage": "$GOTSILVERKEY"
-    "key.lockedmessage": "$NEEDSILVERKEY"
-    "key.switchlockedmessage": "$SWITCHNEEDSILVERKEY"
-    "key.statusbarpic": "silverkey"
-    "key.statusbarslot": 1
+    inventory.pickupmessage: "$GOTSILVERKEY"
+    key.lockedmessage: "$NEEDSILVERKEY"
+    key.switchlockedmessage: "$SWITCHNEEDSILVERKEY"
+    key.statusbarpic: "silverkey"
+    key.statusbarslot: 1
   states:
     Spawn:
       - SKEY A -1
@@ -70,33 +70,33 @@ ScoreItem:
   parent: Inventory
   flags: [COUNTITEM]
   properties:
-    "inventory.amount": 1
+    inventory.amount: 1
 
 BackpackItem:
   parent: Inventory
   flags: [INVENTORY.ALWAYSPICKUP]
   properties:
-    "inventory.amount": 1
-    "inventory.maxamount": 1
-    "inventory.interhubamount": 1
+    inventory.amount: 1
+    inventory.maxamount: 1
+    inventory.interhubamount: 1
 
 Powerup:
   parent: Inventory
   flags: [INVENTORY.ALWAYSPICKUP]
   properties:
-    "inventory.amount": 1
-    "inventory.maxamount": 1000000
-    "inventory.interhubamount": 0
-    "powerup.duration": 2100        # 30 seconds
-    "powerup.invulnerable": false
-    "powerup.weapon": ""
-    "powerup.weaponkills": false
-    "powerup.damagetype": ""
-    "powerup.attacksound": ""
-    "powerup.face": ""
-    "powerup.timerstyle": ""
-    "powerup.flash": false
-    "powerup.endsound": ""
+    inventory.amount: 1
+    inventory.maxamount: 1000000
+    inventory.interhubamount: 0
+    powerup.duration: 2100        # 30 seconds
+    powerup.invulnerable: false
+    powerup.weapon: ""
+    powerup.weaponkills: false
+    powerup.damagetype: ""
+    powerup.attacksound: ""
+    powerup.face: ""
+    powerup.timerstyle: ""
+    powerup.flash: false
+    powerup.endsound: ""
 
 Weapon:
   parent: Inventory

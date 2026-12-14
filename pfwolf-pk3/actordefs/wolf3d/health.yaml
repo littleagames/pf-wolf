@@ -4,9 +4,9 @@ DogFood:
     Spawn:
       - ALPO A -1
   properties:
-    "inventory.amount": 4
-    "inventory.pickupsound": "misc/dogfood_pkup"
-    "inventory.pickupmessage": "$GOTDOGFOOD"
+    inventory.amount: 4
+    inventory.pickupsound: "misc/dogfood_pkup"
+    inventory.pickupmessage: "$GOTDOGFOOD"
 
 DogFood2: 
   parent: DogFood
@@ -20,8 +20,8 @@ Food:
     Spawn:
       - FOOD A -1
   properties:
-    "inventory.amount": 10
-    "inventory.pickupmessage": "$GOTFOOD"
+    inventory.amount: 10
+    inventory.pickupmessage: "$GOTFOOD"
 
 Food2:
   parent: Food
@@ -35,9 +35,9 @@ FirstAidKit:
     Spawn:
       - MEDI A -1
   properties:
-      "inventory.amount": 25
-      "inventory.pickupsound": "misc/medkit_pkup"
-      "inventory.pickupmessage": "$GOTMEDKIT"
+      inventory.amount: 25
+      inventory.pickupsound: "misc/medkit_pkup"
+      inventory.pickupmessage: "$GOTMEDKIT"
 
 FirstAidKit2:
   parent: FirstAidKit
@@ -48,13 +48,13 @@ FirstAidKit2:
 ExtraLifeHealth:
   parent: Health
   properties:
-    "inventory.amount": 99
+    inventory.amount: 99
 
 # No pickup sound: A_GiveExtraMan plays the extra life sound (statusbar.yaml lives.sound)
 ExtraLife:
   parent: CustomInventory
   properties:
-    "inventory.pickupmessage": "$GOTEXTRALIFE"
+    inventory.pickupmessage: "$GOTEXTRALIFE"
   flags:
     - COUNTITEM
     - INVENTORY.ALWAYSPICKUP

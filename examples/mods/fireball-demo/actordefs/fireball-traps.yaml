@@ -23,12 +23,12 @@ Fireball:
       - frame: BOOM C 6 bright
         action: A_Remove
   properties:
-    "speed": 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
-    "attacksound": "flame/fire"
-    "deathsound": "missile/hit"
-    "light.intensity": 160
-    "light.radius": 2
-    "light.color": "#FF8030"
+    speed: 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
+    attacksound: "flame/fire"
+    deathsound: "missile/hit"
+    light.intensity: 160
+    light.radius: 2
+    light.color: "#FF8030"
 
 # Straight out of its face every second and a half, while a player is in sight within 8 tiles
 WallFireball:
@@ -84,14 +84,14 @@ HomingFireball:
         think: A_Projectile(3, 10)
         action: A_Home(12, 30)
   properties:
-    "speed": 3584
-    "light.color": "#FF3020"
+    speed: 3584
+    light.color: "#FF3020"
 
 # Slower fireballs for the spiral, so its arms can be seen winding out
 SpiralFireball:
   parent: Fireball
   properties:
-    "speed": 3072
+    speed: 3072
 
 # A pile of skulls that, with a player within 4 tiles, sprays a two-armed spiral: a pair of
 # fireballs every 8 tics, each pair turned 20 degrees on (A_FireSpiral). Once the player is

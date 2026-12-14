@@ -19,16 +19,16 @@ Player:
       - PLAY LMN 10
       - PLAY O -1
   properties:
-    "tag": "B.J. Blazkowicz"
-    "deathsound": "player/death"
-    "player.startitem":
+    tag: "B.J. Blazkowicz"
+    deathsound: "player/death"
+    player.startitem:
       Knife: 1
       Pistol: 1
       Clip: 8
-    "player.starthealth": 100
-    "player.startlives": 3
-    "player.maxhealth": 100
-    "player.maxlives": 9
+    player.starthealth: 100
+    player.startlives: 3
+    player.maxhealth: 100
+    player.maxlives: 9
     # Left out here, as examples:
     # "player.damagedealt": 1
     # "player.damagetaken": 1

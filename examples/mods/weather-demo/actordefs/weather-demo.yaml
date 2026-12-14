@@ -6,18 +6,18 @@
 PorchLamp:
   parent: CeilingLight
   properties:
-    "light.intensity": 200
-    "light.radius": 3
-    "light.color": "#FFD8A0"
+    light.intensity: 200
+    light.radius: 3
+    light.color: "#FFD8A0"
 
 Bonfire:
   properties:
-    "light.intensity": 230
-    "light.radius": 4
-    "light.color": "#FF9040"
-    "light.effect": flicker
-    "light.low": 150
-    "light.tics": 5
+    light.intensity: 230
+    light.radius: 4
+    light.color: "#FF9040"
+    light.effect: flicker
+    light.low: 150
+    light.tics: 5
   flags: [SOLID]
   states:
     Spawn:

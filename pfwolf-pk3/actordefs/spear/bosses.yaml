@@ -49,18 +49,18 @@ TransGrosse:
       - TRNS J 15
       - TRNS K -1
   properties:
-    "tag": "Trans Grosse"
-    "obituary": "$OB_BOSSGUN"
-    "health.baby": 850
-    "health.easy": 950
-    "health.normal": 1050
-    "health.hard": 1200
-    "monster.chasespeed": 1536
-    "points": 5000
-    "seesound": "trans/sight"
-    "deathsound": "trans/death"
-    "attacksound": "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
-    "dropitem": "GoldKey"
+    tag: "Trans Grosse"
+    obituary: "$OB_BOSSGUN"
+    health.baby: 850
+    health.easy: 950
+    health.normal: 1050
+    health.hard: 1200
+    monster.chasespeed: 1536
+    points: 5000
+    seesound: "trans/sight"
+    deathsound: "trans/death"
+    attacksound: "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
+    dropitem: "GoldKey"
 
 # MAP16. Chases like Trans Grosse; its volley also hurts at point-blank range (vanilla's
 # T_UShoot: T_Shoot with monster.pointblankdamage).
@@ -106,18 +106,18 @@ Ubermutant:
       - UBER L 15
       - UBER M -1
   properties:
-    "tag": "the Ubermutant"
-    "obituary": "$OB_UBERMUTANT"
-    "health.baby": 1050
-    "health.easy": 1150
-    "health.normal": 1250
-    "health.hard": 1400
-    "monster.pointblankdamage": 10 # T_Shoot's extra hurt when right beside the player
-    "monster.chasespeed": 3000
-    "points": 5000
-    "deathsound": "uber/death"
-    "attacksound": "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
-    "dropitem": "GoldKey"
+    tag: "the Ubermutant"
+    obituary: "$OB_UBERMUTANT"
+    health.baby: 1050
+    health.easy: 1150
+    health.normal: 1250
+    health.hard: 1400
+    monster.pointblankdamage: 10 # T_Shoot's extra hurt when right beside the player
+    monster.chasespeed: 3000
+    points: 5000
+    deathsound: "uber/death"
+    attacksound: "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
+    dropitem: "GoldKey"
 
 # MAP10. Dodges and backs off (T_DodgeChase, vanilla's T_Will); opens each volley with a rocket.
 Wilhelm:
@@ -160,18 +160,18 @@ Wilhelm:
       - WILL K 10
       - WILL L -1
   properties:
-    "tag": "Barnacle Wilhelm"
-    "obituary": "$OB_BOSSROCKET"
-    "health.baby": 950
-    "health.easy": 1050
-    "health.normal": 1150
-    "health.hard": 1300
-    "monster.chasespeed": 2048
-    "points": 5000
-    "seesound": "will/sight"
-    "deathsound": "will/death"
-    "attacksound": "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
-    "dropitem": "GoldKey"
+    tag: "Barnacle Wilhelm"
+    obituary: "$OB_BOSSROCKET"
+    health.baby: 950
+    health.easy: 1050
+    health.normal: 1150
+    health.hard: 1300
+    monster.chasespeed: 2048
+    points: 5000
+    seesound: "will/sight"
+    deathsound: "will/death"
+    attacksound: "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
+    dropitem: "GoldKey"
 
 # MAP18. Dodges and backs off (T_DodgeChase, vanilla's T_Will); each volley fires two rockets angled either side of
 # the player, each with a burst from its guns.
@@ -216,18 +216,18 @@ DeathKnight:
       - DKNT N 10
       - DKNT O -1
   properties:
-    "tag": "the Death Knight"
-    "obituary": "$OB_BOSSROCKET"
-    "health.baby": 1250
-    "health.easy": 1350
-    "health.normal": 1450
-    "health.hard": 1600
-    "monster.chasespeed": 2048
-    "points": 5000
-    "seesound": "knight/sight"
-    "deathsound": "knight/death"
-    "attacksound": "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
-    "dropitem": "GoldKey"
+    tag: "the Death Knight"
+    obituary: "$OB_BOSSROCKET"
+    health.baby: 1250
+    health.easy: 1350
+    health.normal: 1450
+    health.hard: 1600
+    monster.chasespeed: 2048
+    points: 5000
+    seesound: "knight/sight"
+    deathsound: "knight/death"
+    attacksound: "guard/attack" # vanilla Spear's T_Shoot plays NAZIFIRE for its bosses
+    dropitem: "GoldKey"
 
 # MAP21. Dodges and backs off (T_DodgeChase, vanilla's T_Will); fires sparks until it tires after three, then catches
 # its breath. Its death wins the game.
@@ -288,16 +288,16 @@ AngelOfDeath:
       - frame: ANGL P 130
         action: A_Victory
   properties:
-    "tag": "the Angel of Death"
-    "obituary": "$OB_ANGEL"
-    "health.baby": 1450
-    "health.easy": 1550
-    "health.normal": 1650
-    "health.hard": 2000
-    "monster.chasespeed": 1536
-    "points": 5000
-    "seesound": "angel/sight"
-    "deathsound": "angel/death"
+    tag: "the Angel of Death"
+    obituary: "$OB_ANGEL"
+    health.baby: 1450
+    health.easy: 1550
+    health.normal: 1650
+    health.hard: 2000
+    monster.chasespeed: 1536
+    points: 5000
+    seesound: "angel/sight"
+    deathsound: "angel/death"
 
 # MAP21's ghosts. Drift after the player (T_Ghosts); shot down, they fade and lie dormant,
 # then come back once nothing is in the way. Points only for the first kill, and not in the
@@ -335,12 +335,12 @@ Spectre:
       - frame: SPCT H 10
         action: A_Dormant
   properties:
-    "tag": "a Spectre"
-    "obituary": "$OB_SPECTRE"
-    "health.baby": 5
-    "health.easy": 10
-    "health.normal": 15
-    "health.hard": 25
-    "monster.chasespeed": 800
-    "points": 200
-    "seesound": "ghost/sight"
+    tag: "a Spectre"
+    obituary: "$OB_SPECTRE"
+    health.baby: 5
+    health.easy: 10
+    health.normal: 15
+    health.hard: 25
+    monster.chasespeed: 800
+    points: 200
+    seesound: "ghost/sight"

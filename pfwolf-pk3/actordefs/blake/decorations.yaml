@@ -24,7 +24,7 @@ FloorLamp:
   radius: 32
   flags: [SOLID]
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - FLRL A -1
@@ -106,7 +106,7 @@ GeneralTable:
 # Ceiling light
 CeilingLight:
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - CLT1 A -1
@@ -152,7 +152,7 @@ Gurney:
 # Indirect half-sphere light
 IndirectHalfSphere:
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - IDHS A -1
@@ -230,7 +230,7 @@ HamBone:
 # Video game machine
 VideoGameMachine:
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - IDSL A -1
@@ -334,7 +334,7 @@ HiTechPost:
 # Ceiling lamp
 CeilingLamp2:
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - CLT2 A -1
@@ -342,7 +342,7 @@ CeilingLamp2:
 # Ceiling lamp
 CeilingLamp3:
   properties:
-    "lighten": partial-bright
+    lighten: partial-bright
   states:
     Spawn:
       - CLT3 A -1

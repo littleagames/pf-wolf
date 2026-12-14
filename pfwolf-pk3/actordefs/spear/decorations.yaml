@@ -8,7 +8,7 @@ SkullOnStick:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 60
+    prophunt.health: 60
   states:
     Spawn:
       - SKWR A -1
@@ -18,7 +18,7 @@ BloodyCage:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG3 A -1
@@ -28,7 +28,7 @@ CageWithGibs:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG4 A -1
@@ -37,7 +37,7 @@ CageWithGibs:
 RedLight:
   radius: 32
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - RLMP A -1
@@ -47,7 +47,7 @@ CowSkull:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - COWC A -1
@@ -57,7 +57,7 @@ BloodyWell:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - WEL3 A -1
@@ -67,7 +67,7 @@ AngelStatue:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - STAT A -1
@@ -77,7 +77,7 @@ MarblePillar:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - COL2 A -1
@@ -87,7 +87,7 @@ Truck:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - TRUK A -1

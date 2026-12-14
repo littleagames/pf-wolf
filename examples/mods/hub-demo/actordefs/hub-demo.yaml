@@ -9,12 +9,12 @@
 HubEmblem:
   parent: CustomInventory
   properties:
-    "inventory.amount": 1
-    "inventory.maxamount": 1
-    "inventory.interhubamount": 1
-    "inventory.pickupsound": "treasure/crown/pickup"
-    "light.intensity": 150
-    "light.radius": 2
+    inventory.amount: 1
+    inventory.maxamount: 1
+    inventory.interhubamount: 1
+    inventory.pickupsound: "treasure/crown/pickup"
+    light.intensity: 150
+    light.radius: 2
   states:
     Spawn:
       - CRWN A -1
@@ -23,25 +23,25 @@ CellblockEmblem:
   parent: HubEmblem
   properties:
     translation: emblem-blue
-    "light.color": "#4080FF"
-    "inventory.pickupmessage": "$HUB_GOTCELLBLOCK"
-    "key.lockedmessage": "$HUB_NEEDCELLBLOCK"
+    light.color: "#4080FF"
+    inventory.pickupmessage: "$HUB_GOTCELLBLOCK"
+    key.lockedmessage: "$HUB_NEEDCELLBLOCK"
 
 ArmoryEmblem:
   parent: HubEmblem
   properties:
     translation: emblem-green
-    "light.color": "#40FF60"
-    "inventory.pickupmessage": "$HUB_GOTARMORY"
-    "key.lockedmessage": "$HUB_NEEDARMORY"
+    light.color: "#40FF60"
+    inventory.pickupmessage: "$HUB_GOTARMORY"
+    key.lockedmessage: "$HUB_NEEDARMORY"
 
 ChapelEmblem:
   parent: HubEmblem
   properties:
     translation: emblem-red
-    "light.color": "#FF4040"
-    "inventory.pickupmessage": "$HUB_GOTCHAPEL"
-    "key.lockedmessage": "$HUB_NEEDCHAPEL"
+    light.color: "#FF4040"
+    inventory.pickupmessage: "$HUB_GOTCHAPEL"
+    key.lockedmessage: "$HUB_NEEDCHAPEL"
 
 # What shows on the hub's teleport pad (mapdefs/triggers.yaml `class`): Wolf3D's puddle, tinted
 # violet and glowing, pulsing slowly
@@ -49,9 +49,9 @@ HubTeleportPool:
   parent: Puddle
   properties:
     translation: pool-violet
-    "light.intensity": 200
-    "light.radius": 3
-    "light.color": "#B060FF"
-    "light.effect": pulse
-    "light.low": 100
-    "light.tics": 70
+    light.intensity: 200
+    light.radius: 3
+    light.color: "#B060FF"
+    light.effect: pulse
+    light.low: 100
+    light.tics: 70

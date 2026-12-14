@@ -66,17 +66,17 @@ Guard:
       - GARD M 15
       - GARD N -1
   properties:
-    "tag": "Guard"
-    "obituary": "$OB_GUARD"
-    "health": 25
-    "speed": 512
-    "monster.chasespeedmultiplier": 3
-    "points": 100
-    "seesound": "guard/sight" # id's HALTSND
-    "attacksound": "guard/attack" # id's NAZIFIRESND, every soldier's
-    "deathsound": "guard/death"
-    "dropitem": "DroppedClip"
-    "monster.reactiondelay": [1, 4] # tics after first sighting: 1 + random()/4
+    tag: "Guard"
+    obituary: "$OB_GUARD"
+    health: 25
+    speed: 512
+    monster.chasespeedmultiplier: 3
+    points: 100
+    seesound: "guard/sight" # id's HALTSND
+    attacksound: "guard/attack" # id's NAZIFIRESND, every soldier's
+    deathsound: "guard/death"
+    dropitem: "DroppedClip"
+    monster.reactiondelay: [1, 4] # tics after first sighting: 1 + random()/4
 
 # -----------------------------------------------------------------------
 # Officer (classtypes.officerobj / enemytypes.en_officer)
@@ -129,17 +129,17 @@ Officer:
       - OFFI N 11
       - OFFI O -1
   properties:
-    "tag": "Officer"
-    "obituary": "$OB_OFFICER"
-    "health": 50
-    "speed": 512
-    "monster.chasespeedmultiplier": 5
-    "points": 400
-    "seesound": "officer/sight" # id's SPIONSND
-    "attacksound": "officer/attack" # id's NAZIFIRESND, every soldier's
-    "deathsound": "officer/death"
-    "dropitem": "DroppedClip"
-    "monster.reactiondelay": [2] # tics after first sighting: a fixed 2
+    tag: "Officer"
+    obituary: "$OB_OFFICER"
+    health: 50
+    speed: 512
+    monster.chasespeedmultiplier: 5
+    points: 400
+    seesound: "officer/sight" # id's SPIONSND
+    attacksound: "officer/attack" # id's NAZIFIRESND, every soldier's
+    deathsound: "officer/death"
+    dropitem: "DroppedClip"
+    monster.reactiondelay: [2] # tics after first sighting: a fixed 2
 
 # -----------------------------------------------------------------------
 # SS (classtypes.ssobj / enemytypes.en_ss)
@@ -211,23 +211,23 @@ SS:
       - SSWV L 15
       - SSWV M -1
   properties:
-    "tag": "SS Guard"
-    "obituary": "$OB_SS"
-    "health": 100
-    "speed": 512
-    "monster.chasespeedmultiplier": 4
-    "points": 500
-    "seesound": "wolfss/sight" # id's SCHUTZADSND
-    "attacksound": "wolfss/attack" # id's SSFIRESND
-    "deathsound": "wolfss/death"
-    "dropitem": "DroppedClip"
+    tag: "SS Guard"
+    obituary: "$OB_SS"
+    health: 100
+    speed: 512
+    monster.chasespeedmultiplier: 4
+    points: 500
+    seesound: "wolfss/sight" # id's SCHUTZADSND
+    attacksound: "wolfss/attack" # id's SSFIRESND
+    deathsound: "wolfss/death"
+    dropitem: "DroppedClip"
     # Drops a MachineGun instead of the Clip while the player holds nothing as
     # good (KillActor's bestweapon < wp_machinegun).
-    "dropweapon": "MachineGun"
+    dropweapon: "MachineGun"
     # SS are better shots: T_Shoot halves their effective distance penalty
     # (dist = dist * 2 / 3) when rolling to hit the player.
-    "monster.sharpshooter": true
-    "monster.reactiondelay": [1, 6] # tics after first sighting: 1 + random()/6
+    monster.sharpshooter: true
+    monster.reactiondelay: [1, 6] # tics after first sighting: 1 + random()/6
 
 # -----------------------------------------------------------------------
 # Mutant (classtypes.mutantobj / enemytypes.en_mutant)
@@ -286,19 +286,19 @@ Mutant:
       - MTNT O 7
       - MTNT P -1
   properties:
-    "tag": "Mutant"
-    "obituary": "$OB_MUTANT"
-    "health.baby": 45
-    "health.easy": 55
-    "health.normal": 55
-    "health.hard": 65
-    "speed": 512
-    "monster.chasespeedmultiplier": 3
-    "points": 700
-    "attacksound": "mutant/attack" # id's NAZIFIRESND; it has no sight sound
-    "deathsound": "mutant/death"
-    "dropitem": "DroppedClip"
-    "monster.reactiondelay": [1, 6] # tics after first sighting: 1 + random()/6
+    tag: "Mutant"
+    obituary: "$OB_MUTANT"
+    health.baby: 45
+    health.easy: 55
+    health.normal: 55
+    health.hard: 65
+    speed: 512
+    monster.chasespeedmultiplier: 3
+    points: 700
+    attacksound: "mutant/attack" # id's NAZIFIRESND; it has no sight sound
+    deathsound: "mutant/death"
+    dropitem: "DroppedClip"
+    monster.reactiondelay: [1, 6] # tics after first sighting: 1 + random()/6
 
 # -----------------------------------------------------------------------
 # Dog (classtypes.dogobj / enemytypes.en_dog)
@@ -356,19 +356,19 @@ Dog:
       - frame: DOGY K 15
         next-state: Dead
   properties:
-    "tag": "Dog"
-    "obituary": "$OB_DOG"
-    "health": 1
-    "speed": 1500
-    "monster.chasespeedmultiplier": 2
-    "points": 200
-    "seesound": "dog/sight" # id's DOGBARKSND
-    "attacksound": "dog/attack" # T_Bite plays "DOGATTACK"
-    "deathsound": "dog/death"
+    tag: "Dog"
+    obituary: "$OB_DOG"
+    health: 1
+    speed: 1500
+    monster.chasespeedmultiplier: 2
+    points: 200
+    seesound: "dog/sight" # id's DOGBARKSND
+    attacksound: "dog/attack" # T_Bite plays "DOGATTACK"
+    deathsound: "dog/death"
     # No dropitem -- KillActor has no case for dogobj.
     # Attack is melee only: T_Bite deals random()>>4 damage (chance 180/256)
     # when within MINACTORDIST of the player.
-    "monster.reactiondelay": [1, 8] # tics after first sighting: 1 + random()/8
+    monster.reactiondelay: [1, 8] # tics after first sighting: 1 + random()/8
 
 # -----------------------------------------------------------------------
 # DeadGuard -- pre-placed corpse decoration (mapdefs/wolf3d/decorations.yaml

@@ -20,15 +20,15 @@ ElectroAlien:
   parent: BlakeEnemy
   flags: [NOTCOUNTED, NOTICEWHENSEEN, PROJECTILETRANSPARENT, bright]
   properties:
-    "attackinfo": "$BS_ATTACK_ELECTRO"
-    "tag": "$BS_ELECTROALIEN"
-    "health.baby": 18
-    "health.easy": 37
-    "health.normal": 112
-    "health.hard": 150
-    "points": 5150
-    "monster.reactiondelay": [1]
-    "deathsound": "bs/elecdie"
+    attackinfo: "$BS_ATTACK_ELECTRO"
+    tag: "$BS_ELECTROALIEN"
+    health.baby: 18
+    health.easy: 37
+    health.normal: 112
+    health.hard: 150
+    points: 5150
+    monster.reactiondelay: [1]
+    deathsound: "bs/elecdie"
   states:
     # Appearing out of the wall, then straight after Blake
     Spawn:
@@ -61,9 +61,9 @@ ElectroAlien:
 ElectroShot:
   flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
-    "speed": 7168
-    "spread": 2
-    "attacksound": "bs/electshot"
+    speed: 7168
+    spread: 2
+    attacksound: "bs/electshot"
   states:
     Spawn:
       - { frame: ELCS AB 1, think: "A_Projectile(0, 7)" }
@@ -79,17 +79,17 @@ ElectroSphere:
   parent: BlakeMonster
   flags: [NOTSOLID, NODOORS, bright]
   properties:
-    "attackinfo": "$BS_ATTACK_SPHERE"
-    "tag": "$BS_ELECTROSPHERE"
-    "health": 1
-    "points": 2055
-    "speed": 3096
-    "monster.bounce": "diagonal"
-    "monster.touchdamage": 4
+    attackinfo: "$BS_ATTACK_SPHERE"
+    tag: "$BS_ELECTROSPHERE"
+    health: 1
+    points: 2055
+    speed: 3096
+    monster.bounce: "diagonal"
+    monster.touchdamage: 4
     # bstone zaps every frame (70 a second: dead as a sphere passes through); DOS drew a frame
     # about every 3 tics, as the electro-alien's bursts assume
-    "monster.touchtics": 3
-    "touchsound": "bs/elecarcdamage"
+    monster.touchtics: 3
+    touchsound: "bs/elecarcdamage"
   states:
     Spawn:
       - { frame: ESPR ABC 10, think: T_Bounce }
@@ -104,12 +104,12 @@ ElectroSphere:
 ElectroSphereVertical:
   parent: ElectroSphere
   properties:
-    "monster.bounce": "vertical"
+    monster.bounce: "vertical"
 
 ElectroSphereHorizontal:
   parent: ElectroSphere
   properties:
-    "monster.bounce": "horizontal"
+    monster.bounce: "horizontal"
 
 # -----------------------------------------------------------------------
 # Liquid alien: a puddle that slides after Blake (and can't be shot) until it's near, rises up,
@@ -119,19 +119,19 @@ LiquidAlien:
   parent: BlakeEnemy
   flags: [NOTICEWHENSEEN, NODOORS, PROJECTILETRANSPARENT]
   properties:
-    "attackinfo": "$BS_ATTACK_LIQUID"
-    "tag": "$BS_LIQUIDALIEN"
-    "health.baby": 47
-    "health.easy": 66
-    "health.normal": 163
-    "health.hard": 210
-    "points": 12000
-    "speed": 1536
-    "monster.reactiondelay": [1, 6]
+    attackinfo: "$BS_ATTACK_LIQUID"
+    tag: "$BS_LIQUIDALIEN"
+    health.baby: 47
+    health.easy: 66
+    health.normal: 163
+    health.hard: 210
+    points: 12000
+    speed: 1536
+    monster.reactiondelay: [1, 6]
     # Chasing, it rises rarely and only from three tiles or more
-    "monster.attackchance": 30
-    "monster.attackmindist": 3
-    "deathsound": "bs/liquiddie"
+    monster.attackchance: 30
+    monster.attackmindist: 3
+    deathsound: "bs/liquiddie"
   states:
     Spawn:
       - { frame: LIQA A 0, action: A_SetShootable("off") }
@@ -160,9 +160,9 @@ LiquidAlien:
 LiquidShot:
   flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS]
   properties:
-    "speed": 7168
-    "speed.random": 256
-    "spread": 2
+    speed: 7168
+    speed.random: 256
+    spread: 2
   states:
     Spawn:
       - { frame: LIQS ABC 10, think: "A_Projectile(0, 15)" }
@@ -179,20 +179,20 @@ HangingTurret:
   parent: BlakeMonster
   flags: [NOTSOLID]
   properties:
-    "spawn.tics": 1         # bstone's s_terrot_wait: a roll at spawn (demos rely on it)
-    "blast.immune": true
-    "attackinfo": "$BS_ATTACK_TURRET"
-    "tag": "$BS_TURRET"
-    "health.baby": 6
-    "health.easy": 9
-    "health.normal": 23
-    "health.hard": 28
-    "points": 1050
-    "monster.minweapon": "RapidAssaultWeapon"
-    "monster.reactiondelay": [1, 4]
-    "seesound": "bs/turret"
-    "attacksound": "bs/atkcharged"
-    "deathsound": ["bs/explode1", "bs/explode2"]
+    spawn.tics: 1         # bstone's s_terrot_wait: a roll at spawn (demos rely on it)
+    blast.immune: true
+    attackinfo: "$BS_ATTACK_TURRET"
+    tag: "$BS_TURRET"
+    health.baby: 6
+    health.easy: 9
+    health.normal: 23
+    health.hard: 28
+    points: 1050
+    monster.minweapon: "RapidAssaultWeapon"
+    monster.reactiondelay: [1, 4]
+    seesound: "bs/turret"
+    attacksound: "bs/atkcharged"
+    deathsound: ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
       - { frame: TURR A -1, think: T_Seek }
@@ -223,21 +223,21 @@ FloatingBomb:
   # (Planet Strike's doesn't: actordefs/planetstrike/machines.yaml)
   flags: [CHASEDIR, NOTICEWHENSEEN]
   properties:
-    "attackinfo": "$BS_ATTACK_DRONE"
-    "tag": "$BS_FLOATINGBOMB"
-    "health.baby": 20
-    "health.easy": 40
-    "health.normal": 60
-    "health.hard": 85
-    "points": 2025
-    "monster.chasespeedmultiplier": 3
-    "monster.reactiondelay": [1, 4]
-    "monster.attackrange": 1
-    "monster.damagestates": [Chase, Chase2, Chase3, Chase4]
-    "blast.damage": 500       # any blast sets it off (bstone's ExplodeFill), so they chain
-    "blast.noflash": true     # with no blast-flash on it, as bstone's
-    "seesound": "bs/scout_alert"
-    "deathsound": ["bs/explode1", "bs/explode2"]
+    attackinfo: "$BS_ATTACK_DRONE"
+    tag: "$BS_FLOATINGBOMB"
+    health.baby: 20
+    health.easy: 40
+    health.normal: 60
+    health.hard: 85
+    points: 2025
+    monster.chasespeedmultiplier: 3
+    monster.reactiondelay: [1, 4]
+    monster.attackrange: 1
+    monster.damagestates: [Chase, Chase2, Chase3, Chase4]
+    blast.damage: 500       # any blast sets it off (bstone's ExplodeFill), so they chain
+    blast.noflash: true     # with no blast-flash on it, as bstone's
+    seesound: "bs/scout_alert"
+    deathsound: ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
       - { frame: FSCT A 20, think: T_Stand }
@@ -271,9 +271,9 @@ FloatingBombFixed:
   parent: FloatingBomb
   flags: [STATIONARY]
   properties:
-    "spawn.tics": 20        # bstone's s_scout_stand: a roll at spawn (demos rely on it)
-    "switched": kill      # a smart switch on its tile sets it off (Gameplay/SmartSwitches.cs)
-    "seesound": ""
+    spawn.tics: 20        # bstone's s_scout_stand: a roll at spawn (demos rely on it)
+    switched: kill      # a smart switch on its tile sets it off (Gameplay/SmartSwitches.cs)
+    seesound: ""
   states:
     Spawn:
       - FSCT A -1
@@ -286,19 +286,19 @@ VolatileTransport:
   parent: BlakeEnemy
   flags: [BLIND]
   properties:
-    "spawn.tics": [20, 15]  # bstone's s_scout_stand/s_scout_path1: a roll at spawn (demos rely on it)
-    "attackinfo": "$BS_ATTACK_TRANSPORT"
-    "tag": "$BS_VOLATILETRANSPORT"
-    "health.baby": 17
-    "health.easy": 25
-    "health.normal": 63
-    "health.hard": 75
-    "points": 2025
-    "monster.painattack": 0
-    "monster.damagestates": [Path, Path2, Path3, Path4]
-    "blast.damage": 500       # any blast sets it off (bstone's ExplodeFill), so they chain
-    "blast.noflash": true     # with no blast-flash on it, as bstone's
-    "deathsound": ["bs/explode1", "bs/explode2"]
+    spawn.tics: [20, 15]  # bstone's s_scout_stand/s_scout_path1: a roll at spawn (demos rely on it)
+    attackinfo: "$BS_ATTACK_TRANSPORT"
+    tag: "$BS_VOLATILETRANSPORT"
+    health.baby: 17
+    health.easy: 25
+    health.normal: 63
+    health.hard: 75
+    points: 2025
+    monster.painattack: 0
+    monster.damagestates: [Path, Path2, Path3, Path4]
+    blast.damage: 500       # any blast sets it off (bstone's ExplodeFill), so they chain
+    blast.noflash: true     # with no blast-flash on it, as bstone's
+    deathsound: ["bs/explode1", "bs/explode2"]
   states:
     Spawn:
       - GSCT A -1
@@ -330,7 +330,7 @@ VolatileTransportFixed:
   parent: VolatileTransport
   flags: [STATIONARY]
   properties:
-    "switched": kill      # a smart switch on its tile sets it off (Gameplay/SmartSwitches.cs)
+    switched: kill      # a smart switch on its tile sets it off (Gameplay/SmartSwitches.cs)
 
 # -----------------------------------------------------------------------
 # Projection generator: destroying them all wins the level. It flinches at its first hit;
@@ -343,17 +343,17 @@ ProjectionGenerator:
   parent: BlakeMonster
   flags: [STATIONARY]
   properties:
-    "blast.immune": true
-    "lighten": partial-bright
-    "attackinfo": "$BS_ATTACK_GENERATOR"
-    "tag": "$BS_GENERATOR"
-    "health.baby": 150
-    "health.easy": 175
-    "health.normal": 375
-    "health.hard": 450
-    "points": 50000
-    "monster.painonce": true
-    "deathsound": "bs/explode1"
+    blast.immune: true
+    lighten: partial-bright
+    attackinfo: "$BS_ATTACK_GENERATOR"
+    tag: "$BS_GENERATOR"
+    health.baby: 150
+    health.easy: 175
+    health.normal: 375
+    health.hard: 450
+    points: 50000
+    monster.painonce: true
+    deathsound: "bs/explode1"
   states:
     Spawn:
       - EXDE A -1
@@ -392,7 +392,7 @@ SecurityLight:
 SteamGrate:
   parent: BlakeMonster
   properties:
-    "spawn.tics": 1         # bstone's s_steamgrate: a roll at spawn (demos rely on it)
+    spawn.tics: 1         # bstone's s_steamgrate: a roll at spawn (demos rely on it)
   states:
     Spawn:
       - { frame: GRAT A -1, think: T_SteamVent }
@@ -404,7 +404,7 @@ SteamGrate:
 SteamVentPipe:
   parent: BlakeMonster
   properties:
-    "spawn.tics": 1
+    spawn.tics: 1
   states:
     Spawn:
       - { frame: ALCL A -1, think: T_SteamVent }
@@ -444,7 +444,7 @@ FlickeringLight:
 GreenOoze:
   parent: BlakeMonster
   properties:
-    "attackinfo": "$BS_ATTACK_GREENOOZE"
+    attackinfo: "$BS_ATTACK_GREENOOZE"
   states:
     Spawn:
       - OOZ1 AB 30
@@ -453,7 +453,7 @@ GreenOoze:
 BlackOoze:
   parent: BlakeMonster
   properties:
-    "attackinfo": "$BS_ATTACK_BLACKOOZE"
+    attackinfo: "$BS_ATTACK_BLACKOOZE"
   states:
     Spawn:
       - OOZ2 AB 30

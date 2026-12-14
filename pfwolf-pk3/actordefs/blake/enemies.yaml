@@ -10,8 +10,8 @@ BlakeEnemy:
   parent: BlakeMonster
   flags: [PATROLTURNS, NOLOCKEDDOORS, STEPBACK]
   properties:
-    "speed": 512
-    "monster.painattack": 192
+    speed: 512
+    monster.painattack: 192
 
 # -----------------------------------------------------------------------
 # Rent-a-cop: runs off for a charge pack or food when out of shots or hurt
@@ -20,26 +20,26 @@ RentACop:
   parent: BlakeEnemy
   flags: [SMART]
   properties:
-    "attackinfo": "$BS_ATTACK_RENTACOP"
-    "tag": "$BS_RENTACOP"
-    "health.baby": 6
-    "health.easy": 9
-    "health.normal": 25
-    "health.hard": 38
-    "points": 1025
-    "monster.chasespeedmultiplier": 3
-    "monster.reactiondelay": [1, 4]
-    "monster.ammo": 8
-    "seesound": "bs/halt"
-    "attacksound": "bs/atkcharged"
-    "deathsound": ["bs/rentdeath1", "bs/rentdeath2"]
+    attackinfo: "$BS_ATTACK_RENTACOP"
+    tag: "$BS_RENTACOP"
+    health.baby: 6
+    health.easy: 9
+    health.normal: 25
+    health.hard: 38
+    points: 1025
+    monster.chasespeedmultiplier: 3
+    monster.reactiondelay: [1, 4]
+    monster.ammo: 8
+    seesound: "bs/halt"
+    attacksound: "bs/atkcharged"
+    deathsound: ["bs/rentdeath1", "bs/rentdeath2"]
     # Its slow fire protector while Blake hasn't one, else a charge pack, or (one time in four,
     # or always once it's out of shots) a food token
-    "dropweapon": "SlowFireProtector"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
-    "dropitem.alt": "FoodToken"
-    "dropitem.altchance": 65
+    dropweapon: "SlowFireProtector"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
+    dropitem.alt: "FoodToken"
+    dropitem.altchance: 65
   states:
     Spawn:
       - frame: RENT A -1
@@ -96,24 +96,24 @@ ProGuard:
   parent: BlakeEnemy
   flags: [SMART]
   properties:
-    "attackinfo": "$BS_ATTACK_PROGUARD"
-    "tag": "$BS_PROGUARD"
-    "health.baby": 43
-    "health.easy": 63
-    "health.normal": 150
-    "health.hard": 175
-    "points": 5000
-    "monster.chasespeedmultiplier": 4
-    "monster.reactiondelay": [1, 6]
-    "monster.ammo": 25
-    "seesound": "bs/prohalt"
-    "attacksound": "bs/atkburstrifle"
-    "deathsound": ["bs/proguarddeath", "bs/prodeath2"]
-    "dropweapon": "RapidAssaultWeapon"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
-    "dropitem.alt": "FoodToken"
-    "dropitem.altchance": 65
+    attackinfo: "$BS_ATTACK_PROGUARD"
+    tag: "$BS_PROGUARD"
+    health.baby: 43
+    health.easy: 63
+    health.normal: 150
+    health.hard: 175
+    points: 5000
+    monster.chasespeedmultiplier: 4
+    monster.reactiondelay: [1, 6]
+    monster.ammo: 25
+    seesound: "bs/prohalt"
+    attacksound: "bs/atkburstrifle"
+    deathsound: ["bs/proguarddeath", "bs/prodeath2"]
+    dropweapon: "RapidAssaultWeapon"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
+    dropitem.alt: "FoodToken"
+    dropitem.altchance: 65
   states:
     Spawn:
       - frame: PROG A -1
@@ -174,27 +174,27 @@ ProGuard:
 SwatGuard:
   parent: BlakeEnemy
   properties:
-    "attackinfo": "$BS_ATTACK_SWAT"
-    "tag": "$BS_SWATGUARD"
-    "health.baby": 88
-    "health.easy": 112
-    "health.normal": 325
-    "health.hard": 425
-    "points": 7025
-    "monster.chasespeedmultiplier": 3
-    "monster.reactiondelay": [1, 6]
-    "monster.ammo": 30
-    "monster.sharpshooter": true
-    "monster.woundstages": [0, 1]
-    "seesound": "bs/swathalt"
-    "attacksound": "bs/atkburstrifle"
-    "deathsound": ["bs/swatdie", "bs/swatdeath3"]
-    "woundsound": "bs/swatdeath2"
-    "dropweapon": "RapidAssaultWeapon"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
-    "dropitem.alt": "FoodToken"
-    "dropitem.altchance": 65
+    attackinfo: "$BS_ATTACK_SWAT"
+    tag: "$BS_SWATGUARD"
+    health.baby: 88
+    health.easy: 112
+    health.normal: 325
+    health.hard: 425
+    points: 7025
+    monster.chasespeedmultiplier: 3
+    monster.reactiondelay: [1, 6]
+    monster.ammo: 30
+    monster.sharpshooter: true
+    monster.woundstages: [0, 1]
+    seesound: "bs/swathalt"
+    attacksound: "bs/atkburstrifle"
+    deathsound: ["bs/swatdie", "bs/swatdeath3"]
+    woundsound: "bs/swatdeath2"
+    dropweapon: "RapidAssaultWeapon"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
+    dropitem.alt: "FoodToken"
+    dropitem.altchance: 65
   states:
     Spawn:
       - frame: SWAT A -1
@@ -263,9 +263,9 @@ SwatGuard:
 # -----------------------------------------------------------------------
 BioTech:
   properties:
-    "spawn.random": [Scientist, Informant]
+    spawn.random: [Scientist, Informant]
     # bstone's s_ofcstand/s_ofcpath1: SpawnNewObj's roll comes before the informant one
-    "spawn.tics": [0, 20]
+    spawn.tics: [0, 20]
   states:
     Spawn:
       - GSCI A -1
@@ -276,29 +276,29 @@ Scientist:
   # (not in Planet Strike: actordefs/planetstrike/health.yaml)
   flags: [SMART, FRIENDLY, RANDOMTURN, TALKATIVE, NOTICEWHENSEEN]
   properties:
-    "attackinfo": "$BS_ATTACK_SCIENTIST"
-    "tag": "$BS_SCIENTIST"
-    "health.baby": 6
-    "health.easy": 9
-    "health.normal": 23
-    "health.hard": 28
-    "points": 500
-    "monster.chasespeedmultiplier": 3
-    "monster.reactiondelay": [2, 0]
-    "monster.ammo": 8
-    "seesound": "bs/scientisthalt"
-    "attacksound": "bs/atkcharged"
-    "deathsound": ["bs/scientistdeath", "bs/scideath2", "bs/scideath3"]
+    attackinfo: "$BS_ATTACK_SCIENTIST"
+    tag: "$BS_SCIENTIST"
+    health.baby: 6
+    health.easy: 9
+    health.normal: 23
+    health.hard: 28
+    points: 500
+    monster.chasespeedmultiplier: 3
+    monster.reactiondelay: [2, 0]
+    monster.ammo: 8
+    seesound: "bs/scientisthalt"
+    attacksound: "bs/atkcharged"
+    deathsound: ["bs/scientistdeath", "bs/scideath2", "bs/scideath3"]
     # A charge pack, or one time in four a food token; nothing once it's out of shots
-    "dropitem": "ChargePack"
-    "dropitem.alt": "FoodToken"
-    "dropitem.altchance": 65
-    "dropitem.needsammo": true
-    "talk.header": "$BS_INTERROGATE"
-    "talk.friendly": "NiceScientistHints"
-    "talk.hostile": "MeanScientistHints"
-    "talk.style": "Talk"
-    "talk.sound": "bs/interrogate"
+    dropitem: "ChargePack"
+    dropitem.alt: "FoodToken"
+    dropitem.altchance: 65
+    dropitem.needsammo: true
+    talk.header: "$BS_INTERROGATE"
+    talk.friendly: "NiceScientistHints"
+    talk.hostile: "MeanScientistHints"
+    talk.style: "Talk"
+    talk.sound: "bs/interrogate"
   states:
     Spawn:
       - frame: GSCI A -1
@@ -352,15 +352,15 @@ Scientist:
 Informant:
   parent: Scientist
   properties:
-    "tag": "$BS_INFORMANT"
-    "health.baby": 1
-    "health.easy": 1
-    "health.normal": 1
-    "health.hard": 1
-    "monster.ammo": 0
-    "deathsound": ["bs/informantdeath", "bs/informdeath2", "bs/informdeath3"]
-    "talk.header": "$BS_INTERROGATE_INFORMANT"
-    "talk.hints": "InformantHints"
-    "talk.gifts": ["ChargePack", "FoodTokens5"]
-    "talk.giftmessages": ["$BS_INFORMANT_AMMO", "$BS_INFORMANT_TOKENS"]
-    "talk.killedmessage": "$BS_KILLEDINFORMANT"
+    tag: "$BS_INFORMANT"
+    health.baby: 1
+    health.easy: 1
+    health.normal: 1
+    health.hard: 1
+    monster.ammo: 0
+    deathsound: ["bs/informantdeath", "bs/informdeath2", "bs/informdeath3"]
+    talk.header: "$BS_INTERROGATE_INFORMANT"
+    talk.hints: "InformantHints"
+    talk.gifts: ["ChargePack", "FoodTokens5"]
+    talk.giftmessages: ["$BS_INFORMANT_AMMO", "$BS_INFORMANT_TOKENS"]
+    talk.killedmessage: "$BS_KILLEDINFORMANT"

@@ -9,8 +9,8 @@ PropPlayer:
   parent: Player
   properties:
     # Nothing to fight with, and never picks up a weapon or ammo
-    "player.weapons": [PropHands]
-    "player.startitem":
+    player.weapons: [PropHands]
+    player.startitem:
       PropHands: 1
 
 # A prop's empty hands: nothing to see, and firing taunts the hunters with a sound from where
@@ -20,10 +20,10 @@ PropPlayer:
 PropHands:
   parent: Weapon
   properties:
-    "inventory.type": PropHands
-    "inventory.restrictedto": [PropPlayer]      # not one for the MLI cheat to hand out
-    "weapon.slot": 1
-    "weapon.selectionorder": 9000
+    inventory.type: PropHands
+    inventory.restrictedto: [PropPlayer]      # not one for the MLI cheat to hand out
+    weapon.slot: 1
+    weapon.selectionorder: 9000
   states:
     Ready:
       - frame: TNT1 A 1

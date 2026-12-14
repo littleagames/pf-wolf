@@ -36,15 +36,15 @@ DualNeutronDisruptor:
 AntiPlasmaCannon:
   parent: "BlakeEnergyWeapon"
   properties:
-    "inventory.type": AntiPlasmaCannon
-    "inventory.icon": "STWEAP6"
-    "inventory.pickupsound": "bs/getcannon"
-    "inventory.pickupmessage": "$BS_GOTANTIPLASMA"
-    "weapon.slot": 6
-    "weapon.selectionorder": 400
-    "weapon.knockback": 20480
-    "weapon.ammouse1": 8
-    "attacksound": "bs/atkioncannon"
+    inventory.type: AntiPlasmaCannon
+    inventory.icon: "STWEAP6"
+    inventory.pickupsound: "bs/getcannon"
+    inventory.pickupmessage: "$BS_GOTANTIPLASMA"
+    weapon.slot: 6
+    weapon.selectionorder: 400
+    weapon.knockback: 20480
+    weapon.ammouse1: 8
+    attacksound: "bs/atkioncannon"
   states:
     Spawn:
       - APCP A -1
@@ -72,10 +72,10 @@ AntiPlasmaCannon:
 # (actordefs/planetstrike/barriers.yaml, `struckby`).
 AntiPlasmaShot:
   properties:
-    "attackinfo": "$BS_ATTACK_ANTIPLASMA"
-    "speed": 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
-    "speed.random": 7168     # up to twice as fast (bstone's SPDPROJ * (1 + rnd / 255))
-    "missile.blastdoor": DoorExplosion
+    attackinfo: "$BS_ATTACK_ANTIPLASMA"
+    speed: 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
+    speed.random: 7168     # up to twice as fast (bstone's SPDPROJ * (1 + rnd / 255))
+    missile.blastdoor: DoorExplosion
   flags: [bright]
   states:
     Spawn:

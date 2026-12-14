@@ -14,10 +14,10 @@ BlakeAlien:
   parent: BlakeEnemy
   flags: [NOTICEWHENSEEN, PROJECTILETRANSPARENT]
   properties:
-    "monster.shootmode": true
-    "monster.ammo": [30, 89]
-    "monster.reactiondelay": [1]
-    "attacksound": "bs/atkcharged"
+    monster.shootmode: true
+    monster.ammo: [30, 89]
+    monster.reactiondelay: [1]
+    attacksound: "bs/atkcharged"
 
 # -----------------------------------------------------------------------
 # Genetic guard: shoots, and punches up close; leaves its slow fire protector or a charge pack
@@ -26,20 +26,20 @@ GeneticGuard:
   parent: BlakeAlien
   flags: [NOSLIDE]
   properties:
-    "attackinfo": "$BS_ATTACK_GENETICGUARD"
-    "tag": "$BS_GENETICGUARD"
-    "health.baby": 20
-    "health.easy": 60
-    "health.normal": 180
-    "health.hard": 240
-    "points": 10000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gguardhalt"
-    "meleesound": "bs/punchattack"
-    "deathsound": "bs/gguarddeath"
-    "dropweapon": "SlowFireProtector"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
+    attackinfo: "$BS_ATTACK_GENETICGUARD"
+    tag: "$BS_GENETICGUARD"
+    health.baby: 20
+    health.easy: 60
+    health.normal: 180
+    health.hard: 240
+    points: 10000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gguardhalt"
+    meleesound: "bs/punchattack"
+    deathsound: "bs/gguarddeath"
+    dropweapon: "SlowFireProtector"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
   states:
     Spawn:
       - { frame: GENG A -1, think: T_Stand }
@@ -75,17 +75,17 @@ MutantHuman1:
   parent: BlakeAlien
   flags: [NOSLIDE]
   properties:
-    "attackinfo": "$BS_ATTACK_MUTANT1"
-    "tag": "$BS_MUTANTHUMAN1"
-    "health.baby": 27
-    "health.easy": 50
-    "health.normal": 155
-    "health.hard": 210
-    "points": 5055
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/blueboyhalt"
-    "deathsound": ["bs/explode1", "bs/explode2"]
-    "dropitem": "ChargePack"
+    attackinfo: "$BS_ATTACK_MUTANT1"
+    tag: "$BS_MUTANTHUMAN1"
+    health.baby: 27
+    health.easy: 50
+    health.normal: 155
+    health.hard: 210
+    points: 5055
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/blueboyhalt"
+    deathsound: ["bs/explode1", "bs/explode2"]
+    dropitem: "ChargePack"
   states:
     Spawn:
       - { frame: MSEN A -1, think: T_Stand }
@@ -117,17 +117,17 @@ MutantHuman2:
   parent: BlakeAlien
   flags: [NOSLIDE]
   properties:
-    "attackinfo": "$BS_ATTACK_MUTANT2"
-    "tag": "$BS_MUTANTHUMAN2"
-    "health.baby": 27
-    "health.easy": 50
-    "health.normal": 155
-    "health.hard": 210
-    "points": 6055
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/dogboyhalt"
-    "meleesound": "bs/punchattack"
-    "deathsound": "bs/dogboydeath"
+    attackinfo: "$BS_ATTACK_MUTANT2"
+    tag: "$BS_MUTANTHUMAN2"
+    health.baby: 27
+    health.easy: 50
+    health.normal: 155
+    health.hard: 210
+    points: 6055
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/dogboyhalt"
+    meleesound: "bs/punchattack"
+    deathsound: "bs/dogboydeath"
   states:
     Spawn:
       - { frame: MHUM A -1, think: T_Stand }
@@ -163,17 +163,17 @@ MutantHuman2:
 ScanAlien:
   parent: BlakeAlien
   properties:
-    "attackinfo": "$BS_ATTACK_SCAN"
-    "tag": "$BS_SCANALIEN"
-    "health.baby": 30
-    "health.easy": 60
-    "health.normal": 180
-    "health.hard": 240
-    "points": 3750
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/scanhalt"
-    "meleesound": "bs/clawattack"
-    "deathsound": "bs/scandeath"
+    attackinfo: "$BS_ATTACK_SCAN"
+    tag: "$BS_SCANALIEN"
+    health.baby: 30
+    health.easy: 60
+    health.normal: 180
+    health.hard: 240
+    points: 3750
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/scanhalt"
+    meleesound: "bs/clawattack"
+    deathsound: "bs/scandeath"
   states:
     Spawn:
       - { frame: CNSA F -1, think: T_Stand }
@@ -206,17 +206,17 @@ LcanAlien:
   parent: BlakeAlien
   flags: [NOSLIDE]
   properties:
-    "attackinfo": "$BS_ATTACK_LCAN"
-    "tag": "$BS_LCANALIEN"
-    "health.baby": 37
-    "health.easy": 75
-    "health.normal": 225
-    "health.hard": 300
-    "points": 6050
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/lcanhalt"
-    "meleesound": "bs/clawattack"
-    "deathsound": "bs/lcandeath"
+    attackinfo: "$BS_ATTACK_LCAN"
+    tag: "$BS_LCANALIEN"
+    health.baby: 37
+    health.easy: 75
+    health.normal: 225
+    health.hard: 300
+    points: 6050
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/lcanhalt"
+    meleesound: "bs/clawattack"
+    deathsound: "bs/lcandeath"
   states:
     Spawn:
       - { frame: CNTA F -1, think: T_Stand }
@@ -253,19 +253,19 @@ GurneyMutant:
   parent: BlakeAlien
   flags: [NOSLIDE]
   properties:
-    "attackinfo": "$BS_ATTACK_GURNEY"
-    "tag": "$BS_GURNEYMUTANT"
-    "health.baby": 33
-    "health.easy": 37
-    "health.normal": 150
-    "health.hard": 200
-    "points": 3750
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gurney"
-    "deathsound": "bs/gurneydeath"
-    "dropweapon": "SlowFireProtector"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
+    attackinfo: "$BS_ATTACK_GURNEY"
+    tag: "$BS_GURNEYMUTANT"
+    health.baby: 33
+    health.easy: 37
+    health.normal: 150
+    health.hard: 200
+    points: 3750
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gurney"
+    deathsound: "bs/gurneydeath"
+    dropweapon: "SlowFireProtector"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
   states:
     Spawn:
       - { frame: MGUR F -1, think: T_Stand }
@@ -296,18 +296,18 @@ GurneyMutant:
 PodAlien:
   parent: BlakeAlien
   properties:
-    "attackinfo": "$BS_ATTACK_POD"
-    "tag": "$BS_PODALIEN"
-    "health.baby": 28
-    "health.easy": 60
-    "health.normal": 160
-    "health.hard": 210
-    "points": 5075
-    "monster.ammo": 255
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/podhalt"
-    "meleesound": "bs/clawattack"
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_POD"
+    tag: "$BS_PODALIEN"
+    health.baby: 28
+    health.easy: 60
+    health.normal: 160
+    health.hard: 210
+    points: 5075
+    monster.ammo: 255
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/podhalt"
+    meleesound: "bs/clawattack"
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: PODA E -1, think: T_Stand }
@@ -349,10 +349,10 @@ ScanCanister:
   parent: BlakeMonster
   flags: [STATIONARY, KEEPSOLID, BLOCKSTILE]
   properties:
-    "tag": "$BS_SCANALIEN"
-    "health": 1
-    "monster.becomes": "ScanAlien"
-    "deathsound": "bs/scanbreak"
+    tag: "$BS_SCANALIEN"
+    health: 1
+    monster.becomes: "ScanAlien"
+    deathsound: "bs/scanbreak"
   states:
     Spawn:
       - CNSA A -1
@@ -368,9 +368,9 @@ ScanCanister:
 LcanCanister:
   parent: ScanCanister
   properties:
-    "tag": "$BS_LCANALIEN"
-    "monster.becomes": "LcanAlien"
-    "deathsound": "bs/lcanbreak"
+    tag: "$BS_LCANALIEN"
+    monster.becomes: "LcanAlien"
+    deathsound: "bs/lcanbreak"
   states:
     Spawn:
       - CNTA A -1
@@ -386,11 +386,11 @@ GurneySleeper:
   parent: BlakeMonster
   flags: [STATIONARY, KEEPSOLID, BLOCKSTILE, PROJECTILETRANSPARENT]
   properties:
-    "tag": "$BS_GURNEYMUTANT"
-    "health": 1
-    "monster.becomes": "GurneyMutant"
-    "monster.wakedelay": [0]
-    "monster.wakeprotected": true
+    tag: "$BS_GURNEYMUTANT"
+    health: 1
+    monster.becomes: "GurneyMutant"
+    monster.wakedelay: [0]
+    monster.wakeprotected: true
   states:
     Spawn:
       - { frame: MGUR A -1, think: T_WaitToWake }
@@ -407,11 +407,11 @@ PodEgg:
   parent: BlakeMonster
   flags: [KEEPSOLID, BLOCKSTILE, PROJECTILETRANSPARENT]      # solid while it hatches (removed once its alien is out)
   properties:
-    "switched": kill      # a smart switch on its tile hatches it (Gameplay/SmartSwitches.cs)
-    "tag": "$BS_PODALIEN"
-    "health": 1
-    "monster.becomes": "PodAlien"
-    "monster.wakedelay": [5, 24]
+    switched: kill      # a smart switch on its tile hatches it (Gameplay/SmartSwitches.cs)
+    tag: "$BS_PODALIEN"
+    health: 1
+    monster.becomes: "PodAlien"
+    monster.wakedelay: [5, 24]
   states:
     Spawn:
       - { frame: PODA A -1, think: T_WaitToWake }
@@ -440,10 +440,10 @@ PodEggDud:
 ScanSpit:
   flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
-    "speed": 7168
-    "speed.random": 256
-    "spread": 2
-    "attacksound": "bs/spitattack"
+    speed: 7168
+    speed.random: 256
+    spread: 2
+    attacksound: "bs/spitattack"
   states:
     Spawn:
       - { frame: SPT1 ABC 10, think: "A_Projectile(0, 15)" }

@@ -11,14 +11,14 @@ BlakeWeapon:
 AutoChargePistol:
   parent: "BlakeWeapon"
   properties:
-    "inventory.type": AutoChargePistol
-    "inventory.icon": "WeaponPic1"
-    "weapon.slot": 1
-    "weapon.selectionorder": 3700
-    "weapon.chargetics": 50
-    "weapon.silent": true            # its shots alert no one
-    "weapon.knockback": 4096         # how far (1/65536 tile) a body it kills slides back
-    "attacksound": "bs/atkautocharge"
+    inventory.type: AutoChargePistol
+    inventory.icon: "WeaponPic1"
+    weapon.slot: 1
+    weapon.selectionorder: 3700
+    weapon.chargetics: 50
+    weapon.silent: true            # its shots alert no one
+    weapon.knockback: 4096         # how far (1/65536 tile) a body it kills slides back
+    attacksound: "bs/atkautocharge"
   states:
     Ready:
       - frame: ACPG A 1
@@ -34,23 +34,23 @@ AutoChargePistol:
 BlakeEnergyWeapon:
   parent: "BlakeWeapon"
   properties:
-    "weapon.ammotype1": "ChargeUnit"
-    "weapon.ammouse1": 1
-    "weapon.ammogive1": 6
+    weapon.ammotype1: "ChargeUnit"
+    weapon.ammouse1: 1
+    weapon.ammogive1: 6
   flags: [INVENTORY.ALWAYSPICKUP]
 
 # One shot a press
 SlowFireProtector:
   parent: "BlakeEnergyWeapon"
   properties:
-    "inventory.type": SlowFireProtector
-    "inventory.icon": "WeaponPic2"
-    "inventory.pickupsound": "bs/getpistol"
-    "inventory.pickupmessage": "$BS_GOTSLOWFIRE"
-    "weapon.slot": 2
-    "weapon.selectionorder": 1900
-    "weapon.knockback": 8192
-    "attacksound": "bs/atkcharged"
+    inventory.type: SlowFireProtector
+    inventory.icon: "WeaponPic2"
+    inventory.pickupsound: "bs/getpistol"
+    inventory.pickupmessage: "$BS_GOTSLOWFIRE"
+    weapon.slot: 2
+    weapon.selectionorder: 1900
+    weapon.knockback: 8192
+    attacksound: "bs/atkcharged"
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
@@ -70,14 +70,14 @@ SlowFireProtector:
 RapidAssaultWeapon:
   parent: "BlakeEnergyWeapon"
   properties:
-    "inventory.type": RapidAssaultWeapon
-    "inventory.icon": "WeaponPic3"
-    "inventory.pickupsound": "bs/getburstrifle"
-    "inventory.pickupmessage": "$BS_GOTRAPIDASSAULT"
-    "weapon.slot": 3
-    "weapon.selectionorder": 1300
-    "weapon.knockback": 12288
-    "attacksound": "bs/atkburstrifle"
+    inventory.type: RapidAssaultWeapon
+    inventory.icon: "WeaponPic3"
+    inventory.pickupsound: "bs/getburstrifle"
+    inventory.pickupmessage: "$BS_GOTRAPIDASSAULT"
+    weapon.slot: 3
+    weapon.selectionorder: 1300
+    weapon.knockback: 12288
+    attacksound: "bs/atkburstrifle"
   states:
     Spawn:
       - RAWP A -1
@@ -100,14 +100,14 @@ RapidAssaultWeapon:
 DualNeutronDisruptor:
   parent: "BlakeEnergyWeapon"
   properties:
-    "inventory.type": DualNeutronDisruptor
-    "inventory.icon": "WeaponPic4"
-    "inventory.pickupsound": "bs/getioncannon"
-    "inventory.pickupmessage": "$BS_GOTDUALNEUTRON"
-    "weapon.slot": 4
-    "weapon.selectionorder": 700
-    "weapon.knockback": 16384
-    "attacksound": "bs/atkioncannon"
+    inventory.type: DualNeutronDisruptor
+    inventory.icon: "WeaponPic4"
+    inventory.pickupsound: "bs/getioncannon"
+    inventory.pickupmessage: "$BS_GOTDUALNEUTRON"
+    weapon.slot: 4
+    weapon.selectionorder: 700
+    weapon.knockback: 16384
+    attacksound: "bs/atkioncannon"
   states:
     Spawn:
       - DNDP A -1
@@ -130,15 +130,15 @@ DualNeutronDisruptor:
 PlasmaDischargeUnit:
   parent: "BlakeEnergyWeapon"
   properties:
-    "inventory.type": PlasmaDischargeUnit
-    "inventory.icon": "WeaponPic5"
-    "inventory.pickupsound": "bs/getcannon"
-    "inventory.pickupmessage": "$BS_GOTPLASMADISCHARGE"
-    "weapon.slot": 5
-    "weapon.selectionorder": 500
-    "weapon.knockback": 20480
-    "weapon.ammouse1": 4
-    "attacksound": "bs/atkgrenade"
+    inventory.type: PlasmaDischargeUnit
+    inventory.icon: "WeaponPic5"
+    inventory.pickupsound: "bs/getcannon"
+    inventory.pickupmessage: "$BS_GOTPLASMADISCHARGE"
+    weapon.slot: 5
+    weapon.selectionorder: 500
+    weapon.knockback: 20480
+    weapon.ammouse1: 4
+    attacksound: "bs/atkgrenade"
   states:
     Spawn:
       - PDUP A -1

@@ -3,9 +3,9 @@
 Generator:
   flags: [SOLID]
   properties:
-    "light.intensity": 120
-    "light.radius": 2
-    "light.color": "#80FF80"
+    light.intensity: 120
+    light.radius: 2
+    light.color: "#80FF80"
   states:
     Spawn:
       - DMGN AB 35 bright

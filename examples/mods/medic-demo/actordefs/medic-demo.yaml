@@ -30,11 +30,11 @@
 Medic:
   parent: Guard
   properties:
-    "tag": "Medic"
-    "points": 200
-    "monster.revive.count": 1
-    "monster.revive.radius": 2
-    "revivesound": "misc/medkit_pkup"
+    tag: "Medic"
+    points: 200
+    monster.revive.count: 1
+    monster.revive.radius: 2
+    revivesound: "misc/medkit_pkup"
   states:
     Spawn:
       - frame: GARD A -1
@@ -63,25 +63,25 @@ Medic:
 SquadMedic:
   parent: Medic
   properties:
-    "tag": "Squad Medic"
-    "faction": allies
-    "monster.follow": true
+    tag: "Squad Medic"
+    faction: allies
+    monster.follow: true
 
 SquadGuard:
   parent: Guard
   properties:
-    "faction": allies
-    "monster.follow": true
+    faction: allies
+    monster.follow: true
 
 Surgeon:
   parent: Officer
   properties:
-    "tag": "Field Surgeon"
-    "health": 60
-    "points": 600
-    "monster.revive.count": [1, 3]
-    "monster.revive.radius": 4
-    "revivesound": "misc/medkit_pkup"
+    tag: "Field Surgeon"
+    health: 60
+    points: 600
+    monster.revive.count: [1, 3]
+    monster.revive.radius: 4
+    revivesound: "misc/medkit_pkup"
   states:
     Spawn:
       - frame: OFFI A -1

@@ -4,7 +4,7 @@
 SpearOfDestiny:
   parent: CustomInventory
   properties:
-    "inventory.pickupsound": "treasure/spear/pickup"
+    inventory.pickupsound: "treasure/spear/pickup"
   flags:
     - INVENTORY.ALWAYSPICKUP
   states:

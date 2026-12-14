@@ -12,9 +12,9 @@
 # (barrier.damage).
 ArcBarrier:
   properties:
-    "spawn.rolls": 2       # bstone's InitSmartSpeedAnim: start frame and speed (demos rely on them)
-    "attackinfo": "$BS_ATTACK_ARC"
-    "barrier.damage": 500
+    spawn.rolls: 2       # bstone's InitSmartSpeedAnim: start frame and speed (demos rely on them)
+    attackinfo: "$BS_ATTACK_ARC"
+    barrier.damage: 500
   radius: 32
   flags: [SOLID]
   states:
@@ -32,8 +32,8 @@ ArcBarrier:
 
 PostBarrier:
   properties:
-    "spawn.rolls": 2
-    "barrier.damage": 500
+    spawn.rolls: 2
+    barrier.damage: 500
   radius: 32
   flags: [SOLID]
   states:

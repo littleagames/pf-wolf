@@ -26,8 +26,8 @@ Rocket:
       - frame: BOOM C 6
         action: A_Remove # legacy s_boom3 had no next state, which removed the object
   properties:
-    "attacksound": "missile/fire" # id's MISSILEFIRESND
-    "deathsound": "missile/hit" # id's MISSILEHITSND
+    attacksound: "missile/fire" # id's MISSILEFIRESND
+    deathsound: "missile/hit" # id's MISSILEHITSND
 
 # Spawned continuously behind a moving Rocket by A_SpawnThing.
 Smoke:
@@ -54,7 +54,7 @@ Needle:
       - frame: HYPO D 6
         think: A_Projectile(20, 51)
   properties:
-    "attacksound": "schabbs/throw" # id's SCHABBSTHROWSND
+    attacksound: "schabbs/throw" # id's SCHABBSTHROWSND
 
 # Fake Hitler's flamethrower stream (A_FireProjectile); one spawned per Attack
 # frame, forming a continuous line toward the player.
@@ -68,5 +68,5 @@ Fire:
       - frame: FIRE B 6
         think: A_Projectile(0, 31)
   properties:
-    "attacksound": "flame/fire" # id's FLAMETHROWERSND
-    "speed": 4608 # 0x1200, slower than the rockets' and needles' 0x2000
+    attacksound: "flame/fire" # id's FLAMETHROWERSND
+    speed: 4608 # 0x1200, slower than the rockets' and needles' 0x2000

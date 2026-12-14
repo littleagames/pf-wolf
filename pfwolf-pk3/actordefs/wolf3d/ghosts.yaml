@@ -20,11 +20,11 @@ Blinky:
       - frame: BLKY B 10
         think: T_Ghosts
   properties:
-    "tag": "Blinky"
-    "obituary": "$OB_GHOST"
-    "speed": 1500
-    "seesound": "ghost/sight"
-    "deathsound": "ghost/death"
+    tag: "Blinky"
+    obituary: "$OB_GHOST"
+    speed: 1500
+    seesound: "ghost/sight"
+    deathsound: "ghost/death"
 
 Inky:
   parent: Monster
@@ -36,11 +36,11 @@ Inky:
       - frame: INKY B 10
         think: T_Ghosts
   properties:
-    "tag": "Inky"
-    "obituary": "$OB_GHOST"
-    "speed": 1500
-    "seesound": "ghost/sight"
-    "deathsound": "ghost/death"
+    tag: "Inky"
+    obituary: "$OB_GHOST"
+    speed: 1500
+    seesound: "ghost/sight"
+    deathsound: "ghost/death"
 
 Pinky:
   parent: Monster
@@ -52,11 +52,11 @@ Pinky:
       - frame: PNKY B 10
         think: T_Ghosts
   properties:
-    "tag": "Pinky"
-    "obituary": "$OB_GHOST"
-    "speed": 1500
-    "seesound": "ghost/sight"
-    "deathsound": "ghost/death"
+    tag: "Pinky"
+    obituary: "$OB_GHOST"
+    speed: 1500
+    seesound: "ghost/sight"
+    deathsound: "ghost/death"
 
 Clyde:
   parent: Monster
@@ -68,8 +68,8 @@ Clyde:
       - frame: CLYD B 10
         think: T_Ghosts
   properties:
-    "tag": "Clyde"
-    "obituary": "$OB_GHOST"
-    "speed": 1500
-    "seesound": "ghost/sight"
-    "deathsound": "ghost/death"
+    tag: "Clyde"
+    obituary: "$OB_GHOST"
+    speed: 1500
+    seesound: "ghost/sight"
+    deathsound: "ghost/death"

@@ -15,8 +15,8 @@
 # ArcBarrierDead that no switch works (bstone's DamageActor arc_barrierobj case, T_BarrierShutdown).
 ArcBarrier:
   properties:
-    "attackinfo": "$BS_ATTACK_ARC"
-    "struckby": AntiPlasmaShot
+    attackinfo: "$BS_ATTACK_ARC"
+    struckby: AntiPlasmaShot
   extend: true
   states:
     Spawn:
@@ -65,7 +65,7 @@ ArcBarrierDead:
 ArcBarrierOff:
   parent: ArcBarrier
   properties:
-    "spawn.rolls": 0       # spawned off, it rolls nothing (bstone's SpawnBarrier)
+    spawn.rolls: 0       # spawned off, it rolls nothing (bstone's SpawnBarrier)
   states:
     Spawn:
       - frame: ELCK D 0
@@ -87,7 +87,7 @@ PostBarrier:
 PostBarrierOff:
   parent: PostBarrier
   properties:
-    "spawn.rolls": 0
+    spawn.rolls: 0
   states:
     Spawn:
       - frame: ELCP D 0
@@ -97,7 +97,7 @@ PostBarrierOff:
 # --- V-spikes: up (H) blocks; switched, they sink (Inactive) or rise (Active)
 VSpikeBarrier:
   properties:
-    "attackinfo": "$BS_ATTACK_SPIKE"
+    attackinfo: "$BS_ATTACK_SPIKE"
   parent: BlakeMonster
   radius: 32
   flags: [SOLID]
@@ -163,7 +163,7 @@ VSpikeCycle:
 # --- V-posts: the same, as posts
 VPostBarrier:
   properties:
-    "attackinfo": "$BS_ATTACK_POST"
+    attackinfo: "$BS_ATTACK_POST"
   parent: BlakeMonster
   radius: 32
   flags: [SOLID]

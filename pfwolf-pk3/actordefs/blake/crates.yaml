@@ -6,10 +6,10 @@ BlakeCrate:
   parent: Monster
   flags: [NOTCOUNTED, STATIONARY, BLOCKSTILE]   # in the way on its tile only, as bstone's FL_FAKE_STATIC
   properties:
-    "attackinfo": "$BS_ATTACK_BLAST"
-    "health": 1
-    "deathsound": ["bs/explode1", "bs/explode2"]
-    "switched": kill      # a smart switch on its tile blows it up (Gameplay/SmartSwitches.cs)
+    attackinfo: "$BS_ATTACK_BLAST"
+    health: 1
+    deathsound: ["bs/explode1", "bs/explode2"]
+    switched: kill      # a smart switch on its tile blows it up (Gameplay/SmartSwitches.cs)
   states:
     Spawn:
       - CRT1 A -1
@@ -44,270 +44,270 @@ BlakeCrate3:
 Crate1ChickenLeg:
   parent: BlakeCrate
   properties:
-    "dropitem": "ChickenLeg"
+    dropitem: "ChickenLeg"
 
 Crate1Ham:
   parent: BlakeCrate
   properties:
-    "dropitem": "Ham"
+    dropitem: "Ham"
 
 Crate1ChargeUnit:
   parent: BlakeCrate
   properties:
-    "dropitem": "ChargeUnit"
+    dropitem: "ChargeUnit"
 
 Crate1SlowFireProtector:
   parent: BlakeCrate
   properties:
-    "dropitem": "SlowFireProtector"
+    dropitem: "SlowFireProtector"
 
 Crate1RapidAssaultWeapon:
   parent: BlakeCrate
   properties:
-    "dropitem": "RapidAssaultWeapon"
+    dropitem: "RapidAssaultWeapon"
 
 Crate1DualNeutronDisruptor:
   parent: BlakeCrate
   properties:
-    "dropitem": "DualNeutronDisruptor"
+    dropitem: "DualNeutronDisruptor"
 
 Crate1PlasmaDischargeUnit:
   parent: BlakeCrate
   properties:
-    "dropitem": "PlasmaDischargeUnit"
+    dropitem: "PlasmaDischargeUnit"
 
 Crate1MoneyBag:
   parent: BlakeCrate
   properties:
-    "dropitem": "MoneyBag"
+    dropitem: "MoneyBag"
 
 Crate1Loot:
   parent: BlakeCrate
   properties:
-    "dropitem": "Loot"
+    dropitem: "Loot"
 
 Crate1GoldBars:
   parent: BlakeCrate
   properties:
-    "dropitem": "GoldBars"
+    dropitem: "GoldBars"
 
 Crate1XylanOrb:
   parent: BlakeCrate
   properties:
-    "dropitem": "XylanOrb"
+    dropitem: "XylanOrb"
 
 # The gore ones leave body parts: ExpCrateShapes' 71 and 74 are statinfo's two SPR_STAT_57s
 Crate1Gore:
   parent: BlakeCrate
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate1Gore2:
   parent: BlakeCrate
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate1RedCard:
   parent: BlakeCrate
   properties:
-    "dropitem": "RedCard"
+    dropitem: "RedCard"
 
 Crate1YellowCard:
   parent: BlakeCrate
   properties:
-    "dropitem": "YellowCard"
+    dropitem: "YellowCard"
 
 Crate1GreenCard:
   parent: BlakeCrate
   properties:
-    "dropitem": "GreenCard"
+    dropitem: "GreenCard"
 
 Crate1BlueCard:
   parent: BlakeCrate
   properties:
-    "dropitem": "BlueCard"
+    dropitem: "BlueCard"
 
 Crate1GoldCard:
   parent: BlakeCrate
   properties:
-    "dropitem": "GoldCard"
+    dropitem: "GoldCard"
 
 Crate2ChickenLeg:
   parent: BlakeCrate2
   properties:
-    "dropitem": "ChickenLeg"
+    dropitem: "ChickenLeg"
 
 Crate2Ham:
   parent: BlakeCrate2
   properties:
-    "dropitem": "Ham"
+    dropitem: "Ham"
 
 Crate2ChargeUnit:
   parent: BlakeCrate2
   properties:
-    "dropitem": "ChargeUnit"
+    dropitem: "ChargeUnit"
 
 Crate2SlowFireProtector:
   parent: BlakeCrate2
   properties:
-    "dropitem": "SlowFireProtector"
+    dropitem: "SlowFireProtector"
 
 Crate2RapidAssaultWeapon:
   parent: BlakeCrate2
   properties:
-    "dropitem": "RapidAssaultWeapon"
+    dropitem: "RapidAssaultWeapon"
 
 Crate2DualNeutronDisruptor:
   parent: BlakeCrate2
   properties:
-    "dropitem": "DualNeutronDisruptor"
+    dropitem: "DualNeutronDisruptor"
 
 Crate2PlasmaDischargeUnit:
   parent: BlakeCrate2
   properties:
-    "dropitem": "PlasmaDischargeUnit"
+    dropitem: "PlasmaDischargeUnit"
 
 Crate2MoneyBag:
   parent: BlakeCrate2
   properties:
-    "dropitem": "MoneyBag"
+    dropitem: "MoneyBag"
 
 Crate2Loot:
   parent: BlakeCrate2
   properties:
-    "dropitem": "Loot"
+    dropitem: "Loot"
 
 Crate2GoldBars:
   parent: BlakeCrate2
   properties:
-    "dropitem": "GoldBars"
+    dropitem: "GoldBars"
 
 Crate2XylanOrb:
   parent: BlakeCrate2
   properties:
-    "dropitem": "XylanOrb"
+    dropitem: "XylanOrb"
 
 Crate2Gore:
   parent: BlakeCrate2
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate2Gore2:
   parent: BlakeCrate2
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate2RedCard:
   parent: BlakeCrate2
   properties:
-    "dropitem": "RedCard"
+    dropitem: "RedCard"
 
 Crate2YellowCard:
   parent: BlakeCrate2
   properties:
-    "dropitem": "YellowCard"
+    dropitem: "YellowCard"
 
 Crate2GreenCard:
   parent: BlakeCrate2
   properties:
-    "dropitem": "GreenCard"
+    dropitem: "GreenCard"
 
 Crate2BlueCard:
   parent: BlakeCrate2
   properties:
-    "dropitem": "BlueCard"
+    dropitem: "BlueCard"
 
 Crate2GoldCard:
   parent: BlakeCrate2
   properties:
-    "dropitem": "GoldCard"
+    dropitem: "GoldCard"
 
 Crate3ChickenLeg:
   parent: BlakeCrate3
   properties:
-    "dropitem": "ChickenLeg"
+    dropitem: "ChickenLeg"
 
 Crate3Ham:
   parent: BlakeCrate3
   properties:
-    "dropitem": "Ham"
+    dropitem: "Ham"
 
 Crate3ChargeUnit:
   parent: BlakeCrate3
   properties:
-    "dropitem": "ChargeUnit"
+    dropitem: "ChargeUnit"
 
 Crate3SlowFireProtector:
   parent: BlakeCrate3
   properties:
-    "dropitem": "SlowFireProtector"
+    dropitem: "SlowFireProtector"
 
 Crate3RapidAssaultWeapon:
   parent: BlakeCrate3
   properties:
-    "dropitem": "RapidAssaultWeapon"
+    dropitem: "RapidAssaultWeapon"
 
 Crate3DualNeutronDisruptor:
   parent: BlakeCrate3
   properties:
-    "dropitem": "DualNeutronDisruptor"
+    dropitem: "DualNeutronDisruptor"
 
 Crate3PlasmaDischargeUnit:
   parent: BlakeCrate3
   properties:
-    "dropitem": "PlasmaDischargeUnit"
+    dropitem: "PlasmaDischargeUnit"
 
 Crate3MoneyBag:
   parent: BlakeCrate3
   properties:
-    "dropitem": "MoneyBag"
+    dropitem: "MoneyBag"
 
 Crate3Loot:
   parent: BlakeCrate3
   properties:
-    "dropitem": "Loot"
+    dropitem: "Loot"
 
 Crate3GoldBars:
   parent: BlakeCrate3
   properties:
-    "dropitem": "GoldBars"
+    dropitem: "GoldBars"
 
 Crate3XylanOrb:
   parent: BlakeCrate3
   properties:
-    "dropitem": "XylanOrb"
+    dropitem: "XylanOrb"
 
 Crate3Gore:
   parent: BlakeCrate3
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate3Gore2:
   parent: BlakeCrate3
   properties:
-    "dropitem": "BodyParts"
+    dropitem: "BodyParts"
 
 Crate3RedCard:
   parent: BlakeCrate3
   properties:
-    "dropitem": "RedCard"
+    dropitem: "RedCard"
 
 Crate3YellowCard:
   parent: BlakeCrate3
   properties:
-    "dropitem": "YellowCard"
+    dropitem: "YellowCard"
 
 Crate3GreenCard:
   parent: BlakeCrate3
   properties:
-    "dropitem": "GreenCard"
+    dropitem: "GreenCard"
 
 Crate3BlueCard:
   parent: BlakeCrate3
   properties:
-    "dropitem": "BlueCard"
+    dropitem: "BlueCard"
 
 Crate3GoldCard:
   parent: BlakeCrate3
   properties:
-    "dropitem": "GoldCard"
+    dropitem: "GoldCard"

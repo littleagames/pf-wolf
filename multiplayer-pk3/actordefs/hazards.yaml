@@ -16,12 +16,12 @@ HighwayFireball:
       - frame: BOOM C 6 bright
         action: A_Remove
   properties:
-    "speed": 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
-    "attacksound": "flame/fire"
-    "deathsound": "missile/hit"
-    "light.intensity": 160
-    "light.radius": 2
-    "light.color": "#FF8030"
+    speed: 4608 # 1/65536 tile a tic: a little over half a rocket's (8192), so it can be dodged
+    attacksound: "flame/fire"
+    deathsound: "missile/hit"
+    light.intensity: 160
+    light.radius: 2
+    light.color: "#FF8030"
 
 # Straight out of its face every 105 tics (a second and a half)
 FireWallShooter:

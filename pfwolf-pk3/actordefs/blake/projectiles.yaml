@@ -8,13 +8,13 @@
 # (50 + (rnd & 127)) and its sound again. Flown out, no hit and a slower explosion.
 PlasmaGrenade:
   properties:
-    "attackinfo": "$BS_ATTACK_BLAST"
-    "speed": 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
-    "speed.random": 3584     # up to half as fast again
-    "spread.mask": 3
-    "spawn.rolls": 1
-    "missile.range": 8
-    "blastsound": ["bs/explode1", "bs/explode2"]
+    attackinfo: "$BS_ATTACK_BLAST"
+    speed: 7168            # bstone's SPDPROJ, in 1/65536 tile a tic
+    speed.random: 3584     # up to half as fast again
+    spread.mask: 3
+    spawn.rolls: 1
+    missile.range: 8
+    blastsound: ["bs/explode1", "bs/explode2"]
   flags: [bright]
   states:
     Spawn:
@@ -45,7 +45,7 @@ PlasmaGrenade:
 # (A_AnimDelay). Its first frame lasts as bstone's 5-tic wait.
 BlastFlash:
   properties:
-    "spawn.rolls": 1
+    spawn.rolls: 1
   states:
     Spawn:
       - { frame: EXPL A 0 bright, action: "A_AnimDelay(0, 7)" }

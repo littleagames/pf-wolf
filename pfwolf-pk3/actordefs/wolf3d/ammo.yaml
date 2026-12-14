@@ -5,26 +5,26 @@ Clip:
       - CLIP A -1
   properties:
     # Variants (ClipBox, BlueClip, ...) inherit this, so they all fill the one Clip stack.
-    "inventory.type": Clip
-    "inventory.amount": 8
-    "inventory.maxamount": 99
-    "ammo.backpackamount": 20
-    "ammo.backpackmaxamount": 299
-    "inventory.pickupmessage": "$GOTCLIP"
+    inventory.type: Clip
+    inventory.amount: 8
+    inventory.maxamount: 99
+    ammo.backpackamount: 20
+    ammo.backpackmaxamount: 299
+    inventory.pickupmessage: "$GOTCLIP"
 # The used clip a dead enemy drops (vanilla's bo_clip2): half a full one
 DroppedClip:
   parent: Clip
   properties:
-    "inventory.amount": 4
+    inventory.amount: 4
 ClipBox:
   parent: Clip
   states:
     Spawn:
       - AMMO A -1
   properties:
-    "inventory.pickupsound": "misc/ammobox_pkup"
-    "inventory.amount": 25
-    "inventory.pickupmessage": "$GOTCLIPBOX"
+    inventory.pickupsound: "misc/ammobox_pkup"
+    inventory.amount: 25
+    inventory.pickupmessage: "$GOTCLIPBOX"
 BlueClip:
   parent: Clip
   states:

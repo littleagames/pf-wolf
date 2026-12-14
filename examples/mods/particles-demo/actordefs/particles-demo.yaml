@@ -11,12 +11,12 @@ Brazier:
   flags: [SOLID]
   properties:
     particles: BrazierEmbers, BrazierSmoke
-    "light.intensity": 220
-    "light.radius": 3.5
-    "light.color": "#FF9040"
-    "light.effect": flicker
-    "light.low": 160
-    "light.tics": 5
+    light.intensity: 220
+    light.radius: 3.5
+    light.color: "#FF9040"
+    light.effect: flicker
+    light.low: 160
+    light.tics: 5
   states:
     Spawn:
       - PDFR AB 8 bright
@@ -57,11 +57,11 @@ TrailRocket:
   properties:
     speed: 9000
     particles: RocketTrail
-    "attacksound": "missile/fire"
-    "deathsound": "missile/hit"
-    "light.intensity": 150
-    "light.radius": 2
-    "light.color": "#FFB040"
+    attacksound: "missile/fire"
+    deathsound: "missile/hit"
+    light.intensity: 150
+    light.radius: 2
+    light.color: "#FFB040"
   states:
     Spawn:
       - frame: ROCK A 3 bright

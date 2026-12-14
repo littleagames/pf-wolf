@@ -15,8 +15,8 @@ HeavyRocket:
       - frame: HBOM C 6
         action: A_Remove
   properties:
-    "attacksound": "knight/missile"
-    "deathsound": "missile/hit"
+    attacksound: "knight/missile"
+    deathsound: "missile/hit"
 
 HeavySmoke: # s_hsmoke1..4
   states:
@@ -41,4 +41,4 @@ Spark:
       - frame: SPRK D 6
         think: A_Projectile(30, 61)
   properties:
-    "attacksound": "angel/attack"
+    attacksound: "angel/attack"

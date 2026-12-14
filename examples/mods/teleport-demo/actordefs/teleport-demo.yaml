@@ -5,18 +5,18 @@
 #                     its own, as Blake Stone's food tokens are, so it's counted ("give ammo" fills it)
 TelePad:
   properties:
-    "light.intensity": 160
-    "light.radius": 2
-    "light.color": "#80C0FF"
+    light.intensity: 160
+    light.radius: 2
+    light.color: "#80C0FF"
   states:
     Spawn:
       - TPPD A -1 bright
 
 WarpPad:
   properties:
-    "light.intensity": 160
-    "light.radius": 2
-    "light.color": "#FFB060"
+    light.intensity: 160
+    light.radius: 2
+    light.color: "#FFB060"
   states:
     Spawn:
       - TPWP A -1 bright

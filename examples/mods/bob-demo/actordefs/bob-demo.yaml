@@ -22,47 +22,47 @@
 # The knife: light in the hand, a quick V
 Knife:
   properties:
-    "weapon.bobstyle": inversealpha
-    "weapon.bobspeed": 1.25
+    weapon.bobstyle: inversealpha
+    weapon.bobspeed: 1.25
 
 # The pistol: Doom's own
 Pistol:
   properties:
-    "weapon.bobstyle": normal
+    weapon.bobstyle: normal
 
 # The machine gun: Doom's swing with a gentler dip
 MachineGun:
   properties:
-    "weapon.bobstyle": smooth
+    weapon.bobstyle: smooth
 
 # The gatling gun: heavy, so it barely swings across but heaves up and down, slowly
 GatlingGun:
   properties:
-    "weapon.bobstyle": inversesmooth
-    "weapon.bobrangex": 0.5
-    "weapon.bobrangey": 1.5
-    "weapon.bobspeed": 0.75
+    weapon.bobstyle: inversesmooth
+    weapon.bobrangex: 0.5
+    weapon.bobrangey: 1.5
+    weapon.bobspeed: 0.75
 
 # The weapons built on those four (give Knife2, BluePistol, BlueAK47 or BlueGatlingGun in the
 # console, with cheats on) would inherit their parents' bobs. They get the other styles instead.
 Knife2:
   properties:
-    "weapon.bobstyle": alpha
-    "weapon.bobspeed": 1.25
+    weapon.bobstyle: alpha
+    weapon.bobspeed: 1.25
 
 BluePistol:
   properties:
-    "weapon.bobstyle": inverse
+    weapon.bobstyle: inverse
 
 # Planet Strike's spring, springing a little further than usual
 BlueAK47:
   properties:
-    "weapon.bobstyle": spring
-    "weapon.bobrangey": 1.5
+    weapon.bobstyle: spring
+    weapon.bobrangey: 1.5
 
 # Wide and lazy: twice as far across, at half the pace
 BlueGatlingGun:
   properties:
-    "weapon.bobstyle": normal
-    "weapon.bobrangex": 2
-    "weapon.bobspeed": 0.5
+    weapon.bobstyle: normal
+    weapon.bobrangex: 2
+    weapon.bobspeed: 0.5

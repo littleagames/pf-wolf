@@ -16,7 +16,7 @@ WoodFence:
 WoodFenceEdge:
   parent: WoodFence
   properties:
-    "wallsprite.offset": 32
+    wallsprite.offset: 32
 
 WoodGate:
   flags: [WALLSPRITE]
@@ -27,4 +27,4 @@ WoodGate:
 WoodGateEdge:
   parent: WoodGate
   properties:
-    "wallsprite.offset": 32
+    wallsprite.offset: 32

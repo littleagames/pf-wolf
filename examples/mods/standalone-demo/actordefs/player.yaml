@@ -3,26 +3,26 @@
 # Weapon...). See pfwolf.pk3's actordefs/wolf3d/ for what each property does.
 Player:
   properties:
-    "tag": "The Diver"
-    "player.startitem":
+    tag: "The Diver"
+    player.startitem:
       Blaster: 1
       Cell: 20
-    "player.starthealth": 100
-    "player.startlives": 3
-    "player.maxhealth": 100
-    "player.maxlives": 9
+    player.starthealth: 100
+    player.startlives: 3
+    player.maxhealth: 100
+    player.maxlives: 9
 
 # Fires a hitscan bolt every 12 tics while the trigger is held
 Blaster:
   parent: Weapon
   properties:
-    "inventory.type": Blaster
-    "weapon.slot": 1
-    "weapon.selectionorder": 100
-    "weapon.ammotype1": Cell
-    "weapon.ammouse1": 1
-    "weapon.ammogive1": 10
-    "attacksound": "standalone/blaster"
+    inventory.type: Blaster
+    weapon.slot: 1
+    weapon.selectionorder: 100
+    weapon.ammotype1: Cell
+    weapon.ammouse1: 1
+    weapon.ammogive1: 10
+    attacksound: "standalone/blaster"
   states:
     Ready:
       - frame: BLST A 1
@@ -40,10 +40,10 @@ Blaster:
 Cell:
   parent: Ammo
   properties:
-    "inventory.type": Cell
-    "inventory.amount": 10
-    "inventory.maxamount": 99
-    "inventory.pickupmessage": "Picked up energy cells"
+    inventory.type: Cell
+    inventory.amount: 10
+    inventory.maxamount: 99
+    inventory.pickupmessage: "Picked up energy cells"
   states:
     Spawn:
       - CELL A -1
@@ -51,8 +51,8 @@ Cell:
 Medkit:
   parent: Health
   properties:
-    "inventory.amount": 25
-    "inventory.pickupmessage": "Picked up a medkit"
+    inventory.amount: 25
+    inventory.pickupmessage: "Picked up a medkit"
   states:
     Spawn:
       - MEDK A -1
@@ -62,9 +62,9 @@ Lamp:
   radius: 32
   flags: [SOLID]
   properties:
-    "light.intensity": 255
-    "light.radius": 4
-    "light.color": "#FFE0A0"
+    light.intensity: 255
+    light.radius: 4
+    light.color: "#FFE0A0"
   states:
     Spawn:
       - LAMP A -1 bright

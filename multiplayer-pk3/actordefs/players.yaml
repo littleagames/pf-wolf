@@ -31,13 +31,13 @@ GuardPlayer:
       - GARD KLM 15
       - GARD N -1
   properties:
-    "tag": "Guard"
-    "deathsound": "guard/death"
+    tag: "Guard"
+    deathsound: "guard/death"
     # The status bar face (graphicdefs/faces.yaml)
-    "player.face": [GUARDFACE8, GUARDFACE1, GUARDFACE2]
-    "player.facegrin": GUARDGRIN
-    "player.faceouch": GUARDOUCH
-    "player.facedead": GUARDDEAD
+    player.face: [GUARDFACE8, GUARDFACE1, GUARDFACE2]
+    player.facegrin: GUARDGRIN
+    player.faceouch: GUARDOUCH
+    player.facedead: GUARDDEAD
 
 OfficerPlayer:
   parent: "Player"
@@ -56,12 +56,12 @@ OfficerPlayer:
       - OFFI KLMN 11
       - OFFI O -1
   properties:
-    "tag": "Officer"
-    "deathsound": "officer/death"
-    "player.face": [OFFICERFACE8, OFFICERFACE1, OFFICERFACE2]
-    "player.facegrin": OFFICERGRIN
-    "player.faceouch": OFFICEROUCH
-    "player.facedead": OFFICERDEAD
+    tag: "Officer"
+    deathsound: "officer/death"
+    player.face: [OFFICERFACE8, OFFICERFACE1, OFFICERFACE2]
+    player.facegrin: OFFICERGRIN
+    player.faceouch: OFFICEROUCH
+    player.facedead: OFFICERDEAD
 
 # The SS stands feet together (W); A to D is its walk
 SSPlayer:
@@ -81,12 +81,12 @@ SSPlayer:
       - SSWV JKL 15
       - SSWV M -1
   properties:
-    "tag": "SS Guard"
-    "deathsound": "wolfss/death"
-    "player.face": [SSFACE8, SSFACE1, SSFACE2]
-    "player.facegrin": SSGRIN
-    "player.faceouch": SSOUCH
-    "player.facedead": SSDEAD
+    tag: "SS Guard"
+    deathsound: "wolfss/death"
+    player.face: [SSFACE8, SSFACE1, SSFACE2]
+    player.facegrin: SSGRIN
+    player.faceouch: SSOUCH
+    player.facedead: SSDEAD
 
 MutantPlayer:
   parent: "Player"
@@ -105,12 +105,12 @@ MutantPlayer:
       - MTNT LMNO 7
       - MTNT P -1
   properties:
-    "tag": "Mutant"
-    "deathsound": "mutant/death"
-    "player.face": [MUTANTFACE8, MUTANTFACE1, MUTANTFACE2]
-    "player.facegrin": MUTANTGRIN
-    "player.faceouch": MUTANTOUCH
-    "player.facedead": MUTANTDEAD
+    tag: "Mutant"
+    deathsound: "mutant/death"
+    player.face: [MUTANTFACE8, MUTANTFACE1, MUTANTFACE2]
+    player.facegrin: MUTANTGRIN
+    player.faceouch: MUTANTOUCH
+    player.facedead: MUTANTDEAD
 
 # The dog has no stand or pain frames: it stands, and flinches, on its first walk frame. E to G
 # is its leap and bite.
@@ -131,17 +131,17 @@ DogPlayer:
       - DOGY HIJ 15
       - DOGY K -1
   properties:
-    "tag": "Dog"
-    "deathsound": "dog/death"
+    tag: "Dog"
+    deathsound: "dog/death"
     # No pain frame, so no player.faceouch: it doesn't wince
-    "player.face": [DOGFACE8, DOGFACE1, DOGFACE2]
-    "player.facegrin": DOGGRIN
-    "player.facedead": DOGDEAD
+    player.face: [DOGFACE8, DOGFACE1, DOGFACE2]
+    player.facegrin: DOGGRIN
+    player.facedead: DOGDEAD
     # Eyes a quarter of a story up, not half (texels, 64 a story)
-    "player.eyeheight": 16
+    player.eyeheight: 16
     # Bites, and never picks up a weapon or ammo
-    "player.weapons": [DogBite]
-    "player.startitem":
+    player.weapons: [DogBite]
+    player.startitem:
       DogBite: 1
 
 # The dog's only weapon: a knife's bite (0-15, as an enemy dog's), with nothing in hand to see.
@@ -149,12 +149,12 @@ DogPlayer:
 DogBite:
   parent: "WolfWeapon"
   properties:
-    "inventory.type": DogBite
-    "inventory.restrictedto": [DogPlayer]       # not one for the MLI cheat to hand out
-    "weapon.slot": 1
-    "weapon.ammouse1": 0
-    "weapon.selectionorder": 3800
-    "attacksound": "dog/attack"
+    inventory.type: DogBite
+    inventory.restrictedto: [DogPlayer]       # not one for the MLI cheat to hand out
+    weapon.slot: 1
+    weapon.ammouse1: 0
+    weapon.selectionorder: 3800
+    attacksound: "dog/attack"
   states:
     Ready:
       - frame: TNT1 A 1

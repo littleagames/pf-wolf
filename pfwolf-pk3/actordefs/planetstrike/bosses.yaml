@@ -6,24 +6,24 @@
 FinalBoss:
   parent: BlakeBoss
   properties:
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/blueboyhalt"
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/blueboyhalt"
 
 GiantStalker:
   parent: FinalBoss
   properties:
-    "attackinfo": "$BS_ATTACK_GIANTSTALKER"
-    "tag": "$BS_GIANTSTALKER"
-    "health.baby": 1600
-    "health.easy": 1700
-    "health.normal": 1800
-    "health.hard": 1900
-    "points": 30000
-    "deathsound": "bs/blueboydeath"
+    attackinfo: "$BS_ATTACK_GIANTSTALKER"
+    tag: "$BS_GIANTSTALKER"
+    health.baby: 1600
+    health.easy: 1700
+    health.normal: 1800
+    health.hard: 1900
+    points: 30000
+    deathsound: "bs/blueboydeath"
     # Its slow fire protector while Blake hasn't one, else a charge pack (as the genetic guard)
-    "dropweapon": "SlowFireProtector"
-    "dropweapon.ifmissing": true
-    "dropitem": "ChargePack"
+    dropweapon: "SlowFireProtector"
+    dropweapon.ifmissing: true
+    dropitem: "ChargePack"
   states:
     Spawn:
       - { frame: STLK A -1, think: T_Stand }
@@ -51,16 +51,16 @@ GiantStalker:
 SpectorDemon:
   parent: FinalBoss
   properties:
-    "attackinfo": "$BS_ATTACK_SPECTORDEMON"
-    "tag": "$BS_SPECTORDEMON"
-    "health.baby": 1700
-    "health.easy": 1800
-    "health.normal": 1900
-    "health.hard": 2000
-    "points": 40000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gguardhalt"
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_SPECTORDEMON"
+    tag: "$BS_SPECTORDEMON"
+    health.baby: 1700
+    health.easy: 1800
+    health.normal: 1900
+    health.hard: 2000
+    points: 40000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gguardhalt"
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: SPEC A -1 bright, think: T_Stand }
@@ -87,14 +87,14 @@ SpectorDemon:
 ArmoredStalker:
   parent: FinalBoss
   properties:
-    "attackinfo": "$BS_ATTACK_ARMOREDSTALKER"
-    "tag": "$BS_ARMOREDSTALKER"
-    "health.baby": 1800
-    "health.easy": 1900
-    "health.normal": 2000
-    "health.hard": 2100
-    "points": 50000
-    "deathsound": "bs/dogboydeath"
+    attackinfo: "$BS_ATTACK_ARMOREDSTALKER"
+    tag: "$BS_ARMOREDSTALKER"
+    health.baby: 1800
+    health.easy: 1900
+    health.normal: 2000
+    health.hard: 2100
+    points: 50000
+    deathsound: "bs/dogboydeath"
   states:
     Spawn:
       - { frame: ARST A -1, think: T_Stand }
@@ -122,16 +122,16 @@ ArmoredStalker:
 CrawlerBeast:
   parent: FinalBoss
   properties:
-    "attackinfo": "$BS_ATTACK_CRAWLERBEAST"
-    "tag": "$BS_CRAWLERBEAST"
-    "health.baby": 1900
-    "health.easy": 2000
-    "health.normal": 2100
-    "health.hard": 2200
-    "points": 60000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gguardhalt"
-    "deathsound": "bs/lcandeath"
+    attackinfo: "$BS_ATTACK_CRAWLERBEAST"
+    tag: "$BS_CRAWLERBEAST"
+    health.baby: 1900
+    health.easy: 2000
+    health.normal: 2100
+    health.hard: 2200
+    points: 60000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gguardhalt"
+    deathsound: "bs/lcandeath"
   states:
     Spawn:
       - { frame: CRWL A -1, think: T_Stand }
@@ -164,8 +164,8 @@ SecurityCube:
   radius: 32
   flags: [SOLID]
   properties:
-    "monster.blastedby": PlasmaDetonatorArmed
-    "lighten": partial-bright
+    monster.blastedby: PlasmaDetonatorArmed
+    lighten: partial-bright
   states:
     Spawn:
       - CUBE ABCDEFGHIJ 5
@@ -186,10 +186,10 @@ PlasmaDetonatorArmed:
   parent: BlakeMonster
   flags: [NOTCOUNTED, STATIONARY, NOTSOLID]
   properties:
-    "attackinfo": "$BS_ATTACK_DETONATOR"
-    "health": 1
-    "faction": goldfire
-    "blast.noflash": true     # with no blast-flash on it, as bstone's
+    attackinfo: "$BS_ATTACK_DETONATOR"
+    health: 1
+    faction: goldfire
+    blast.noflash: true     # with no blast-flash on it, as bstone's
   states:
     Spawn:
       - DBOM ABABABABABAB 20
@@ -225,12 +225,12 @@ DoorExplosion:
 Goldfire:
   extend: true
   properties:
-    "health.baby": 90
-    "health.easy": 100
-    "health.normal": 150
-    "health.hard": 250
-    "dropitem": !remove
-    "monster.floordeath": 19
+    health.baby: 90
+    health.easy: 100
+    health.normal: 150
+    health.hard: 250
+    dropitem: !remove
+    monster.floordeath: 19
   states:
     FloorDeath:
       - { frame: DGLD J 0, action: 'A_PlayerFire("off")' }
@@ -247,15 +247,15 @@ GoldfireMorphed:
   parent: BlakeEnemy
   flags: [NOTCOUNTED, NOREVIVE, PROJECTILETRANSPARENT]
   properties:
-    "attackinfo": "$BS_ATTACK_GOLDFIREMORPHED"
-    "tag": "$BS_GOLDFIRE"
-    "health.baby": 4000
-    "health.easy": 4500
-    "health.normal": 4800
-    "health.hard": 5400
-    "points": 5000
-    "monster.chasespeedmultiplier": 4
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_GOLDFIREMORPHED"
+    tag: "$BS_GOLDFIRE"
+    health.baby: 4000
+    health.easy: 4500
+    health.normal: 4800
+    health.hard: 5400
+    points: 5000
+    monster.chasespeedmultiplier: 4
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: MGLD A -1, think: T_Stand }
@@ -282,7 +282,7 @@ GoldfireMorphed:
 GoldfireSiteNow:
   parent: GoldfireSite
   properties:
-    "warpsite.firstwait": [0, 0]
+    warpsite.firstwait: [0, 0]
 
 # The crawler beast's spit, as the spider mutant's (0-15)
 CrawlerShot:
@@ -298,7 +298,7 @@ CrawlerShot:
 SpectorShot:
   parent: SpiderShot
   properties:
-    "attacksound": "bs/electshot"
+    attacksound: "bs/electshot"
   states:
     Spawn:
       - { frame: MSHT ABC 2, think: "A_Projectile(0, 15)" }

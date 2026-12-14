@@ -7,8 +7,8 @@
 RedCard:
   extend: true
   properties:
-    "key.statusbarpic": "STKEYS1"
-    "key.statusbaremptypic": "STKEYS0"
+    key.statusbarpic: "STKEYS1"
+    key.statusbaremptypic: "STKEYS0"
   states:
     Spawn:
       - RACS A -1
@@ -16,8 +16,8 @@ RedCard:
 YellowCard:
   extend: true
   properties:
-    "key.statusbarpic": "STKEYS2"
-    "key.statusbaremptypic": "STKEYS0"
+    key.statusbarpic: "STKEYS2"
+    key.statusbaremptypic: "STKEYS0"
   states:
     Spawn:
       - YACS A -1
@@ -26,9 +26,9 @@ YellowCard:
 BlueCard:
   extend: true
   properties:
-    "key.statusbarpic": "STKEYS3"
-    "key.statusbaremptypic": "STKEYS0"
-    "key.statusbarslot": 2
+    key.statusbarpic: "STKEYS3"
+    key.statusbaremptypic: "STKEYS0"
+    key.statusbarslot: 2
   states:
     Spawn:
       - BACS A -1
@@ -38,8 +38,8 @@ BlueCard:
 ChargeUnit:
   extend: true
   properties:
-    "blast.becomes": ChargeExplosion
-    "switched": blast
+    blast.becomes: ChargeExplosion
+    switched: blast
   states:
     Spawn:
       - CHRG A -1
@@ -48,8 +48,8 @@ ChargeUnit:
 ChargePack:
   extend: true
   properties:
-    "blast.becomes": ChargeExplosion
-    "switched": blast
+    blast.becomes: ChargeExplosion
+    switched: blast
   states:
     Spawn:
       - CHGU A -1
@@ -76,11 +76,11 @@ ChargeExplosion:
 RadarEnergy:
   parent: Ammo
   properties:
-    "inventory.type": RadarEnergy
-    "inventory.amount": 900
-    "inventory.maxamount": 14400
-    "inventory.pickupsound": "bs/radar_powerup"
-    "inventory.pickupmessage": "$BS_GOTRADAR"
+    inventory.type: RadarEnergy
+    inventory.amount: 900
+    inventory.maxamount: 14400
+    inventory.pickupsound: "bs/radar_powerup"
+    inventory.pickupmessage: "$BS_GOTRADAR"
   states:
     Spawn:
       - AUTO A -1
@@ -92,15 +92,15 @@ RadarEnergy:
 PlasmaDetonator:
   parent: Ammo
   properties:
-    "inventory.type": PlasmaDetonator
-    "inventory.useslot": 7
-    "inventory.useholdtics": 60
-    "inventory.use": 'A_DropDetonator("PlasmaDetonatorArmed", "SecurityCube", "PlasmaDetonator")' # drops the armed one by the cube, taking one of these
-    "inventory.usenone": "$PS_NODETONATOR"     # slot key 7 with none (bstone's pd_donthaveany)
-    "inventory.amount": 1
-    "inventory.maxamount": 100
-    "inventory.pickupsound": "bs/getdetonator"
-    "inventory.pickupmessage": "$BS_GOTDETONATOR"
+    inventory.type: PlasmaDetonator
+    inventory.useslot: 7
+    inventory.useholdtics: 60
+    inventory.use: 'A_DropDetonator("PlasmaDetonatorArmed", "SecurityCube", "PlasmaDetonator")' # drops the armed one by the cube, taking one of these
+    inventory.usenone: "$PS_NODETONATOR"     # slot key 7 with none (bstone's pd_donthaveany)
+    inventory.amount: 1
+    inventory.maxamount: 100
+    inventory.pickupsound: "bs/getdetonator"
+    inventory.pickupmessage: "$BS_GOTDETONATOR"
   states:
     Spawn:
       - DBOM A -1
@@ -110,15 +110,15 @@ PlasmaDetonator:
 GreenCard:
   extend: true
   properties:
-    "key.statusbarslot": !remove
-    "key.statusbarcolor": !remove
-    "key.statusbaremptycolor": !remove
+    key.statusbarslot: !remove
+    key.statusbarcolor: !remove
+    key.statusbaremptycolor: !remove
   states: !remove
 
 GoldCard:
   extend: true
   properties:
-    "key.statusbarslot": !remove
-    "key.statusbarcolor": !remove
-    "key.statusbaremptycolor": !remove
+    key.statusbarslot: !remove
+    key.statusbarcolor: !remove
+    key.statusbaremptycolor: !remove
   states: !remove

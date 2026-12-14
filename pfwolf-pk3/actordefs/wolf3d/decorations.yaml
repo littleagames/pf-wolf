@@ -18,7 +18,7 @@ OilDrum:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - DRUM A -1
@@ -33,7 +33,7 @@ TableWithChairs:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - TCHR A -1
@@ -51,9 +51,9 @@ FloorLamp:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 60
-    "light.intensity": 160
-    "light.radius": 2.5
+    prophunt.health: 60
+    light.intensity: 160
+    light.radius: 2.5
   states:
     Spawn:
       - FLMP A -1 bright
@@ -66,9 +66,9 @@ TallFloorLamp:
 
 Chandelier:
   properties:
-    "prophunt.health": 50
-    "light.intensity": 180
-    "light.radius": 3
+    prophunt.health: 50
+    light.intensity: 180
+    light.radius: 3
   states:
     Spawn:
       - CHAN A -1 bright
@@ -102,7 +102,7 @@ HangingSkeleton:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 60
+    prophunt.health: 60
   states:
     Spawn:
       - HANG A -1
@@ -117,7 +117,7 @@ WhiteColumn:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - COLU A -1
@@ -132,7 +132,7 @@ GreenPlant:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - PLNT A -1
@@ -145,7 +145,7 @@ GreenPlant2:
 
 Skeleton:
   properties:
-    "prophunt.health": 40
+    prophunt.health: 40
   states:
     Spawn:
       - SKEL A -1
@@ -160,7 +160,7 @@ Sink:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 60
+    prophunt.health: 60
   states:
     Spawn:
       - SINK A -1
@@ -169,7 +169,7 @@ BrownPlant:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - BPNT A -1
@@ -184,7 +184,7 @@ Vase:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 35
+    prophunt.health: 35
   states:
     Spawn:
       - VASE A -1
@@ -199,7 +199,7 @@ Table:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - TABL A -1
@@ -212,7 +212,7 @@ MetalTable:
 
 CeilingLight:
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - GLMP A 10 bright
@@ -225,7 +225,7 @@ CeilingLight2:
 
 RedCeilingLight:
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - RLMP A -1 bright
@@ -233,7 +233,7 @@ RedCeilingLight:
 Utensils:
   radius: 32
   properties:
-    "prophunt.health": 40
+    prophunt.health: 40
   states:
     Spawn:
       - POT1 A -1
@@ -242,7 +242,7 @@ Armor:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 90
+    prophunt.health: 90
   states:
     Spawn:
       - ARMR A -1
@@ -257,7 +257,7 @@ EmptyCage:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG1 A -1
@@ -272,7 +272,7 @@ CageWithSkeleton:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG2 A -1
@@ -285,14 +285,14 @@ BrokenCage:
 
 Bones:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON1 A -1
 
 Bones5:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON5 A -1
@@ -301,7 +301,7 @@ Bed:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - BUNK A -1
@@ -309,7 +309,7 @@ Bed:
 Basket:
   radius: 32
   properties:
-    "prophunt.health": 40
+    prophunt.health: 40
   states:
     Spawn:
       - BASK A -1
@@ -317,7 +317,7 @@ Basket:
 DeadRat:
   parent: Basket
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - DRAT A -1
@@ -326,14 +326,14 @@ Barrel:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - BARL A -1
 
 HorizontalBarrel:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON1 A -1
@@ -342,7 +342,7 @@ WellWithWater:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - WEL1 A -1
@@ -357,7 +357,7 @@ Well:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - WEL2 A -1
@@ -372,7 +372,7 @@ Flag:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 70
+    prophunt.health: 70
   states:
     Spawn:
       - FLAG A -1
@@ -380,7 +380,7 @@ Flag:
 TeslaCoil:
   parent: Flag
   properties:
-    "prophunt.health": 90
+    prophunt.health: 90
   states:
     Spawn:
       - COIL A -1
@@ -389,14 +389,14 @@ Aardwolf:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - AARD A -1
 
 Bones2:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON2 A -1
@@ -409,7 +409,7 @@ Bones6:
 
 Bones3:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON3 A -1
@@ -417,14 +417,14 @@ Bones3:
 BareLightBulb:
   parent: Bones3
   properties:
-    "prophunt.health": 30
+    prophunt.health: 30
   states:
     Spawn:
       - BULB A -1
 
 Bones4:
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - BON4 A -1
@@ -432,7 +432,7 @@ Bones4:
 GreenSlime:
   parent: Bones4
   properties:
-    "prophunt.health": 25
+    prophunt.health: 25
   states:
     Spawn:
       - SLIM A -1
@@ -440,7 +440,7 @@ GreenSlime:
 UtensilsBlue:
   radius: 32
   properties:
-    "prophunt.health": 40
+    prophunt.health: 40
   states:
     Spawn:
       - POT2 A -1
@@ -449,7 +449,7 @@ Stove:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - STOV A -1
@@ -458,14 +458,14 @@ Rack:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 70
+    prophunt.health: 70
   states:
     Spawn:
       - RACK A -1
 
 Vine:
   properties:
-    "prophunt.health": 30
+    prophunt.health: 30
   states:
     Spawn:
       - VINE A -1
@@ -473,7 +473,7 @@ Vine:
 Bubbles:
   parent: Vine
   properties:
-    "prophunt.health": 30
+    prophunt.health: 30
   states:
     Spawn:
       - BUBL A -1
@@ -482,7 +482,7 @@ TruckRear:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - TRUK A -1
@@ -490,7 +490,7 @@ TruckRear:
 BJWasHere:
   parent: TruckRear
   properties:
-    "prophunt.health": 50
+    prophunt.health: 50
   states:
     Spawn:
       - BJWH A -1
@@ -499,7 +499,7 @@ CageWithSkulls:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG4 A -1
@@ -514,7 +514,7 @@ CageWithGore:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - CAG3 A -1
@@ -529,7 +529,7 @@ Skewer:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 60
+    prophunt.health: 60
   states:
     Spawn:
       - SKWR A -1
@@ -537,7 +537,7 @@ Skewer:
 SkullPile:
   parent: Skewer
   properties:
-    "prophunt.health": 70
+    prophunt.health: 70
   states:
     Spawn:
       - SKPI A -1
@@ -546,7 +546,7 @@ CowCarcass:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - COWC A -1
@@ -554,7 +554,7 @@ CowCarcass:
 ChemicalTable:
   parent: CowCarcass
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - CHEM A -1
@@ -563,7 +563,7 @@ WellWithBlood:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - WEL3 A -1
@@ -571,7 +571,7 @@ WellWithBlood:
 NuclearBarrel:
   parent: WellWithBlood
   properties:
-    "prophunt.health": 80
+    prophunt.health: 80
   states:
     Spawn:
       - NUKE A -1
@@ -580,7 +580,7 @@ SatanStatue:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - STAT A -1
@@ -595,7 +595,7 @@ BrownColumn:
   radius: 32
   flags: [SOLID]
   properties:
-    "prophunt.health": 100
+    prophunt.health: 100
   states:
     Spawn:
       - COL2 A -1

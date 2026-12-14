@@ -9,22 +9,22 @@ BlakeBoss:
   parent: BlakeAlien
   flags: [NOREVIVE]
   properties:
-    "dropitem": "GoldCard"
-    "attacksound": "bs/atkcharged"
+    dropitem: "GoldCard"
+    attacksound: "bs/atkcharged"
 
 SpiderMutant:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_SPIDER"
-    "tag": "$BS_SPIDERMUTANT"
-    "health.baby": 800
-    "health.easy": 1000
-    "health.normal": 2000
-    "health.hard": 3000
-    "points": 5000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/scanhalt"
-    "deathsound": "bs/blueboydeath"
+    attackinfo: "$BS_ATTACK_SPIDER"
+    tag: "$BS_SPIDERMUTANT"
+    health.baby: 800
+    health.easy: 1000
+    health.normal: 2000
+    health.hard: 3000
+    points: 5000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/scanhalt"
+    deathsound: "bs/blueboydeath"
   states:
     Spawn:
       - { frame: MSUP A -1, think: T_Stand }
@@ -52,16 +52,16 @@ SpiderMutant:
 BreatherBeast:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_BREATHER"
-    "tag": "$BS_BREATHERBEAST"
-    "health.baby": 850
-    "health.easy": 1250
-    "health.normal": 2500
-    "health.hard": 3500
-    "points": 6000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gguardhalt"
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_BREATHER"
+    tag: "$BS_BREATHERBEAST"
+    health.baby: 850
+    health.easy: 1250
+    health.normal: 2500
+    health.hard: 3500
+    points: 6000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gguardhalt"
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: BBST A -1, think: T_Stand }
@@ -90,16 +90,16 @@ BreatherBeast:
 CyborgWarrior:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_CYBORG"
-    "tag": "$BS_CYBORGWARRIOR"
-    "health.baby": 900
-    "health.easy": 1500
-    "health.normal": 3000
-    "health.hard": 4000
-    "points": 7000
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/blueboyhalt"
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_CYBORG"
+    tag: "$BS_CYBORGWARRIOR"
+    health.baby: 900
+    health.easy: 1500
+    health.normal: 3000
+    health.hard: 4000
+    points: 7000
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/blueboyhalt"
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: CYBW A -1, think: T_Stand }
@@ -127,16 +127,16 @@ CyborgWarrior:
 ReptilianWarrior:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_REPTILIAN"
-    "tag": "$BS_REPTILIANWARRIOR"
-    "health.baby": 950
-    "health.easy": 1750
-    "health.normal": 3500
-    "health.hard": 4500
-    "points": 8000
-    "monster.chasespeedmultiplier": 3
-    "seesound": "bs/gguardhalt"
-    "deathsound": "bs/scandeath"
+    attackinfo: "$BS_ATTACK_REPTILIAN"
+    tag: "$BS_REPTILIANWARRIOR"
+    health.baby: 950
+    health.easy: 1750
+    health.normal: 3500
+    health.hard: 4500
+    points: 8000
+    monster.chasespeedmultiplier: 3
+    seesound: "bs/gguardhalt"
+    deathsound: "bs/scandeath"
   states:
     Spawn:
       - { frame: REPW A -1, think: T_Stand }
@@ -164,16 +164,16 @@ ReptilianWarrior:
 AcidDragon:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_DRAGON"
-    "tag": "$BS_ACIDDRAGON"
-    "health.baby": 1000
-    "health.easy": 2000
-    "health.normal": 4000
-    "health.hard": 5000
-    "points": 9000
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/podhalt"
-    "deathsound": "bs/poddeath"
+    attackinfo: "$BS_ATTACK_DRAGON"
+    tag: "$BS_ACIDDRAGON"
+    health.baby: 1000
+    health.easy: 2000
+    health.normal: 4000
+    health.hard: 5000
+    points: 9000
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/podhalt"
+    deathsound: "bs/poddeath"
   states:
     Spawn:
       - { frame: ADRG A -1, think: T_Stand }
@@ -201,16 +201,16 @@ AcidDragon:
 BioMechGuardian:
   parent: BlakeBoss
   properties:
-    "attackinfo": "$BS_ATTACK_BIOMECH"
-    "tag": "$BS_BIOMECHGUARDIAN"
-    "health.baby": 1050
-    "health.easy": 2500
-    "health.normal": 5000
-    "health.hard": 6000
-    "points": 9000
-    "monster.chasespeedmultiplier": 2
-    "seesound": "bs/blueboyhalt"
-    "deathsound": "bs/dogboydeath"
+    attackinfo: "$BS_ATTACK_BIOMECH"
+    tag: "$BS_BIOMECHGUARDIAN"
+    health.baby: 1050
+    health.easy: 2500
+    health.normal: 5000
+    health.hard: 6000
+    points: 9000
+    monster.chasespeedmultiplier: 2
+    seesound: "bs/blueboyhalt"
+    deathsound: "bs/dogboydeath"
   states:
     Spawn:
       - { frame: BIOM A -1, think: T_Stand }
@@ -239,9 +239,9 @@ BioMechGuardian:
 SpiderShot:
   flags: [PROJECTILE, BURSTONPLAYER, BURSTONSOLIDS, bright]
   properties:
-    "speed": 7168
-    "spread": 2
-    "attacksound": "bs/spitattack"
+    speed: 7168
+    spread: 2
+    attacksound: "bs/spitattack"
   states:
     Spawn:
       - { frame: MSPR ACB 2, think: "A_Projectile(0, 15)" }
@@ -269,20 +269,20 @@ Goldfire:
   parent: BlakeEnemy
   flags: [NOTCOUNTED, NOREVIVE]
   properties:
-    "attackinfo": "$BS_ATTACK_GOLDFIRE"
-    "tag": "$BS_GOLDFIRE"
-    "health.baby": 50
-    "health.easy": 63
-    "health.normal": 125
-    "health.hard": 188
-    "monster.floorhealth": [9, 16]
-    "points": 5000
-    "monster.chasespeedmultiplier": 3
-    "monster.reactiondelay": [1, 4]
-    "seesound": "bs/goldsternhalt"
-    "attacksound": "bs/atkcharged"
-    "dropitem": "GoldCard"
-    "dropitem.onfloor": 9
+    attackinfo: "$BS_ATTACK_GOLDFIRE"
+    tag: "$BS_GOLDFIRE"
+    health.baby: 50
+    health.easy: 63
+    health.normal: 125
+    health.hard: 188
+    monster.floorhealth: [9, 16]
+    points: 5000
+    monster.chasespeedmultiplier: 3
+    monster.reactiondelay: [1, 4]
+    seesound: "bs/goldsternhalt"
+    attacksound: "bs/atkcharged"
+    dropitem: "GoldCard"
+    dropitem.onfloor: 9
   states:
     # Warping in
     Spawn:
@@ -331,10 +331,10 @@ Goldfire:
 GoldfireSite:
   flags: [WARPSITE]
   properties:
-    "warpsite.class": "Goldfire"
-    "warpsite.firstwait": [5, 15]
-    "warpsite.wait": [30, 240]
-    "warpsite.quickfloor": 9
+    warpsite.class: "Goldfire"
+    warpsite.firstwait: [5, 15]
+    warpsite.wait: [30, 240]
+    warpsite.quickfloor: 9
   states:
     Spawn:
       - TNT1 A -1

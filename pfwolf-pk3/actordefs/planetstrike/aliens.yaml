@@ -9,11 +9,11 @@ MorphingSpiderMutant:
   parent: BlakeMonster
   flags: [KEEPSOLID, BLOCKSTILE]
   properties:
-    "tag": "$BS_SPIDERMUTANT"
-    "health": 1
-    "monster.becomes": "SpiderMutant"
-    "monster.wakedelay": [0]
-    "switched": kill
+    tag: "$BS_SPIDERMUTANT"
+    health: 1
+    monster.becomes: "SpiderMutant"
+    monster.wakedelay: [0]
+    switched: kill
   states:
     Spawn:
       - { frame: MSUP N -1, think: T_WaitToWake }
@@ -32,11 +32,11 @@ MorphingReptilianWarrior:
   parent: BlakeMonster
   flags: [KEEPSOLID, BLOCKSTILE]
   properties:
-    "tag": "$BS_REPTILIANWARRIOR"
-    "health": 1
-    "monster.becomes": "ReptilianWarrior"
-    "monster.wakedelay": [0]
-    "switched": kill
+    tag: "$BS_REPTILIANWARRIOR"
+    health: 1
+    monster.becomes: "ReptilianWarrior"
+    monster.wakedelay: [0]
+    switched: kill
   states:
     Spawn:
       - { frame: REPW N -1, think: T_WaitToWake }
@@ -54,11 +54,11 @@ MorphingMutantHuman2:
   parent: BlakeMonster
   flags: [KEEPSOLID, BLOCKSTILE]
   properties:
-    "tag": "$BS_MUTANTHUMAN2"
-    "health": 1
-    "monster.becomes": "MutantHuman2"
-    "monster.wakedelay": [0]
-    "switched": kill
+    tag: "$BS_MUTANTHUMAN2"
+    health: 1
+    monster.becomes: "MutantHuman2"
+    monster.wakedelay: [0]
+    switched: kill
   states:
     Spawn:
       - { frame: MHUM Q -1, think: T_WaitToWake }

@@ -3,12 +3,12 @@
 # the auto charge pistol and 8 charge units (bstone's STARTAMMO).
 Player:
   properties:
-    "tag": "Blake Stone"
-    "deathsound": "player/death"
-    "player.startitem":
+    tag: "Blake Stone"
+    deathsound: "player/death"
+    player.startitem:
       AutoChargePistol: 1
       ChargeUnit: 8
-    "player.starthealth": 100
-    "player.startlives": 3
-    "player.maxhealth": 100
-    "player.maxlives": 4      # bstone's MAX_EXTRA_LIVES: no extra life for score past 4
+    player.starthealth: 100
+    player.startlives: 3
+    player.maxhealth: 100
+    player.maxlives: 4      # bstone's MAX_EXTRA_LIVES: no extra life for score past 4

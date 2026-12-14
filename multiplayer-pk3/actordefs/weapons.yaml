@@ -12,17 +12,17 @@
 RocketLauncher:
   parent: "WolfWeapon"
   properties:
-    "attacksound": "missile/fire"
-    "inventory.type": RocketLauncher
-    "weapon.slot": 5
-    "weapon.bodysprite": PLRL
-    "inventory.icon": "RocketLauncher"
-    "inventory.pickupsound": "weapon/machine/pickup"
-    "inventory.pickupmessage": "$GOTROCKETLAUNCHER"
-    "weapon.selectionorder": 500
-    "weapon.ammotype1": "RocketAmmo"
-    "weapon.ammouse1": 1
-    "weapon.ammogive1": 5
+    attacksound: "missile/fire"
+    inventory.type: RocketLauncher
+    weapon.slot: 5
+    weapon.bodysprite: PLRL
+    inventory.icon: "RocketLauncher"
+    inventory.pickupsound: "weapon/machine/pickup"
+    inventory.pickupmessage: "$GOTROCKETLAUNCHER"
+    weapon.selectionorder: 500
+    weapon.ammotype1: "RocketAmmo"
+    weapon.ammouse1: 1
+    weapon.ammogive1: 5
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
@@ -47,17 +47,17 @@ RocketLauncher:
 FlameThrower:
   parent: "WolfWeapon"
   properties:
-    "attacksound": "flame/fire"
-    "inventory.type": FlameThrower
-    "weapon.slot": 6
-    "weapon.bodysprite": PLFL
-    "inventory.icon": "FlameThrower"
-    "inventory.pickupsound": "weapon/machine/pickup"
-    "inventory.pickupmessage": "$GOTFLAMETHROWER"
-    "weapon.selectionorder": 600
-    "weapon.ammotype1": "Gas"
-    "weapon.ammouse1": 1
-    "weapon.ammogive1": 40
+    attacksound: "flame/fire"
+    inventory.type: FlameThrower
+    weapon.slot: 6
+    weapon.bodysprite: PLFL
+    inventory.icon: "FlameThrower"
+    inventory.pickupsound: "weapon/machine/pickup"
+    inventory.pickupmessage: "$GOTFLAMETHROWER"
+    weapon.selectionorder: 600
+    weapon.ammotype1: "Gas"
+    weapon.ammouse1: 1
+    weapon.ammogive1: 40
   flags: [INVENTORY.ALWAYSPICKUP]
   states:
     Spawn:
@@ -86,30 +86,30 @@ RocketAmmo:
     Spawn:
       - RCKT A -1
   properties:
-    "inventory.type": RocketAmmo
-    "inventory.amount": 2
-    "inventory.maxamount": 50
-    "inventory.pickupmessage": "$GOTROCKETS"
+    inventory.type: RocketAmmo
+    inventory.amount: 2
+    inventory.maxamount: 50
+    inventory.pickupmessage: "$GOTROCKETS"
 RocketBox:
   parent: RocketAmmo
   states:
     Spawn:
       - RBOX A -1
   properties:
-    "inventory.amount": 10
-    "inventory.pickupsound": "misc/ammobox_pkup"
-    "inventory.pickupmessage": "$GOTROCKETBOX"
+    inventory.amount: 10
+    inventory.pickupsound: "misc/ammobox_pkup"
+    inventory.pickupmessage: "$GOTROCKETBOX"
 Gas:
   parent: Ammo
   states:
     Spawn:
       - GASC A -1
   properties:
-    "inventory.type": Gas
-    "inventory.amount": 40
-    "inventory.maxamount": 200
-    "inventory.pickupsound": "misc/ammobox_pkup"
-    "inventory.pickupmessage": "$GOTGAS"
+    inventory.type: Gas
+    inventory.amount: 40
+    inventory.maxamount: 200
+    inventory.pickupsound: "misc/ammobox_pkup"
+    inventory.pickupmessage: "$GOTGAS"
 
 # The missiles. A_Missile(min, max) is the damage to what one flies into; the rocket's blast
 # (A_Explode) then hurts everything up to 3 tiles off, the one who fired it too ("hurtplayer"; in
@@ -118,9 +118,9 @@ Gas:
 PlayerRocket:
   flags: [PROJECTILE]
   properties:
-    "speed": 8192            # as the bosses' rockets (0x2000), in 1/65536 tile a tic
-    "deathsound": "missile/hit"
-    "obituary": "$OB_ROCKET"
+    speed: 8192            # as the bosses' rockets (0x2000), in 1/65536 tile a tic
+    deathsound: "missile/hit"
+    obituary: "$OB_ROCKET"
   states:
     Spawn:
       - frame: ROCK A 3
@@ -137,9 +137,9 @@ PlayerRocket:
 # About four tiles of flight before it burns out
 PlayerFlame:
   properties:
-    "speed": 12288
-    "speed.random": 2048
-    "obituary": "$OB_FLAME"
+    speed: 12288
+    speed.random: 2048
+    obituary: "$OB_FLAME"
   states:
     Spawn:
       - frame: PFLM ABCDAB 4 bright
