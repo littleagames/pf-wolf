@@ -44,6 +44,12 @@ public class DefinitionSuggestions
             FieldHint.Sound => new[] { "sound-seq", $"{content.PackId}/sound-seq" }
                 .Where(assets.Exists<SoundSequenceAsset>)
                 .SelectMany(name => assets.Find<SoundSequenceAsset>(name)!.SoundInfo.Keys),
+            // A sound-seq sound's devices' sounds, by the names AUDIOT, VSWAP and sounds/ files give them
+            FieldHint.DigitizedSound => assets.AssetNames.Where(name => !name.Contains('/')
+                                                                        && (assets.Exists<Wolf3dDigitizedAudio>(name) || assets.Exists<SoundFileAsset>(name)))
+                .Select(name => name.ToUpperInvariant()),
+            FieldHint.AdLibSound => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<AdLibSound>(name)).Select(name => name.ToUpperInvariant()),
+            FieldHint.PcSound => assets.AssetNames.Where(name => !name.Contains('/') && assets.Exists<PcSound>(name)).Select(name => name.ToUpperInvariant()),
             FieldHint.Weather => content.WeatherNames,
             FieldHint.Faction => content.FactionNames,
             FieldHint.Translation => content.TranslationNames,

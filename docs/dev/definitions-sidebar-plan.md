@@ -202,6 +202,28 @@ to list.
 
 Dimmed rows left: Aliases, Data file names, Sounds, Menus, Movies.
 
+### Sounds page (done 2026-12-14)
+
+sound-seq.yaml is `DefinitionKind.Sounds`, in the Game group after Language strings. Like
+spritedefs, its entries sit one key down: each sound is `[sound-info, name]`
+(`SoundSchema.SoundInfoKey`). Two layers, as AudioManager.Resolve reads them: the shared
+sounds/sound-seq.yaml (`SharedLayer`) and the pack's gamepacks/{pack}/sound-seq.yaml, whose sound
+replaces a shared one of the same name whole. A mod's only file is sounds/sound-seq.yaml (the
+loader leaves out a mod's gamepacks/{pack}/sound-seq.yaml), laid over the shared one, so its
+files go in the shared layer too (`DefinitionKinds.ModLayer`, used by ReadModFiles and new files
+in ModTarget) and `IsModPackFile` is false for it. A sound the pack has can't be changed by a
+mod: `PackSoundFile`/`PlanWrite`/`PlanCopyToMod` refuse it, saying so.
+
+Entries are grouped by the pack whose own the sound is, else "every game" or the mod. The detail
+is `SoundSchema.Summary` ("DSDROPN · ALDROPN · PCDROPN", "→ switches/normbutn", "one of 2: ...");
+the description what plays it (`SoundCatalog.Uses`, read once per load as
+`DefinitionsViewModel.SoundUses`). New FieldHints DigitizedSound, AdLibSound and PcSound offer
+each device's sounds; alias and random offer sounds. **▶ Play** (EntryEditorViewModel.PlaySound)
+plays the sound as edited through ActorSoundPreview (now `Play(name, asEdited)`), and says what
+played in the status line.
+
+Dimmed rows left: Aliases, Data file names, Menus, Movies.
+
 ## Testing
 
 - Tests: `DefinitionsPage` grouping and order (every `DefinitionKind` has exactly one page),

@@ -1,3 +1,4 @@
+using PFWolf.Assets.Sounds;
 using PFWolf.Assets;
 using PFWolf.Definitions;
 using PFWolf.Editor.Data;
@@ -109,7 +110,7 @@ public sealed class DefinitionSet
             yield break;
         var paths = source.EntryPaths.ToList();
         foreach (var path in paths.Where(path => DefinitionKinds.IsModFile(kind, path)))
-            yield return DefinitionFile.Read(source, modPath, path);
+            yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind));
         foreach (var pack in (packs ?? []).Reverse())
         {
             foreach (var path in paths.Where(path => DefinitionKinds.IsModPackFile(kind, path, pack)))
@@ -132,6 +133,11 @@ public sealed class DefinitionSet
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
         DefinitionKind.Translations => [($"{packId}/translations", nameof(TranslationsAsset), "")],
+        DefinitionKind.Sounds =>
+        [
+            ("sound-seq", nameof(SoundSequenceAsset), DefinitionFile.SharedLayer),
+            ($"{packId}/sound-seq", nameof(SoundSequenceAsset), ""),
+        ],
         DefinitionKind.Language =>
         [
             ($"language/{LanguageSchema.Language}", nameof(LanguageAsset), DefinitionFile.SharedLayer),
@@ -193,6 +199,19 @@ public sealed class DefinitionSet
                 YamlTree.Set(animations, key, value);
             return animations;
         }
+        if (Kind == DefinitionKind.Sounds)
+        {
+            // The pack's sound replaces a shared one of the same name whole (AudioManager.Resolve)
+            var sounds = (YamlMappingNode)YamlNodes.Clone(shared);
+            if (YamlNodes.Get(pack, [SoundSchema.SoundInfoKey]) is YamlMappingNode packSounds)
+            {
+                if (YamlNodes.Get(sounds, [SoundSchema.SoundInfoKey]) is not YamlMappingNode sharedSounds)
+                    YamlTree.Set(sounds, new YamlScalarNode(SoundSchema.SoundInfoKey), sharedSounds = new YamlMappingNode());
+                foreach (var (key, value) in packSounds.Children)
+                    YamlTree.Set(sharedSounds, key, value);
+            }
+            return sounds;
+        }
         if (Kind == DefinitionKind.SpriteScales)
         {
             // The pack's scales go over the shared ones scale by scale (AssetManager.BuildSpriteScales)
@@ -234,6 +253,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.Presenter:
                 case DefinitionKind.Intermission:
                 case DefinitionKind.SpriteScales:
+                case DefinitionKind.Sounds:
                     // a pack's own replace its base pack's two keys down (a section's fields), as the loader does
                     if (file.IsBase)
                         YamlTree.MergeLevels(target, tree, 2);
@@ -302,6 +322,20 @@ public sealed class DefinitionSet
                 continue;
             }
 
+            // Each sound on its own, under the game pack whose sound it is, else the file it last comes from
+            if (Kind == DefinitionKind.Sounds)
+            {
+                if (name.Equals(SoundSchema.SoundInfoKey, StringComparison.OrdinalIgnoreCase) && value is YamlMappingNode sounds)
+                {
+                    foreach (var (soundKey, _) in sounds.Children)
+                    {
+                        if (soundKey is YamlScalarNode { Value: { } sound })
+                            entries.Add(new DefinitionEntry([name, sound], sound, SoundGroup([name, sound], baseOnly)));
+                    }
+                }
+                continue;
+            }
+
             // flats is a record of tables (floor, ceiling), listed whole so they show inside it
             if (Kind == DefinitionKind.MapDefs && value is YamlMappingNode { Children.Count: > 0 } table
                 && table.Children.Values.All(child => child is YamlMappingNode)
@@ -341,6 +375,28 @@ public sealed class DefinitionSet
            : !file.IsBase ? file.SourceName
            : file.Layer == DefinitionFile.SharedLayer ? "every game"
            : file.EntryPath.Replace('\\', '/').Split('/') is ["gamepacks", var pack, ..] ? pack : file.SourceName;
+
+    // A sound's group: the game pack whose own it is (it wins over every shared one), else as a language string's
+    private string SoundGroup(IReadOnlyList<string> path, bool baseOnly)
+    {
+        var files = FilesDefining(path, baseOnly);
+        return LanguageGroup(files.LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer) ?? files.LastOrDefault());
+    }
+
+    /// <summary>
+    /// For a sound, the game pack's own file that has it: it wins over every sounds/sound-seq.yaml,
+    /// a mod's too, so a mod can't change it (AudioManager.Resolve). Null for one it doesn't have,
+    /// and for the other kinds.
+    /// </summary>
+    public DefinitionFile? PackSoundFile(IReadOnlyList<string> path)
+        => Kind == DefinitionKind.Sounds && path.Count >= 2 ? FilesDefining(path).LastOrDefault(file => file.Layer != DefinitionFile.SharedLayer) : null;
+
+    // Why a mod can't change a sound its game pack has, or null when it can
+    private string? PackSoundRefusal(IReadOnlyList<string> path)
+        => PackSoundFile(path) is { } packFile
+            ? $"{packFile.Label} has its own {path[^1]}, which wins over every sounds/sound-seq.yaml, a mod's too: a mod can't change it. "
+              + "A mod's sounds/ file of a digitized sound's name (F8) plays in that one's place."
+            : null;
 
     private DefinitionFile? LastFileDefining(IReadOnlyList<string> path, bool baseOnly = false) => FilesDefining(path, baseOnly).LastOrDefault();
 
@@ -385,6 +441,9 @@ public sealed class DefinitionSet
         if (Kind == DefinitionKind.Translations && path.Count == 1 && edited is YamlSequenceNode ranges
             && ColorTranslationSchema.Problems(path[0], ranges.Children.Select(range => (range as YamlScalarNode)?.Value)) is [var badRange, ..])
             throw new InvalidDataException(badRange);
+
+        if (PackSoundRefusal(path) is { } packSound)
+            throw new InvalidDataException(packSound);
 
         var target = ModTarget(path, modPath);
         if (target.Error != null && !target.IsNew)
@@ -450,6 +509,8 @@ public sealed class DefinitionSet
                 return Finish(ModTarget(path, modPath), path, section.StarterValue(), [$"The game had no {path[0]}: it's started in {modName} for you to fill in"]);
             throw new InvalidDataException($"The game has no {YamlNodes.Describe(path)} to copy");
         }
+        if (PackSoundRefusal(path) is { } packSound)
+            throw new InvalidDataException(packSound);
         if (Kind == DefinitionKind.GamePackInfo)
             throw new InvalidDataException("A mod can't change pfwolf.pk3's games; its own gamepack-info.yaml adds games of its own (New…)");
 
@@ -562,7 +623,7 @@ public sealed class DefinitionSet
             // comes after the root one, so a change saved into the root one wouldn't show
             return modFiles.LastOrDefault(file => file.Error == null && YamlNodes.Get(file.Tree, path) != null)
                    ?? modFiles.FirstOrDefault(file => file.Is(modPath, root))
-                   ?? new DefinitionFile(modPath, root, "", "", isNew: true);
+                   ?? new DefinitionFile(modPath, root, DefinitionKinds.ModLayer(Kind), "", isNew: true);
         }
 
         var defining = modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, path) != null)

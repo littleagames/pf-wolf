@@ -78,19 +78,21 @@
     <!-- The definition picked -->
     <DockPanel Margin="0,8,0,8" IsVisible="{Binding HasSelection}">
       <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
           <StackPanel>
             <SelectableTextBlock Text="{Binding Heading}" FontSize="18" FontWeight="SemiBold" />
             <TextBlock Text="{Binding Subheading}" Classes="hint" />
           </StackPanel>
-          <TextBlock Grid.Column="1" Text="Changed, not saved" Classes="hint" VerticalAlignment="Center" IsVisible="{Binding IsChanged}" />
-          <Button Grid.Column="2" Content="Save" Command="{Binding SaveCommand}" Classes="accent" VerticalAlignment="Center"
+          <Button Grid.Column="1" Content="▶ Play" Command="{Binding PlaySoundCommand}" VerticalAlignment="Center" IsVisible="{Binding CanPlay}"
+                  ToolTip.Tip="Plays it as the game would (its fields as they are here): its digitized sound, else AdLib, else PC speaker" />
+          <TextBlock Grid.Column="2" Text="Changed, not saved" Classes="hint" VerticalAlignment="Center" IsVisible="{Binding IsChanged}" />
+          <Button Grid.Column="3" Content="Save" Command="{Binding SaveCommand}" Classes="accent" VerticalAlignment="Center"
                   ToolTip.Tip="Ctrl+S: into the mod (just what's changed)" />
-          <Button Grid.Column="3" Content="Revert" Command="{Binding RevertCommand}" VerticalAlignment="Center"
+          <Button Grid.Column="4" Content="Revert" Command="{Binding RevertCommand}" VerticalAlignment="Center"
                   ToolTip.Tip="Back to the definition as the files have it" />
-          <Button Grid.Column="4" Content="Delete" Command="{Binding DeleteEntryCommand}" VerticalAlignment="Center" IsVisible="{Binding CanAddEntries}"
+          <Button Grid.Column="5" Content="Delete" Command="{Binding DeleteEntryCommand}" VerticalAlignment="Center" IsVisible="{Binding CanAddEntries}"
                   ToolTip.Tip="Take the definition out (when it's saved): from the mod, it's written !remove" />
-          <Button Grid.Column="5" Content="Take out the mod's change" Command="{Binding TakeOutCommand}" VerticalAlignment="Center"
+          <Button Grid.Column="6" Content="Take out the mod's change" Command="{Binding TakeOutCommand}" VerticalAlignment="Center"
                   ToolTip.Tip="Takes the mod's own part in this definition out of its file, so it's what the game (and the mods before) make it" />
         </Grid>
         <TextBlock Text="{Binding Description}" Classes="hint"

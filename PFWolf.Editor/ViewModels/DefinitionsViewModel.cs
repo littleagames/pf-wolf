@@ -44,6 +44,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Colors = new EntryEditorViewModel(this, DefinitionKind.Colors);
         Translations = new EntryEditorViewModel(this, DefinitionKind.Translations);
         Language = new EntryEditorViewModel(this, DefinitionKind.Language);
+        Sounds = new EntryEditorViewModel(this, DefinitionKind.Sounds);
 
         LevelOwnPage = DefinitionsPage.LevelOwn();
         FilesPage = DefinitionsPage.Files();
@@ -53,6 +54,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Definitions(DefinitionKind.GameInfo, "game-info.yaml: episodes, skills, levels, screens and the rest of the game's own settings"),
             DefinitionsPage.Definitions(DefinitionKind.GamePackInfo, "gamepack-info.yaml: the games and releases, and the data files each needs"),
             DefinitionsPage.Definitions(DefinitionKind.Language, "language/en-us.yaml: the game's words by name ($MENU_QUIT...), shared and the game pack's own, that menus, messages and labels name"),
+            DefinitionsPage.Definitions(DefinitionKind.Sounds, "sound-seq.yaml: the sounds by name (doors/open...), each its digitized, AdLib and PC speaker sounds, or one of a list, or another sound"),
             DefinitionsPage.Heading("Levels"),
             DefinitionsPage.Definitions(DefinitionKind.MapDefs, "mapdefs: what each map value is (walls, doors, things, floors, flats...)"),
             LevelOwnPage,
@@ -143,6 +145,29 @@ public sealed partial class DefinitionsViewModel : ObservableObject
 
     private Dictionary<string, List<string>>? _languageUses;
 
+    /// <summary>What plays each sound, by its name (actordefs, mapdefs, game-info, other sounds), as the game loaded</summary>
+    public IReadOnlyDictionary<string, List<SoundUse>> SoundUses
+        => _soundUses ??= Content == null ? [] : SoundCatalog.Uses(Content, SoundCatalog.Sequences(Content));
+
+    private Dictionary<string, List<SoundUse>>? _soundUses;
+    private ActorSoundPreview? _soundPreview;
+
+    /// <summary>
+    /// Plays a sound as the game would pick it (its best device there is), as it's being edited if
+    /// given; what it played, or null for nothing (no sound there, or no sound device)
+    /// </summary>
+    public (SoundKind Kind, string Asset)? PlaySound(string name, PFWolf.Assets.Sounds.SoundProfile? asEdited)
+    {
+        if (Content == null)
+            return null;
+        if (_soundPreview == null)
+        {
+            _soundPreview = new ActorSoundPreview();
+            _soundPreview.Load(Content);
+        }
+        return _soundPreview.Play(name, asEdited);
+    }
+
     private Dictionary<string, List<string>> ReadLanguageUses()
     {
         var uses = new Dictionary<string, List<string>>(StringComparer.Ordinal);
@@ -228,6 +253,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.SpriteScales => SpriteScales,
         DefinitionKind.StatusBar => StatusBar,
         DefinitionKind.FullScreenBar => FullScreenBar,
+        DefinitionKind.Sounds => Sounds,
         DefinitionKind.HudMessages => HudMessages,
         DefinitionKind.Intermission => Intermission,
         DefinitionKind.Colors => Colors,
@@ -299,6 +325,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel Colors { get; }
     public EntryEditorViewModel Translations { get; }
     public EntryEditorViewModel FullScreenBar { get; }
+    public EntryEditorViewModel Sounds { get; }
     public EntryEditorViewModel Language { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
@@ -356,6 +383,8 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         GoToText = "";
         _goToEntries = null;
         _languageUses = null;
+        _soundUses = null;
+        _soundPreview?.Load(content);
         _allPacks = null;
         NeedsReload = false;
         Status = "";
@@ -449,7 +478,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, FullScreenBar, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, FullScreenBar, Sounds, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as

@@ -306,6 +306,79 @@ public class DefinitionSetGameTests
         }
     }
 
+    [TestCase("wolf3d")]
+    [TestCase("spear")]
+    [TestCase("blake")]
+    [TestCase("planetstrike")]
+    public void Merged_Sounds_Are_The_Games(string game)
+    {
+        // Arrange
+        var content = Load(game);
+        var played = SoundCatalog.Sequences(content);
+
+        // Act
+        var set = DefinitionSet.Load(content, DefinitionKind.Sounds);
+        var sounds = (YamlMappingNode)set.ValueOf([PFWolf.Definitions.SoundSchema.SoundInfoKey], baseOnly: false)!;
+
+        // Assert: every sound the game plays, as it plays it (a pack's own over the shared one)
+        var names = sounds.Children.Keys.OfType<YamlScalarNode>().Select(key => key.Value!).ToList();
+        Assert.That(names, Is.EquivalentTo(played.Keys));
+        foreach (var name in names)
+            Assert.That(PFWolf.Definitions.SoundSchema.Summary(PFWolf.Editor.ViewModels.EntryEditorViewModel.ProfileOf(sounds.Children[new YamlScalarNode(name)])),
+                Is.EqualTo(PFWolf.Definitions.SoundSchema.Summary(played[name].Profile)), name);
+        Assert.That(set.Entries(baseOnly: false), Has.Count.EqualTo(played.Count));
+    }
+
+    [Test]
+    public void A_Sound_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
+    {
+        // Arrange
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-defs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mod);
+        try
+        {
+            var content = Load("wolf3d");
+            var set = DefinitionSet.Load(content, DefinitionKind.Sounds);
+            string[] path = [PFWolf.Definitions.SoundSchema.SoundInfoKey, "doors/open"];
+            var edited = (YamlMappingNode)YamlNodes.Clone(set.ValueOf(path, baseOnly: false)!);
+            YamlNodes.Set(edited, ["pitch"], new YamlScalarNode("0.5"));
+
+            // Act
+            DefinitionSaver.Save(set.PlanWrite(path, edited, mod));
+            var reloaded = Load("wolf3d", mod);
+
+            // Assert: the mod's sounds/sound-seq.yaml has the pitch only, and the game reads it with the rest of the sound kept
+            var text = File.ReadAllText(Path.Combine(mod, "sounds", "sound-seq.yaml"));
+            Assert.That(text, Does.Contain("doors/open").And.Contain("pitch").And.Not.Contain("DSDROPN"));
+            var doors = SoundCatalog.Sequences(reloaded)["doors/open"].Profile;
+            Assert.That((doors.Digitized, doors.AdLib, doors.Pitch), Is.EqualTo(("DSDROPN", "ALDROPN", (float?)0.5f)));
+            var again = DefinitionSet.Load(reloaded, DefinitionKind.Sounds);
+            Assert.That(again.Entries(baseOnly: false).Single(entry => entry.Name == "doors/open").Group, Is.EqualTo(Path.GetFileName(mod)));
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
+    }
+
+    [Test]
+    public void Blake_Stones_Own_Sounds_Are_Listed_Under_It_And_A_Mod_Cannot_Change_Them()
+    {
+        // Arrange
+        var content = Load("blake");
+        var set = DefinitionSet.Load(content, DefinitionKind.Sounds);
+        string[] doors = [PFWolf.Definitions.SoundSchema.SoundInfoKey, "doors/open"];
+
+        // Act
+        var entries = set.Entries(baseOnly: false);
+
+        // Assert
+        Assert.That(entries.Single(entry => entry.Name == "doors/open").Group, Is.EqualTo("blake"));
+        Assert.That(entries.Where(entry => entry.Group == "every game"), Is.Not.Empty, "the shared sounds Blake Stone doesn't have its own of");
+        Assert.That(() => set.PlanWrite(doors, new YamlMappingNode { { "volume", "0.5" } }, Path.GetTempPath()),
+            Throws.TypeOf<InvalidDataException>().With.Message.Contains("gamepacks/blake/sound-seq.yaml"));
+    }
+
     [Test]
     public void A_Status_Bar_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
     {

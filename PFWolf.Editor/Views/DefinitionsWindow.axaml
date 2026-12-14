@@ -117,6 +117,7 @@
       <v:EntryEditorView x:Name="TranslationsTab" DataContext="{Binding Translations}" IsVisible="False" />
       <v:EntryEditorView x:Name="LanguageTab" DataContext="{Binding Language}" IsVisible="False" />
       <v:EntryEditorView x:Name="FullScreenBarTab" DataContext="{Binding FullScreenBar}" IsVisible="False" />
+      <v:EntryEditorView x:Name="SoundsTab" DataContext="{Binding Sounds}" IsVisible="False" />
       <v:EntryEditorView x:Name="PresenterTab" DataContext="{Binding Presenter}" IsVisible="False" />
       <v:EntryEditorView x:Name="ElevatorTab" DataContext="{Binding Elevator}" IsVisible="False" />
       <Border x:Name="LevelOwnTab" IsVisible="False" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" CornerRadius="4" Margin="0,8,0,8">

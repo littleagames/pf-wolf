@@ -22,9 +22,6 @@ public sealed record UnpagedFile(string Title, string Group, string ToolTip, str
         new("Aliases", "Game", "alias.yaml: names for data file chunks the game reaches by number (the help and end texts' pictures) (YAML files: no page of fields yet)", "alias", PackFile("alias.yaml")),
         new("Data file names", "Game", "raw-data-map.yaml: the names the data files' walls, sprites, pictures and sounds go by, in chunk order (YAML files: no page of fields yet)", "raw-data-map",
             PackFile("raw-data-map.yaml")),
-        new("Sounds", "Game", "sound-seq.yaml: sound sequences, for doors, lifts and ambience (YAML files: no page of fields yet)", "sound-seq",
-            (path, packs) => PackFile("sound-seq.yaml")(path, packs)
-                             || path.StartsWith("sounds/", StringComparison.OrdinalIgnoreCase) && path.Contains("sound-seq", StringComparison.OrdinalIgnoreCase)),
         new("Menus", "Text and screens", "menudefs: the menus (the menu window, Resources → Menus…, draws and edits them)", "menudefs/",
             (path, _) => path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase)),
         new("Movies", "Text and screens", "movies.yaml: Blake Stone's movies, picture by picture (YAML files: no page of fields yet)", "movies",

@@ -1718,6 +1718,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       game drawing it over the view at view size 21 (and the bar gone again with the file taken
       out); a background picture with a height lining the parts up; a mod's `border` part shown
       with "⚠ not drawn in full screen".
+- [ ] Sounds page: Wolf3D's 402 sounds with "DSDROPN · ALDROPN · PCDROPN" details, "every game",
+      doors/open "Played by Door 90 opening…", ▶ Play saying "played DSDROPN (Digitized)"
+      (PostMessage screenshots 2026-12-14). **(never tried)** by hand: Play heard by ear (as
+      edited: a pitch change, a random list, an alias, AdLib/PC with digitized sound off); the
+      … pickers on digitized/adlib/pc/alias; saving a pitch into a mod and hearing it in the game;
+      New… and a mod's new sound played by a class; Blake Stone's doors/open under "blake" refusing
+      to save; an example mod's (ambience-demo) sounds/sound-seq.yaml shown over the shared one.
 - [ ] HUD messages page: Wolf3D's styles with "← Center, White, 5 s" details; Obituary's
       description names obituary-style, *From its parents* lists Center's anchor and Default's
       font (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; New… (built on

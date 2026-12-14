@@ -196,6 +196,10 @@ public static class YamlFileTypes
         if ((path.StartsWith("language/", StringComparison.OrdinalIgnoreCase) || path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.Contains("/language/"))
             && path.EndsWith($"/{LanguageSchema.Language}.yaml", StringComparison.OrdinalIgnoreCase) && path.Split('/').Length <= 4)
             return DefinitionKind.Language;
+        // The shared sounds and a pack's own; the game reads no other sounds/*sound-seq* file as its sounds
+        if (path.Equals("sounds/sound-seq.yaml", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/sound-seq.yaml", StringComparison.OrdinalIgnoreCase) && path.Split('/').Length == 3)
+            return DefinitionKind.Sounds;
         if (path.StartsWith("actordefs/", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.Actors;
         if (path.StartsWith("mapdefs/", StringComparison.OrdinalIgnoreCase))

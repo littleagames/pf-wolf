@@ -73,6 +73,7 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.Translations => TranslationsTab,
             Definitions.DefinitionKind.Language => LanguageTab,
             Definitions.DefinitionKind.FullScreenBar => FullScreenBarTab,
+            Definitions.DefinitionKind.Sounds => SoundsTab,
             _ => MapDefsTab,
         };
 

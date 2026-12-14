@@ -223,6 +223,28 @@ public class DefinitionsSidebarGameTests
     }
 
     [Test]
+    public async Task The_Sounds_Page_Lists_Every_Sound_With_What_Plays_It_And_New_Adds_One()
+    {
+        // Arrange
+        var definitions = Load("wolf3d");
+        var editor = definitions.Sounds;
+        definitions.AskText = (_, _, _, check) => Task.FromResult<string?>(check("doors/open") == null ? null : "ambience/drip");
+        definitions.SelectedPage = definitions.PageOf(DefinitionKind.Sounds);
+        editor.Activate();
+        var doors = editor.Items.Single(item => item.Name == "doors/open");
+
+        // Act
+        await editor.NewEntryCommand.ExecuteAsync(null);
+
+        // Assert: doors/open from the shared file, played by mapdefs' doors; a new name (an existing one is refused)
+        Assert.That((doors.Detail, doors.Group), Is.EqualTo(("DSDROPN · ALDROPN · PCDROPN", "every game")));
+        Assert.That(doors.Description, Does.StartWith("Played by Door").And.Contain("sounds/sound-seq.yaml"));
+        Assert.That(editor.SelectedItem?.Name, Is.EqualTo("ambience/drip"));
+        Assert.That(editor.SelectedItem!.Entry.Path, Is.EqualTo(new[] { PFWolf.Definitions.SoundSchema.SoundInfoKey, "ambience/drip" }));
+        Assert.That(RowKeys(editor), Does.Contain("digitized").And.Contain("adlib").And.Contain("pc").And.Contain("random"));
+    }
+
+    [Test]
     public async Task The_Full_Screen_Bar_Starts_Empty_And_A_New_Part_Starts_As_The_Status_Bars()
     {
         // Arrange: no game ships a full-screen bar

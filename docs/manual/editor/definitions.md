@@ -26,14 +26,14 @@ mod's files changes it too.
 
 ## The pages
 
-The list down the left has the window's pages in groups: **Game** (Game info, Game packs, Language strings),
+The list down the left has the window's pages in groups: **Game** (Game info, Game packs, Language strings, Sounds),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
 (Animations, Cropped pictures, Sprite scales, Particles, Color translations), **Text and screens** (Fonts, Status bar,
 Full-screen bar, HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Sounds, Menus, Movies and the
+The dimmed names under a group (Menus, Movies and the
 rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
@@ -62,6 +62,16 @@ faces and grin, a number its digits, font and box, Blake Stone's heart monitor i
 New… lists the parts the game draws; `icon-` and `count-` ask for a name of your own (`icon-heart`
 for a picture, `count-medkits` for how many of an item the player has). A part's name the game
 doesn't draw is listed with a ⚠, a misspelling most likely.
+
+**Sounds** lists sound-seq.yaml's sounds by the names the definitions and scripts play them by
+(`doors/open`): each its digitized, AdLib and PC speaker sound (the game plays the digitized
+one if digitized sound is on, else AdLib, else PC speaker), or one of a list at random, or another
+sound (alias), with its channel, volume and pitch. A sound says what plays it (a door, a class, a
+switch...), its fields' **…** offer the game's digitized, AdLib and PC speaker sounds, and **▶ Play**
+plays it as the game would, as it's being edited. A mod's changes go in its sounds/sound-seq.yaml.
+A game's own sound (Blake Stone's `doors/open`, listed under the game) wins over the shared one and
+a mod's, so a mod can't change it; a mod's sounds/ file of a digitized sound's name plays in that
+one's place.
 
 **Full-screen bar** is statusbar-fullscreen.yaml: the status bar's parts drawn over the view
 while it's full screen (view size 21). No game has one, so with the view full screen there's no

@@ -1,3 +1,5 @@
+using PFWolf.Editor.Data;
+using PFWolf.Assets.Sounds;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -198,7 +200,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
         or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.FullScreenBar or DefinitionKind.HudMessages
-        or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language;
+        or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language or DefinitionKind.Sounds;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
     public IReadOnlyList<NewEntryChoice> NewChoices { get; }
@@ -375,6 +377,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 var drawnOn = TranslationUses(entry.Name).Select(use => use.Class).FirstOrDefault(cls => cls != null && _owner.Content!.Actors.ContainsKey(cls));
                 return (detail, (drawnOn != null ? draw(drawnOn, translation) : null) ?? draw(null, translation));
             }
+            case DefinitionKind.Sounds:
+                // "DSDROPN · ALDROPN · PCDROPN", "→ switches/normbutn", "one of 2: guard/death1, guard/death2"
+                return (SoundSchema.Summary(ProfileOf(value)), null);
             case DefinitionKind.Colors:
             {
                 // "#890000", with a swatch of the palette color the game draws for it
@@ -426,8 +431,59 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                                  ?? "A color of the game's own (the engine doesn't draw in it by name): menus, texts, fonts, definitions and Lua can name it",
         DefinitionKind.Translations => TranslationUseText(entry.Name),
         DefinitionKind.Language => LanguageUseText(entry.Name),
+        DefinitionKind.Sounds => SoundUseText(entry),
         _ => null,
     };
+
+    // What a sound's description says plays it, and whose it is
+    private string SoundUseText(DefinitionEntry entry)
+    {
+        var uses = (_owner.SoundUses.GetValueOrDefault(entry.Name) ?? []).Select(use => use.Label).ToList();
+        var played = uses.Count == 0
+            ? "Nothing in actordefs, mapdefs, game-info or another sound plays it: a script can (game.playsound), and the engine its own"
+            : $"Played by {string.Join(", ", uses.Take(6))}{(uses.Count > 6 ? $" and {uses.Count - 6} more" : "")}";
+        var whose = _owner.Set(Kind)?.PackSoundFile(entry.Path) is { } packFile
+            ? $" {packFile.EntryPath.Replace('\\', '/')} has its own, which wins over the shared one and a mod's: a mod can't change it."
+            : " A mod changes it in its sounds/sound-seq.yaml.";
+        return played + "." + whose + " The game plays its digitized sound if digitized sound is on, else its AdLib one, else its PC speaker one.";
+    }
+
+    // A sound's fields as the game reads them (left out: unset)
+    internal static SoundProfile ProfileOf(YamlNode? value)
+    {
+        string? Text(string key) => (YamlNodes.Get(value, [key]) as YamlScalarNode)?.Value is { Length: > 0 } text ? text : null;
+        float? Number(string key) => float.TryParse(Text(key), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
+        return new SoundProfile
+        {
+            Digitized = Text("digitized"),
+            AdLib = Text("adlib"),
+            PC = Text("pc"),
+            Alias = Text("alias"),
+            Channel = Text("channel"),
+            Volume = Number("volume"),
+            VolumeVariance = Number("volume-variance"),
+            Pitch = Number("pitch"),
+            PitchVariance = Number("pitch-variance"),
+            Reverb = Number("reverb"),
+            Random = (YamlNodes.Get(value, ["random"]) as YamlSequenceNode)?.Children.OfType<YamlScalarNode>()
+                .Select(name => name.Value ?? "").Where(name => name.Length > 0).ToList() ?? [],
+        };
+    }
+
+    /// <summary>The sounds page: the sound picked can be played, as it's being edited</summary>
+    public bool CanPlay => Kind == DefinitionKind.Sounds;
+
+    /// <summary>Plays the sound picked as the game would (its fields as they're being edited), and says what played</summary>
+    [RelayCommand]
+    private void PlaySound()
+    {
+        if (Kind != DefinitionKind.Sounds || SelectedItem is not { } item)
+            return;
+        var edited = _open.TryGetValue(item.Key, out var open) ? open.Root?.Build([]) : null;
+        _owner.Status = _owner.PlaySound(item.Name, edited != null ? ProfileOf(edited) : null) is { } played
+            ? $"{item.Name} played {played.Asset} ({SoundCatalog.KindName(played.Kind)})"
+            : $"{item.Name} has nothing to play here (no sound for a device the game has, or no sound device)";
+    }
 
     /// <summary>
     /// What draws through a translation, as the definitions name it: game-info's player colors,
@@ -570,6 +626,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Colors => "colors",
         DefinitionKind.Translations => "translations",
         DefinitionKind.Language => "strings",
+        DefinitionKind.Sounds => "sounds",
         _ => "entries",
     };
 
@@ -665,6 +722,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Colors => ColorsSchema.Color(path[^1]),
         DefinitionKind.Translations => ColorTranslationSchema.Translation(path[^1]),
         DefinitionKind.Language => LanguageSchema.String(path[^1]),
+        DefinitionKind.Sounds => DefinitionSchemas.Sound,
         _ => DefinitionSchemas.Actor,
     };
 
@@ -1119,6 +1177,19 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 value = new YamlScalarNode(SelectedItem != null && YamlNodes.Get(merged, SelectedItem.Entry.Path) is YamlScalarNode { Value: { } picked } ? picked : "#FFFFFF");
                 break;
             }
+            case DefinitionKind.Sounds:
+            {
+                // A name the definitions and scripts play it by: doors/open, ambience/drip
+                var name = await _owner.AskText("New sound", "Its name, as the definitions and scripts play it (doors/open, ambience/drip):", "",
+                    candidate => candidate.Trim().Length == 0 || candidate.Trim().Any(c => char.IsWhiteSpace(c) || c is ':' or '#' or '\"')
+                        ? "A name without spaces, colons or quotes"
+                        : YamlNodes.Get(merged, [SoundSchema.SoundInfoKey, candidate.Trim()]) != null ? $"There's a {candidate.Trim()} already" : null);
+                if (name == null)
+                    return;
+                path = [SoundSchema.SoundInfoKey, name.Trim()];
+                value = new YamlMappingNode();
+                break;
+            }
             case DefinitionKind.SpriteScales:
             {
                 var name = await _owner.AskText("New sprite scale",
@@ -1442,6 +1513,7 @@ public static class DefinitionSchemas
     public static FieldSchema Graphic { get; } = GraphicSchema.Build();
     public static FieldSchema Font { get; } = FontSchema.Build();
     public static FieldSchema StatusBarPart { get; } = StatusBarSchema.Build();
+    public static FieldSchema Sound { get; } = SoundSchema.Build();
     public static FieldSchema MessageStyle { get; } = HudMessageSchema.Build();
 
     /// <summary>A sprite's scale in spritedefs (its key the sprite's name)</summary>

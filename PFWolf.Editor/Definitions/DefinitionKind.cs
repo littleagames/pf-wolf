@@ -1,3 +1,4 @@
+using PFWolf.Assets.Sounds;
 using PFWolf.Assets;
 using PFWolf.Definitions;
 using PFWolf.Loaders;
@@ -64,6 +65,9 @@ public enum DefinitionKind
 
     /// <summary>The game pack's statusbar-fullscreen.yaml (a mod's at its root): the status bar's parts drawn over a full-screen view</summary>
     FullScreenBar,
+
+    /// <summary>sounds/sound-seq.yaml, with the game pack's own gamepacks/{pack}/sound-seq.yaml over it: the sounds by name</summary>
+    Sounds,
 }
 
 public static class DefinitionKinds
@@ -85,6 +89,7 @@ public static class DefinitionKinds
         DefinitionKind.SpriteScales => "Sprite scales",
         DefinitionKind.StatusBar => "Status bar",
         DefinitionKind.FullScreenBar => "Full-screen bar",
+        DefinitionKind.Sounds => "Sounds",
         DefinitionKind.HudMessages => "HUD messages",
         DefinitionKind.Intermission => "Intermission",
         DefinitionKind.Colors => "Colors",
@@ -130,8 +135,16 @@ public static class DefinitionKinds
         DefinitionKind.Colors => "colors.yaml",
         DefinitionKind.Translations => "translations.yaml",
         DefinitionKind.Language => $"language/{LanguageSchema.Language}.yaml",
+        DefinitionKind.Sounds => "sounds/sound-seq.yaml",
         _ => null,
     };
+
+    /// <summary>
+    /// The layer a mod's files of a kind go in: a mod's sounds/sound-seq.yaml is laid over the
+    /// shared sounds, which a game pack's own replace name by name (the loader leaves out a mod's
+    /// gamepacks/{pack}/sound-seq.yaml); a mod's others are its game pack's
+    /// </summary>
+    public static string ModLayer(DefinitionKind kind) => kind == DefinitionKind.Sounds ? DefinitionFile.SharedLayer : "";
 
     /// <summary>
     /// The game pack's asset a game-pack file of a kind loads into ("elevator": blake/elevator),
@@ -175,7 +188,7 @@ public static class DefinitionKinds
     /// Only the kinds a mod keeps at its root (gamepack-info.yaml, the games a mod adds, isn't one).
     /// </summary>
     public static bool IsModPackFile(DefinitionKind kind, string entryPath, string pack)
-        => kind != DefinitionKind.GamePackInfo && ModRootFile(kind) is { } root
+        => kind is not (DefinitionKind.GamePackInfo or DefinitionKind.Sounds) && ModRootFile(kind) is { } root
            && entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{root}", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The game pack a mod's file is kept for (gamepacks/{pack}/...), or null for one of its root files</summary>
@@ -238,6 +251,9 @@ public static class DefinitionKinds
                 break;
             case DefinitionKind.Language:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, string>>(yaml);
+                break;
+            case DefinitionKind.Sounds:
+                YamlDataEntryLoader.DeserializeQuietly<SoundSequenceAsset>(yaml);
                 break;
             case DefinitionKind.Translations:
                 // A range that doesn't read is left out with a warning, not the file

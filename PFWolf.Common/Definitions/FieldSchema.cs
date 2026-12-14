@@ -61,6 +61,12 @@ public enum FieldHint
     Article,
     /// <summary>A message style (hud-messages.yaml) by its name</summary>
     MessageStyle,
+    /// <summary>A digitized sound (VSWAP's DSDROPN, or a pack's sounds/ file) by its name</summary>
+    DigitizedSound,
+    /// <summary>An AdLib sound (AUDIOT's ALDROPN) by its name</summary>
+    AdLibSound,
+    /// <summary>A PC speaker sound (AUDIOT's PCDROPN) by its name</summary>
+    PcSound,
 }
 
 /// <summary>

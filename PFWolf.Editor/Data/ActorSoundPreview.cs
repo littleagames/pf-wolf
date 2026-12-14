@@ -63,11 +63,14 @@ public sealed class ActorSoundPreview : IDisposable
 
     /// <summary>
     /// What a sound name plays (its device and asset), as the game would pick: the best device the
-    /// game has it on; null when there's nothing to play
+    /// game has it on; null when there's nothing to play. <paramref name="asEdited"/>: the sound as
+    /// it's being edited, in place of the one the game loaded
     /// </summary>
-    public (SoundKind Kind, string Asset)? Pick(string name)
+    public (SoundKind Kind, string Asset)? Pick(string name, SoundProfile? asEdited = null)
     {
-        if (_content == null || SoundCatalog.Resolve(_sequences, name, count => _random.Next(count)) is not { } profile)
+        var sequences = asEdited == null ? _sequences
+            : new Dictionary<string, (SoundProfile Profile, string From)>(_sequences, StringComparer.OrdinalIgnoreCase) { [name] = (asEdited, "") };
+        if (_content == null || SoundCatalog.Resolve(sequences, name, count => _random.Next(count)) is not { } profile)
             return _content != null && SoundCatalog.HasAsset(_content, SoundKind.Digitized, name) ? (SoundKind.Digitized, name) : null;
         return new[] { (SoundKind.Digitized, profile.Digitized), (SoundKind.AdLib, profile.AdLib), (SoundKind.PcSpeaker, profile.PC) }
             .Where(option => SoundCatalog.HasAsset(_content, option.Item1, option.Item2))
@@ -75,11 +78,11 @@ public sealed class ActorSoundPreview : IDisposable
             .FirstOrDefault();
     }
 
-    /// <summary>Plays a sound by its name, cutting off the one before</summary>
-    public void Play(string name)
+    /// <summary>Plays a sound by its name (as it's being edited, if given), cutting off the one before; what it plays, or null for nothing</summary>
+    public (SoundKind Kind, string Asset)? Play(string name, SoundProfile? asEdited = null)
     {
-        if (!SoundPlayer.IsAvailable || _content == null || Pick(name) is not { } picked)
-            return;
+        if (!SoundPlayer.IsAvailable || _content == null || Pick(name, asEdited) is not { } picked)
+            return null;
         try
         {
             if (SoundCatalog.Samples(_content, picked.Kind, picked.Asset) is { } sound)
@@ -88,7 +91,9 @@ public sealed class ActorSoundPreview : IDisposable
         catch (Exception e) when (e is InvalidDataException or PFWolf.Exceptions.PfWolfAudioException)
         {
             // a sound that can't be read is left out of the preview
+            return null;
         }
+        return picked;
     }
 
     public void Stop() => _player.Stop();
