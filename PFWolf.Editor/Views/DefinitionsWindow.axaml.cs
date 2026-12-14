@@ -72,6 +72,7 @@ public partial class DefinitionsWindow : Window
             Definitions.DefinitionKind.Colors => ColorsTab,
             Definitions.DefinitionKind.Translations => TranslationsTab,
             Definitions.DefinitionKind.Language => LanguageTab,
+            Definitions.DefinitionKind.FullScreenBar => FullScreenBarTab,
             _ => MapDefsTab,
         };
 

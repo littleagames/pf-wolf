@@ -29,12 +29,12 @@ mod's files changes it too.
 The list down the left has the window's pages in groups: **Game** (Game info, Game packs, Language strings),
 **Levels** (Map definitions, This level's own), **Actors** (Actors, Factions), **Pictures**
 (Animations, Cropped pictures, Sprite scales, Particles, Color translations), **Text and screens** (Fonts, Status bar,
-HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
+Full-screen bar, HUD messages, Intermission, Colors, and for Blake Stone the Presenter and the Elevator) and **Files** (YAML files). Beside a page, **● n**
 says how many of its entries are changed and not saved, and **⚠ n** how many of the mods' files
 of it don't read as the game reads them (YAML files lists them).
 
-The dimmed names under a group (Sounds, Menus, Movies, the
-full-screen status bar and the rest) are files the game reads that have no page of fields yet: picking one opens it in
+The dimmed names under a group (Sounds, Menus, Movies and the
+rest) are files the game reads that have no page of fields yet: picking one opens it in
 YAML files, the mod's own if the mod being saved into has one, else the game's.
 
 **Go to** (Ctrl+P), at the top of the list, finds a page or any entry of any page by name: a
@@ -61,8 +61,14 @@ the rest) with where each is drawn. A part shows the fields the game reads for i
 faces and grin, a number its digits, font and box, Blake Stone's heart monitor its heart pictures.
 New… lists the parts the game draws; `icon-` and `count-` ask for a name of your own (`icon-heart`
 for a picture, `count-medkits` for how many of an item the player has). A part's name the game
-doesn't draw is listed with a ⚠, a misspelling most likely. The full-screen bar
-(statusbar-fullscreen.yaml) is still edited in YAML files.
+doesn't draw is listed with a ⚠, a misspelling most likely.
+
+**Full-screen bar** is statusbar-fullscreen.yaml: the status bar's parts drawn over the view
+while it's full screen (view size 21). No game has one, so with the view full screen there's no
+bar at all until a mod adds a part. New… lists the same parts but the border (there's no view
+border in full screen), and a new part starts as the status bar's part of that name, to be moved
+where it goes. The background's picture is drawn over the bottom of the view, and its height is
+how far up from the bottom the parts' y counts; its overlay and side color aren't read here.
 
 **HUD messages** lists hud-messages.yaml's styles: where messages sit over the view (the anchor,
 or Blake Stone's `Status`, the info area), their font, color, how long they stay up and how many

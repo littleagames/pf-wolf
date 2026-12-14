@@ -27,9 +27,6 @@ public sealed record UnpagedFile(string Title, string Group, string ToolTip, str
                              || path.StartsWith("sounds/", StringComparison.OrdinalIgnoreCase) && path.Contains("sound-seq", StringComparison.OrdinalIgnoreCase)),
         new("Menus", "Text and screens", "menudefs: the menus (the menu window, Resources → Menus…, draws and edits them)", "menudefs/",
             (path, _) => path.StartsWith("menudefs/", StringComparison.OrdinalIgnoreCase)),
-        new("Full-screen bar", "Text and screens",
-            "statusbar-fullscreen.yaml: the status bar's parts drawn over a full-screen view (view size 21) (YAML files: no page of fields yet)",
-            "statusbar-fullscreen", PackFile("statusbar-fullscreen.yaml")),
         new("Movies", "Text and screens", "movies.yaml: Blake Stone's movies, picture by picture (YAML files: no page of fields yet)", "movies",
             PackFile("movies.yaml")),
     ];

@@ -102,6 +102,37 @@ public static class StatusBarSchema
     public static bool AppliesTo(string key, string part)
         => PartOf(part) is not { } known || KeysByPart[known.Name].Contains(key);
 
+    //
+    // statusbar-fullscreen.yaml: the same parts, drawn over the view while it's full screen
+    // (StatusBarDrawing.FullScreenLayout, PlayScreen.DrawStatusOverlay). Its background is always
+    // drawn over the view, with no sides filled; the border is always the bar's own.
+    //
+
+    private static readonly Part FullScreenBackground = new("background",
+        "The full-screen bar's picture, drawn over the bottom of the view (none: just its parts); its height is how far up from "
+        + "the bottom its parts' y counts (none: from the bottom itself, so they need a y above 0 to show, or top: true); "
+        + "and how its parts line up on a wide screen");
+
+    // What the full-screen background reads
+    private static readonly HashSet<string> FullScreenBackgroundKeys = new(["pic", "height", "pin-edges"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The parts the game draws with the view full screen: all but the border</summary>
+    public static IReadOnlyList<Part> FullScreenParts { get; } =
+        [.. Parts.Where(part => part.Name != "border").Select(part => part.Name == "background" ? FullScreenBackground : part)];
+
+    /// <summary>The part a name is in the status bar, or (<paramref name="fullScreen"/>) the full-screen bar; null for one the game doesn't draw there</summary>
+    public static Part? PartOf(string name, bool fullScreen)
+        => !fullScreen ? PartOf(name)
+           : name.Equals("background", StringComparison.OrdinalIgnoreCase) ? FullScreenBackground
+           : name.Equals("border", StringComparison.OrdinalIgnoreCase) ? null
+           : PartOf(name);
+
+    /// <summary><see cref="AppliesTo(string, string)"/> in the status bar, or (<paramref name="fullScreen"/>) the full-screen bar</summary>
+    public static bool AppliesTo(string key, string part, bool fullScreen)
+        => fullScreen && part.Equals("background", StringComparison.OrdinalIgnoreCase)
+            ? FullScreenBackgroundKeys.Contains(key)
+            : AppliesTo(key, part);
+
     public static FieldSchema Build()
     {
         var fields = FieldSchema.For(typeof(StatusBarElement)).Fields.Select(field => field.Key switch

@@ -94,6 +94,31 @@ public class StatusBarPageTests
         Assert.That(StatusBarSchema.AppliesTo(key, part), Is.EqualTo(applies));
     }
 
+    [TestCase("background", "pic", true)]
+    [TestCase("background", "height", true)]
+    [TestCase("background", "pin-edges", true)]
+    [TestCase("background", "overlay", false)]
+    [TestCase("background", "side-color", false)]
+    [TestCase("health", "digits", true)]
+    [TestCase("top", "side-color", true)]
+    public void A_Full_Screen_Part_Shows_The_Fields_The_Game_Reads_For_It_There(string part, string key, bool applies)
+    {
+        // Act / Assert: the full-screen background is always drawn over the view, with no sides filled
+        Assert.That(StatusBarSchema.AppliesTo(key, part, fullScreen: true), Is.EqualTo(applies));
+    }
+
+    [Test]
+    public void The_Full_Screen_Bar_Has_Every_Part_But_The_Border()
+    {
+        // Assert: the view border is the status bar's own
+        Assert.That(StatusBarSchema.FullScreenParts.Select(part => part.Name), Does.Not.Contain("border").And.Contain("background").And.Contain("health"));
+        Assert.That(StatusBarSchema.FullScreenParts.Count, Is.EqualTo(StatusBarSchema.Parts.Count - 1));
+        Assert.That(StatusBarSchema.PartOf("border", fullScreen: true), Is.Null);
+        Assert.That(StatusBarSchema.PartOf("border", fullScreen: false), Is.Not.Null);
+        Assert.That(StatusBarSchema.PartOf("background", fullScreen: true)!.Description, Does.Contain("over the bottom of the view"));
+        Assert.That(new DefinitionsViewModel().FullScreenBar.NewChoices.Select(choice => choice.Key), Does.Not.Contain("border").And.Contain("health"));
+    }
+
     [Test]
     public void Names_Of_Pictures_Fonts_Colors_And_Sounds_Are_Offered()
     {
@@ -113,12 +138,15 @@ public class StatusBarPageTests
     }
 
     [Test]
-    public void Statusbar_Yaml_Is_A_Kind_Of_Definitions_And_The_Full_Screen_One_Is_Not()
+    public void Statusbar_Yaml_And_The_Full_Screen_One_Are_Kinds_Of_Definitions()
     {
         // Assert
         Assert.That(YamlFileTypes.KindOf("gamepacks/wolf3d/statusbar.yaml", isMod: false), Is.EqualTo(DefinitionKind.StatusBar));
         Assert.That(YamlFileTypes.KindOf("statusbar.yaml", isMod: true), Is.EqualTo(DefinitionKind.StatusBar));
-        Assert.That(YamlFileTypes.KindOf("gamepacks/wolf3d/statusbar-fullscreen.yaml", isMod: false), Is.Null);
+        Assert.That(YamlFileTypes.KindOf("gamepacks/wolf3d/statusbar-fullscreen.yaml", isMod: false), Is.EqualTo(DefinitionKind.FullScreenBar));
+        Assert.That(YamlFileTypes.KindOf("statusbar-fullscreen.yaml", isMod: true), Is.EqualTo(DefinitionKind.FullScreenBar));
+        Assert.That(DefinitionKinds.IsModFile(DefinitionKind.FullScreenBar, "statusbar-fullscreen.yaml"), Is.True);
+        Assert.That(DefinitionKinds.Title(DefinitionKind.FullScreenBar), Is.EqualTo("Full-screen bar"));
         Assert.That(DefinitionKinds.IsModFile(DefinitionKind.StatusBar, "statusbar.yaml"), Is.True);
         Assert.That(DefinitionKinds.IsModFile(DefinitionKind.StatusBar, "statusbar-fullscreen.yaml"), Is.False);
         Assert.That(DefinitionKinds.Title(DefinitionKind.StatusBar), Is.EqualTo("Status bar"));

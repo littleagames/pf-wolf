@@ -183,6 +183,8 @@ public static class YamlFileTypes
             return DefinitionKind.Fonts;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/statusbar.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.StatusBar;
+        if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/statusbar-fullscreen.yaml", StringComparison.OrdinalIgnoreCase))
+            return DefinitionKind.FullScreenBar;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/hud-messages.yaml", StringComparison.OrdinalIgnoreCase))
             return DefinitionKind.HudMessages;
         if (path.StartsWith("gamepacks/", StringComparison.OrdinalIgnoreCase) && path.EndsWith("/intermission.yaml", StringComparison.OrdinalIgnoreCase))

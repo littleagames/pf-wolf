@@ -1696,7 +1696,7 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] Dimmed rows for files with no page: Wolf3D lists Language strings … Colors with no Movies
       (PostMessage screenshot 2026-12-13; Status bar was one until it got its page). **(never
       tried)**: Blake lists Movies; a mod with its own intermission.yaml (or language/en-us.yaml)
-      opens that one; the Full-screen bar row shows for a mod with a statusbar-fullscreen.yaml; a broken one shows "⚠ 1" by
+      opens that one; a broken one shows "⚠ 1" by
       its row; Spear demo opens Spear's or Wolf3D's file (its base packs).
 - [ ] Go to (Ctrl+P): `guard` lists Guard first, Enter shows it on Actors with the list at it;
       `walls 12` finds the mapdefs wall (PostMessage screenshots 2026-12-13). **(never tried)**:
@@ -1711,6 +1711,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       already (picks it); Blake's and Planet Strike's parts (heart monitor, info area, radar);
       an example mod's own statusbar.yaml (arsenal-demo, key-demo) shown over Wolf3D's; a
       misspelt part showing "⚠ not a part the game draws"; Delete and Take out of a part.
+- [ ] Full-screen bar page: Wolf3D's shows 0 parts and what the page is for (PostMessage
+      screenshot 2026-12-14); New… copying the status bar's health and a background with only
+      pic/height/pin-edges is covered by DefinitionsSidebarGameTests. **(never tried)** by hand:
+      New… from the window (the parts list has no border), saving a health into a mod and the
+      game drawing it over the view at view size 21 (and the bar gone again with the file taken
+      out); a background picture with a height lining the parts up; a mod's `border` part shown
+      with "⚠ not drawn in full screen".
 - [ ] HUD messages page: Wolf3D's styles with "← Center, White, 5 s" details; Obituary's
       description names obituary-style, *From its parents* lists Center's anchor and Default's
       font (DefinitionsSidebarGameTests). **(never tried)** by hand: the page itself; New… (built on

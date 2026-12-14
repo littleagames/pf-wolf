@@ -3,6 +3,7 @@ using PFWolf.Definitions;
 using PFWolf.Editor.Data;
 using PFWolf.Editor.Definitions;
 using PFWolf.Editor.ViewModels;
+using YamlDotNet.RepresentationModel;
 
 namespace PFWolf.Tests;
 
@@ -52,7 +53,6 @@ public class DefinitionsSidebarGameTests
         Assert.That(definitions.Packs[0], Is.EqualTo("wolf3d"));
         Assert.That(Unpaged(definitions, "Menus").IsShown, Is.True);
         Assert.That(Unpaged(definitions, "Movies").IsShown, Is.False);
-        Assert.That(Unpaged(definitions, "Full-screen bar").IsShown, Is.False);
         Assert.That(definitions.FileOf(Unpaged(definitions, "Aliases").File!)?.EntryPath, Is.EqualTo("gamepacks/wolf3d/alias.yaml"));
     }
 
@@ -220,6 +220,33 @@ public class DefinitionsSidebarGameTests
         Assert.That(Item("red").Description, Does.Contain("a player color"));
         Assert.That(Item("grayscale").Description, Does.StartWith("No definition names it"));
         Assert.That(RowKeys(editor), Is.EqualTo(new[] { "allies" }), "its ranges, as a list");
+    }
+
+    [Test]
+    public async Task The_Full_Screen_Bar_Starts_Empty_And_A_New_Part_Starts_As_The_Status_Bars()
+    {
+        // Arrange: no game ships a full-screen bar
+        var definitions = Load("wolf3d");
+        var editor = definitions.FullScreenBar;
+        definitions.AskText = (_, _, _, _) => Task.FromResult<string?>(null);    // (no part here asks for a name)
+        definitions.SelectedPage = definitions.PageOf(DefinitionKind.FullScreenBar);
+        editor.Activate();
+        Assert.That(definitions.PageOf(DefinitionKind.FullScreenBar).IsShown, Is.True);
+        Assert.That(editor.Items, Is.Empty);
+        Assert.That(editor.EmptyText, Does.StartWith("The game has no full-screen bar"));
+        var barHealth = (YamlMappingNode)definitions.Set(DefinitionKind.StatusBar)!.ValueOf(["health"], baseOnly: false)!;
+
+        // Act
+        await editor.NewEntryCommand.ExecuteAsync("health");
+        var healthKeys = RowKeys(editor).Where(key => editor.Rows.Single(row => row.Key == key).Text.Length > 0).ToList();
+        await editor.NewEntryCommand.ExecuteAsync("background");
+
+        // Assert: the health where the status bar has it; the background without what full screen doesn't read
+        Assert.That(healthKeys, Is.SupersetOf(barHealth.Children.Keys.Select(key => key.ToString())));
+        Assert.That(editor.SelectedItem?.Name, Is.EqualTo("background"));
+        Assert.That(RowKeys(editor), Does.Contain("pic").And.Contain("height").And.Not.Contain("overlay").And.Not.Contain("side-color"));
+        Assert.That(editor.Items.Select(item => item.Name), Is.EquivalentTo(new[] { "health", "background" }));
+        Assert.That(editor.EmptyText, Is.Empty);
     }
 
     [Test]

@@ -70,6 +70,11 @@
       </ListBox>
     </DockPanel>
 
+    <Panel>
+    <!-- With nothing to list (a full-screen bar no game has yet): what the page is for -->
+    <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               TextWrapping="Wrap" Classes="hint" Margin="0,12,12,0" MaxWidth="640" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
     <!-- The definition picked -->
     <DockPanel Margin="0,8,0,8" IsVisible="{Binding HasSelection}">
       <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,6">
@@ -128,5 +133,6 @@
       <!-- Its fields -->
       <v:FieldTree x:Name="Fields" Rows="{Binding Rows}" SelectedRow="{Binding SelectedRow, Mode=TwoWay}" />
     </DockPanel>
+    </Panel>
   </DockPanel>
 </UserControl>

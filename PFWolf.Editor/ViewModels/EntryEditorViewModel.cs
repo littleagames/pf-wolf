@@ -97,6 +97,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         {
             DefinitionKind.MapDefs => MapDefsTables(),
             DefinitionKind.StatusBar => [.. StatusBarSchema.Parts.Select(part => new NewEntryChoice(part.Name, part.Description))],
+            DefinitionKind.FullScreenBar => [.. StatusBarSchema.FullScreenParts.Select(part => new NewEntryChoice(part.Name, part.Description))],
             _ => [],
         };
         _context = MakeContext();
@@ -156,6 +157,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     [ObservableProperty] private string _filter = "";
     [ObservableProperty] private string _countText = "";
 
+    /// <summary>With nothing to list, what the page is for (a full-screen bar no game has yet); else empty</summary>
+    [ObservableProperty] private string _emptyText = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyCanExecuteChangedFor(nameof(DeleteEntryCommand), nameof(TakeOutCommand))]
@@ -188,9 +192,12 @@ public sealed partial class EntryEditorViewModel : ObservableObject
     [ObservableProperty] private bool _isDeleted;
 
     public bool HasSelection => SelectedItem != null;
+
+    // The full-screen bar's page: the status bar's parts, as drawn over a full-screen view
+    private bool IsFullScreenBar => Kind == DefinitionKind.FullScreenBar;
     public bool HasError => Error.Length > 0;
     public bool CanAddEntries => Kind is DefinitionKind.GamePackInfo or DefinitionKind.MapDefs or DefinitionKind.Actors or DefinitionKind.Animations
-        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.HudMessages
+        or DefinitionKind.Graphics or DefinitionKind.Fonts or DefinitionKind.SpriteScales or DefinitionKind.StatusBar or DefinitionKind.FullScreenBar or DefinitionKind.HudMessages
         or DefinitionKind.Colors or DefinitionKind.Translations or DefinitionKind.Language;
 
     /// <summary>What New… can make, when it's asked (mapdefs: its tables of entries, walls, doors, things...); empty when there's one kind</summary>
@@ -200,6 +207,8 @@ public sealed partial class EntryEditorViewModel : ObservableObject
 
     public string NewChoicesToolTip => Kind == DefinitionKind.StatusBar
         ? "A new part: pick which (the face, the keys, a picture of your own...)"
+        : Kind == DefinitionKind.FullScreenBar
+        ? "A new part: pick which (the health, the ammo, a picture of your own...). It starts as the status bar's, where it has one"
         : "A new entry: pick its table (walls, doors, things...)";
 
     /// <summary>New… makes its one kind straight away</summary>
@@ -324,13 +333,15 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 return (detail, frames.Count > 0 ? _owner.Art?.Invoke(FieldHint.Sprite, frames[0]) : null);
             }
             case DefinitionKind.StatusBar:
+            case DefinitionKind.FullScreenBar:
             {
                 // "at 136,6", its picture where it has one (the bar's, a face's, an icon's)
                 var firstFace = (YamlNodes.Get(value, ["faces"]) as YamlSequenceNode)?.Children.FirstOrDefault();
                 var facePic = ((YamlNodes.Get(firstFace, ["pics"]) as YamlSequenceNode)?.Children.FirstOrDefault() as YamlScalarNode)?.Value;
                 var pic = Field("pic") ?? facePic ?? Field("ready", "lit", "heart-good");
                 var at = Field("x") != null || Field("y") != null ? $"at {Field("x") ?? "0"},{Field("y") ?? "0"}" : "";
-                var detail = StatusBarSchema.PartOf(entry.Name) == null ? "⚠ not a part the game draws" : $"{at}{(Field("top") == "true" ? " on the top bar" : "")}";
+                var detail = StatusBarSchema.PartOf(entry.Name, IsFullScreenBar) == null
+                    ? IsFullScreenBar && entry.Name.Equals("border", StringComparison.OrdinalIgnoreCase) ? "⚠ not drawn in full screen" : "⚠ not a part the game draws" : $"{at}{(Field("top") == "true" ? " on the top bar" : "")}";
                 return (detail, pic != null ? _owner.Art?.Invoke(FieldHint.Picture, pic) : null);
             }
             case DefinitionKind.HudMessages:
@@ -406,6 +417,10 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             : SpriteScaleTarget(entry.Name),
         DefinitionKind.StatusBar => StatusBarSchema.PartOf(entry.Name)?.Description
                                     ?? "Not a part the game draws: it's read, and left alone (a misspelt name?)",
+        DefinitionKind.FullScreenBar => StatusBarSchema.PartOf(entry.Name, fullScreen: true)?.Description
+                                        ?? (entry.Name.Equals("border", StringComparison.OrdinalIgnoreCase)
+                                            ? "Not drawn in full screen: there's no view border then (the status bar's border is its own)"
+                                            : "Not a part the game draws: it's read, and left alone (a misspelt name?)"),
         DefinitionKind.HudMessages => MessageStyleUse(entry.Name),
         DefinitionKind.Colors => ColorsSchema.UseOf(entry.Name)
                                  ?? "A color of the game's own (the engine doesn't draw in it by name): menus, texts, fonts, definitions and Lua can name it",
@@ -532,6 +547,10 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                                                                  || item.Detail.Contains(word, StringComparison.OrdinalIgnoreCase))))
             Items.Add(item);
         CountText = Items.Count == _all.Count ? $"{Items.Count} {Noun}" : $"{Items.Count} of {_all.Count} {Noun}";
+        EmptyText = _all.Count > 0 || !IsFullScreenBar ? ""
+            : "The game has no full-screen bar: with the view full screen (view size 21) no status bar is drawn. "
+              + "Pick New… to add a part. It's drawn over the view, and starts as the status bar's part of that name, to move where it goes. "
+              + "A background with a height sets how far up from the bottom the parts' y counts.";
         if (selected != null && Items.Contains(selected))
             SelectedItem = selected;
     }
@@ -546,7 +565,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Graphics => "pictures",
         DefinitionKind.Fonts => "fonts",
         DefinitionKind.SpriteScales => "scales",
-        DefinitionKind.StatusBar => "parts",
+        DefinitionKind.StatusBar or DefinitionKind.FullScreenBar => "parts",
         DefinitionKind.HudMessages => "styles",
         DefinitionKind.Colors => "colors",
         DefinitionKind.Translations => "translations",
@@ -641,7 +660,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
         DefinitionKind.Graphics => DefinitionSchemas.Graphic,
         DefinitionKind.Fonts => DefinitionSchemas.Font,
         DefinitionKind.SpriteScales => DefinitionSchemas.SpriteScale(path[^1]),
-        DefinitionKind.StatusBar => DefinitionSchemas.StatusBarPart,
+        DefinitionKind.StatusBar or DefinitionKind.FullScreenBar => DefinitionSchemas.StatusBarPart,
         DefinitionKind.HudMessages => DefinitionSchemas.MessageStyle,
         DefinitionKind.Colors => ColorsSchema.Color(path[^1]),
         DefinitionKind.Translations => ColorTranslationSchema.Translation(path[^1]),
@@ -733,9 +752,9 @@ public sealed partial class EntryEditorViewModel : ObservableObject
             return;
         }
         // A status bar part shows the keys the game reads for it (the face's faces, the keys' spacing)
-        if (Kind == DefinitionKind.StatusBar)
+        if (Kind is DefinitionKind.StatusBar or DefinitionKind.FullScreenBar)
         {
-            root.HideUnset(field => !StatusBarSchema.AppliesTo(field.Key, path[^1]));
+            root.HideUnset(field => !StatusBarSchema.AppliesTo(field.Key, path[^1], IsFullScreenBar));
             return;
         }
         if (Kind != DefinitionKind.MapDefs || path.Count < 2)
@@ -997,6 +1016,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 break;
             }
             case DefinitionKind.StatusBar:
+            case DefinitionKind.FullScreenBar:
             {
                 // A part picked from New…'s list; icon- and count- are named in full (icon-heart)
                 var part = choice ?? StatusBarSchema.IconPrefix;
@@ -1006,7 +1026,7 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                     while (YamlNodes.Get(merged, [$"{part}{free}"]) != null)
                         free++;
                     var examples = part == StatusBarSchema.IconPrefix ? "icon-heart, icon-divider" : "count-medkits, count-grenades";
-                    var named = await _owner.AskText("New status bar part", $"Its name, starting {part} ({examples}):", $"{part}{free}",
+                    var named = await _owner.AskText(IsFullScreenBar ? "New full-screen bar part" : "New status bar part", $"Its name, starting {part} ({examples}):", $"{part}{free}",
                         candidate => !candidate.Trim().StartsWith(part, StringComparison.OrdinalIgnoreCase) || candidate.Trim().Length == part.Length
                             ? $"A name starting {part}, then a word of your own"
                             : candidate.Trim().Any(c => char.IsWhiteSpace(c) || c == ':') ? "A name without spaces or colons"
@@ -1019,10 +1039,23 @@ public sealed partial class EntryEditorViewModel : ObservableObject
                 {
                     // One of each: the one there is
                     SelectedItem = _all.FirstOrDefault(item => item.Name.Equals(part, StringComparison.OrdinalIgnoreCase)) ?? SelectedItem;
-                    _owner.Status = $"The status bar has a {part} already: it's picked";
+                    _owner.Status = $"The {(IsFullScreenBar ? "full-screen bar" : "status bar")} has a {part} already: it's picked";
                     return;
                 }
                 path = [part];
+                // The full-screen bar's starts as the status bar's, with what it reads there (its place, font, digits...)
+                if (IsFullScreenBar && _owner.Set(DefinitionKind.StatusBar)?.ValueOf([part], baseOnly: false) is YamlMappingNode barPart)
+                {
+                    var copy = new YamlMappingNode();
+                    foreach (var (key, field) in barPart.Children)
+                    {
+                        if (key is YamlScalarNode { Value: { } name } && StatusBarSchema.AppliesTo(name, part, fullScreen: true))
+                            copy.Add(YamlNodes.Clone(key), YamlNodes.Clone(PFWolf.Loaders.YamlTree.WithoutMergeTags(field)));
+                    }
+                    value = copy;
+                    _owner.Status = $"The new {part} starts as the status bar's: move it where it goes over the view";
+                    break;
+                }
                 // Where it goes, for a part that's placed (not the background, the border, numbers)
                 value = StatusBarSchema.AppliesTo("x", part)
                     ? new YamlMappingNode { { "x", "0" }, { "y", "0" } }

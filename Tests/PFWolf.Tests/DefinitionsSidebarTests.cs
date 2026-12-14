@@ -120,9 +120,8 @@ public class DefinitionsSidebarTests
     // The kinds with no page yet, by title
     private static UnpagedFile Unpaged(string title) => UnpagedFile.All.Single(file => file.Title == title);
 
-    [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar-fullscreen.yaml", true)]
-    [TestCase("Full-screen bar", "gamepacks/wolf3d/statusbar.yaml", false)]
-    [TestCase("Full-screen bar", "gamepacks/blake/statusbar-fullscreen.yaml", false)]
+    [TestCase("Movies", "gamepacks/wolf3d/movies.yaml", true)]
+    [TestCase("Aliases", "gamepacks/wolf3d/raw-data-map.yaml", false)]
     [TestCase("Menus", "menudefs/main-menu.yaml", true)]
     [TestCase("Sounds", "sounds/sound-seq.yaml", true)]
     [TestCase("Sounds", "gamepacks/wolf3d/sound-seq.yaml", true)]
@@ -146,12 +145,12 @@ public class DefinitionsSidebarTests
     [Test]
     public void A_Mods_File_Of_A_Kind_With_No_Page_Matches_As_It_Loads()
     {
-        // Arrange: a mod keeps statusbar-fullscreen.yaml at its root, sound-seq.yaml in sounds/
-        var fullScreen = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("statusbar-fullscreen.yaml", isMod: true, "wolf3d");
+        // Arrange: a mod keeps movies.yaml at its root, sound-seq.yaml in sounds/
+        var movies = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("movies.yaml", isMod: true, "wolf3d");
         var sounds = PFWolf.Editor.Definitions.YamlFileTypes.LoadedPath("sounds/sound-seq.yaml", isMod: true, "wolf3d");
 
         // Act / Assert
-        Assert.That(Unpaged("Full-screen bar").Matches(fullScreen, ["wolf3d"]), Is.True);
+        Assert.That(Unpaged("Movies").Matches(movies, ["wolf3d"]), Is.True);
         Assert.That(Unpaged("Sounds").Matches(sounds, ["wolf3d"]), Is.True);
     }
 
@@ -162,7 +161,7 @@ public class DefinitionsSidebarTests
         string[] paths =
         [
             "gamepacks/wolf3d/alias.yaml", "gamepacks/wolf3d/raw-data-map.yaml",
-            "gamepacks/wolf3d/statusbar-fullscreen.yaml", "gamepacks/wolf3d/sound-seq.yaml",
+            "gamepacks/wolf3d/sound-seq.yaml",
             "gamepacks/wolf3d/movies.yaml", "menudefs/main-menu.yaml",
             "sounds/sound-seq.yaml",
         ];

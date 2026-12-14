@@ -38,6 +38,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Fonts = new EntryEditorViewModel(this, DefinitionKind.Fonts);
         SpriteScales = new EntryEditorViewModel(this, DefinitionKind.SpriteScales);
         StatusBar = new EntryEditorViewModel(this, DefinitionKind.StatusBar);
+        FullScreenBar = new EntryEditorViewModel(this, DefinitionKind.FullScreenBar);
         HudMessages = new EntryEditorViewModel(this, DefinitionKind.HudMessages);
         Intermission = new EntryEditorViewModel(this, DefinitionKind.Intermission);
         Colors = new EntryEditorViewModel(this, DefinitionKind.Colors);
@@ -67,6 +68,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
             DefinitionsPage.Heading("Text and screens"),
             DefinitionsPage.Definitions(DefinitionKind.Fonts, "fonts.yaml: the fonts text is printed in, by name (Resources → Fonts… shows each one drawn)"),
             DefinitionsPage.Definitions(DefinitionKind.StatusBar, "statusbar.yaml: the status bar's parts (its picture, the numbers, the face, the keys...) and where each is drawn"),
+            DefinitionsPage.Definitions(DefinitionKind.FullScreenBar, "statusbar-fullscreen.yaml: the status bar's parts drawn over the view while it's full screen (none: no bar there)"),
             DefinitionsPage.Definitions(DefinitionKind.HudMessages, "hud-messages.yaml: the styles pickup, lock, obituary and script messages are shown in (where, font, color, how long)"),
             DefinitionsPage.Definitions(DefinitionKind.Intermission, "intermission.yaml: the level-end screen (its text, figures, sounds and bonuses), and the bonus, victory and death cam screens"),
             DefinitionsPage.Definitions(DefinitionKind.Colors, "colors.yaml: named colors (the menus', the automap's, the players') that any color field can name"),
@@ -225,6 +227,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         DefinitionKind.Fonts => Fonts,
         DefinitionKind.SpriteScales => SpriteScales,
         DefinitionKind.StatusBar => StatusBar,
+        DefinitionKind.FullScreenBar => FullScreenBar,
         DefinitionKind.HudMessages => HudMessages,
         DefinitionKind.Intermission => Intermission,
         DefinitionKind.Colors => Colors,
@@ -295,6 +298,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public EntryEditorViewModel Intermission { get; }
     public EntryEditorViewModel Colors { get; }
     public EntryEditorViewModel Translations { get; }
+    public EntryEditorViewModel FullScreenBar { get; }
     public EntryEditorViewModel Language { get; }
 
     /// <summary>Whether the game has an elevator.yaml (Blake Stone's), so its tab shows</summary>
@@ -445,7 +449,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public event EventHandler? DefinitionsChanged;
 
     /// <summary>Every definitions tab's editor</summary>
-    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, GamePacks];
+    public IEnumerable<EntryEditorViewModel> Editors => [GameInfo, Actors, MapDefs, Animations, Graphics, SpriteScales, Factions, Elevator, Presenter, Particles, Fonts, StatusBar, HudMessages, Intermission, Colors, Translations, Language, FullScreenBar, GamePacks];
 
     /// <summary>
     /// What's changed here and not saved (definitions in the tabs, the file in the YAML tab), as

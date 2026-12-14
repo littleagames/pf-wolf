@@ -128,6 +128,7 @@ public sealed class DefinitionSet
         DefinitionKind.Intermission => [($"{packId}/intermission", nameof(IntermissionAsset), "")],
         DefinitionKind.Fonts => [($"{packId}/fonts", nameof(FontDefinitionsAsset), "")],
         DefinitionKind.StatusBar => [($"{packId}/statusbar", nameof(StatusBarAsset), "")],
+        DefinitionKind.FullScreenBar => [($"{packId}/statusbar-fullscreen", nameof(StatusBarAsset), "")],
         DefinitionKind.HudMessages => [($"{packId}/hud-messages", nameof(HudMessageStylesAsset), "")],
         DefinitionKind.Colors => [($"{packId}/colors", nameof(ColorThemeAsset), "")],
         DefinitionKind.Translations => [($"{packId}/translations", nameof(TranslationsAsset), "")],
@@ -243,6 +244,7 @@ public sealed class DefinitionSet
                 case DefinitionKind.Graphics:
                 case DefinitionKind.Fonts:
                 case DefinitionKind.StatusBar:
+                case DefinitionKind.FullScreenBar:
                 case DefinitionKind.HudMessages:
                 case DefinitionKind.Colors:
                 case DefinitionKind.Translations:
@@ -317,7 +319,7 @@ public sealed class DefinitionSet
             {
                 DefinitionKind.Language => LanguageGroup(LastFileDefining([name], baseOnly)),
                 DefinitionKind.Actors or DefinitionKind.GamePackInfo or DefinitionKind.Animations or DefinitionKind.Graphics or DefinitionKind.Fonts
-                    or DefinitionKind.StatusBar or DefinitionKind.HudMessages or DefinitionKind.Colors or DefinitionKind.Translations
+                    or DefinitionKind.StatusBar or DefinitionKind.FullScreenBar or DefinitionKind.HudMessages or DefinitionKind.Colors or DefinitionKind.Translations
                     => LastFileDefining([name], baseOnly)?.SourceName ?? "",
                 _ => "",
             };

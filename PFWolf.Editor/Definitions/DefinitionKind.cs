@@ -61,6 +61,9 @@ public enum DefinitionKind
 
     /// <summary>language/en-us.yaml, shared, and the game pack's own over it (a mod's language/en-us.yaml): the $NAME strings</summary>
     Language,
+
+    /// <summary>The game pack's statusbar-fullscreen.yaml (a mod's at its root): the status bar's parts drawn over a full-screen view</summary>
+    FullScreenBar,
 }
 
 public static class DefinitionKinds
@@ -81,6 +84,7 @@ public static class DefinitionKinds
         DefinitionKind.Fonts => "Fonts",
         DefinitionKind.SpriteScales => "Sprite scales",
         DefinitionKind.StatusBar => "Status bar",
+        DefinitionKind.FullScreenBar => "Full-screen bar",
         DefinitionKind.HudMessages => "HUD messages",
         DefinitionKind.Intermission => "Intermission",
         DefinitionKind.Colors => "Colors",
@@ -120,6 +124,7 @@ public static class DefinitionKinds
         DefinitionKind.Particles => "particles.yaml",
         DefinitionKind.Fonts => "fonts.yaml",
         DefinitionKind.StatusBar => "statusbar.yaml",
+        DefinitionKind.FullScreenBar => "statusbar-fullscreen.yaml",
         DefinitionKind.HudMessages => "hud-messages.yaml",
         DefinitionKind.Intermission => "intermission.yaml",
         DefinitionKind.Colors => "colors.yaml",
@@ -219,6 +224,7 @@ public static class DefinitionKinds
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, FontDefinition>>(yaml);
                 break;
             case DefinitionKind.StatusBar:
+            case DefinitionKind.FullScreenBar:
                 YamlDataEntryLoader.DeserializeQuietly<Dictionary<string, StatusBarElement>>(yaml);
                 break;
             case DefinitionKind.HudMessages:

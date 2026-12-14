@@ -226,8 +226,9 @@ public static partial class FontCatalog
                 "presenter" => DefinitionKind.Presenter,
                 "intermission" => DefinitionKind.Intermission,
                 "statusbar" => DefinitionKind.StatusBar,
+                "statusbar-fullscreen" => DefinitionKind.FullScreenBar,
                 "hud-messages" => DefinitionKind.HudMessages,
-                _ => (DefinitionKind?)null, // statusbar-fullscreen.yaml has no page
+                _ => (DefinitionKind?)null,
             });
         }
         foreach (var menu in assets.GetMenuNames().Order(StringComparer.OrdinalIgnoreCase))

@@ -106,8 +106,8 @@ doesn't draw shows every field and a ⚠. StatusBarPageTests check every part an
 shipped statusbar.yaml files (pfwolf.pk3's and the example mods') against that table. New… lists
 the parts (`NewChoices`), asking for a name for icon-/count-.
 
-statusbar-fullscreen.yaml stays a dimmed row ("Full-screen bar"): no pack ships one. It reads as
-the same parts, so a later page could list it in the same editor, grouped by file.
+statusbar-fullscreen.yaml stayed a dimmed row ("Full-screen bar") at first: no pack ships one.
+It got its page later (see Full-screen bar page).
 
 ### HUD messages page (done 2026-12-13)
 
@@ -187,6 +187,20 @@ gamepacks/planetstrike/ was left out with a warning. `_packIds` now also has the
 every GameType's pack id and the running pack.
 
 Dimmed rows left: Aliases, Data file names, Sounds, Menus, Full-screen bar, Movies.
+
+### Full-screen bar page (done 2026-12-14)
+
+statusbar-fullscreen.yaml is `DefinitionKind.FullScreenBar`, after Status bar in Text and
+screens, read and merged as statusbar.yaml (its own layout, `{pack}/statusbar-fullscreen`). The
+page is the Status bar's editor with `IsFullScreenBar`: `StatusBarSchema.FullScreenParts` (every
+part but the border: BarLayout draws the view border from statusbar.yaml), `PartOf(name,
+fullScreen)` and `AppliesTo(key, part, fullScreen)` (the background reads only pic, height and
+pin-edges: DrawStatusOverlay always draws over the view and fills no sides). New… starts a part
+as statusbar.yaml's part of that name (the keys it reads there), else at 0,0 as on the Status
+bar. No game ships the file, so the page shows `EmptyText` (what it's for) when there's nothing
+to list.
+
+Dimmed rows left: Aliases, Data file names, Sounds, Menus, Movies.
 
 ## Testing
 
