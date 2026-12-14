@@ -1035,6 +1035,10 @@ the keypad's note and code open its closet)
       then works once they're done. Floor 2 (The Transmitter): the gold-key elevator tried before
       the transmitter's wrecked says so and keeps the key (status bar), then takes you out (and
       the key) once it's down. MissionDemoGameTests plays this by demo; by hand it's unplayed.
+- [ ] **(never tried)** A mod with misspelt keys (`deathcam: true` in its game-info.yaml, a
+      `helth:` actor property, an `SOILD` flag): the signon screen lists each as "isn't read" with
+      its file and line, at most three a file then "N more ... (listed in the log)"; the log has
+      them all, and the mod still loads. The example mods and multiplayer.pk3 give no such warning.
 
 ### Example mods (`examples/mods`, built 2026-10-29)
 

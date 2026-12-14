@@ -1,5 +1,6 @@
 using PFWolf.Assets;
 using PFWolf.Assets.Sounds;
+using PFWolf.Definitions;
 using PFWolf.Entities.Actors;
 using PFWolf.Managers;
 using YamlDotNet.RepresentationModel;
@@ -38,6 +39,10 @@ public class PfWolfPk3Loader
 
     // Files directly in maps/ other than .wad levels, in load order
     private readonly List<AssetSourceEntry> _mapDataFiles = [];
+
+    // The file loading, by its path as pfwolf.pk3 has it (a mod's game-info.yaml is
+    // gamepacks/{pack}/game-info.yaml): what its keys are checked against
+    private string? _currentFullName;
 
     // The next script's place in load order (ScriptAsset.Order)
     private int _scriptOrder;
@@ -138,6 +143,7 @@ public class PfWolfPk3Loader
     private void LoadEntry(AssetSourceEntry entry, string fullName, bool isMod)
     {
         _currentEntry = entry;
+        _currentFullName = fullName;
         var assetName = GetAssetReadyName(entry.Name);
         if (fullName.StartsWith("gamepacks/gamepack-info"))
             return;
@@ -480,6 +486,8 @@ public class PfWolfPk3Loader
     {
         var yaml = YamlDataEntryLoader.ReadText(entry.Open());
         var tree = YamlTree.Parse(yaml) ?? (YamlTree.IsEmptyDocument(yaml) ? new YamlMappingNode() : null);
+        if (isMod && tree != null)
+            WarnOfUnreadKeys(entry, tree);
 
         // !remove keys only mean something against the document they're laid over, so the file
         // is read (checked) without them
@@ -711,6 +719,39 @@ public class PfWolfPk3Loader
     {
         if (warnedFolders.Add(folder))
             Warn($"{source.Name}: {folder} is left out: {reason}");
+    }
+
+    // How many of one file's unread keys the warnings list (the signon screen); the rest go to the log only
+    private const int UnreadKeysShown = 3;
+
+    /// <summary>
+    /// Warns of the keys in a mod's file that the game doesn't read (a misspelt death-cam does
+    /// nothing, as the loader skips what it doesn't know): each in the log, the first few on the
+    /// signon screen. pfwolf.pk3's own are checked by the tests (YamlKeyTests).
+    /// </summary>
+    private void WarnOfUnreadKeys(AssetSourceEntry entry, YamlMappingNode tree)
+    {
+        if (_currentFullName == null || DefinitionFileSchemas.ForLoadedPath(_currentFullName) is not { } schema)
+            return;
+
+        var problems = new List<string>();
+        try
+        {
+            YamlKeyCheck.Check(tree, schema, $"{entry.Source.Name}: {entry.FullName}", problems);
+        }
+        catch (Exception e)
+        {
+            // Only a check: the file loads (or doesn't) as it would without it
+            WarningLog.Write($"{entry.Source.Name}: {entry.FullName}: its keys couldn't be checked: {e.Message}");
+            return;
+        }
+
+        foreach (var problem in problems.Take(UnreadKeysShown))
+            Warn(problem);
+        foreach (var problem in problems.Skip(UnreadKeysShown))
+            WarningLog.Write(problem);
+        if (problems.Count > UnreadKeysShown)
+            Warnings.Add($"{entry.Source.Name}: {entry.FullName}: {problems.Count - UnreadKeysShown} more keys the game doesn't read (listed in the log)");
     }
 
     private void Warn(string message)
