@@ -215,7 +215,8 @@ public sealed partial class YamlFilesViewModel : ObservableObject
     public Dictionary<DefinitionKind, int> ModProblemsByKind()
     {
         var counts = new Dictionary<DefinitionKind, int>();
-        foreach (var item in _all.Where(item => item is { HasError: true, IsBase: false }))
+        // (not a mod's kept for another game: the game doesn't read those)
+        foreach (var item in _all.Where(item => item is { HasError: true, IsBase: false } && _owner.Reads(item)))
         {
             if (YamlFileTypes.KindOf(item.EntryPath, isMod: true) is { } kind)
                 counts[kind] = counts.GetValueOrDefault(kind) + 1;

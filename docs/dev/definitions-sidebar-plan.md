@@ -169,8 +169,22 @@ over the YAML files' texts the game reads — `Reads` leaves out other games' pa
 on save). EntryItem descriptions are now worked out when first shown (`EntryItem.Lazy`). New
 `FieldSchema.Lines` / FieldNode.IsLines: a box taking Enter, kept as typed (\r\n → \n, no trim).
 
-Not handled, as on every root-file page: a mod's gamepacks/{pack}/language/en-us.yaml (the loader
-reads a mod's pack folders for that pack and those built on it; the pages read only the root file).
+A mod's gamepacks/{pack}/language/en-us.yaml is read too: see the next section.
+
+### A mod's files for one game (done 2026-12-14)
+
+Every root-file page (game-info, colors, fonts, language...) now reads a mod's
+gamepacks/{pack}/ copy of its file as PfWolfPk3Loader.LoadModEntries does: after the mod's root
+file, for the game's packs only (`DefinitionSet.PacksOf`: the pack, then its base-pack chain), the
+farthest first (`ReadModFiles(kind, modPath, packs)`, `DefinitionKinds.IsModPackFile`). Edits go
+into the mod's last file defining the path (else the root file); PlanTakeOut notes another of the
+mod's files that still changes it. `DefinitionsViewModel.Reads` (language "named in", the ⚠
+counts) leaves out a mod's other games' folders.
+
+Loader fix with it: a mod's pack folder had to be named by a gamepack-info key, which are release
+ids (blake-aog, blake-ps), so a Blake Stone or Planet Strike mod's gamepacks/blake/ or
+gamepacks/planetstrike/ was left out with a warning. `_packIds` now also has the base-pack names,
+every GameType's pack id and the running pack.
 
 Dimmed rows left: Aliases, Data file names, Sounds, Menus, Full-screen bar, Movies.
 

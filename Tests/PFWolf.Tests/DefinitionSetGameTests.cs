@@ -263,6 +263,49 @@ public class DefinitionSetGameTests
         }
     }
 
+    [TestCase("wolf3d")]
+    [TestCase("spear")]
+    [TestCase("blake")]
+    public void A_Mods_Files_For_One_Game_Lay_Over_Its_Root_One_As_The_Game_Reads_Them(string game)
+    {
+        // Arrange: colors.yaml for every game, then Wolf3D's own (Spear is built on it) and Blake Stone's
+        var mod = Path.Combine(Path.GetTempPath(), "pfwolf-defs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(mod, "gamepacks", "wolf3d"));
+        Directory.CreateDirectory(Path.Combine(mod, "gamepacks", "blake"));
+        File.WriteAllText(Path.Combine(mod, "colors.yaml"), "TEXTCOLOR: \"#111111\"\nHIGHLIGHT: \"#222222\"\n");
+        File.WriteAllText(Path.Combine(mod, "gamepacks", "wolf3d", "colors.yaml"), "TEXTCOLOR: \"#333333\"\n");
+        File.WriteAllText(Path.Combine(mod, "gamepacks", "blake", "colors.yaml"), "TEXTCOLOR: \"#444444\"\n");
+        try
+        {
+            var content = Load(game, mod);
+            var (own, packFile) = game == "blake" ? ("#444444", "gamepacks/blake/colors.yaml") : ("#333333", "gamepacks/wolf3d/colors.yaml");
+
+            // Act
+            var set = DefinitionSet.Load(content, DefinitionKind.Colors);
+            string Saved(string name, string? value = "#555555")
+                => set.PlanWrite([name], value == null ? null : new YamlScalarNode(value), mod).File.EntryPath.Replace('\\', '/');
+
+            // Assert: the editor's colors are the game's, from the root file and the game's own (Wolf3D's for Spear)
+            var colors = content.Assets.FindInGamePack<ColorThemeAsset>("colors")!.Colors;
+            Assert.That(((YamlScalarNode)set.ValueOf(["TEXTCOLOR"], baseOnly: false)!).Value, Is.EqualTo(own));
+            Assert.That(colors["TEXTCOLOR"], Is.EqualTo(PFWolf.Entities.Color.FromHexRGBA(own)));
+            Assert.That(colors["HIGHLIGHT"], Is.EqualTo(PFWolf.Entities.Color.FromHexRGBA("#222222")));
+            Assert.That(set.Files.Where(file => file.ModPath == mod).Select(file => file.EntryPath.Replace('\\', '/')),
+                Is.EqualTo(new[] { "colors.yaml", packFile }));
+            // A change goes in the file with the last say on it; a new color in the root one
+            Assert.That(Saved("TEXTCOLOR"), Is.EqualTo(packFile));
+            Assert.That(Saved("HIGHLIGHT"), Is.EqualTo("colors.yaml"));
+            Assert.That(Saved("MYCOLOR"), Is.EqualTo("colors.yaml"));
+            var takeOut = set.PlanTakeOut(["TEXTCOLOR"], mod);
+            Assert.That(takeOut.File.EntryPath.Replace('\\', '/'), Is.EqualTo(packFile));
+            Assert.That(takeOut.Notes, Has.One.Contains("colors.yaml in the mod changes it too"));
+        }
+        finally
+        {
+            Directory.Delete(mod, recursive: true);
+        }
+    }
+
     [Test]
     public void A_Status_Bar_Change_Saved_Into_A_Mod_Is_Just_What_Changed()
     {

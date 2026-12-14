@@ -82,19 +82,39 @@ public sealed class DefinitionSet
             }
         }
 
+        var packs = PacksOf(content);
         foreach (var mod in content.Assets.LoadedMods)
-            files.AddRange(ReadModFiles(kind, mod.FullPath));
+            files.AddRange(ReadModFiles(kind, mod.FullPath, packs));
         return new DefinitionSet(kind, content.PackId, files);
     }
 
-    /// <summary>A mod's files of a kind, read again (as it is now, saved to since it loaded or not)</summary>
-    public static IEnumerable<DefinitionFile> ReadModFiles(DefinitionKind kind, string modPath)
+    /// <summary>The game's pack and the packs it's built on, nearest first (spear-demo, spear, wolf3d)</summary>
+    public static IReadOnlyList<string> PacksOf(GameContent content)
+        => new[] { content.PackId }
+            .Concat(content.Find<GamePackInfoAsset>("gamepack-info")?.GetBasePackChain(content.Game.ReleaseId) ?? [])
+            .Where(pack => !string.IsNullOrWhiteSpace(pack))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    /// <summary>
+    /// A mod's files of a kind, read again (as it is now, saved to since it loaded or not), in the
+    /// order the game loads them: its root file, then its own for one game in gamepacks/{pack}/
+    /// for the game's packs (<paramref name="packs"/>, nearest first), the farthest first, so the
+    /// running pack's has the last say (PfWolfPk3Loader.LoadModEntries)
+    /// </summary>
+    public static IEnumerable<DefinitionFile> ReadModFiles(DefinitionKind kind, string modPath, IReadOnlyList<string>? packs = null)
     {
         var source = ModSource.TryOpen(modPath, [])?.Source;
         if (source == null)
             yield break;
-        foreach (var path in source.EntryPaths.Where(path => DefinitionKinds.IsModFile(kind, path)))
+        var paths = source.EntryPaths.ToList();
+        foreach (var path in paths.Where(path => DefinitionKinds.IsModFile(kind, path)))
             yield return DefinitionFile.Read(source, modPath, path);
+        foreach (var pack in (packs ?? []).Reverse())
+        {
+            foreach (var path in paths.Where(path => DefinitionKinds.IsModPackFile(kind, path, pack)))
+                yield return DefinitionFile.Read(source, modPath, path);
+        }
     }
 
     // The assets pfwolf.pk3's files of a kind load into, and the type they're read as
@@ -399,7 +419,12 @@ public sealed class DefinitionSet
         var target = ModTarget(path, modPath);
         if (target.IsNew || YamlNodes.Get(target.Tree, path) == null)
             throw new InvalidDataException($"{Path.GetFileName(modPath.TrimEnd('\\', '/'))} doesn't change {YamlNodes.Describe(path)}");
-        return Finish(target, path, null, []);
+        // Its root file and one for a game (gamepacks/wolf3d/) can both have it: one at a time
+        var others = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath) && file != target && file.Error == null
+                                         && YamlNodes.Get(file.Tree, path) != null).ToList();
+        List<string> notes = others.Count == 0 ? [] :
+            [$"{string.Join(", ", others.Select(file => file.EntryPath.Replace('\\', '/')))} in the mod changes it too: take it out again for that"];
+        return Finish(target, path, null, notes);
     }
 
     /// <summary>
@@ -530,7 +555,13 @@ public sealed class DefinitionSet
     {
         var modFiles = Files.Where(file => DefinitionFile.SameMod(file.ModPath, modPath)).ToList();
         if (DefinitionKinds.ModRootFile(Kind) is { } root)
-            return modFiles.FirstOrDefault(file => file.Is(modPath, root)) ?? new DefinitionFile(modPath, root, "", "", isNew: true);
+        {
+            // The one with the last say on it: a file for one game (gamepacks/wolf3d/colors.yaml)
+            // comes after the root one, so a change saved into the root one wouldn't show
+            return modFiles.LastOrDefault(file => file.Error == null && YamlNodes.Get(file.Tree, path) != null)
+                   ?? modFiles.FirstOrDefault(file => file.Is(modPath, root))
+                   ?? new DefinitionFile(modPath, root, "", "", isNew: true);
+        }
 
         var defining = modFiles.LastOrDefault(file => YamlNodes.Get(file.Tree, path) != null)
                        ?? (Kind is DefinitionKind.MapDefs or DefinitionKind.SpriteScales

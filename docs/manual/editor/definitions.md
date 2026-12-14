@@ -17,6 +17,13 @@ combine](../combining-files)).
 in the levels, the palette and the rest of the editor once the game's loaded again (*Load the game
 again*).
 
+A mod's files kept for one game (`gamepacks/wolf3d/game-info.yaml`, `gamepacks/blake/colors.yaml`)
+are read as the game reads them: after the mod's root file, for that game and the games built on
+it only. A change goes into the mod's file with the last say on it, so a color the mod's
+`gamepacks/wolf3d/colors.yaml` sets is changed there; anything else goes into the root file.
+*Take out the mod's change* takes it out of one file at a time, and says so when another of the
+mod's files changes it too.
+
 ## The pages
 
 The list down the left has the window's pages in groups: **Game** (Game info, Game packs, Language strings),

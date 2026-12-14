@@ -111,13 +111,14 @@ public sealed partial class DefinitionsViewModel : ObservableObject
     public IReadOnlyList<string> Packs { get; private set; } = [];
 
     /// <summary>
-    /// Whether the game loaded reads a YAML file: a mod's, or pfwolf.pk3's shared ones and its
-    /// own packs' (pfwolf.pk3 holds every game's: gamepacks/blake/..., actordefs/blake/...)
+    /// Whether the game loaded reads a YAML file: pfwolf.pk3's shared ones and its own packs'
+    /// (pfwolf.pk3 holds every game's: gamepacks/blake/..., actordefs/blake/...), and a mod's
+    /// but those it keeps for other games (gamepacks/blake/ while Wolf3D runs)
     /// </summary>
     public bool Reads(YamlFileItem item)
     {
         if (!item.IsBase)
-            return true;
+            return DefinitionKinds.ModPackOf(item.EntryPath) is not { } modPack || Packs.Contains(modPack, StringComparer.OrdinalIgnoreCase);
         var parts = item.EntryPath.Replace('\\', '/').Split('/');
         // Every pack pfwolf.pk3 has a gamepacks/ folder for (the folders, not gamepack-info's release ids)
         _allPacks ??= Files.AllFiles
@@ -356,7 +357,7 @@ public sealed partial class DefinitionsViewModel : ObservableObject
         Status = "";
         Title = content == null ? "Definitions" : $"Definitions - {content.Title}";
         Packs = content == null ? []
-            : [content.PackId, .. content.Assets.Find<PFWolf.Assets.GamePackInfoAsset>("gamepack-info")?.GetBasePackChain(content.Game.ReleaseId) ?? []];
+            : DefinitionSet.PacksOf(content);
         SetMods(mods);
         Files.Refresh();
         OnPropertyChanged(nameof(HasElevator));

@@ -165,6 +165,19 @@ public static class DefinitionKinds
     }
 
     /// <summary>
+    /// Whether a mod's file (by its path in the mod) is one of this kind kept for one game only,
+    /// in that pack's folder: gamepacks/{pack}/colors.yaml, gamepacks/{pack}/language/en-us.yaml.
+    /// Only the kinds a mod keeps at its root (gamepack-info.yaml, the games a mod adds, isn't one).
+    /// </summary>
+    public static bool IsModPackFile(DefinitionKind kind, string entryPath, string pack)
+        => kind != DefinitionKind.GamePackInfo && ModRootFile(kind) is { } root
+           && entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{root}", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The game pack a mod's file is kept for (gamepacks/{pack}/...), or null for one of its root files</summary>
+    public static string? ModPackOf(string entryPath)
+        => entryPath.Replace('\\', '/').Split('/') is ["gamepacks", var pack, _, ..] ? pack : null;
+
+    /// <summary>
     /// Reads a document as the game reads this kind, throwing what's wrong when it can't (quietly:
     /// nothing goes to the warning log)
     /// </summary>

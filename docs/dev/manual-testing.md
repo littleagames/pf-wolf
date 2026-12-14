@@ -1743,6 +1743,13 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       and without the $; Blake Stone and Planet Strike (their pack's strings over the shared ones);
       key-demo or hub-demo open (their strings listed under the mod); Delete of a shared string from
       a mod (written !remove, but the shared one still shows: the game does the same).
+- [ ] A mod's files for one game in the definitions window: multiplayer-pk3's
+      gamepacks/wolf3d/game-info.yaml arenas (DM01…) listed in Game info's maps (checked once,
+      2026-12-14). **(never tried)** by hand: saving a change to an arena (goes into
+      gamepacks/wolf3d/game-info.yaml, not the root file); Spear with the mod (Wolf3D's folder
+      applies, spear's own over it); the shareware's own file taking the arenas out; a Blake Stone
+      mod's gamepacks/blake/ (left out before the loader fix) seen in the game; *Take out the mod's
+      change* with the root file and a pack file both setting it (the note, then a second take out).
 
 ## 2.14 Scripts (F12)
 
