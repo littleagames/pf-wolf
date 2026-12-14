@@ -39,6 +39,27 @@ A class with `extend: true` changes the class of the same name instead of replac
 properties and states replace those of the same name, its flags are added to the class's (one
 written `~FLAG` is taken away), and its `parent` and `radius`, when given, replace the class's.
 
+A game's `game-info.yaml` can be split into parts: each file in a `game-info/` folder beside it
+(`gamepacks/wolf3d/game-info/maps.yaml`, say) is laid over `game-info.yaml` key by key, all the
+way down, in name order, as if it were part of it. A mod can split its own the same way, with a
+`game-info/` folder at its root (or in `gamepacks/{pack}/`).
+
+## Short forms
+
+Some entries can be written short. They're read as if written out, before any file is laid over
+another, so a mod changes them key by key just the same, whichever way either file wrote them.
+
+- A mapdefs wall with nothing but its textures: `'1': [GSTONEA1, GSTONEA2]` is `North` and
+  `South` GSTONEA1, `East` and `West` GSTONEA2. `'3': GSTONEA1` puts one texture on all four
+  sides, and four textures go round from north: `[north, east, south, west]`. A mod's
+  `'1': { switch: ... }` adds a switch to it, and `'1': { East: MINE }` changes one side.
+- A run of mapdefs `things` or `player-starts`: `108-111: { class: Guard, angles: [0, 90, 180,
+  270] }` is 108 to 111, each a Guard. A list gives each its own value in turn, so it has one
+  for each; anything else is the same for all. A mod's `110: { class: Officer }` changes only
+  110.
+- A menudefs component's `params` as one mapping, `params: { x: 68, y: 52 }`, or as a list of
+  one-key mappings (`- x: 68`). A mod's params replace the component's whole either way.
+
 ## A mod's files
 
 A mod's files merge key by key, all the way down, whatever kind they are. That includes a class
@@ -51,10 +72,10 @@ takes it out. An entry the menu hasn't got is added at the end, or next to anoth
 `before:` or `after:` and that entry's id.
 
 A mod keeps its files at its root, for whichever game is running. `actordefs/`, `mapdefs/`,
-`animdefs/`, `graphicdefs/`, `spritedefs/`, `language/` and `menudefs/` take no subfolders. A mod made for
+`animdefs/`, `graphicdefs/`, `spritedefs/`, `language/`, `menudefs/` and `game-info/` take no subfolders. A mod made for
 several games can also keep one game's own files in folders named after its pack (`wolf3d`,
 `spear`, `blake`, `planetstrike`, the folder names pfwolf.pk3's `gamepacks/` uses): `gamepacks/{pack}/`
-(`game-info.yaml` and the other root files, `language/`, and `sound-seq.yaml`), `maps/{pack}/`,
+(`game-info.yaml` and the other root files, `game-info/`, `language/`, and `sound-seq.yaml`), `maps/{pack}/`,
 `sprites/{pack}/` and `demos/{pack}/`. Those load only for that game and the games built on it,
 after the mod's root files. The multiplayer pack's Wolf3D arenas are kept this way.
 

@@ -7,8 +7,8 @@ using YamlDotNet.RepresentationModel;
 namespace PFWolf.Editor.Editing;
 
 /// <summary>
-/// A mod's game-info.yaml, which merges over the game pack's: the editor writes a level's
-/// properties under maps: NAME:. Only that level's block is rewritten, and in it only the keys
+/// A mod's game-info.yaml (or the part of it with its levels, game-info/maps.yaml: FileFor),
+/// which merges over the game pack's: the editor writes a level's properties under maps: NAME:. Only that level's block is rewritten, and in it only the keys
 /// the editor changed; everything else in the file, comments included, is left as it was.
 /// </summary>
 public static class GameInfoFile
@@ -29,8 +29,40 @@ public static class GameInfoFile
     /// </summary>
     public static (string EntryPath, byte[] Data) Updated(string modPath, string mapName, MapProperties properties, IReadOnlyCollection<string> keys)
     {
-        var updated = Apply(ModFiles.ReadText(modPath, FileName), mapName, properties, keys);
-        return (FileName, new UTF8Encoding(false).GetBytes(updated));
+        var file = FileFor(modPath, mapName);
+        var updated = Apply(ModFiles.ReadText(modPath, file), mapName, properties, keys);
+        return (file, new UTF8Encoding(false).GetBytes(updated));
+    }
+
+    /// <summary>
+    /// The mod's game-info file a level's properties go in: of its game-info.yaml and the parts
+    /// laid over it (game-info/maps.yaml), the last that has the level, else the last that has
+    /// maps:, else game-info.yaml. A part loads after game-info.yaml, so its say wins.
+    /// </summary>
+    public static string FileFor(string modPath, string mapName)
+    {
+        var paths = PFWolf.Loaders.ModSource.TryOpen(modPath, [])?.Source.EntryPaths
+            .Where(path => path.Equals(FileName, StringComparison.OrdinalIgnoreCase) || PFWolf.Loaders.PfWolfPk3Loader.IsGameInfoPart($"gamepacks/pack/{path}"))
+            .ToList() ?? [];
+        string? withMaps = null, withLevel = null;
+        foreach (var path in Definitions.DefinitionKinds.InLoadOrder(paths))
+        {
+            YamlMappingNode? root;
+            try
+            {
+                root = PFWolf.Loaders.YamlTree.Parse(ModFiles.ReadText(modPath, path) ?? "");
+            }
+            catch (YamlException)
+            {
+                continue;
+            }
+            if (root?.Children.FirstOrDefault(pair => pair.Key is YamlScalarNode { Value: "maps" }).Value is not { } maps)
+                continue;
+            withMaps = path;
+            if (maps is YamlMappingNode levels && levels.Children.Keys.Any(key => key is YamlScalarNode { Value: { } name } && name.Equals(mapName, StringComparison.OrdinalIgnoreCase)))
+                withLevel = path;
+        }
+        return withLevel ?? withMaps ?? FileName;
     }
 
     /// <summary>

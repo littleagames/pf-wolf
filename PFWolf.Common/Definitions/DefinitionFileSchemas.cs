@@ -62,6 +62,7 @@ public static class DefinitionFileSchemas
             "sounds" when name.Contains("sound-seq") => Get("sound-seq"),
             "gamepacks" when parts.Length == 2 && name == "gamepack-info" => Get("gamepack-info"),
             "gamepacks" when parts.Length == 4 && parts[2].Equals("language", StringComparison.OrdinalIgnoreCase) => Get("language"),
+            "gamepacks" when parts.Length == 4 && parts[2].Equals("game-info", StringComparison.OrdinalIgnoreCase) => Get("game-info"),
             "gamepacks" when parts.Length == 3 => Get(name == "statusbar-fullscreen" ? "statusbar" : name),
             _ => null,
         };

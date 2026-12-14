@@ -1039,6 +1039,18 @@ the keypad's note and code open its closet)
       `helth:` actor property, an `SOILD` flag): the signon screen lists each as "isn't read" with
       its file and line, at most three a file then "N more ... (listed in the log)"; the log has
       them all, and the mod still loads. The example mods and multiplayer.pk3 give no such warning.
+- [ ] **(never tried)** YAML short forms (2026-12-14): the first-switch tutorial's mod (a switch
+      on wall 7, which pfwolf.pk3 now writes `'7': [BSTCELB1, BSTCELB2]`) works and wall 7 keeps
+      its cell textures; a mod of your own giving `108-111: { class: Officer }` puts officers
+      where E1M1's standing guards were, facing their own ways. (Every demo still plays
+      trace-identical, so the game's own walls and things read as before.)
+- [ ] **(never tried)** game-info split into game-info/maps.yaml (Wolf3D, Spear, Blake, Planet
+      Strike): every episode's levels, names, music and par times as before; the editor's
+      Definitions window lists the levels and its Edit YAML opens game-info/maps.yaml; a mod with
+      its own game-info/maps.yaml has a level's properties saved there by the map editor, not into
+      its game-info.yaml.
+- [ ] **(never tried)** A menudefs component written `params: { x: 68, ... }` in the menu window:
+      dragging it moves it and saves it as one mapping still; a list-form menu saves as a list.
 
 ### Example mods (`examples/mods`, built 2026-10-29)
 

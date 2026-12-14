@@ -1,0 +1,401 @@
+# Wolfenstein 3D's levels.
+# A part of game-info.yaml: the files in game-info/ are laid over it key by key, as if they
+# were in it. The keys are in the game-info reference.
+
+maps:
+  # Episode 1
+  MAP01:
+    next: MAP02
+    secret-next: MAP10
+    floor-number: 1
+    par-time: 90
+    music: GETTHEM
+    cluster: 1
+  MAP02:
+    next: MAP03
+    floor-number: 2
+    par-time: 120
+    music: SEARCHN
+    cluster: 1
+  MAP03:
+    next: MAP04
+    floor-number: 3
+    par-time: 120
+    music: POW
+    cluster: 1
+  MAP04:
+    next: MAP05
+    floor-number: 4
+    par-time: 210
+    music: SUSPENSE
+    cluster: 1
+  MAP05:
+    next: MAP06
+    floor-number: 5
+    par-time: 180
+    music: GETTHEM
+    cluster: 1
+  MAP06:
+    next: MAP07
+    floor-number: 6
+    par-time: 180
+    music: SEARCHN
+    cluster: 1
+  MAP07:
+    next: MAP08
+    floor-number: 7
+    par-time: 150
+    music: POW
+    cluster: 1
+  MAP08:
+    next: MAP09
+    floor-number: 8
+    par-time: 150
+    music: SUSPENSE
+    cluster: 1
+  MAP09:
+    floor-number: 9
+    music: WARMARCH
+    cluster: 1
+  MAP10:
+    bonus-screen: true
+    next: MAP02
+    floor-number: 10
+    music: CORNER
+    cluster: 1
+    ceiling-color: "#400040"
+
+  # Episode 2
+  MAP11:
+    next: MAP12
+    secret-next: MAP20
+    ceiling-color: "#585400"
+    floor-number: 1
+    par-time: 90
+    music: NAZI_OMI
+    cluster: 2
+  MAP12:
+    next: MAP13
+    floor-number: 2
+    ceiling-color: "#585400"
+    par-time: 210
+    music: PREGNANT
+    cluster: 2
+  MAP13:
+    next: MAP14
+    floor-number: 3
+    par-time: 180
+    ceiling-color: "#585400"
+    music: GOINGAFT
+    cluster: 2
+  MAP14:
+    next: MAP15
+    floor-number: 4
+    par-time: 120
+    music: HEADACHE
+    cluster: 2
+  MAP15:
+    next: MAP16
+    floor-number: 5
+    par-time: 240
+    ceiling-color: "#4040FC"
+    music: NAZI_OMI
+    cluster: 2
+  MAP16:
+    next: MAP17
+    floor-number: 6
+    par-time: 360
+    ceiling-color: "#585400"
+    music: PREGNANT
+    cluster: 2
+  MAP17:
+    next: MAP18
+    floor-number: 7
+    par-time: 60
+    music: HEADACHE
+    cluster: 2
+  MAP18:
+    next: MAP19
+    floor-number: 8
+    par-time: 180
+    ceiling-color: "#580000"
+    music: GOINGAFT
+    cluster: 2
+  MAP19:
+    floor-number: 9
+    music: WARMARCH
+    cluster: 2
+  MAP20:
+    bonus-screen: true
+    next: MAP12
+    floor-number: 10
+    ceiling-color: "#4040FC"
+    music: DUNGEON
+    cluster: 2
+
+  # Episode 3
+  MAP21:
+    next: MAP22
+    floor-number: 1
+    par-time: 90
+    music: INTROCW3
+    cluster: 3
+  MAP22:
+    next: MAP23
+    floor-number: 2
+    par-time: 90
+    music: NAZI_RAP
+    cluster: 3
+  MAP23:
+    next: MAP24
+    floor-number: 3
+    par-time: 150
+    music: TWELFTH
+    cluster: 3
+  MAP24:
+    next: MAP25
+    floor-number: 4
+    par-time: 150
+    music: ZEROHOUR
+    cluster: 3
+  MAP25:
+    next: MAP26
+    floor-number: 5
+    par-time: 210
+    music: INTROCW3
+    cluster: 3
+  MAP26:
+    next: MAP27
+    floor-number: 6
+    par-time: 150
+    ceiling-color: "#580000"
+    music: NAZI_RAP
+    cluster: 3
+  MAP27:
+    next: MAP28
+    secret-next: MAP30
+    floor-number: 7
+    ceiling-color: "#483818"
+    par-time: 120
+    music: TWELFTH
+    cluster: 3
+  MAP28:
+    next: MAP29
+    floor-number: 8
+    par-time: 360
+    music: ZEROHOUR
+    cluster: 3
+  MAP29:
+    floor-number: 9
+    music: ULTIMATE
+    cluster: 3
+  MAP30:
+    bonus-screen: true
+    next: MAP28
+    floor-number: 10
+    ceiling-color: "#000098"
+    music: PACMAN
+    cluster: 3
+
+  # Episode 4
+  MAP31:
+    next: MAP32
+    floor-number: 1
+    par-time: 120
+    music: GETTHEM
+    cluster: 4
+  MAP32:
+    next: MAP33
+    floor-number: 2
+    ceiling-color: "#000058"
+    par-time: 120
+    music: SEARCHN
+    cluster: 4
+  MAP33:
+    next: MAP34
+    secret-next: MAP40
+    floor-number: 3
+    ceiling-color: "#580000"
+    par-time: 90
+    music: POW
+    cluster: 4
+  MAP34:
+    next: MAP35
+    floor-number: 4
+    ceiling-color: "#483818"
+    par-time: 60
+    music: SUSPENSE
+    cluster: 4
+  MAP35:
+    next: MAP36
+    floor-number: 5
+    ceiling-color: "#483818"
+    par-time: 270
+    music: GETTHEM
+    cluster: 4
+  MAP36:
+    next: MAP37
+    floor-number: 6
+    par-time: 210
+    ceiling-color: "#000058"
+    music: SEARCHN
+    cluster: 4
+  MAP37:
+    next: MAP38
+    floor-number: 7
+    ceiling-color: "#580000"
+    par-time: 120
+    music: POW
+    cluster: 4
+  MAP38:
+    next: MAP39
+    floor-number: 8
+    ceiling-color: "#716D00"
+    par-time: 270
+    music: SUSPENSE
+    cluster: 4
+  MAP39:
+    floor-number: 9
+    music: WARMARCH
+    cluster: 4
+  MAP40:
+    bonus-screen: true
+    next: MAP34
+    floor-number: 10
+    ceiling-color: "#483818"
+    music: CORNER
+    cluster: 4
+
+  # Episode 5
+  MAP41:
+    next: MAP42
+    floor-number: 1
+    ceiling-color: "#007070"
+    par-time: 150
+    music: NAZI_OMI
+    cluster: 5
+  MAP42:
+    next: MAP43
+    floor-number: 2
+    par-time: 90
+    music: PREGNANT
+    cluster: 5
+  MAP43:
+    next: MAP44
+    floor-number: 3
+    ceiling-color: "#580000"
+    par-time: 150
+    music: GOINGAFT
+    cluster: 5
+  MAP44:
+    next: MAP45
+    floor-number: 4
+    ceiling-color: "#580000"
+    par-time: 150
+    music: HEADACHE
+    cluster: 5
+  MAP45:
+    next: MAP46
+    secret-next: MAP50
+    floor-number: 5
+    ceiling-color: "#483818"
+    par-time: 240
+    music: NAZI_OMI
+    cluster: 5
+  MAP46:
+    next: MAP47
+    floor-number: 6
+    par-time: 180
+    ceiling-color: "#80502C"
+    music: PREGNANT
+    cluster: 5
+  MAP47:
+    next: MAP48
+    floor-number: 7
+    par-time: 270
+    music: HEADACHE
+    cluster: 5
+  MAP48:
+    next: MAP49
+    floor-number: 8
+    par-time: 210
+    music: GOINGAFT
+    cluster: 5
+  MAP49:
+    floor-number: 9
+    music: WARMARCH
+    cluster: 5
+  MAP50:
+    bonus-screen: true
+    next: MAP46
+    floor-number: 10
+    ceiling-color: "#580000"
+    music: DUNGEON
+    cluster: 5
+
+  # Episode 6
+  MAP51:
+    next: MAP52
+    floor-number: 1
+    par-time: 390
+    music: INTROCW3
+    cluster: 6
+  MAP52:
+    next: MAP53
+    floor-number: 2
+    par-time: 240
+    music: NAZI_RAP
+    cluster: 6
+  MAP53:
+    next: MAP54
+    secret-next: MAP60
+    floor-number: 3
+    par-time: 270
+    music: TWELFTH
+    cluster: 6
+  MAP54:
+    next: MAP55
+    floor-number: 4
+    par-time: 360
+    music: ZEROHOUR
+    cluster: 6
+  MAP55:
+    next: MAP56
+    floor-number: 5
+    ceiling-color: "#483818"
+    par-time: 300
+    music: INTROCW3
+    cluster: 6
+  MAP56:
+    next: MAP57
+    floor-number: 6
+    par-time: 330
+    ceiling-color: "#483818"
+    music: NAZI_RAP
+    cluster: 6
+  MAP57:
+    next: MAP58
+    floor-number: 7
+    ceiling-color: "#007070"
+    par-time: 330
+    music: TWELFTH
+    cluster: 6
+  MAP58:
+    next: MAP59
+    ceiling-color: "#483818"
+    floor-number: 8
+    par-time: 510
+    music: ZEROHOUR
+    cluster: 6
+  MAP59:
+    floor-number: 9
+    ceiling-color: "#483818"
+    music: ULTIMATE
+    cluster: 6
+  MAP60:
+    bonus-screen: true
+    next: MAP54
+    floor-number: 10
+    ceiling-color: "#483818"
+    music: FUNKYOU
+    cluster: 6

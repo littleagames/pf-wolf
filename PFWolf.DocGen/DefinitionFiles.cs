@@ -31,7 +31,7 @@ public static class DefinitionFiles
             "modinfo.yaml", null, () => Schema("modinfo")),
         new("gamepack-info", "gamepack-info.yaml", "The games (game packs) there are. A mod's adds games of its own; it can't change pfwolf.pk3's. How a game's files combine with those of the games it's built on is in the manual's How files combine.",
             "gamepack-info.yaml", "gamepacks/gamepack-info.yaml", () => Schema("gamepack-info")),
-        new("game-info", "game-info.yaml", "The game's episodes, levels, skills, screens and game-wide settings.",
+        new("game-info", "game-info.yaml", "The game's episodes, levels, skills, screens and game-wide settings. It can be split: each file in game-info/ (game-info/maps.yaml, say) is laid over game-info.yaml all the way down, in name order, as if it were part of it.",
             "game-info.yaml", "gamepacks/{pack}/game-info.yaml", () => Schema("game-info")),
         new("factions", "factions.yaml", "The sides actors are on, and how each treats the others.",
             "factions.yaml", "gamepacks/{pack}/factions.yaml", () => Schema("factions")),

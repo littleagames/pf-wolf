@@ -1,0 +1,500 @@
+# Blake Stone: Aliens of Gold's levels.
+# A part of game-info.yaml: the files in game-info/ are laid over it key by key, as if they
+# were in it. The keys are in the game-info reference.
+
+# Floor names are the game's own (its FloorNames text). Each mission's secret floors, 0 and 10,
+# show "SECRET 1" and "SECRET 2" on the top bar (level-label) in place of "FLOOR: n", as bstone's,
+# and barrier switches say "ON SECRET FLOOR n" there (floor-text).
+maps:
+  # Mission 1
+  MAP01:
+    name: "SECURITY TRAINING ARENAS"
+    next: MAP02
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 1
+    music: INCNRATN
+  MAP02:
+    name: "STAR INSTITUTE GENERAL OPERATIONS"
+    next: MAP03
+    floor-number: 1
+    cluster: 1
+    music: DRKHALLA
+  MAP03:
+    name: "TECHNICAL PLANNING OFFICES"
+    next: MAP04
+    floor-number: 2
+    cluster: 1
+    music: JUNGLEA
+  MAP04:
+    name: "MUTANT HOLDING CHAMBERS"
+    next: MAP05
+    floor-number: 3
+    cluster: 1
+    music: RACSHUFL
+  MAP05:
+    name: "ALIEN CANISTER STORAGE"
+    next: MAP06
+    floor-number: 4
+    cluster: 1
+    music: DRKHALLA
+  MAP06:
+    name: "CONTROLLED POD HATCHERY"
+    next: MAP07
+    floor-number: 5
+    cluster: 1
+    music: HIDINGA
+  MAP07:
+    name: "POD STABILIZATION AREA"
+    next: MAP08
+    floor-number: 6
+    cluster: 1
+    music: JUNGLEA
+  MAP08:
+    name: "AMMUNITION AND WEAPONRY STORAGE"
+    next: MAP09
+    floor-number: 7
+    cluster: 1
+    music: RACSHUFL
+  MAP09:
+    name: "SECURITY OFFICES"
+    next: MAP10
+    floor-number: 8
+    cluster: 1
+    music: HIDINGA
+  MAP10:
+    name: "SPACE TRAK TRANSPORT"
+    next: MAP11
+    floor-number: 9
+    cluster: 1
+    music: DRKHALLA
+  MAP11:
+    name: "SECRET ALIEN CHAMBERS"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 1
+    music: INCNRATN
+  MAP12:
+    name: "Mission 1 unused slot 11"
+    cluster: 1
+  MAP13:
+    name: "Mission 1 unused slot 12"
+    cluster: 1
+  MAP14:
+    name: "Mission 1 unused slot 13"
+    cluster: 1
+  MAP15:
+    name: "Mission 1 unused slot 14"
+    cluster: 1
+  # Mission 2
+  MAP16:
+    name: "POD ALIEN STORAGE AND TRANSPORT"
+    next: MAP17
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 2
+    music: FREEDOMA
+  MAP17:
+    name: "TRANSPORT ARRIVAL AND PROCESSING"
+    next: MAP18
+    floor-number: 1
+    cluster: 2
+    music: DRKHALLA
+  MAP18:
+    name: "GENERAL STORAGE AND OPERATIONS"
+    next: MAP19
+    floor-number: 2
+    cluster: 2
+    music: STRUTA
+  MAP19:
+    name: "PERSONNEL BRIEFING AND TRAINING"
+    next: MAP20
+    floor-number: 3
+    cluster: 2
+    music: INTRIGEA
+  MAP20:
+    name: "CARGO STORAGE AND PROCESSING"
+    next: MAP21
+    floor-number: 4
+    cluster: 2
+    music: MEETINGA
+  MAP21:
+    name: "PERSONNEL CORRECTION AND DETENTION"
+    next: MAP22
+    floor-number: 5
+    cluster: 2
+    music: DRKHALLA
+  MAP22:
+    name: "WEAPONS DEVELOPMENT AND TESTING"
+    next: MAP23
+    floor-number: 6
+    cluster: 2
+    music: INCNRATN
+  MAP23:
+    name: "GENETIC DEVELOPMENT AND STORAGE"
+    next: MAP24
+    floor-number: 7
+    cluster: 2
+    music: RACSHUFL
+  MAP24:
+    name: "TECHNICAL ENGINEERING"
+    next: MAP25
+    floor-number: 8
+    cluster: 2
+    music: JUNGLEA
+  MAP25:
+    name: "TRANSPORT PROCESSING AND DEPARTURE"
+    next: MAP26
+    floor-number: 9
+    cluster: 2
+    music: GENEFUNK
+  MAP26:
+    name: "SECRET STORAGE CHAMBERS"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 2
+    music: THEME
+  MAP27:
+    name: "Mission 2 unused slot 11"
+    cluster: 2
+  MAP28:
+    name: "Mission 2 unused slot 12"
+    cluster: 2
+  MAP29:
+    name: "Mission 2 unused slot 13"
+    cluster: 2
+  MAP30:
+    name: "Mission 2 unused slot 14"
+    cluster: 2
+  # Mission 3
+  MAP31:
+    name: "SECRET ALIEN TEST ENVIRONMENT"
+    next: MAP32
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 3
+    music: LEVELA
+  MAP32:
+    name: "NETWORK SECURITY MONITORING"
+    next: MAP33
+    floor-number: 1
+    cluster: 3
+    music: HIDINGA
+  MAP33:
+    name: "NETWORK OPERATIONS AND CONTROL"
+    next: MAP34
+    floor-number: 2
+    cluster: 3
+    music: STRUTA
+  MAP34:
+    name: "LUNAR EXPLORATIONS"
+    next: MAP35
+    floor-number: 3
+    cluster: 3
+    music: THEME
+  MAP35:
+    name: "GENETICIST TRAINING LABS"
+    next: MAP36
+    floor-number: 4
+    cluster: 3
+    music: RACSHUFL
+  MAP36:
+    name: "NETWORK ATMOSPHERIC CONTROL"
+    next: MAP37
+    floor-number: 5
+    cluster: 3
+    music: INCNRATN
+  MAP37:
+    name: "ALIEN BEHAVIORAL OBSERVATORY"
+    next: MAP38
+    floor-number: 6
+    cluster: 3
+    music: GOLDA
+  MAP38:
+    name: "LUNAR BIOSPHERE MONITORING"
+    next: MAP39
+    floor-number: 7
+    cluster: 3
+    music: JUNGLEA
+  MAP39:
+    name: "HUMAN MORPHING LABS"
+    next: MAP40
+    floor-number: 8
+    cluster: 3
+    music: DRKHALLA
+  MAP40:
+    name: "NETWORK TRANSIT DECK"
+    next: MAP41
+    floor-number: 9
+    cluster: 3
+    music: THEWAYA
+  MAP41:
+    name: "SECRET NETWORK COMMUNICATIONS NODE"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 3
+    music: FREEDOMA
+  MAP42:
+    name: "Mission 3 unused slot 11"
+    cluster: 3
+  MAP43:
+    name: "Mission 3 unused slot 12"
+    cluster: 3
+  MAP44:
+    name: "Mission 3 unused slot 13"
+    cluster: 3
+  MAP45:
+    name: "Mission 3 unused slot 14"
+    cluster: 3
+  # Mission 4
+  MAP46:
+    name: "HIDDEN HABITAT STORAGE"
+    next: MAP47
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 4
+    music: HIDINGA
+  MAP47:
+    name: "ALIEN CONTROLLED QUARTERS"
+    next: MAP48
+    floor-number: 1
+    cluster: 4
+    music: DRKHALLA
+  MAP48:
+    name: "MUTANT PERFECTION LABS"
+    next: MAP49
+    floor-number: 2
+    cluster: 4
+    music: GENEFUNK
+  MAP49:
+    name: "CIRCULAR ALIEN CHAMBERS"
+    next: MAP50
+    floor-number: 3
+    cluster: 4
+    music: JUNGLEA
+  MAP50:
+    name: "LUNAR OPERATIONS GOLD OPENING"
+    next: MAP51
+    floor-number: 4
+    cluster: 4
+    music: INCNRATN
+  MAP51:
+    name: "NEURO-NET CELLS"
+    next: MAP52
+    floor-number: 5
+    cluster: 4
+    music: GOLDA
+  MAP52:
+    name: "ALIEN PROCESSING STATION"
+    next: MAP53
+    floor-number: 6
+    cluster: 4
+    music: HIDINGA
+  MAP53:
+    name: "STAR RECREATION AREA"
+    next: MAP54
+    floor-number: 7
+    cluster: 4
+    music: JUNGLEA
+  MAP54:
+    name: "BIO-MORPHING LABS"
+    next: MAP55
+    floor-number: 8
+    cluster: 4
+    music: DRKHALLA
+  MAP55:
+    name: "CRYO-STORAGE LEVEL"
+    next: MAP56
+    floor-number: 9
+    cluster: 4
+    music: THEWAYA
+  MAP56:
+    name: "MUTANT TRANSPORT DECK"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 4
+    music: RHUMBAAS
+  MAP57:
+    name: "Mission 4 unused slot 11"
+    cluster: 4
+  MAP58:
+    name: "Mission 4 unused slot 12"
+    cluster: 4
+  MAP59:
+    name: "Mission 4 unused slot 13"
+    cluster: 4
+  MAP60:
+    name: "Mission 4 unused slot 14"
+    cluster: 4
+  # Mission 5
+  MAP61:
+    name: "SUB-LUNAR TESTING LABS"
+    next: MAP62
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 5
+    music: RACSHUFL
+  MAP62:
+    name: "HABITAT CREW QUARTERS"
+    next: MAP63
+    floor-number: 1
+    cluster: 5
+    music: SEARCHNA
+  MAP63:
+    name: "SOLAR RADIATION MONITORING"
+    next: MAP64
+    floor-number: 2
+    cluster: 5
+    music: JUNGLEA
+  MAP64:
+    name: "ARTIFICIAL ATMOSPHERIC RESEARCH"
+    next: MAP65
+    floor-number: 3
+    cluster: 5
+    music: HIDINGA
+  MAP65:
+    name: "HABITAT SUPPLY STORAGE DECK"
+    next: MAP66
+    floor-number: 4
+    cluster: 5
+    music: GENEFUNK
+  MAP66:
+    name: "GENETIC RESEARCH HOLDING AREAS"
+    next: MAP67
+    floor-number: 5
+    cluster: 5
+    music: MEETINGA
+  MAP67:
+    name: "HABITAT CENTRAL CORE PASSAGEWAY"
+    next: MAP68
+    floor-number: 6
+    cluster: 5
+    music: 2100A
+  MAP68:
+    name: "BIO-MEDICAL STORAGE DECK"
+    next: MAP69
+    floor-number: 7
+    cluster: 5
+    music: THEME
+  MAP69:
+    name: "MUTANT EXAMINATION CHAMBERS"
+    next: MAP70
+    floor-number: 8
+    cluster: 5
+    music: INCNRATN
+  MAP70:
+    name: "HIGH SECURITY EXPERIMENTAL LAB"
+    next: MAP71
+    floor-number: 9
+    cluster: 5
+    music: DRKHALLA
+  MAP71:
+    name: "MUTANT ISOLATION DECK"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 5
+    music: THEWAYA
+  MAP72:
+    name: "Mission 5 unused slot 11"
+    cluster: 5
+  MAP73:
+    name: "Mission 5 unused slot 12"
+    cluster: 5
+  MAP74:
+    name: "Mission 5 unused slot 13"
+    cluster: 5
+  MAP75:
+    name: "Mission 5 unused slot 14"
+    cluster: 5
+  # Mission 6
+  MAP76:
+    name: "GOLDFIRE'S MONEY VAULT"
+    next: MAP77
+    floor-number: 0
+    level-label: "SECRET 1"
+    floor-text: "$BS_ONSECRETFLOOR1"
+    cluster: 6
+    music: TIMEA
+  MAP77:
+    name: "SATELLITE DEFENSE OPERATIONS"
+    next: MAP78
+    floor-number: 1
+    cluster: 6
+    music: RACSHUFL
+  MAP78:
+    name: "SECRET INTELLIGENCE HEADQUARTERS"
+    next: MAP79
+    floor-number: 2
+    cluster: 6
+    music: GENEFUNK
+  MAP79:
+    name: "SECRET INTELLIGENCE TRAINING ARENA"
+    next: MAP80
+    floor-number: 3
+    cluster: 6
+    music: HIDINGA
+  MAP80:
+    name: "STAR DEFENSE RESEARCH LABORATORY"
+    next: MAP81
+    floor-number: 4
+    cluster: 6
+    music: 2100A
+  MAP81:
+    name: "CANISTER ALIEN GENESIS LABORATORY"
+    next: MAP82
+    floor-number: 5
+    cluster: 6
+    music: THEME
+  MAP82:
+    name: "STAR COMMUNICATIONS"
+    next: MAP83
+    floor-number: 6
+    cluster: 6
+    music: THEWAYA
+  MAP83:
+    name: "GENETIC RESEARCH HEADQUARTERS"
+    next: MAP84
+    floor-number: 7
+    cluster: 6
+    music: JUNGLEA
+  MAP84:
+    name: "STRATEGIC DEFENSE HEADQUARTERS"
+    next: MAP85
+    floor-number: 8
+    cluster: 6
+    music: MEETINGA
+  MAP85:
+    name: "STAR CENTRAL COMPUTER NETWORK"
+    next: MAP86
+    floor-number: 9
+    cluster: 6
+    music: DRKHALLA
+  MAP86:
+    name: "STAR TECHNICAL AND INTELLIGENCE ARCHIVES"
+    floor-number: 10
+    level-label: "SECRET 2"
+    floor-text: "$BS_ONSECRETFLOOR2"
+    cluster: 6
+    music: INCNRATN
+  MAP87:
+    name: "Mission 6 unused slot 11"
+    cluster: 6
+  MAP88:
+    name: "Mission 6 unused slot 12"
+    cluster: 6
+  MAP89:
+    name: "Mission 6 unused slot 13"
+    cluster: 6
+  MAP90:
+    name: "Mission 6 unused slot 14"
+    cluster: 6

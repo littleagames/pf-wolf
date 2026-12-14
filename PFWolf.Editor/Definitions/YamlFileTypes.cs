@@ -41,6 +41,7 @@ public static class YamlFileTypes
         return folder switch
         {
             "language/" => $"gamepacks/{packId}/language/{rest}",
+            "game-info/" => $"gamepacks/{packId}/game-info/{rest.ToLowerInvariant()}",
             "actordefs/" or "mapdefs/" or "animdefs/" or "graphicdefs/" or "spritedefs/" => $"{folder}{packId}/{rest}",
             _ => path,
         };
@@ -67,6 +68,9 @@ public static class YamlFileTypes
             // gamepacks/{pack}/language/en-us.yaml, gamepacks/{pack}/colors.yaml
             if (parts.Length == 4 && parts[2].Equals("language", StringComparison.OrdinalIgnoreCase))
                 return $"language/{parts[3]}";
+            // A part of a pack's game-info (game-info/maps.yaml): the mod's part of the name
+            if (PfWolfPk3Loader.IsGameInfoPart(path))
+                return $"game-info/{name}";
             if (parts.Length == 3 && ModRootGamePackFiles.Contains(name))
                 return name;
             // A pack's own sounds: in the mod's folder for the pack (its sounds/sound-seq.yaml goes under them)
@@ -124,6 +128,8 @@ public static class YamlFileTypes
         {
             if (path.Contains("/language/"))
                 return "language strings";
+            if (PfWolfPk3Loader.IsGameInfoPart(path))
+                return "game info";
             return name switch
             {
                 "game-info.yaml" => "game info",

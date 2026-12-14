@@ -109,11 +109,11 @@ public sealed class DefinitionSet
         if (source == null)
             yield break;
         var paths = source.EntryPaths.ToList();
-        foreach (var path in paths.Where(path => DefinitionKinds.IsModFile(kind, path)))
+        foreach (var path in DefinitionKinds.InLoadOrder(paths.Where(path => DefinitionKinds.IsModFile(kind, path))))
             yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind, path));
         foreach (var pack in (packs ?? []).Reverse())
         {
-            foreach (var path in paths.Where(path => DefinitionKinds.IsModPackFile(kind, path, pack)))
+            foreach (var path in DefinitionKinds.InLoadOrder(paths.Where(path => DefinitionKinds.IsModPackFile(kind, path, pack))))
                 yield return DefinitionFile.Read(source, modPath, path, DefinitionKinds.ModLayer(kind, path));
         }
     }
@@ -669,7 +669,13 @@ public sealed class DefinitionSet
         {
             // The one with the last say on it: a file for one game (gamepacks/wolf3d/colors.yaml)
             // comes after the root one, so a change saved into the root one wouldn't show
+            // A game-info section none of the mod's files has goes in its part with that part of
+            // game-info (a level in game-info/maps.yaml), as a mod splits it
             return modFiles.LastOrDefault(file => file.Error == null && Own(file, path) != null)
+                   ?? (Kind == DefinitionKind.GameInfo && path.Count > 1
+                       ? modFiles.LastOrDefault(file => file.Error == null && PfWolfPk3Loader.IsGameInfoPart(DefinitionKinds.ModPackOf(file.EntryPath) == null ? $"gamepacks/pack/{file.EntryPath}" : file.EntryPath)
+                                                        && YamlNodes.Get(file.Tree, [path[0]]) != null)
+                       : null)
                    ?? modFiles.FirstOrDefault(file => file.Is(modPath, root))
                    ?? new DefinitionFile(modPath, root, DefinitionKinds.ModLayer(Kind, root), "", isNew: true);
         }

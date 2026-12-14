@@ -147,6 +147,14 @@ public class PfWolfPk3Loader
         var assetName = GetAssetReadyName(entry.Name);
         if (fullName.StartsWith("gamepacks/gamepack-info"))
             return;
+        if (IsGameInfoPart(fullName))
+        {
+            // A part of the pack's game-info (its maps in game-info/maps.yaml, say), laid over its
+            // game-info.yaml all the way down, as that is over its base pack's
+            LoadYaml(entry, $"{fullName.Split('/')[1].ToLowerInvariant()}/game-info", isMod, mergeLevels: AllLevels,
+                YamlDataEntryLoader.Deserialize<GameInfoAsset>);
+            return;
+        }
         if (fullName.StartsWith("gamepacks/") && fullName.Contains("alias"))
         {
             var uniqueName = GetAssetReadyName(fullName, ignoreFirstDirectory: true);
@@ -604,7 +612,7 @@ public class PfWolfPk3Loader
                     packEntries[depth].Add((entry, packEntryName));
             }
 
-            foreach (var (entry, fullName) in entries.Concat(packEntries.SelectMany(group => group)))
+            foreach (var (entry, fullName) in PartsLast(entries).Concat(packEntries.SelectMany(PartsLast)))
             {
                 try
                 {
@@ -654,13 +662,15 @@ public class PfWolfPk3Loader
             return $"gamepacks/{_gamePackId}/{rest.ToLowerInvariant()}";
         if (rest.StartsWith("language/", StringComparison.OrdinalIgnoreCase) && rest.IndexOf('/', "language/".Length) < 0)
             return $"gamepacks/{_gamePackId}/language/{rest.Substring("language/".Length)}";
+        if (IsGameInfoPart($"gamepacks/{pack}/{rest}"))
+            return $"gamepacks/{_gamePackId}/game-info/{rest.Substring("game-info/".Length).ToLowerInvariant()}";
         // A pack's own sounds (Blake Stone's doors/open) win over every sounds/sound-seq.yaml: a
         // mod changes those in the pack's folder, laid over the pack's own sound-seq.yaml
         if (rest.Equals(PackSoundSeqFile, StringComparison.OrdinalIgnoreCase))
             return $"gamepacks/{_gamePackId}/{PackSoundSeqFile}";
 
         WarnOnce(source, skippedFolders, $"gamepacks/{pack}/{rest}",
-            $"a mod's gamepacks/{pack}/ holds only {string.Join(", ", ModRootGamePackFiles)}, {PackSoundSeqFile} and language/");
+            $"a mod's gamepacks/{pack}/ holds only {string.Join(", ", ModRootGamePackFiles)}, {PackSoundSeqFile}, game-info/ and language/");
         return null;
     }
 
@@ -696,6 +706,16 @@ public class PfWolfPk3Loader
                 return folder == "language/"
                     ? $"gamepacks/{_gamePackId}/language/{rest}"
                     : $"{folder}{_gamePackId}/{rest}";
+
+            case "game-info/":
+                // Parts of the mod's game-info, laid over its game-info.yaml (if it has one)
+                if (rest.Contains('/') || !rest.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase))
+                {
+                    WarnOnce(entry.Source, skippedFolders, rest.Contains('/') ? path.Substring(0, path.LastIndexOf('/') + 1) : path,
+                        "a mod's game-info/ holds .yaml files, parts of its game-info, without subfolders");
+                    return null;
+                }
+                return $"gamepacks/{_gamePackId}/game-info/{rest.ToLowerInvariant()}";
 
             case "menudefs/":
                 // A menu of the same name is merged over (MenuAsset.MergeYaml); a new name adds a menu
@@ -830,8 +850,23 @@ public class PfWolfPk3Loader
                 basePackEntries[depth].Add((entry, folder + _gamePackId + entry.FullName.Substring(folder.Length + pack.Length)));
         }
 
-        return basePackEntries.AsEnumerable().Reverse().SelectMany(group => group).Concat(entries);
+        return basePackEntries.AsEnumerable().Reverse().SelectMany(PartsLast).Concat(PartsLast(entries));
     }
+
+    /// <summary>gamepacks/{pack}/game-info/NAME.yaml: a part of the pack's game-info (as the loader names it)</summary>
+    public static bool IsGameInfoPart(string fullName)
+    {
+        var parts = fullName.Replace('\\', '/').Split('/');
+        return parts.Length == 4 && parts[0].Equals("gamepacks", StringComparison.OrdinalIgnoreCase)
+            && parts[2].Equals("game-info", StringComparison.OrdinalIgnoreCase)
+            && parts[3].EndsWith(".yaml", StringComparison.OrdinalIgnoreCase);
+    }
+
+    // A pack's files in their order, but its game-info parts after its game-info.yaml (whatever
+    // order the pk3 or folder lists them in), each part in name order
+    private static IEnumerable<(AssetSourceEntry Entry, string FullName)> PartsLast(IEnumerable<(AssetSourceEntry Entry, string FullName)> entries)
+        => entries.Where(e => !IsGameInfoPart(e.FullName))
+            .Concat(entries.Where(e => IsGameInfoPart(e.FullName)).OrderBy(e => e.FullName, StringComparer.OrdinalIgnoreCase));
 
     /// <summary>
     /// For an entry inside a per-pack folder's pack subfolder (actordefs/wolf3d/guards.yaml),

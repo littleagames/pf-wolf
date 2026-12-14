@@ -180,6 +180,9 @@ public static class DefinitionKinds
     public static bool IsModFile(DefinitionKind kind, string entryPath)
     {
         var path = entryPath.Replace('\\', '/');
+        // game-info's parts (game-info/maps.yaml), laid over its game-info.yaml
+        if (kind == DefinitionKind.GameInfo && PfWolfPk3Loader.IsGameInfoPart($"gamepacks/pack/{path}"))
+            return true;
         if (ModRootFile(kind) is { } root)
             return path.Equals(root, StringComparison.OrdinalIgnoreCase);
 
@@ -196,7 +199,20 @@ public static class DefinitionKinds
     /// </summary>
     public static bool IsModPackFile(DefinitionKind kind, string entryPath, string pack)
         => kind != DefinitionKind.GamePackInfo && ModRootFile(kind) is { } root
-           && entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{ModPackFile(kind, root)}", StringComparison.OrdinalIgnoreCase);
+           && (entryPath.Replace('\\', '/').Equals($"gamepacks/{pack}/{ModPackFile(kind, root)}", StringComparison.OrdinalIgnoreCase)
+               || kind == DefinitionKind.GameInfo && PfWolfPk3Loader.IsGameInfoPart(entryPath)
+                  && entryPath.Replace('\\', '/').StartsWith($"gamepacks/{pack}/", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// A mod's files of a kind in the order the game loads them: game-info's parts after its
+    /// game-info.yaml, in name order (PfWolfPk3Loader.PartsLast)
+    /// </summary>
+    public static IEnumerable<string> InLoadOrder(IEnumerable<string> entryPaths)
+    {
+        var paths = entryPaths.ToList();
+        static bool IsPart(string path) => path.Replace('\\', '/').Split('/') is [.., var folder, _] && folder.Equals("game-info", StringComparison.OrdinalIgnoreCase);
+        return paths.Where(path => !IsPart(path)).Concat(paths.Where(IsPart).Order(StringComparer.OrdinalIgnoreCase));
+    }
 
     // The file a mod keeps for one game in gamepacks/{pack}/: its root file's path, but for the
     // sounds, which are sound-seq.yaml there (as in pfwolf.pk3), not sounds/sound-seq.yaml
