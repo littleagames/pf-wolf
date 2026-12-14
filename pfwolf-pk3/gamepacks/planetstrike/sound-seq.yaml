@@ -3,47 +3,14 @@
 # Only its guards' sight and death sounds differ: the same AdLib and PC sounds, but digitized
 # from other VSWAP chunks.
 sound-info:
-  bs/halt:
-    digitized: DSSECSIT
-    adlib: ALRNTSIT
-    pc: PCRNTSIT
-  bs/rentdeath2:
-    digitized: DSSECDT2
-    adlib: ALRNTDT2
-    pc: PCRNTDT2
-  bs/rentdeath1:
-    digitized: DSSECDT1
-    adlib: ALRNTDT1
-    pc: PCRNTDT1
-  bs/swatdie:
-    digitized: DSAPTDT1
-    adlib: ALSWTDT1
-    pc: PCSWTDT1
-  bs/proguarddeath:
-    digitized: DSTCWDT1
-    adlib: ALPRODT1
-    pc: PCPRODT1
-  bs/prohalt:
-    digitized: DSTCWSIT
-    adlib: ALPROSIT
-    pc: PCPROSIT
-  bs/swathalt:
-    digitized: DSAPTSIT
-    adlib: ALSWTSIT
-    pc: PCSWTSIT
-  bs/prodeath2:
-    digitized: DSTCWDT2
-    adlib: ALPRODT2
-    pc: PCPRODT2
-  bs/prodeath3:
-    digitized: DSTCWDT3
-    adlib: AL_UN_77
-    pc: PC_UN_77
-  bs/swatdeath2:
-    digitized: DSAPTDT2
-    adlib: ALSWTDT2
-    pc: PCSWTDT2
-  bs/swatdeath3:
-    digitized: DSAPTDT3
-    adlib: AL_UN_93
-    pc: PC_UN_93
+  bs/halt: { digitized: DSSECSIT, adlib: ALRNTSIT, pc: PCRNTSIT }
+  bs/rentdeath2: { digitized: DSSECDT2, adlib: ALRNTDT2, pc: PCRNTDT2 }
+  bs/rentdeath1: { digitized: DSSECDT1, adlib: ALRNTDT1, pc: PCRNTDT1 }
+  bs/swatdie: { digitized: DSAPTDT1, adlib: ALSWTDT1, pc: PCSWTDT1 }
+  bs/proguarddeath: { digitized: DSTCWDT1, adlib: ALPRODT1, pc: PCPRODT1 }
+  bs/prohalt: { digitized: DSTCWSIT, adlib: ALPROSIT, pc: PCPROSIT }
+  bs/swathalt: { digitized: DSAPTSIT, adlib: ALSWTSIT, pc: PCSWTSIT }
+  bs/prodeath2: { digitized: DSTCWDT2, adlib: ALPRODT2, pc: PCPRODT2 }
+  bs/prodeath3: { digitized: DSTCWDT3, adlib: AL_UN_77, pc: PC_UN_77 }
+  bs/swatdeath2: { digitized: DSAPTDT2, adlib: ALSWTDT2, pc: PCSWTDT2 }
+  bs/swatdeath3: { digitized: DSAPTDT3, adlib: AL_UN_93, pc: PC_UN_93 }
