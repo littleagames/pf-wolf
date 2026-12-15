@@ -88,6 +88,8 @@ internal partial record Monster : Actor
         ActorActionRegistry.RegisterFor<Monster>("T_DogChase", m => m.DogChase());
         ActorActionRegistry.RegisterFor<Monster>("T_Bite", m => m.Bite());
         ActorActionRegistry.RegisterFor<Monster>("T_Ghosts", m => m.GhostChase());
+        // A_SelfDestruct: it kills itself (see POINTS FOR A DEATH)
+        ActorActionRegistry.RegisterFor<Monster>("A_SelfDestruct", m => m.SelfDestruct());
         // T_DodgeChase: attacks at random while it has a clear shot, otherwise dodges toward the
         // player, and backs off once within four tiles (vanilla's T_Schabb/T_Gift/T_Fat/T_Will)
         ActorActionRegistry.RegisterFor<Monster>("T_DodgeChase", m => m.DodgeChase());
@@ -1812,10 +1814,10 @@ internal partial record Monster : Actor
         if (!HasFlag("KEEPSOLID"))
             MapManager.UnmarkActorTile(this);
 
-        // Points for the player's kills (and a trap's), not for one enemy killing another, nor
-        // for killing one again that a reviver brought back
+        // Points for the deaths that pay (see POINTS FOR A DEATH), but not for killing one again
+        // that a reviver brought back
         var killedBy = attacker?.Shooter ?? attacker;
-        if (killedBy is not Monster && !RuntimeFlags.Has(ObjFlags.Revived))
+        if (!RuntimeFlags.Has(ObjFlags.Revived) && PaysPointsFor(PointsSourceOf(killedBy, _selfDestructing)))
             AwardKillPoints();
         if (killedBy is PlayerPawn killer)
             killer.State.Kills++;       // for the scoreboard, with others (a missile's: who fired it)
@@ -1892,6 +1894,62 @@ internal partial record Monster : Actor
 
     /// <summary>Whether it has used up the shots it started with (a Monster has no count of them)</summary>
     protected virtual bool OutOfAmmo => false;
+
+    /*
+    =============================================================================
+    POINTS FOR A DEATH
+
+    Whether a death gives the player its `points` follows what killed it, by the names
+    game-info rules.points-from and a class's `points.from` list:
+
+      player   a player's shot, blow or missile
+      world    a trap, a blast no one owns, a cheat
+      enemies  another monster, or its missile; a barrel's a monster too, so the enemies a shot
+               barrel's blast kills
+      self     it blew itself up (A_SelfDestruct)
+
+    Wolf3D, Spear and Blake Stone pay for all but enemies; End of Destiny, whose KillActor gave
+    points whoever did it, for enemies too, but nothing for a suicide clone's own fuse.
+    =============================================================================
+    */
+
+    internal const string PointsFromPlayer = "player", PointsFromWorld = "world", PointsFromEnemies = "enemies", PointsFromSelf = "self";
+
+    // Set while A_SelfDestruct kills it
+    private bool _selfDestructing;
+
+    /// <summary>What killed it, as points-from names it: <paramref name="killedBy"/> (a missile's shooter; null for no one), or itself</summary>
+    internal static string PointsSourceOf(Actor? killedBy, bool selfDestructing) =>
+        selfDestructing ? PointsFromSelf
+        : killedBy is PlayerPawn ? PointsFromPlayer
+        : killedBy is Monster ? PointsFromEnemies
+        : PointsFromWorld;
+
+    /// <summary>Whether a death of that kind gives its points: its `points.from`, else game-info rules.points-from</summary>
+    internal virtual bool PaysPointsFor(string source) =>
+        (Properties.ContainsKey("points.from") ? PropertyStrings("points.from") : World.Session.PointsFrom)
+            .Contains(source, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A_SelfDestruct: it kills itself (Blake Stone's floating bomb reaching the player, a suicide clone's fuse run out)</summary>
+    internal void SelfDestruct()
+    {
+        if (!RuntimeFlags.Has(ObjFlags.Shootable))
+            return;
+        Hitpoints = 0;
+        _selfDestructing = true;
+        try
+        {
+            Kill(null);
+        }
+        finally
+        {
+            _selfDestructing = false;
+        }
+
+        // Called from a state's action: land on the first Death frame, not the one after it
+        if (ResolvedStates.TryGetValue("Death", out var death))
+            JumpTo(death);
+    }
 
     /// <summary>Its `points` for killing it</summary>
     protected virtual void AwardKillPoints()

@@ -44,6 +44,10 @@ change what's different. The guard has 25 health, moves at 512 and is worth 100 
 elite guard has 60, moves half as fast again, and is worth 250. Every property an actor can have
 is in [Actor properties](../../reference/actor-properties).
 
+The player gets an enemy's points unless another enemy killed it. To change that, list the deaths
+that pay: `points.from: [player, world, enemies, self]` on a class, or `points-from` under `rules:`
+in `game-info.yaml` for the whole game. An empty list, `points.from: []`, means it never pays.
+
 ## 3. Try it out
 
 You can meet a class before it's on any level. Start the game with the mod and cheats on:

@@ -41,6 +41,7 @@ public static class ActorProperties
         Int("spread.mask", "A missile (A_FireMissile): its speed is rolled before its angle, and the angle turned half this less a random number masked with it (3: -2 to +1 degrees), wrapped as Blake Stone's grenade's was; in place of the A_FireMissile spread"),
         Int("missile.range", "A missile (A_Missile): it goes to its Expire state (else Death) once it's this many tiles from the thrower's tile, either way (Blake Stone's grenade: 8)"),
         Int("points", "The score for killing it"),
+        List("points.from", "Which of its deaths give the player its points, by what killed it: player (a shot, blow or missile of theirs), world (a trap, a blast no one owns), enemies (another enemy, or a shot barrel's blast), self (A_SelfDestruct). An empty list: none of them. game-info rules.points-from when left out; the kill and points ratios count it either way"),
         Text("faction", "The side it's on (factions.yaml), unless a mapdefs thing gives its own", hint: FieldHint.Faction),
         Text("translation", "The sprite color translation it's drawn through (translations.yaml), unless a mapdefs thing gives its own", hint: FieldHint.Translation),
         Text("lighten", "On a shaded level, how much less it darkens with distance: a number of fade steps (of 32; below 0 darker), a game-info lighten-levels name (Blake Stone's partial-bright lamps), or bright for unshaded, as the bright flag"),

@@ -26,7 +26,6 @@ internal partial record BlakeMonster
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_HurtPlayerHere", (m, args) => m.HurtPlayerHere(args));
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_HoldNearPlayer", (m, args) => m.HoldNearPlayer(args));
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_JumpIfUntagged", (m, args) => m.JumpIfUntagged(args));
-        ActorActionRegistry.RegisterFor<BlakeMonster>("A_SelfDestruct", m => m.SelfDestruct());
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_CountRemaining", (m, args) => m.CountRemaining(args));
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_VictoryIfLast", m => m.VictoryIfLast());
         ActorActionRegistry.RegisterFor<BlakeMonster>("A_FireSpread", (m, args) => m.FireSpread(args));
@@ -387,18 +386,6 @@ internal partial record BlakeMonster
             JumpTo(frame);
     }
 
-    /// <summary>A_SelfDestruct: the actor dies, with its points (the floating bomb, reaching the player, blows itself up)</summary>
-    internal void SelfDestruct()
-    {
-        if (!RuntimeFlags.Has(ObjFlags.Shootable))
-            return;
-        Hitpoints = 0;
-        Kill(null);
-
-        // Called from a state's action: land on the first Death frame, not the one after it
-        if (ResolvedStates.TryGetValue("Death", out var death))
-            JumpTo(death);
-    }
 
     /*
     =============================================================================

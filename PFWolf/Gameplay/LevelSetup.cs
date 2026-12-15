@@ -52,6 +52,7 @@ internal sealed class LevelSetup(
         session.NoiseCarriesOver = engine.GetGameInfo().Rules.NoiseCarriesOver;
         session.WeaponFramePerTic = engine.GetGameInfo().Rules.WeaponFramePerTic;
         session.ActorsDuringTurns = engine.GetGameInfo().Rules.ActorsDuringTurns;
+        session.PointsFrom = engine.GetGameInfo().Rules.PointsFrom;
         session.TurningUnhurt = false;
         session.AlarmPending = false;               // nor an alarm (A_Alarm)
 

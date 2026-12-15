@@ -26,6 +26,10 @@ internal record Informant : BlakeMonster
         SeekX = SeekY = 0xff;     // no hint chosen yet
     }
 
+    // Worth nothing, so points-from doesn't matter: AwardKillPoints is the warning below, for any
+    // killing but another enemy's
+    internal override bool PaysPointsFor(string source) => source != PointsFromEnemies;
+
     // Worth nothing; shooting one warns the player, the first time and now and then after
     protected override void AwardKillPoints()
     {

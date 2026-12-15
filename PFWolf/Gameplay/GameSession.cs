@@ -209,6 +209,9 @@ internal sealed class GameSession
     /// <summary>The other actors go on while the view turns by itself (game-info rules.actors-during-turns, Blake Stone): MapManager.ActorsWhileTurning</summary>
     internal bool ActorsDuringTurns;
 
+    /// <summary>What has to kill an enemy for it to give its points, unless its class says (game-info rules.points-from): Monster.PaysPointsFor</summary>
+    internal IReadOnlyList<string> PointsFrom = new Assets.RulesInfo().PointsFrom;
+
     /// <summary>The player can't be hurt: the view's turning by itself with the actors going on (bstone's godmode in RotateView)</summary>
     internal bool TurningUnhurt;
 

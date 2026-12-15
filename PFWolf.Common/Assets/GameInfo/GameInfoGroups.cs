@@ -329,4 +329,15 @@ public record RulesInfo
     /// (bstone's Cmd_Use and HITWALLSND). Unset (as Wolf3D), use at a wall makes no sound.
     /// </summary>
     public string? UseWallSound { get; init; }
+
+    /// <summary>
+    /// Which deaths of an enemy give the player its `points`, by what killed it: player (a
+    /// player's shot, blow or missile), world (a trap, a blast no one owns, a cheat), enemies
+    /// (another monster, the player's allies among them, or a barrel that was shot: they're
+    /// monsters too) and self (it blew itself up: A_SelfDestruct). The default is [player, world,
+    /// self], as Wolf3D and Blake Stone play; with enemies too, every death pays (End of Destiny).
+    /// An empty list: no kill gives points. A class's `points.from` property is used in place of
+    /// this. It's the score alone: the kill and points ratios count an enemy however it died.
+    /// </summary>
+    public List<string> PointsFrom { get; init; } = ["player", "world", "self"];
 }
