@@ -62,7 +62,6 @@ internal sealed class MainGameLoop(
     Deathmatch deathmatch,
     Scoreboard scoreboard,
     NetPlay netPlay,
-    GameScripts scripts,
     Hubs hubs,
     ControlPanel controlPanel,
     IntermissionScreen intermission,
@@ -173,7 +172,7 @@ internal sealed class MainGameLoop(
                     hooks.MarkLevelStart();       // what dying puts the player back to, with death.restores-level-start
                 levelStart = died ? "restarted" : kept ? "returned" : "new";
             }
-            scripts.RunLevelHooks(levelStart);      // the scripts' game.onlevel hooks (Scripting/GameScripts.cs)
+            loop.StartLevel(levelStart, warpIn);    // the last level's messages gone, then the scripts' game.onlevel hooks
 
             // A level being entered, not one loaded or restarted after dying, saves itself
             hooks.SetAutosavePending(!session.LoadedGame && !died && !(session.DemoPlayback || session.DemoRecord) && !session.NetGame);

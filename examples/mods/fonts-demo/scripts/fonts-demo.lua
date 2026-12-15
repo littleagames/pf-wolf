@@ -7,8 +7,8 @@
 --   game.command    the console command
 --   game.onhud      drawing over the view each frame
 --   game.textwidth  how wide and tall a line is in a font, to space the lines
---   game.onlevel, game.ontick   a message as the level starts, in the mod's own message
---                   style (hud-messages.yaml), which prints in FdOutline
+--   game.onlevel    a message as the level starts, in the mod's own message style
+--                   (hud-messages.yaml), which prints in FdOutline
 
 local shown = true
 
@@ -25,19 +25,8 @@ game.command("fonts", "Hides or shows the Fonts Demo's font samples over the vie
   shown = not shown
 end)
 
--- The message waits for the level's first tick: the level clears the messages as it starts,
--- after game.onlevel has run
-local greet = false
-
 game.onlevel(function(reason, map)
-  greet = true
-end)
-
-game.ontick(function(tics)
-  if greet then
-    greet = false
-    game.message("Font Gallery: in Options", "FontsDemo")
-  end
+  game.message("Font Gallery: in Options", "FontsDemo")
 end)
 
 game.onhud(function()

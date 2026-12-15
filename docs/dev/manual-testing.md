@@ -949,6 +949,11 @@ the keypad's note and code open its closet)
 
 **Scripting** (`fireball-demo`)
 - [ ] Fireball wall, `onlevel` messages, eruption every 840 tics.
+- [ ] **(never tried)** A `game.message` from `game.onlevel` seen on screen (lost until 2026-12-15;
+      LevelStartMessageGameTests checks it's up, headless, in a new level, a loaded game, a demo and
+      a Planet Strike warp): the greetings of boat-demo, secrets-demo, fonts-demo and
+      transitions-demo after "get psyched", and Blake's warp between floors still saying
+      TRANSPORTING OUT, then TRANSPORTING...
 - [ ] **(never tried)** Recording + playing a demo with hooks; hooks in a netgame (join reason
       "loaded"); hub return reason "returned" (Blake).
 - [ ] **(never tried)** Event hooks in real play (`ondamage`/`onkill`/`onsight`/`onspawn` "new" are

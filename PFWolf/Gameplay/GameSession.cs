@@ -221,8 +221,6 @@ internal sealed class GameSession
     /// </summary>
     internal bool NoShots;
 
-    /// <summary>A message shown as the level's play starts, after the last level's are cleared (Blake Stone's "transporting...")</summary>
-    internal string? LevelStartHudMessage;
 
     /// <summary>
     /// A new game's first level shows game-info's quick-instructions once its view is up

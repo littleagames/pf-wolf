@@ -302,7 +302,7 @@ internal sealed partial class GameScripts
     bool _timeUpSeenTo;
 
     /// <summary>
-    /// The scripts' level hooks, as a level starts (GameLoop, PlayDemo, RecordDemo): first, unless
+    /// The scripts' level hooks, as a level starts (LevelLoop.StartLevel): first, unless
     /// it was loaded, their actor-spawn hooks for each actor a new or restarted level has, then
     /// their spawn hooks for each player on it
     /// </summary>

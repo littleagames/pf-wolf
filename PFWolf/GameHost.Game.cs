@@ -30,7 +30,7 @@ internal static partial class GameHost
 
     static MainGameLoop MakeMainGameLoop() => new(GameEngineManager, AssetManager, _videoManager, AudioManager, _inputManager,
         InventoryManager, statusBarDrawing, playScreen, levelMusic, levelLoop, playerMovement, playerDeath, demos, deathmatch, scoreboard,
-        netPlay, gameScripts, hubs, controlPanel, intermissionScreen, highScoresScreen, textPresenter, moviePlayer, Session,
+        netPlay, hubs, controlPanel, intermissionScreen, highScoresScreen, textPresenter, moviePlayer, Session,
         Settings, new MainGameLoopHooks(on => AutosavePending = on, EnterLevel, LeaveLevel,
             MarkLevelStart, ApplyPendingWarpStart, AlignPlayerInElevator, ShowLevelStartMessage, name => articleReader.ShowText(name),
             LevelWon, () => hubActions.WarpIn(newLevel: true),
@@ -50,7 +50,7 @@ internal static partial class GameHost
 
     static Demos MakeDemos() => new(AssetManager, GameEngineManager, _videoManager, AudioManager, ui, lineInput, DemoBuffer, levelMusic, levelLoop,
         Session, new DemosHooks((skill, episode, map, playerClass) => NewGame(skill, episode, map, playerClass), () => DemoSkill, DrawPlayScreen,
-            SetupGameLevel, RunLevelHooks, () => DemoTesting,
+            SetupGameLevel, () => DemoTesting,
             DemoTestReport, () => IntroSong));
 
     internal static void PlayDemo(int demonumber) => demos.PlayDemo(demonumber);
@@ -673,7 +673,6 @@ internal static partial class GameHost
 
     static ScriptHost? Scripts => gameScripts?.Scripts;
     static void LoadScripts() => gameScripts.LoadScripts();
-    static void RunLevelHooks(string reason) => gameScripts.RunLevelHooks(reason);
     static void ScriptsCommand(string[] args) => gameScripts.ScriptsCommand(args);
     static void LuaCommand(string[] args) => gameScripts.LuaCommand(args);
 }

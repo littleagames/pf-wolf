@@ -68,6 +68,19 @@ internal sealed class LevelLoop(
 {
     internal int FunnyTicCount;
 
+    /// <summary>
+    /// A level's built and about to be played (GameLoop, PlayDemo, RecordDemo, before PlayLoop):
+    /// nothing's left over the view from the last level, life or saved game, then the scripts'
+    /// level hooks run, so what they show stays up as play starts
+    /// </summary>
+    /// <param name="reason">How it starts: "new", "returned", "restarted" or "loaded" (game.onlevel)</param>
+    /// <param name="warpIn">Arrived at by a warp: "transporting out" stays until the warp in (HubActions.WarpIn)</param>
+    internal void StartLevel(string reason, bool warpIn = false)
+    {
+        hudMessages.Clear(keepSource: warpIn ? HubActions.WarpMessage : null);
+        scripts.RunLevelHooks(reason);
+    }
+
     internal void PlayLoop()
     {
         session.PlayState = PlayState.StillPlaying;
@@ -90,12 +103,6 @@ internal sealed class LevelLoop(
 
         input.CenterMouse();
 
-        hudMessages.Clear();     // nothing left over from the last level, life or saved game
-        if (session.LevelStartHudMessage is { } arriving)
-        {
-            hudMessages.Show(HudMessageKind.Other, arriving);
-            session.LevelStartHudMessage = null;
-        }
         hooks.LevelBonuses?.Start();     // what the level has given already (Gameplay/LevelBonuses.cs)
 
         if (session.DemoPlayback)

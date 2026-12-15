@@ -3,7 +3,7 @@ namespace PFWolf.Tests;
 public class MainGameLoopTests
 {
     private static MainGameLoop Make() =>
-        new(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+        new(null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             null!, null!, null!, null!, null!, null!, new GameSession(), new Configuration.GameSettings(), null!);
 
     [Test]

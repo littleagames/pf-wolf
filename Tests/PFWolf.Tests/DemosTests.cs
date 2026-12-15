@@ -12,7 +12,7 @@ public class DemosTests
         _buffer = new DemoBuffer();
         _session = new GameSession();
         _demos = new Demos(null!, null!, null!, null!, null!, null!, _buffer, null!, null!,
-            _session, new DemosHooks((_, _, _, _) => Assert.Fail("no game"), () => 3, () => { }, () => { }, _ => { }, () => false, _ => "", () => "INTRO"));
+            _session, new DemosHooks((_, _, _, _) => Assert.Fail("no game"), () => 3, () => { }, () => { }, () => false, _ => "", () => "INTRO"));
     }
 
     [Test]

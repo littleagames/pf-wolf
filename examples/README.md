@@ -749,7 +749,8 @@ Hooks are functions the game calls itself, not from a state. Add them when the s
   `"returned"` (a hub level come back to, as it was left), `"restarted"` (again after dying) or
   `"loaded"` (a saved game loaded, or a network game joined). Only the loading machine sees
   `"loaded"`, so it mustn't change the game; it's for rebuilding anything the script keeps in
-  Lua variables.
+  Lua variables. The last level's messages are gone by then, so a `game.message` shown here (or
+  in `game.onspawn`) is up as play starts.
 - `game.ontick(fn)`: each frame the world moves (not while it's paused), after the actors:
   `fn(tics)`, the tics going by (70 a second; usually 1 or 2). `game.time()` is the level's
   time as they began.

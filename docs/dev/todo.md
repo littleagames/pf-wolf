@@ -347,13 +347,6 @@ none of this. The BlastFlash's first frame is a plain 6 tics, where bstone's is 
   Menu titles may differ from bstone's ("SOUND", "CONTROLS"): the menus are PFWolf's own in part,
   so they're kept (user's call, 2026-11-25).
 
-## game.message from game.onlevel is lost
-
-Found making the Fonts Demo (2026-11-06): `game.onlevel` runs before LevelLoop.PlayLoop, which
-clears the messages over the view ("nothing left over from the last level"), so a message a
-script shows from onlevel never appears. The Fonts Demo works round it by showing its greeting
-on the level's first `game.ontick`. A fix: clear the messages before the level's hooks run (at
-level setup and on loading), or keep ones shown since the level was set up.
 
 ## Destructible walls: extras
 

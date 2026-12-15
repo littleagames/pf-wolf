@@ -290,7 +290,16 @@ internal class HudMessageManager
         messages.RemoveAll(m => m.TicsLeft <= 0);
     }
 
-    internal void Clear() => messages.Clear();
+    /// <summary>Takes all the messages down, but any about <paramref name="keepSource"/></summary>
+    internal void Clear(string? keepSource = null) =>
+        messages.RemoveAll(m => keepSource == null || !keepSource.Equals(m.Source, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Takes the messages about <paramref name="source"/> down at once (EndFrom waits for the next tick)</summary>
+    internal void TakeDown(string source) =>
+        messages.RemoveAll(m => source.Equals(m.Source, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Whether a message is up where the Default style's go</summary>
+    internal bool IsUpAtDefault => messages.Any(m => m.Style.Position == FindStyle(null).Position);
 
     /// <summary>The named style, or Default for no name or one hud-messages.yaml doesn't have</summary>
     internal HudMessageStyle FindStyle(string? name)

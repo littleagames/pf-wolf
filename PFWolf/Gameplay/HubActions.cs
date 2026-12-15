@@ -188,6 +188,9 @@ internal sealed class HubActions(
         return true;
     }
 
+    /// <summary>What the warps' own messages are about (HudMessage.Source), to tell them from a level's</summary>
+    internal const string WarpMessage = "warp";
+
     /// <summary>
     /// Blake Stone's warp out (bstone's Warped): "transporting out", the weapon put away, the
     /// view turned to face away from the warp wall and fizzled to black, then a moment's wait
@@ -195,7 +198,7 @@ internal sealed class HubActions(
     /// </summary>
     void WarpOut()
     {
-        hudMessages.Show(HudMessageKind.Other, "$BS_TRANSPORTINGOUT");
+        hudMessages.Show(HudMessageKind.Other, "$BS_TRANSPORTINGOUT", source: WarpMessage);
         var weapon = session.PlayerState.Weapon;
         session.PlayerState.Weapon = null;      // nothing in hand while it lasts
         try
@@ -223,18 +226,17 @@ internal sealed class HubActions(
 
     /// <summary>
     /// Blake Stone's warp in (bstone's DrawWarpIn): "transporting...", the view black, and the
-    /// next frame fizzles in from it. On a new level, the message waits for its play to start.
+    /// next frame fizzles in from it. On a new level, a message its script shows there comes instead.
     /// Used by a teleporter wall and Planet Strike's teleporter map (bstone's ex_transported).
     /// </summary>
     internal void WarpIn(bool newLevel = false)
     {
-        // On a new level the play loop clears the messages as it starts, then shows this again
+        // The info area holds one message, so what a new level's script has shown (game.onlevel)
+        // isn't taken down for this
         if (newLevel)
-        {
-            session.LevelStartHudMessage = "$BS_TRANSPORTING";
-            hudMessages.Clear();
-        }
-        hudMessages.Show(HudMessageKind.Other, "$BS_TRANSPORTING");
+            hudMessages.TakeDown(WarpMessage);
+        if (!newLevel || !hudMessages.IsUpAtDefault)
+            hudMessages.Show(HudMessageKind.Other, "$BS_TRANSPORTING", source: WarpMessage);
 
         // Up on the black view before it fizzles in, in place of "transporting out"
         playScreen.DrawPlayScreen();

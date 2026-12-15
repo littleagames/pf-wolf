@@ -7,7 +7,6 @@ namespace PFWolf.Gameplay;
 /// <param name="DemoSkill">The skill demos play on: game-info's demos.skill, else the hardest</param>
 /// <param name="DrawPlayScreen">Draws the status bar and view border</param>
 /// <param name="SetupGameLevel">Loads the level and spawns everything in it</param>
-/// <param name="RunLevelHooks">The scripts' game.onlevel hooks</param>
 /// <param name="DemoTesting">demotest: report each demo when it's played through</param>
 /// <param name="DemoTestReport">How a demo ended: score, kills, the player and the actors' hash</param>
 /// <param name="IntroSong">The title's music, back on after a demo</param>
@@ -16,7 +15,6 @@ internal sealed record DemosHooks(
     Func<short> DemoSkill,
     Action DrawPlayScreen,
     Action SetupGameLevel,
-    Action<string> RunLevelHooks,
     Func<bool> DemoTesting,
     Func<int, string> DemoTestReport,
     Func<string> IntroSong);
@@ -84,7 +82,7 @@ internal sealed class Demos(
         session.JamDemo = demo.Jam;
 
         hooks.SetupGameLevel();
-        hooks.RunLevelHooks("new");       // as when it was recorded (RecordDemo)
+        loop.StartLevel("new");           // as when it was recorded (RecordDemo)
         music.StartMusic();
 
         loop.PlayLoop();
@@ -321,7 +319,7 @@ internal sealed class Demos(
         session.DemoRecord = true;
 
         hooks.SetupGameLevel();
-        hooks.RunLevelHooks("new");       // as when it's played back (PlayDemo)
+        loop.StartLevel("new");           // as when it's played back (PlayDemo)
         music.StartMusic();
 
         session.FizzleIn = true;

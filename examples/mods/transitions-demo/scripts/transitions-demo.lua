@@ -63,16 +63,8 @@ game.ontick(function(t)
   end
 end)
 
--- The greeting waits for the level's first tick: the level clears the messages as it starts
-local greet = false
-
 game.onlevel(function(reason, map)
-  greet = map == "MAP01"
-end)
-
-game.ontick(function(t)
-  if greet then
-    greet = false
+  if map == "MAP01" then
     say("Use a panel: this hall cuts straight across, the other fades")
   end
 end)
