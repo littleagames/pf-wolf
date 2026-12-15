@@ -5,7 +5,7 @@ namespace PFWolf.Tests;
 
 /// <summary>
 /// A gamepack-info file-pack's data files: audio:, maps:, graphics:, vswap: and movies: in the
-/// file-pack itself, and the form before 0.9.5, under file-loaders: by the loaders' names
+/// file-pack itself, and the form up to 0.9.5, under file-loaders: by the loaders' names
 /// </summary>
 public class FilePackFormTests
 {

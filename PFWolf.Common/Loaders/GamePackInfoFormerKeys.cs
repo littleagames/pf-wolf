@@ -3,7 +3,7 @@ using YamlDotNet.RepresentationModel;
 namespace PFWolf.Loaders;
 
 /// <summary>
-/// gamepack-info.yaml as written before 0.9.5, read as it's written now. A file-pack listed its
+/// gamepack-info.yaml as written up to 0.9.5, read as it's written now. A file-pack listed its
 /// files under file-loaders:, by the loader that reads them:
 /// <code>
 /// file-pack:

@@ -1,6 +1,6 @@
 namespace PFWolf.Assets;
 
-// game-info's settings grouped by what they're about (fades:, death:, menu:...). Before 0.9.5
+// game-info's settings grouped by what they're about (fades:, death:, menu:...). Up to 0.9.5
 // each was a key of its own at the root (death-fade-style, menu-cursor...), which is still read:
 // GameInfoFormerKeys writes those the grouped way as the file is read.
 

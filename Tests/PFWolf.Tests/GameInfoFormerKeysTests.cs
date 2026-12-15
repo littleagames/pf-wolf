@@ -8,7 +8,7 @@ using YamlDotNet.RepresentationModel;
 namespace PFWolf.Tests;
 
 /// <summary>
-/// game-info's settings as written before 0.9.5, each a key at the root (death-fade-style), read
+/// game-info's settings as written up to 0.9.5, each a key at the root (death-fade-style), read
 /// in the groups they're written in now (fades: death: style), by the game and the editor
 /// </summary>
 public class GameInfoFormerKeysTests

@@ -167,7 +167,7 @@ public class PfWolfPk3Loader
             // what it changes (and tags what it doesn't have !remove)
             var uniqueName = GetAssetReadyName(fullName, ignoreFirstDirectory: true);
             LoadYaml(entry, uniqueName, isMod, mergeLevels: AllLevels, YamlDataEntryLoader.Deserialize<GameInfoAsset>,
-                expand: GameInfoFormerKeys.Rename);   // keys as written before 0.9.5 read in their groups, before any merge
+                expand: GameInfoFormerKeys.Rename);   // keys as written up to 0.9.5 read in their groups, before any merge
             return;
         }
         if (fullName.StartsWith("gamepacks/") && fullName.Contains("raw-data-map"))

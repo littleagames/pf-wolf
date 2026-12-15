@@ -296,7 +296,7 @@ public record FileLoaderDetails
 }
 
 /// <summary>
-/// A release's data files, the ones the game folder has to hold to play it. Before 0.9.5 the
+/// A release's data files, the ones the game folder has to hold to play it. Up to 0.9.5 the
 /// kinds were under file-loaders:, by their loaders' names (Wolf3DAudioFileLoader: for audio:,
 /// JamMovieFileLoader: { movies: } for movies:), which is still read.
 /// </summary>

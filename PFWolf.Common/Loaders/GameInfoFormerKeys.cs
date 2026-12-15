@@ -3,7 +3,7 @@ using YamlDotNet.RepresentationModel;
 namespace PFWolf.Loaders;
 
 /// <summary>
-/// game-info.yaml as written before 0.9.5, read as it's written now: settings that were keys of
+/// game-info.yaml as written up to 0.9.5, read as it's written now: settings that were keys of
 /// their own at the root (death-fade-style: fizzle) are grouped by what they're about
 /// (fades: { death: { style: fizzle } }). A file can mix the two; a setting given both ways in
 /// one file is the grouped way's. Each file is written this way before files are laid over each

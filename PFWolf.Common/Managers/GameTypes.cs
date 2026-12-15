@@ -203,7 +203,7 @@ public static class GameTypes
 
     /// <summary>
     /// The release keys Blake Stone's and Planet Strike's entries had before they were named by
-    /// their packs (0.9.5), still taken where a release or base pack is named: a mod's base-pack
+    /// their packs (after 0.9.5), still taken where a release or base pack is named: a mod's base-pack
     /// or menus-like, --make-mod's --base
     /// </summary>
     private static readonly Dictionary<string, string> FormerReleaseIds = new(StringComparer.OrdinalIgnoreCase)

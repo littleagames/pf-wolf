@@ -37,7 +37,7 @@ public class YamlDataEntryLoader
         => BuildDeserializer().Deserialize<T>(Expanded<T>(encoded));
 
     // mapdefs' short forms written out (MapDefsShorthand) wherever mapdefs are read, a level's own
-    // too, and gamepack-info and game-info as written before 0.9.5 read as they're written now
+    // too, and gamepack-info and game-info as written up to 0.9.5 read as they're written now
     private static string Expanded<T>(string encoded)
     {
         Func<YamlDotNet.RepresentationModel.YamlMappingNode, bool>? expand =

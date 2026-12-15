@@ -243,7 +243,7 @@ public sealed class DefinitionSet
             if (Kind == DefinitionKind.MapDefs)
                 MapDefsShorthand.Expand(tree);   // as the loader does, so a mod's entry merges over each
             else if (Kind == DefinitionKind.GameInfo)
-                GameInfoFormerKeys.Rename(tree);    // keys as written before 0.9.5 in their groups, as the loader reads them
+                GameInfoFormerKeys.Rename(tree);    // keys as written up to 0.9.5 in their groups, as the loader reads them
             var target = file.Layer == DefinitionFile.SharedLayer ? shared : pack;
             switch (Kind)
             {
@@ -408,7 +408,7 @@ public sealed class DefinitionSet
         return YamlNodes.Get(expanded, path);
     }
 
-    // A game-info file with settings by their keys before 0.9.5 (death-fade-style)
+    // A game-info file with settings by their keys up to 0.9.5 (death-fade-style)
     private static bool HasFormerKeys(DefinitionFile file)
         => file.Tree?.Children.Keys.Any(key => key is YamlScalarNode { Value: { } name } && GameInfoFormerKeys.Moves.ContainsKey(name)) == true;
 
