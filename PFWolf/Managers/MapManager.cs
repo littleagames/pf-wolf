@@ -1267,6 +1267,14 @@ internal class MapManager
     internal int WallStories(int x, int y) =>
         UpperStops[x, y] != 0 ? UpperStops[x, y] : BlockStops[x, y] != 0 ? BlockStops[x, y] : LevelWallStories;
 
+    /// <summary>
+    /// Whether the level's ceiling shows over a tile with a block of its own: none of its blocks
+    /// takes in the top story of the level's walls (a pillar lower than the room it's in)
+    /// </summary>
+    internal bool CeilingOverBlocks(int x, int y) => BlockStops[x, y] != 0
+        && !(BlockStarts[x, y] <= LevelWallStories && LevelWallStories <= BlockStops[x, y])
+        && !(UpperStops[x, y] != 0 && UpperStarts[x, y] <= LevelWallStories && LevelWallStories <= UpperStops[x, y]);
+
     /// <summary>The story a tile's (first) block starts at: 1 unless the height plane says otherwise</summary>
     internal int BlockStart(int x, int y) => BlockStops[x, y] != 0 ? BlockStarts[x, y] : 1;
 

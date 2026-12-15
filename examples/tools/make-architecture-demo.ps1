@@ -144,13 +144,15 @@ $Area = 108; $ExitArea = 109
 $Coffer = 30 * 256; $Lattice = 31 * 256
 $Tiles = [Collections.Hashtable]::new([StringComparer]::Ordinal)
 $Tiles['#'] = @{ Plane0 = 200 }
-$Tiles['1'] = @{ Plane0 = 200; Plane1 = 820 }          # diagonal, the solid corner north-west
-$Tiles['2'] = @{ Plane0 = 200; Plane1 = 821 }          # ...north-east
-$Tiles['3'] = @{ Plane0 = 200; Plane1 = 822 }          # ...south-west
-$Tiles['4'] = @{ Plane0 = 200; Plane1 = 823 }          # ...south-east
-$Tiles['d'] = @{ Plane0 = 200; Plane1 = 400 }          # the corridor's sides: SolidNW
-$Tiles['c'] = @{ Plane0 = 200; Plane1 = 403 }          # ...and SolidSE
-$Tiles['I'] = @{ Plane0 = 201; Height = 1 }            # a sign pillar, 1 story
+# A diagonal's open half shows its own tile's floor and ceiling, so it has flats as the room does
+$Tiles['1'] = @{ Plane0 = 200; Plane1 = 820; Flat = $Coffer }   # diagonal, the solid corner north-west
+$Tiles['2'] = @{ Plane0 = 200; Plane1 = 821; Flat = $Coffer }   # ...north-east
+$Tiles['3'] = @{ Plane0 = 200; Plane1 = 822; Flat = $Coffer }   # ...south-west
+$Tiles['4'] = @{ Plane0 = 200; Plane1 = 823; Flat = $Coffer }   # ...south-east
+$Tiles['d'] = @{ Plane0 = 200; Plane1 = 400; Flat = $Coffer }   # the corridor's sides: SolidNW
+$Tiles['c'] = @{ Plane0 = 200; Plane1 = 403; Flat = $Coffer }   # ...and SolidSE
+# A sign pillar, 1 story: the ceiling a story above it is the lattice ring's, which it stands in
+$Tiles['I'] = @{ Plane0 = 201; Height = 1; Flat = $Lattice }
 $Tiles['.'] = @{ Plane0 = $Area; Flat = $Coffer }
 $Tiles['l'] = @{ Plane0 = $Area; Flat = $Lattice }
 $Tiles['s'] = @{ Plane0 = $Area; Flat = 0 }            # open to the sky
@@ -164,9 +166,11 @@ $Tiles['D'] = @{ Plane0 = 91; Flat = $Coffer }
 $Tiles['E'] = @{ Plane0 = 90; Flat = $Coffer }
 $planes = New-MapPlanes -Fill 200
 Add-MapLayout $planes $Layout $Tiles 0 20
-# The marble floor, in a checkerboard: every open tile's (and doorway's) floor index by its square's color
+# The marble floor, in a checkerboard: every open tile's (and doorway's and
+# diagonal's) floor index by its square's color
 for ($i = 0; $i -lt 64 * 64; $i++) {
-    if (($planes[0][$i] -ge 108 -and $planes[0][$i] -le 143) -or $planes[0][$i] -in 90, 91) {
+    if (($planes[0][$i] -ge 108 -and $planes[0][$i] -le 143) -or $planes[0][$i] -in 90, 91 -or
+        $planes[1][$i] -in 400, 403, 820, 821, 822, 823) {
         $x = $i % 64; $y = [Math]::Floor($i / 64)
         $planes[2][$i] = ($planes[2][$i] -band 0xFF00) + 30 + (($x + $y) % 2)
     }

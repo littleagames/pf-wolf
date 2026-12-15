@@ -128,6 +128,37 @@ public class SkyAndFlatsTests
         Assert.That((At(0, 8), At(0, 9)), Is.EqualTo((shown, (byte)7)));
     }
 
+    [TestCase(0, 0, (byte)7)]       // as tall as the level's walls: its rows take the ceiling in front of its face
+    [TestCase(3, 0, (byte)7)]       // its own block, up to the ceiling
+    [TestCase(1, 0, (byte)1)]       // lower: the ceiling shows over it, its tile's own (none)
+    [TestCase(1, 3, (byte)7)]       // ...but not where a second block is up there
+    public void A_Walls_Tile_Takes_The_Ceiling_In_Front_Only_If_It_Reaches_It(int stop, int upper, byte shown)
+    {
+        // Arrange: three-story walls, looking east along row 10: ceiling flats of color 7 up to the
+        // tile the top row lands on, then walls with none
+        _map.LevelWallStories = 3;
+        _sky.SetupFlatColumns();
+        var stone = new TextureAsset { Width = 64, Height = 64, RawData = Enumerable.Repeat((byte)7, 64 * 64).ToArray() };
+        var flats = new TextureAsset?[MapConstants.ClassicMapArea];
+        int wall = (int)(_render.ViewX + (long)(_render.HeightNumerator * 32.0 * _sky.CeilingHalves / (Height / 2 - 0.5))) >> MapConstants.TileShift;
+        Assert.That(wall, Is.InRange(12, MapConstants.ClassicMapSize - 2), "row 0 should land on the map, past the eye");
+        for (int x = 0; x < wall; x++)
+            flats[10 * MapConstants.ClassicMapSize + x] = stone;
+        for (int x = wall; x < MapConstants.ClassicMapSize; x++)
+        {
+            _map.TileMap[x, 10] = 90;
+            _map.BlockStarts[x, 10] = (byte)(stop == 0 ? 0 : 1);
+            _map.BlockStops[x, 10] = (byte)stop;
+            _map.UpperStarts[x, 10] = _map.UpperStops[x, 10] = (byte)upper;
+        }
+
+        // Act
+        _sky.DrawFlats(flats, 3, 0, 0, _sky.CeilingHalves, behind: false);
+
+        // Assert
+        Assert.That(At(0, 0), Is.EqualTo(shown));
+    }
+
     [Test]
     public void Where_A_Tile_Has_No_Flat_The_Color_Under_It_Stays()
     {

@@ -504,14 +504,16 @@ internal sealed partial class SkyAndFlats(
                         lasttexture = flats[tile];
                         data = lasttexture?.RawData ?? [];
                         square = lasttexture is { Width: GameConstants.TextureSize, Height: GameConstants.TextureSize };
-                        inwall = lasttexture == null && IsWallForFlats(map.TileMap[tilex, tiley], edgewall);
+                        inwall = lasttexture == null && IsWallForFlats(map.TileMap[tilex, tiley], edgewall)
+                            && (floor || !map.CeilingOverBlocks((int)tilex, (int)tiley));
                     }
                     var texture = lasttexture;
 
                     // A wall's tile rarely has a flat, but the rows just past its face (where its post
                     // rounds short of the true edge) land on it: they take the tile the ray came from.
                     // Not the solid edge round an open map: it draws no post, so its whole tile would
-                    // take the last texels before it, smeared
+                    // take the last texels before it, smeared. Nor a wall the ceiling is higher than:
+                    // its tile's whole ceiling shows over it, and with no flat that's bare
                     if (inwall && FlatBeforeWall(dirxs[x], dirys[x], ref px, ref py, ref tilex, ref tiley))
                     {
                         tile = tiley * (long)mapwidth + tilex;
@@ -626,6 +628,7 @@ internal sealed partial class SkyAndFlats(
             tile = tiley * (long)map.MapWidth + tilex;
             texture = clipFlats[tile];
             if (texture == null && IsWallForFlats(map.TileMap[tilex, tiley], map.EdgeWall)
+                && !map.CeilingOverBlocks((int)tilex, (int)tiley)
                 && FlatBeforeWall(flatdirx[x], flatdiry[x], ref px, ref py, ref tilex, ref tiley))
             {
                 tile = tiley * (long)map.MapWidth + tilex;
