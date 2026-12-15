@@ -48,6 +48,13 @@ doesn't have shows its `0` picture, if it has one. A thing that stands still (a 
 parked vehicle) with views shows the side it's seen from, by the way the map faces it (its
 mapdefs `angles`). With `angles: -1` it shows its front to everyone.
 
+One sprite file can give two views, the second mirrored: `sprites/GARDA2A8.png` is `GARDA2` as
+it's drawn and `GARDA8` turned left to right. An actor that's the same from both sides needs 5
+pictures a frame instead of 8: `GARDA1`, `GARDA2A8`, `GARDA3A7`, `GARDA4A6` and `GARDA5`. The two
+can be different frames (`GARDB2D8`), and the sprite's offset is mirrored too. A view with a file
+of its own beside it (`GARDA8.png`) shows that instead. Anything held in one hand changes hands in
+the mirrored view, so a lopsided actor still wants all 8.
+
 Every actor starts on its `Spawn` state (a patrolling guard on `Path`). What sends it to its other
 states depends on what it is: an enemy's `Chase` once it's after the player, `Attack` when it
 shoots, `Pain` when it's hurt and `Death` when it dies; a weapon's `Fire` on a press of fire. [Built-in classes](./built-in-classes), [Weapon states](./weapons)

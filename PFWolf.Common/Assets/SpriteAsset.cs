@@ -46,9 +46,44 @@ public record SpriteAsset : Asset
     /// The pixel (from the top-left corner) that sits on the actor's spot on the floor, in its
     /// own pixels: one without an offset stands on (32, 64) times its <see cref="Scale"/>
     /// </summary>
-    public (int X, int Y) Origin => HasOffset ? (Offset.X, Offset.Y)
-        : Scale == 1 ? (DefaultOriginX, DefaultOriginY)
-        : ((int)Math.Round(DefaultOriginX * Scale), (int)Math.Round(DefaultOriginY * Scale));
+    public (int X, int Y) Origin
+    {
+        get
+        {
+            if (HasOffset)
+                return (Offset.X, Offset.Y);
+            var (x, y) = Scale == 1 ? (DefaultOriginX, DefaultOriginY)
+                : ((int)Math.Round(DefaultOriginX * Scale), (int)Math.Round(DefaultOriginY * Scale));
+            return (Mirrored ? Width - x : x, y);
+        }
+    }
+
+    /// <summary>
+    /// Whether it's another view's picture turned left to right (<see cref="Mirror"/>): its pixels
+    /// and <see cref="Offset"/> are mirrored already, and where it stands without an offset is
+    /// counted from its right edge, as the other's is from its left
+    /// </summary>
+    public bool Mirrored { get; init; }
+
+    /// <summary>
+    /// The sprite turned left to right about the point it stands on: the second view of a file
+    /// that gives two (<see cref="SpriteFileName"/>)
+    /// </summary>
+    public SpriteAsset Mirror() => this with
+    {
+        RawData = MirrorRows(RawData),
+        OpacityMask = MirrorRows(OpacityMask),
+        Offset = HasOffset ? new Point { X = Width - Offset.X, Y = Offset.Y } : Offset,
+        Mirrored = !Mirrored,
+    };
+
+    private byte[] MirrorRows(byte[] pixels)
+    {
+        var mirrored = (byte[])pixels.Clone();
+        for (int row = 0; row < Height; row++)
+            Array.Reverse(mirrored, row * Width, Width);
+        return mirrored;
+    }
 
     // Each opacity mask's first drawn row, worked out once (by the mask, so a copy made `with` a
     // new one gets its own)

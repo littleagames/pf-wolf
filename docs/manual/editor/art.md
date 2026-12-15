@@ -62,6 +62,14 @@ A sprite's **offset** is the point it stands on the floor by, from its top-left:
 stand on 32, 64 (one with a scale, on 32, 64 times it). *Set* writes another into the sprite's PNG
 (its `grAb` chunk, as ZDoom and SLADE keep it), in its mod or, for the game's own, in a mod picked.
 
+A sprite file named for two views, `GARDA2A8.png`, gives the first as it's drawn and the second
+mirrored ([Actor states](../actor-states)). *Add…* and *New…* take such a name, and the details say
+which view shares the file. Changing the first view changes the file, so both. Changing the
+mirrored one (its pixels, offset or picture) gives it a file of its own, `GARDA8.png`, and leaves
+the other alone; deleting that file brings the mirrored view back. *Rename…* and *Delete* on a
+shared file are for both views. Renaming a new sprite's `BOSSA2` to `BOSSA2A8` makes one file do
+for the two, when nothing is named `BOSSA8` yet.
+
 ## Changing pictures
 
 | Button | What it does |

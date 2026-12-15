@@ -26,7 +26,9 @@ public sealed record ArtChange(string ModPath, IReadOnlyList<(string EntryPath, 
 /// Adding, replacing, renaming and taking out the pictures of mods: wall textures in textures/,
 /// flats in flats/, sprites in sprites/ and pictures in graphics/, named by their file names. A
 /// picture a mod has is changed where it is; one of the game's own (its data files or
-/// pfwolf.pk3) is replaced by a file of the same name put in a mod.
+/// pfwolf.pk3) is replaced by a file of the same name put in a mod. A sprite's file can give two
+/// views, the second mirrored (GARDA2A8: <see cref="SpriteFileName"/>): a change to the first is
+/// made to it, for both, and one to the second gives that view a file of its own beside it.
 /// </summary>
 public static class ArtFiles
 {
@@ -51,11 +53,39 @@ public static class ArtFiles
     /// <summary>Whether the game has a picture of this kind and name (a texture and a flat are both textures)</summary>
     public static bool Exists(GameContent content, ArtKind kind, string name) => kind switch
     {
-        ArtKind.Sprite => content.Assets.Exists<SpriteAsset>(name),
+        ArtKind.Sprite => Views(kind, name).Any(content.Assets.Exists<SpriteAsset>),
         ArtKind.Picture => content.Assets.Exists<GraphicAsset>(name),
         ArtKind.Movie => content.Assets.Exists<JamMovieAsset>(name),
         _ => content.Assets.Exists<TextureAsset>(name),
     };
+
+    /// <summary>The pictures a file of this name gives: both of a sprite's two views ("GARDA2A8"), else the one it's named after</summary>
+    public static IReadOnlyList<string> Views(ArtKind kind, string name)
+        => kind == ArtKind.Sprite && SpriteFileName.TrySplit(name, out var drawn, out var mirrored) ? [drawn, mirrored] : [name];
+
+    // The file a picture comes from, the last that loaded; null for one that isn't there
+    private static AssetOrigin? From(GameContent content, ArtKind kind, string assetName)
+        => ArtCatalog.Origins(content, assetName, AssetType(kind)).LastOrDefault(origin => origin.Action != AssetOrigin.LeftOut);
+
+    /// <summary>
+    /// The other view a sprite's file gives as well ("GARDA8" of "GARDA2", when both come from
+    /// GARDA2A8), and whether this one is the mirrored of the two; null when the file is its own
+    /// </summary>
+    public static (string Other, bool Mirrored)? SharedWith(GameContent content, string spriteName)
+    {
+        if (From(content, ArtKind.Sprite, spriteName) is not { } origin
+            || !SpriteFileName.TrySplit(Path.GetFileNameWithoutExtension(origin.Path), out var drawn, out var mirrored))
+            return null;
+        bool isMirrored = mirrored.Equals(spriteName, StringComparison.OrdinalIgnoreCase);
+        var other = (isMirrored ? drawn : mirrored).ToUpperInvariant();
+        // Not when the other has a file of its own in place of this one's
+        return From(content, ArtKind.Sprite, other) is { } from && from.Source == origin.Source && from.Path == origin.Path
+            ? (other, isMirrored) : null;
+    }
+
+    // Whether a sprite is the mirrored view of its file, whatever the other comes from
+    private static bool IsMirrored(GameContent content, ArtKind kind, string assetName)
+        => kind == ArtKind.Sprite && content.Find<SpriteAsset>(assetName) is { Mirrored: true };
 
     /// <summary>
     /// The file in a loaded mod the picture shown comes from, or null when it's the game's own
@@ -63,7 +93,13 @@ public static class ArtFiles
     /// </summary>
     public static ArtFile? InMod(GameContent content, ArtKind kind, string assetName)
     {
-        var origin = ArtCatalog.Origins(content, assetName, AssetType(kind)).LastOrDefault(origin => origin.Action != AssetOrigin.LeftOut);
+        // A file for two views, by its own name (one just drawn new): the first view's, if that's the file
+        var views = Views(kind, assetName);
+        if (views.Count > 1)
+            return InMod(content, kind, views[0]) is { } shared
+                   && Path.GetFileNameWithoutExtension(shared.EntryPath).Equals(assetName, StringComparison.OrdinalIgnoreCase) ? shared : null;
+
+        var origin = From(content, kind, assetName);
         if (origin == null)
             return null;
         var mod = content.Assets.LoadedMods.LastOrDefault(mod => mod.Source.Name.Equals(origin.Source, StringComparison.OrdinalIgnoreCase));
@@ -104,7 +140,7 @@ public static class ArtFiles
             return ($"{Folder(kind)}/{picture.Name.ToUpperInvariant()}{extension}", picture.Data);
         }).ToList();
         var first = pictures[0].Name.ToUpperInvariant();
-        return new ArtChange(modPath, writes, [], kind, first, pictures.Count == 1 ? $"Added {first}" : $"Added {pictures.Count} pictures");
+        return new ArtChange(modPath, writes, [], kind, Views(kind, first)[0], pictures.Count == 1 ? $"Added {first}" : $"Added {pictures.Count} pictures");
     }
 
     /// <summary>
@@ -120,7 +156,7 @@ public static class ArtFiles
             data = PngFile.WithOffset(data, sprite.Offset.X, sprite.Offset.Y);
 
         var (mod, entryPath, deletes) = Target(content, kind, assetName, extension, modPath);
-        return new ArtChange(mod, [(entryPath, data)], deletes, kind, assetName, $"Replaced {assetName.ToUpperInvariant()}");
+        return new ArtChange(mod, [(entryPath, data)], deletes, kind, Views(kind, assetName)[0], $"Replaced {Changed(content, kind, assetName)}");
     }
 
     /// <summary>A picture drawn in the game palette, written as a PNG over the mod's file or into <paramref name="modPath"/></summary>
@@ -128,7 +164,7 @@ public static class ArtFiles
     {
         var data = PngFile.Write(picture, content.LoadedPalette, offset);
         var (mod, entryPath, deletes) = Target(content, kind, assetName, ".png", modPath);
-        return new ArtChange(mod, [(entryPath, data)], deletes, kind, assetName, $"Saved {assetName.ToUpperInvariant()}");
+        return new ArtChange(mod, [(entryPath, data)], deletes, kind, Views(kind, assetName)[0], $"Saved {Changed(content, kind, assetName)}");
     }
 
     /// <summary>
@@ -137,7 +173,8 @@ public static class ArtFiles
     /// </summary>
     public static ArtChange SetOffset(GameContent content, string spriteName, int x, int y, string? modPath)
     {
-        var file = InMod(content, ArtKind.Sprite, spriteName);
+        // (a mirrored view's file is drawn the other way round, so it's written out as it shows)
+        var file = IsMirrored(content, ArtKind.Sprite, spriteName) ? null : InMod(content, ArtKind.Sprite, spriteName);
         var data = file != null ? ModFiles.ReadBytes(file.ModPath, file.EntryPath) : null;
         if (data != null && PngFile.IsPng(data))
             data = PngFile.WithOffset(data, x, y);
@@ -149,21 +186,25 @@ public static class ArtFiles
         }
 
         var (mod, entryPath, deletes) = Target(content, ArtKind.Sprite, spriteName, ".png", modPath);
-        return new ArtChange(mod, [(entryPath, data)], deletes, ArtKind.Sprite, spriteName, $"Set {spriteName.ToUpperInvariant()}'s offset to {x}, {y}");
+        return new ArtChange(mod, [(entryPath, data)], deletes, ArtKind.Sprite, spriteName, $"Set the offset of {Changed(content, ArtKind.Sprite, spriteName)} to {x}, {y}");
     }
 
     /// <summary>
     /// A picture as a PNG to edit: the mod's own file when it's a PNG (as it was drawn, in its own
-    /// colors), else the picture written in the game palette, with a sprite's offset
+    /// colors), else the picture written in the game palette, with a sprite's offset. A mirrored
+    /// view is written as it shows, not as its file has it.
     /// </summary>
     public static byte[] ToPng(GameContent content, ArtKind kind, string assetName)
     {
-        if (InMod(content, kind, assetName) is { } file && ModFiles.ReadBytes(file.ModPath, file.EntryPath) is { } data && PngFile.IsPng(data))
+        if (!IsMirrored(content, kind, assetName) && InMod(content, kind, assetName) is { } file && ModFiles.ReadBytes(file.ModPath, file.EntryPath) is { } data && PngFile.IsPng(data))
             return data;
 
         var picture = ArtCache.Indexed(content, kind, assetName)
                       ?? throw new InvalidOperationException($"There's no {assetName}");
-        (int, int)? offset = kind == ArtKind.Sprite && content.Find<SpriteAsset>(assetName) is { HasOffset: true } sprite ? (sprite.Offset.X, sprite.Offset.Y) : null;
+        // A mirrored one without an offset is counted from its right edge, which a file of its own
+        // can only say with an offset (unless it stands on its middle)
+        (int, int)? offset = kind == ArtKind.Sprite && content.Find<SpriteAsset>(assetName) is { } sprite
+            && (sprite.HasOffset || sprite.Mirrored && sprite.Width != 2 * sprite.Origin.X) ? sprite.Origin : null;
         return PngFile.Write(picture, content.LoadedPalette, offset);
     }
 
@@ -173,21 +214,35 @@ public static class ArtFiles
         var data = ModFiles.ReadBytes(file.ModPath, file.EntryPath)
                    ?? throw new FileNotFoundException($"{file} isn't there any more");
         var entryPath = InSameFolder(file.EntryPath, newName.ToUpperInvariant() + Path.GetExtension(file.EntryPath));
-        return new ArtChange(file.ModPath, [(entryPath, data)], [file.EntryPath], kind, newName.ToUpperInvariant(),
+        return new ArtChange(file.ModPath, [(entryPath, data)], [file.EntryPath], kind, Views(kind, newName.ToUpperInvariant())[0],
             $"Renamed {Path.GetFileNameWithoutExtension(file.EntryPath)} to {newName.ToUpperInvariant()}");
     }
 
     /// <summary>A mod's picture taken out of it (the game's own of that name, if there is one, shows again)</summary>
     public static ArtChange Delete(ArtFile file, ArtKind kind, string name)
-        => new(file.ModPath, [], [file.EntryPath], kind, name, $"Took {name.ToUpperInvariant()} out of {Path.GetFileName(file.ModPath.TrimEnd('\\', '/'))}");
+        => new(file.ModPath, [], [file.EntryPath], kind, name, $"Took {string.Join(" and ", Views(kind, Path.GetFileNameWithoutExtension(file.EntryPath).ToUpperInvariant()))} out of {Path.GetFileName(file.ModPath.TrimEnd('\\', '/'))}");
+
+    // What a change is made to, for the status: a view whose file gives another changes that too,
+    // unless it's the mirrored one, which gets a file of its own (Target)
+    private static string Changed(GameContent content, ArtKind kind, string assetName)
+    {
+        var name = assetName.ToUpperInvariant();
+        if (kind != ArtKind.Sprite || SharedWith(content, name) is not { } shared || InMod(content, kind, name) == null)
+            return name;
+        return shared.Mirrored ? $"{name} (a file of its own now, no longer {shared.Other} mirrored)" : $"{name} and {shared.Other}, its mirror";
+    }
 
     // Where a picture's new file goes: over the mod's own (with another extension, the old one
-    // goes), or else in the mod given, in the kind's folder
+    // goes), or else in the mod given, in the kind's folder. The mirrored view of a file that
+    // gives two gets its own beside it, which shows in its place.
     private static (string ModPath, string EntryPath, IReadOnlyList<string> Deletes) Target(GameContent content, ArtKind kind, string assetName,
         string extension, string? modPath)
     {
         if (InMod(content, kind, assetName) is { } file)
         {
+            if (IsMirrored(content, kind, assetName))
+                return (file.ModPath, InSameFolder(file.EntryPath, assetName.ToUpperInvariant() + extension), []);
+
             var entryPath = Path.ChangeExtension(file.EntryPath, extension).Replace('\\', '/');
             return (file.ModPath, entryPath, ModFiles.SamePath(entryPath, file.EntryPath) ? [] : [file.EntryPath]);
         }

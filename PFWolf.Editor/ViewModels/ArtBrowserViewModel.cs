@@ -282,7 +282,9 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
         : IsCrop
         ? "Cut from another picture (change that); graphicdefs says where (Definitions, F11: Cropped pictures)"
         : ModFile != null
-            ? $"In {ModFile}: changes are saved there"
+            ? ArtFiles.SharedWith(_content!, CurrentAssetName) is { Mirrored: true } shared
+                ? $"{shared.Other}'s file mirrored, in {ModFile}: a change gives it a file of its own beside it"
+                : $"In {ModFile}: changes are saved there"
             : SelectedItem != null && _toName.TryGetValue(SelectedItem.Entry.Name, out var rawFile)
             ? $"A new chunk of {rawFile.ModName}'s data files, under the name the generator made up: Name… gives it one in its {rawFile.EntryPath}"
             : SelectedItem != null ? "The game's own: a change puts a picture of the same name in a mod" : "";
@@ -494,6 +496,12 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
                + (sprite.Scale > 1 ? $", {sprite.Scale:0.##}× sharper" : "");
     }
 
+    /// <summary>The other view a sprite's file gives (GARDA2A8), as a line of its details; nothing when it's its own</summary>
+    private string SharedFileText(string name)
+        => _content == null || ArtFiles.SharedWith(_content, name) is not { } shared ? ""
+            : shared.Mirrored ? $"\n{shared.Other} mirrored: one file gives both"
+            : $"\nIts file gives {shared.Other} too, mirrored";
+
     public double PreviewWidth => (Preview?.PixelSize.Width ?? 0) * Zoom;
     public double PreviewHeight => (Preview?.PixelSize.Height ?? 0) * Zoom;
 
@@ -511,7 +519,8 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
                 var (originX, originY) = sprite.Origin;
                 var sprites = $"Sprite {name}, {sprite.Width} × {sprite.Height}, offset {originX}, {originY}"
                               + (sprite.HasOffset ? "" : " (it has none: it stands as Wolf3D's do)")
-                              + SpriteScaleText(name, sprite);
+                              + SpriteScaleText(name, sprite)
+                              + SharedFileText(name);
                 if (SelectedRotation is { } side)
                     return sprites + $"\nFrame {entry.Name[^1]} from side {side.Side} of {Rotations.Count} (1 faces you, 5 faces away)";
                 return name.Length >= 2 && name[^1] == '0' ? sprites + "\nThe same from every side" : sprites;
@@ -797,6 +806,9 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
     {
         if (_content == null || !ArtFiles.Exists(_content, kind, name))
             return null;
+        // A sprite's file for two views (GARDA2A8): what it does to each
+        if (ArtFiles.Views(kind, name) is { Count: > 1 } views)
+            return string.Join("\n", views.Select(view => WhatAddingReplaces(kind, view)).OfType<string>());
         if (kind == ArtKind.Picture && _content.Assets.Crops.GetValueOrDefault(name) is { } crop)
             return $"graphicdefs cuts {name.ToUpperInvariant()} from {crop.Source?.ToUpperInvariant()}, and that's used over a picture of the name: this one won't show.";
         var from = ArtCatalog.Origins(_content, name, ArtFiles.AssetType(kind)).LastOrDefault(origin => origin.Action != PFWolf.Loaders.AssetOrigin.LeftOut)?.Source;
@@ -879,12 +891,16 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
     {
         if (_content is not { } content || ModFile is not { } file || SelectedItem?.Entry is not { } entry || AskText == null)
             return;
-        var name = CurrentAssetName;
+        // The file's name: a sprite's can give two views (GARDA2A8), and a name with one of those
+        // the file has already doesn't clash with it (GARDA2 becoming GARDA2A8)
+        var name = Path.GetFileNameWithoutExtension(file.EntryPath).ToUpperInvariant();
+        var views = ArtFiles.Views(entry.Kind, name);
         var uses = entry.Uses.Count > 0 ? $" {UsesText(entry)} use it by its name, and won't follow." : "";
         var newName = await AskText($"Rename {name}", $"A new name for {name} in {file}.{uses}", name, typed =>
             ArtFiles.CheckName(typed)
             ?? (typed.Equals(name, StringComparison.OrdinalIgnoreCase) ? "That's its name now." : null)
-            ?? (ArtFiles.Exists(content, entry.Kind, typed) ? $"The game has a {typed.ToUpperInvariant()} already." : null));
+            ?? (ArtFiles.Views(entry.Kind, typed).Except(views, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault(view => ArtFiles.Exists(content, entry.Kind, view)) is { } taken ? $"The game has a {taken.ToUpperInvariant()} already." : null));
         if (newName != null)
             await Make(_ => ArtFiles.Rename(file, entry.Kind, newName), null);
     }
@@ -922,6 +938,8 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
         var after = under
             ? $"The {name} it replaced shows again."
             : entry.Uses.Count > 0 ? $"Nothing else is named {name}: {UsesText(entry)} will show nothing." : "Nothing uses it.";
+        if (entry.Kind == ArtKind.Sprite && ArtFiles.SharedWith(content, name) is { } shared)
+            after = $"It gives {shared.Other} as well, {(shared.Mirrored ? $"which {name} mirrors" : "mirrored")}: both go. {after}";
         if (!await Confirm($"Delete {name}", ModFiles.DeleteQuestion(file.ModPath, file.EntryPath, after), "Delete"))
             return;
         await Make(_ => ArtFiles.Delete(file, entry.Kind, name), null);

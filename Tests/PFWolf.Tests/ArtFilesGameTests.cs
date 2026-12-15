@@ -149,6 +149,58 @@ public class ArtFilesGameTests
     }
 
     [Test]
+    public void One_File_Gives_A_Guards_Two_Sides_Until_The_Mirrored_One_Is_Changed()
+    {
+        // Arrange: a guard's side put in a mod for both
+        var content = Load();
+        var mod = MakeMod();
+        var side = PngFile.WithOffset(ArtFiles.ToPng(content, ArtKind.Sprite, "GARDA2"), 30, 60);
+        var other = ArtFiles.ToPng(content, ArtKind.Sprite, "GARDA3");
+
+        // Act: added; the mirrored side moved, which gives it a file of its own; the drawn side
+        // replaced, in the file; and the mirrored side's own file deleted
+        var add = ArtFiles.Add(ArtKind.Sprite, [("GARDA2A8", side)], mod);
+        add.Apply();
+        var added = Load(mod);
+        var move = ArtFiles.SetOffset(added, "GARDA8", 10, 20, null);
+        move.Apply();
+        var moved = Load(mod);
+        ArtFiles.Replace(moved, ArtKind.Sprite, "GARDA2", other, null).Apply();
+        var replaced = Load(mod);
+        ArtFiles.Delete(ArtFiles.InMod(replaced, ArtKind.Sprite, "GARDA8")!, ArtKind.Sprite, "GARDA8").Apply();
+        var deleted = Load(mod);
+
+        // Assert
+        var shared = new ArtFile(mod, "sprites/GARDA2A8.png");
+        Assert.That(add.ShowName, Is.EqualTo("GARDA2"));
+        Assert.That(new[] { "GARDA2", "GARDA8", "GARDA2A8" }.Select(name => ArtFiles.InMod(added, ArtKind.Sprite, name)), Is.All.EqualTo(shared));
+        Assert.That((ArtFiles.SharedWith(added, "GARDA2"), ArtFiles.SharedWith(added, "GARDA8")), Is.EqualTo((("GARDA8", false), ("GARDA2", true))));
+        Assert.That(ArtFiles.SharedWith(content, "GARDA2"), Is.Null);
+        Assert.That(added.ThingViews("Guard"), Is.EqualTo(Enumerable.Range(1, 8).Select(view => $"GARDA{view}")));
+        AssertMirrored(added);
+        Assert.That(added.Find<SpriteAsset>("GARDA8")!.Origin, Is.EqualTo((34, 60)));
+
+        Assert.That(move.Writes.Single().EntryPath, Is.EqualTo("sprites/GARDA8.png"));
+        Assert.That(moved.Find<SpriteAsset>("GARDA8")!.Origin, Is.EqualTo((10, 20)));
+        Assert.That(moved.Find<SpriteAsset>("GARDA8")!.OpacityMask, Is.EqualTo(added.Find<SpriteAsset>("GARDA8")!.OpacityMask));
+        Assert.That(moved.Find<SpriteAsset>("GARDA2")!.Origin, Is.EqualTo((30, 60)));
+        Assert.That((ArtFiles.SharedWith(moved, "GARDA2"), ArtFiles.SharedWith(moved, "GARDA8")), Is.EqualTo(((ValueTuple<string, bool>?)null, (ValueTuple<string, bool>?)null)));
+
+        Assert.That(ArtFiles.InMod(replaced, ArtKind.Sprite, "GARDA2"), Is.EqualTo(shared));
+        Assert.That(replaced.Find<SpriteAsset>("GARDA2")!.OpacityMask, Is.EqualTo(content.Find<SpriteAsset>("GARDA3")!.OpacityMask));
+        Assert.That(ArtFiles.InMod(deleted, ArtKind.Sprite, "GARDA8"), Is.EqualTo(shared));
+        AssertMirrored(deleted);
+    }
+
+    private static void AssertMirrored(GameContent content)
+    {
+        var (drawn, mirrored) = (content.Find<SpriteAsset>("GARDA2")!, content.Find<SpriteAsset>("GARDA8")!);
+        Assert.That(mirrored.OpacityMask, Is.EqualTo(drawn.OpacityMask.Chunk(drawn.Width).SelectMany(row => row.Reverse()).ToArray()));
+        Assert.That(mirrored.RawData, Is.EqualTo(drawn.RawData.Chunk(drawn.Width).SelectMany(row => row.Reverse()).ToArray()));
+        Assert.That(mirrored.OpacityMask, Is.Not.EqualTo(drawn.OpacityMask));
+    }
+
+    [Test]
     public void A_Mods_Picture_Is_Renamed_Then_Deleted()
     {
         // Arrange: a new wall texture in the mod

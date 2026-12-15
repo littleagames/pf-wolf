@@ -452,7 +452,19 @@ public class PfWolfPk3Loader
         if (IsIn(fullName, "sprites/"))
         {
             // Named by file name, in whatever subfolders (NestableFolders)
-            AddReference(assetName, () => PngSpriteDataLoader.Load(entry.Open(), sourcePalette: Load<Palette>(GamePalette)));
+            if (!SpriteFileName.TrySplit(assetName, out var drawn, out var mirrored))
+            {
+                AddReference(assetName, () => PngSpriteDataLoader.Load(entry.Open(), sourcePalette: Load<Palette>(GamePalette)));
+                return;
+            }
+
+            // GARDA2A8 is GARDA2, and GARDA8 mirrored: read once for the two
+            SpriteAsset? read = null;
+            SpriteAsset Read() => read ??= PngSpriteDataLoader.Load(entry.Open(), sourcePalette: Load<Palette>(GamePalette));
+            if (!HasOwnSprite(drawn))
+                AddReference(drawn, Read);
+            if (!HasOwnSprite(mirrored))
+                AddReference(mirrored, () => Read().Mirror());
             return;
         }
 
@@ -901,6 +913,19 @@ public class PfWolfPk3Loader
     // Whether a file is somewhere in a picture folder (textures/castle/WALL1.png counts as textures/)
     private static bool IsIn(string fullName, string folder)
         => fullName.StartsWith(folder, StringComparison.OrdinalIgnoreCase);
+
+    // Whether the source being loaded has given this sprite a file of its own already (GARDA8.png),
+    // for the same games: that wins over one beside it for two views (GARDA2A8.png), whichever
+    // order they come in
+    private bool HasOwnSprite(string assetName)
+    {
+        if (_currentEntry == null || !_origins.TryGetValue(GetKey(assetName, nameof(SpriteAsset)), out var origins))
+            return false;
+        var last = origins[^1];
+        return last.Source == _currentEntry.Source.Name
+            && GetModPackFolder(last.Path)?.Pack == GetModPackFolder(_currentEntry.FullName)?.Pack
+            && !SpriteFileName.TrySplit(Path.GetFileNameWithoutExtension(last.Path), out _, out _);
+    }
 
     private void AddReference<T>(string assetName, Func<T> assetLoader) where T : Asset
     {

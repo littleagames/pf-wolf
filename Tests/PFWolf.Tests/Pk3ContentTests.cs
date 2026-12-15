@@ -128,7 +128,8 @@ public class Pk3ContentTests
             .Where(File.Exists).SelectMany(File.ReadAllLines)      // a shareware or demo pack's sprites are its base pack's
             .Select(line => line.Split('#')[0].Trim(' ', '-')).Where(name => name.Length == 6)
             .Concat(Directory.GetFiles(Path.Combine(TestPaths.Pk3SourceFolder(), "sprites"), "*", SearchOption.AllDirectories)
-                .Select(Path.GetFileNameWithoutExtension).OfType<string>())
+                .Select(Path.GetFileNameWithoutExtension).OfType<string>()
+                .SelectMany(name => SpriteFileName.TrySplit(name, out var drawn, out var mirrored) ? new[] { drawn, mirrored } : [name]))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.That(placed, Is.Not.Empty);
 

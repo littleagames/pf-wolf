@@ -114,6 +114,24 @@ public class HiResSpriteDrawingTests
         Assert.That(actual, Is.EqualTo(expected));
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void A_Mirrored_Sprite_Draws_As_The_Other_Turned_About_Where_It_Stands(bool offset)
+    {
+        // Arrange: two screen pixels to each of its own, standing in the middle of the view
+        var sprite = Sprite(offset);
+        var thing = Thing(64 * 8, Width / 2, 0);
+
+        // Act
+        var drawn = Draw(sprite, scaler => scaler.ScaleShape(thing));
+        var mirrored = Draw(sprite.Mirror(), scaler => scaler.ScaleShape(thing));
+
+        // Assert
+        Assert.That(drawn.Count(color => color != 0), Is.GreaterThan(0));
+        Assert.That(mirrored, Is.EqualTo(drawn.Chunk(Width).SelectMany(row => row.Reverse()).ToArray()));
+        Assert.That(mirrored, Is.Not.EqualTo(drawn));
+    }
+
     [TestCase(2, 121)]
     [TestCase(2, 77)]
     [TestCase(4, 121)]
