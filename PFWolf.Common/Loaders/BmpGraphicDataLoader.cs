@@ -2,9 +2,13 @@
 
 namespace PFWolf.Loaders;
 
+/// <summary>
+/// BMP pictures. An 8-bit one is read by its color numbers, whatever colors it has for them; any
+/// other is matched to the palette by color, as a PNG is.
+/// </summary>
 public class BmpGraphicDataLoader
 {
-    public static GraphicAsset Load(MemoryStream stream)
+    internal static GraphicAsset Load(MemoryStream stream, Palette sourcePalette)
     {
         var rawData = stream.ToArray();
 
@@ -12,51 +16,22 @@ public class BmpGraphicDataLoader
         if (rawData.Length < 54 || rawData[0] != 'B' || rawData[1] != 'M')
             throw new ArgumentException("Not a valid BMP file.");
 
+        if (ColorNumbers(rawData) is not { } pixelData)
+            return GraphicDataLoader.FromImage(ImageDecoder.Decode(rawData), sourcePalette);
+
+        int width = BitConverter.ToInt32(rawData, 18);
+        int height = BitConverter.ToInt32(rawData, 22);
+        return new GraphicAsset(pixelData, (short)width, (short)height);
+    }
+
+    /// <summary>An 8-bit BMP's color numbers, rows top to bottom; null for any other, which is read by color</summary>
+    public static byte[]? ColorNumbers(byte[] rawData)
+    {
         int dataOffset = BitConverter.ToInt32(rawData, 10);
         int width = BitConverter.ToInt32(rawData, 18);
         int height = BitConverter.ToInt32(rawData, 22);
         short bitsPerPixel = BitConverter.ToInt16(rawData, 28);
-
-        byte[] pixelData = [];
-        switch (bitsPerPixel)
-        {
-            case 8:
-                pixelData = Bits8(width, height, dataOffset, rawData);
-                break;
-            case 24:
-                pixelData = Bits24(width, height, dataOffset, rawData);
-                break;
-            default:
-                throw new NotSupportedException($"Currently does not support {bitsPerPixel}-bit format");
-        }
-
-
-        return new GraphicAsset(pixelData, (short)width, (short)height)
-        {
-            //Data = pixelData,
-           // Size = new Dimension(width, Math.Abs(height)),
-            //Offset = Point.Zero
-        };
-    }
-
-    public static byte[] Bits24(int width, int height, int dataOffset, byte[] rawData)
-    {
-        var bitsPerPixel = 24;
-        int rowSize = ((bitsPerPixel * width + 31) / 32) * 4;
-        int pixelArraySize = rowSize * Math.Abs(height);
-
-        byte[] pixelData = new byte[width * Math.Abs(height) * 3];
-
-        // BMP stores pixels bottom-up
-        for (int y = 0; y < Math.Abs(height); y++)
-        {
-            int bmpRow = (height > 0 ? Math.Abs(height) - 1 - y : y);
-            int bmpRowStart = dataOffset + bmpRow * rowSize;
-            int pixelRowStart = y * width * 3;
-            Array.Copy(rawData, bmpRowStart, pixelData, pixelRowStart, width * 3);
-        }
-
-        return pixelData;
+        return bitsPerPixel == 8 ? Bits8(width, height, dataOffset, rawData) : null;
     }
 
     public static byte[] Bits8(int width, int height, int dataOffset, byte[] rawData)

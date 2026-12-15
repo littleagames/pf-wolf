@@ -99,6 +99,37 @@ public class PaletteFitTests
         Assert.That(PaletteFit.Check(ArtKind.Texture, Bmp(Wolf, 110, 111, 166, 167), Wolf, Others), Is.Null);
     }
 
+    // A 24 or 32-bit BMP of these color numbers' colors, one row
+    private static byte[] RgbBmp(short bitsPerPixel, PaletteColor[] palette, params byte[] indices)
+    {
+        int bytes = bitsPerPixel / 8, stride = (bitsPerPixel * indices.Length + 31) / 32 * 4;
+        var data = new byte[54 + stride];
+        (data[0], data[1]) = ((byte)'B', (byte)'M');
+        BitConverter.GetBytes(data.Length).CopyTo(data, 2);
+        BitConverter.GetBytes(54).CopyTo(data, 10);
+        BitConverter.GetBytes(40).CopyTo(data, 14);
+        BitConverter.GetBytes(indices.Length).CopyTo(data, 18);
+        BitConverter.GetBytes(1).CopyTo(data, 22);
+        BitConverter.GetBytes((short)1).CopyTo(data, 26);
+        BitConverter.GetBytes(bitsPerPixel).CopyTo(data, 28);
+        for (int i = 0; i < indices.Length; i++)
+            (data[54 + i * bytes], data[55 + i * bytes], data[56 + i * bytes]) = (palette[indices[i]].Blue, palette[indices[i]].Green, palette[indices[i]].Red);
+        return data;
+    }
+
+    [Test]
+    public void A_24_Or_32_Bit_Bmp_Is_Read_By_Color_Whatever_Its_Kind([Values(24, 32)] short bitsPerPixel,
+        [Values(ArtKind.Texture, ArtKind.Flat, ArtKind.Picture, ArtKind.Sprite)] ArtKind kind)
+    {
+        // Act
+        var fit = PaletteFit.Check(kind, RgbBmp(bitsPerPixel, Spear, 110, 111, 166, 167), Wolf, Others)!;
+
+        // Assert: as a PNG of them fares, the greens run together into 111
+        Assert.That((fit.Colors, fit.Missing, fit.DrawnAs, fit.ByNumber, fit.Fits), Is.EqualTo((4, 2, 2, false, "SPEARPAL")));
+        Assert.That(PaletteFit.Describe([("WALL", fit)], "WOLFPAL"), Does.Contain("The nearest it has are used, leaving 2."));
+        Assert.That(PaletteFit.Check(kind, RgbBmp(bitsPerPixel, Wolf, 110, 111, 166, 167), Wolf, Others), Is.Null, "the palette has them all");
+    }
+
     [Test]
     public void Several_Pictures_Are_Listed_With_What_Would_Keep_Them_All()
     {

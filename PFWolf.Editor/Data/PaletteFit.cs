@@ -32,15 +32,9 @@ public sealed record PaletteFit(int Colors, int Missing, int DrawnAs, bool ByNum
     public static PaletteFit? Check(ArtKind kind, byte[] data, IReadOnlyList<PaletteColor> palette, IEnumerable<(string Name, PaletteColor[] Colors)> others)
     {
         var image = ImageDecoder.Decode(data);
-        // Sprites are matched by color whatever the file; a BMP of another kind is read by number
-        bool byNumber = kind != ArtKind.Sprite && !PngFile.IsPng(data);
-        byte[]? numbers = null;
-        if (byNumber)
-        {
-            if (BitConverter.ToInt16(data, 28) != 8)
-                return null;
-            numbers = BmpGraphicDataLoader.Load(new MemoryStream(data)).RawData;
-        }
+        // Sprites are matched by color whatever the file; an 8-bit BMP of another kind is read by number
+        byte[]? numbers = kind != ArtKind.Sprite && !PngFile.IsPng(data) ? BmpGraphicDataLoader.ColorNumbers(data) : null;
+        bool byNumber = numbers != null;
 
         // Each color shown, with the palette entry it's drawn in
         var drawn = new Dictionary<(int Rgb, int Number), int>();
@@ -93,7 +87,7 @@ public sealed record PaletteFit(int Colors, int Missing, int DrawnAs, bool ByNum
         const int most = 6;
         var lines = pictures.Take(most).Select(picture => $"{picture.Name}: {picture.Fit.Short(gamePalette)}, the game palette. "
             + (picture.Fit.ByNumber
-                ? "A BMP is read by its color numbers, so they show as other colors: save it as a PNG to have them matched."
+                ? "An 8-bit BMP is read by its color numbers, so they show as other colors: save it as a PNG to have them matched."
                 : picture.Fit.DrawnAs < picture.Fit.Colors
                     ? $"The nearest it has are used, leaving {picture.Fit.DrawnAs}."
                     : "The nearest it has are used.")).ToList();
