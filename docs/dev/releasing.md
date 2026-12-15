@@ -36,6 +36,11 @@ the Mac apps need codesign, iconutil and sips). The Windows zip can be made here
 5. **Notes.** On the draft: what's new, what changed for mods (modinfo, YAML definitions, the
    Lua API, UWMF, saves), what's known not to work, and the first-run steps for the unsigned
    Mac apps (packaging/macos/README.txt). Then **Publish release**.
+6. **Website.** Rebuild it, or its docs stay on the last version: they take the newest `vX.Y.Z`
+   tag only when the site is built, and a release here doesn't start that. In the
+   littleagames/website repository: Actions → "Build project and deploy to SmarterASP.NET" →
+   Run workflow on `master` (a push to `master` does the same). Then check the version at
+   https://www.littleagames.com/pf-wolf/docs/latest/.
 
 ## Not done yet
 
