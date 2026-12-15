@@ -41,7 +41,7 @@ public class ControlBindingsTests
             "automap", "slot5", "slot6", "slot7", "slot8", "slot9", "slot0", "lookup", "lookdown", "centerview",
             "radarzoomin", "radarzoomout", "reload", "zoom",
             "quickleft", "quickright", "turnaround", "toggleattackinfo", "togglelighting", "togglesound",
-            "togglemusic", "toggleceilings", "togglefloors", "toggleheartbeat",
+            "togglemusic", "toggleceilings", "togglefloors", "toggleheartbeat", "crouch",
             "am_zoomin", "am_zoomout", "am_panup", "am_pandown", "am_panleft", "am_panright", "am_center",
             "am_follow", "am_rotate", "am_style", "am_overlay", "am_grid", "am_stats",
         ];

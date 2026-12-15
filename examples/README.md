@@ -1896,7 +1896,8 @@ new game: after the episode, the menu asks which class (B.J. as ever, or one of 
 - `actordefs/classes.yaml`:
   - `Scout`, `Heavy` and `Medic`, each `parent: Player` with its own `player.*` properties:
     `starthealth`, `maxhealth`, `forwardmove`, `sidemove`, `damagetaken`, `damagedealt`
-    (factors of the usual), `eyeheight`, `maxarmor`, `maxamount` (item caps), `startitem` (what
+    (factors of the usual), `eyeheight` (`crouchheight` and `crouchspeed`, not used here, let a
+    class crouch with the crouch button), `maxarmor`, `maxamount` (item caps), `startitem` (what
     a new game starts with), `weapons` (the only weapons it picks up) and `face`, `facegrin`,
     `faceouch`, `facedead` (its status bar face).
   - `CombatArmor` and `ArmorVest`: armor, `parent: BasicArmor`, with `armor.saveamount` points

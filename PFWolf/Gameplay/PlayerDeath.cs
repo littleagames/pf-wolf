@@ -149,7 +149,7 @@ internal sealed class PlayerDeath(
         input.UserInput((uint)hooks.Settings().DeathHoldTics);
         audio.WaitSoundDone();
         audio.StopAll();
-        session.PlayerState.EyeZ = classes.StandingEyeZ(session.PlayerState);      // back on their feet for the restart
+        classes.StandUp(session.PlayerState);      // back on their feet for the restart
 
         // On a level against the clock that time-limit-completes (End of Destiny's), dying gets
         // through it: the level's completed, the player's health back to full and no life lost

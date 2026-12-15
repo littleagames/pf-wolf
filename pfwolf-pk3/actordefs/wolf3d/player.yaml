@@ -38,6 +38,8 @@ Player:
     # "player.sidemove": 1
     # "player.maxarmor": 200
     # "player.eyeheight": 32
+    # "player.crouchheight": 16
+    # "player.crouchspeed": 0.5
     # "player.weapons": [Knife, Pistol]
     # "player.face": [GUARDHEAD8, GUARDHEAD1, GUARDHEAD2]
     # "player.facegrin": GUARDSHOOT

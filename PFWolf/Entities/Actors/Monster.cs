@@ -596,13 +596,15 @@ internal partial record Monster : Actor
     private int TileDistance(Actor other) => Math.Max(Math.Abs(other.TileX - TileX), Math.Abs(other.TileY - TileY));
 
     // Whether an actor (a player, or another it could go after) is in front of it (or right
-    // beside it) with nothing in the way
+    // beside it) with nothing in the way. A crouching player (Gameplay/Crouching.cs) right beside
+    // it has to be in front of it too, as everyone had to be in Midnight Assault's CheckSight
     internal bool CanSee(Actor other)
     {
         var deltax = other.X - X;
         var deltay = other.Y - Y;
 
-        if (deltax > -MinSight && deltax < MinSight && deltay > -MinSight && deltay < MinSight)
+        bool beside = deltax > -MinSight && deltax < MinSight && deltay > -MinSight && deltay < MinSight;
+        if (beside && other is not PlayerPawn { State.Crouching: true })
             return true;
 
         switch (Dir)
@@ -633,7 +635,7 @@ internal partial record Monster : Actor
                 break;
         }
 
-        return CheckLine(this, other);
+        return beside || CheckLine(this, other);
     }
 
     /// <summary>

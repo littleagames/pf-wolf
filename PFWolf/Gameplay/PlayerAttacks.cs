@@ -205,7 +205,7 @@ internal sealed class PlayerAttacks(
 
         // A weapon with weapon.backstab kills an enemy outright from behind while it's unaware
         // (Midnight Assault's knife: KnifeAttack's "insta-kill if back-stabbed")
-        if (closest is Entities.Actors.Monster target && WeaponIs("weapon.backstab") && BackTurned(target))
+        if (closest is Entities.Actors.Monster target && WeaponIs("weapon.backstab") && PlacedToBackstab && BackTurned(target))
         {
             // its own damage type, for the death it dies (weapon.backstabtype, Backstab when not set:
             // Monster DEATH STATES); End of Destiny's are stealth kills
@@ -258,12 +258,19 @@ internal sealed class PlayerAttacks(
     /// <summary>An enemy facing within 40 degrees of straight at the player faces them</summary>
     internal static bool FacesPlayer(int enemyFacing, int playerAngle) => Apart(enemyFacing, playerAngle + 180) < 40;
 
+    // A weapon with weapon.backstabcrouched only stabs in the back from a crouch (Gameplay/Crouching.cs);
+    // the blow of one swung from a crouch (its Backstab state) still lands if they stand up meanwhile
+    bool PlacedToBackstab =>
+        !WeaponIs("weapon.backstabcrouched") || session.PlayerState.Crouching
+        || session.PlayerState.WeaponSprite?.CurrentState?.StateName == "Backstab";
+
     /// <summary>
     /// The enemy a blow would stab in the back now: the nearest in the knife's reach, unaware of
-    /// the player, with its back to them (Midnight Assault's CheckForAttackState); null if none
+    /// the player, with its back to them (Midnight Assault's CheckForAttackState); null if none,
+    /// or they're standing with a weapon.backstabcrouched weapon
     /// </summary>
     internal Entities.Actors.Monster? BackstabTarget() =>
-        UnawareInReach() is { } monster && BackTurned(monster) ? monster : null;
+        PlacedToBackstab && UnawareInReach() is { } monster && BackTurned(monster) ? monster : null;
 
     /// <summary>
     /// The enemy in the knife's reach that's unaware and facing the player (within 40 degrees):

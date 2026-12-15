@@ -40,7 +40,7 @@ internal sealed class LevelSetup(
         foreach (var p in session.Players)
         {
             p.Pitch = 0;                    // each level, and each loaded game, starts looking straight ahead
-            p.EyeZ = classes.StandingEyeZ(p);       // from standing height
+            classes.StandUp(p);             // from standing height
             p.TurnAround = 0;               // and with no quick turn left over
             p.Puzzle = null;                // nor a puzzle open (a loaded or joined game's own is put back after: Gameplay/Puzzles.cs)
             p.PuzzleButtonsHeld = false;

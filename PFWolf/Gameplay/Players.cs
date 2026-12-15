@@ -264,7 +264,7 @@ internal sealed class Players(
         playerstate.Health = classes.StartingHealth;
         playerstate.Pitch = 0;
         playerstate.TurnAround = 0;
-        playerstate.EyeZ = classes.StandingEyeZ(playerstate);
+        classes.StandUp(playerstate);
         playerstate.WeaponSprite = null;
         playerstate.WeaponCharge = 0;
         playerstate.LastAttacker = null;

@@ -314,6 +314,9 @@ internal sealed class ControlBindings
         // Only does anything with a weapon that has a scope (weapon.zoom)
         Default(ButtonType.Zoom, Key(ScanCodes.Z), Pad(SDL.SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_LEFTSTICK));
 
+        // Only does anything with a player class that can crouch (player.crouchheight)
+        Default(ButtonType.Crouch, Key(ScanCodes.C), Pad(SDL.SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_B));
+
         for (int i = 0; i < DefaultAutomapKeys.Length; i++)
             Add(ControlAction.Of((AutomapAction)i), Key(DefaultAutomapKeys[i]));
 

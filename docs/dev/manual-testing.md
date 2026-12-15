@@ -140,6 +140,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       and ceilings silently (seen 2026-11-03). **(never tried)** sound key by ear, lighting key,
       and the heart beat sound itself (Switches → HEART BEAT SOUND, off by default) by ear.
 - [ ] Always Run (Game Options): run without holding, holding Run walks; feels right in play.
+- [ ] **(never tried)** Crouch (C, or B on a controller) with a class that has `player.crouchheight`
+      (Midnight Assault): the view eases down and back up, walking's slower, a guard can be walked
+      up to from behind and back-stabbed, and one behind whom you stand up turns on you; letting go
+      as the knife swings still kills. On a mounted gun and in a boat it does nothing. C still
+      centers the automap while it's open, without crouching.
 - [ ] Freelook off: pitch stays level for keys, mouse and stick.
 - [ ] Console binds on mouse buttons / wheel / pad buttons fire; automap keys don't also fire
       play actions while the automap is up.

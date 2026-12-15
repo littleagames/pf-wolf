@@ -440,7 +440,12 @@ internal static partial class GameHost
             () => deathmatch.Objective?.IsWaiting(Session.PlayerState) == true,
             (x, y) => gameScripts.RunEnterHooks(Session.Player, x, y),
             (from, to) => gameScripts.RunWeaponSwitchHooks(Session.Player, from, to),
-            () => puzzles?.Think() == true));
+            () => puzzles?.Think() == true,
+            () => Crouching.Tick()));
+
+    // Crouching with the crouch button, for a class that can (Gameplay/Crouching.cs)
+    static Crouching? _crouching;
+    static Crouching Crouching => _crouching ??= new Crouching(playerClassRules, Session);
 
     internal static void ThinkPlayer(Entities.Actors.Actor ob) => playerThink.ThinkPlayer(ob);
 

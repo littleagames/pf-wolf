@@ -93,6 +93,8 @@ internal enum ButtonType
     ToggleCeilings,
     ToggleFloors,
     ToggleHeartbeat,
+    // Held to crouch, with a player class that can (player.crouchheight, Gameplay/Crouching.cs; Midnight Assault's)
+    Crouch,
 
     // TicCmd.Buttons has a bit for each, so there can be no more than 64
     Count

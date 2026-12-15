@@ -143,6 +143,11 @@ internal sealed class PlayerState
     public double Pitch;                    // looking up (positive) or down, in degrees
     public int EyeZ = GameConstants.EyeDefault;   // eye height, in texels above the floor
 
+    // Crouching (Gameplay/Crouching.cs): whether they are now, and how far EyeZ is down for it
+    // (texels). Not saved: it goes by the button, and a loaded game starts standing
+    public bool Crouching;
+    public int CrouchDrop;
+
     // What others see of them (Gameplay/PlayerBodies.cs): their class's sprites, drawn where they are
     public Actors.Actor? Body;
     public string? BodyClass;               // the class Body was made for

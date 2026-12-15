@@ -280,7 +280,11 @@ internal static partial class GameHost
 
     // ==== Camera =================================================================================
 
-    internal static void SetEyeHeight(int z) => PlayerEyeZ = Math.Clamp(z, MinEye, MaxEye);
+    internal static void SetEyeHeight(int z)
+    {
+        PlayerEyeZ = Math.Clamp(z, MinEye, MaxEye);
+        PlayerState.CrouchDrop = 0;         // their height standing from now on
+    }
 
     // The `spectate` command (Gameplay/Spectating.cs)
     static Spectating spectating = null!;       // made in InitServices

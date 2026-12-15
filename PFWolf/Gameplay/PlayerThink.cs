@@ -14,9 +14,10 @@ namespace PFWolf.Gameplay;
 /// <param name="EnteredTile">The acting player's stepped onto another tile (game.onenter)</param>
 /// <param name="WeaponChanged">The weapon in the acting player's hand has changed, from and to (game.onweaponswitch)</param>
 /// <param name="Puzzle">The acting player's open puzzle thinks (Gameplay/Puzzles.cs): true if they have one, whose think this is</param>
+/// <param name="Crouch">The acting player goes down or up with the crouch button (Gameplay/Crouching.cs)</param>
 internal sealed record PlayerThinkHooks(Action UpdateRadar, Func<bool> VictoryRunning, Action InitAreas, Action<bool> UpdateZoom,
     Func<bool>? Waiting = null, Action<int, int>? EnteredTile = null, Action<string, string>? WeaponChanged = null,
-    Func<bool>? Puzzle = null);
+    Func<bool>? Puzzle = null, Action? Crouch = null);
 
 /// <summary>
 /// The acting player's think each tic (T_Player): the status bar's face and gauges, changing
@@ -107,6 +108,7 @@ internal sealed class PlayerThink(
                 playerinput.SetPressed(ButtonType.Attack, false);
         }
 
+        hooks.Crouch?.Invoke();
         int movedFromX = player.X, movedFromY = player.Y;
         movement.ControlMovement(ob);
         if (session.ActingIsLocal)              // only the local player's view bobs

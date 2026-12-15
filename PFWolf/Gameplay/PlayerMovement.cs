@@ -6,7 +6,7 @@ using PFWolf.Managers;
 namespace PFWolf.Gameplay;
 
 /// <summary>What the player's movement needs from the game</summary>
-/// <param name="PlayerFactor">A factor from the player class (player.forwardmove, player.sidemove), 1 when left out</param>
+/// <param name="PlayerFactor">A factor from the player class (player.forwardmove, player.sidemove, player.crouchspeed), 1 when left out</param>
 /// <param name="MaxPitch">How far up or down the view can look, in degrees</param>
 /// <param name="PlayPlayerSound">A sound the acting player makes (bumping a wall)</param>
 /// <param name="WallSpriteHit">The wall sprite panel the player's box at x, y (size either way) runs into among the tiles xl-xh, yl-yh, if any</param>
@@ -77,6 +77,11 @@ internal sealed class PlayerMovement(
 
         // The player class's speeds: player.forwardmove forwards and back, player.sidemove strafing
         double forward = hooks.PlayerFactor("player.forwardmove"), side = hooks.PlayerFactor("player.sidemove");
+        if (playerstate.Crouching)          // and player.crouchspeed either way while they crouch (Gameplay/Crouching.cs)
+        {
+            double crouched = hooks.PlayerFactor("player.crouchspeed");
+            (forward, side) = (forward * crouched, side * crouched);
+        }
 
         //
         // looking up and down: only the view, which SetupPitch keeps within what it can show
