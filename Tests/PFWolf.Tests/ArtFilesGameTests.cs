@@ -122,6 +122,33 @@ public class ArtFilesGameTests
     }
 
     [Test]
+    public void A_Sprite_From_Another_Palette_Keeps_Its_Colors_Once_The_Games_Has_Them()
+    {
+        // Arrange: Spear's three darkest greens, the last two violets in Wolf3D's palette
+        var content = Load();
+        var mod = MakeMod();
+        var others = PaletteCatalog.Build(content).Where(palette => !palette.IsGamePalette).Select(palette => (palette.Name, palette.Colors)).ToList();
+        var spear = others.Single(palette => palette.Name == "SPEARPAL").Colors;
+        var png = PngFile.Write(new IndexedPicture(3, 1, [111, 166, 167], null), spear);
+        ArtFiles.Add(ArtKind.Sprite, [("GREEN0", png)], mod).Apply();
+
+        // Act: the colors the warning says to change, changed in the mod's copy of the palette
+        var fit = PaletteFit.Check(ArtKind.Sprite, png, content.LoadedPalette, others)!;
+        var before = ArtCache.Indexed(Load(mod), ArtKind.Sprite, "GREEN0")!;
+        var palette = (PaletteColor[])content.LoadedPalette.Clone();
+        foreach (var (index, color) in fit.FitColors)
+            palette[index] = color;
+        PaletteCatalog.Save(mod, "wolfpal", palette);
+        var after = Load(mod);
+
+        // Assert
+        Assert.That(fit.Fits, Is.EqualTo("SPEARPAL"));
+        Assert.That(before.Indices, Is.EqualTo(new byte[] { 111, 111, 111 }), "run together");
+        Assert.That(ArtCache.Indexed(after, ArtKind.Sprite, "GREEN0")!.Indices, Is.EqualTo(new byte[] { 111, 166, 167 }));
+        Assert.That(PaletteFit.Check(ArtKind.Sprite, png, after.LoadedPalette, others), Is.Null, "nothing left to warn of");
+    }
+
+    [Test]
     public void A_Mods_Picture_Is_Renamed_Then_Deleted()
     {
         // Arrange: a new wall texture in the mod

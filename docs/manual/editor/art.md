@@ -80,6 +80,15 @@ A picture of the game's own is never changed where it is: the new one goes into 
 same name, and shows in place of it. Pictures go in a mod's `textures/`, `flats/`, `sprites/` or
 `graphics/` folder.
 
+The game draws a picture's colors in the nearest its palette has, so shades the palette hasn't can
+run together. *Add…* and *Replace…* warn when a file has any: how many, how many colors are left,
+and, when another palette the game knows has them all, which it is and the colors to change in the
+[palette browser](./palettes) to keep them. A sprite from Spear of Destiny, say, has two dark greens
+(166 and 167) that are violets in Wolfenstein 3D's palette. The file keeps its own colors in the
+mod, so they come back when the palette has them. An 8-bit BMP wall, flat or picture is read by its
+color numbers instead, and shows whatever the game palette has there: use a PNG to have its colors
+matched.
+
 While a picture is open in another program, the browser watches for it being saved there and
 offers to **Bring it in**, in place of the one it was opened from; *Bring saves in at once* does it
 each time, and *Stop watching* lets them all go.

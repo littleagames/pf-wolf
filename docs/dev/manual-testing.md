@@ -1664,6 +1664,9 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] **(never tried)** Add / replace / rename / delete / offset art into a mod through the
       dialogs.
 - [ ] **(never tried)** Edit outside with a real paint program, Bring in at once.
+- [ ] Colors the game palette hasn't: a Spear sprite (Trans or the Ubermutant) added to a Wolf3D
+      mod warns in the Add dialog and names SPEARPAL's 166 and 167; Replace… asks first.
+      **(never tried)** Several files at once; the status line after Bring it in; a BMP wall.
 - [ ] Pixel editor: draw, undo, close prompt, save into a mod.
 - [ ] **(never tried)** `hires-demo`'s textures: the details under each (HRWIN128 "2 stories
       tall, 128 texels a story (2× sharper)", HRBRK128 no stories line), the note under the Add

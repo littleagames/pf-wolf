@@ -252,6 +252,7 @@ public partial class ArtBrowserWindow : Window
         var kind = new ComboBox { ItemsSource = Kinds, SelectedItem = Kinds.First(choice => choice.Kind == startKind), MinWidth = 240 };
         var name = new TextBox { Text = pictures[0].Name, IsVisible = pictures.Count == 1 };
         var info = new TextBlock { TextWrapping = Avalonia.Media.TextWrapping.Wrap, Opacity = 0.8 };
+        var colors = new TextBlock { Foreground = Avalonia.Media.Brushes.Orange, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         var error = new TextBlock { Foreground = Avalonia.Media.Brushes.OrangeRed, TextWrapping = Avalonia.Media.TextWrapping.Wrap };
         var ok = new Button { Content = "Add", IsDefault = true, Classes = { "accent" } };
         var cancel = new Button { Content = "Cancel", IsCancel = true };
@@ -272,9 +273,20 @@ public partial class ArtBrowserWindow : Window
                         + (unreadable.Count > 0 ? $"\n\nLeft out (can't be read): {string.Join(", ", unreadable)}" : "");
             error.Text = Named().Select(p => ArtFiles.CheckName(p.Name) is { } problem ? $"{p.Name}: {problem}" : null).OfType<string>().FirstOrDefault() ?? "";
         }
-        kind.SelectionChanged += (_, _) => Describe();
+        // Which colors the game palette hasn't: worked out when the kind's picked, not as a name's typed
+        void DescribeColors()
+        {
+            colors.Text = ViewModel.ColorWarning(((KindChoice)kind.SelectedItem!).Kind, pictures.Select(p => (p.Name, p.Data)).ToList());
+            colors.IsVisible = colors.Text != null;
+        }
+        kind.SelectionChanged += (_, _) =>
+        {
+            Describe();
+            DescribeColors();
+        };
         name.TextChanged += (_, _) => Describe();
         Describe();
+        DescribeColors();
 
         var dialog = MakeDialog(pictures.Count == 1 ? $"Add {pictures[0].Name}" : $"Add {pictures.Count} pictures",
             new TextBlock { Text = "They go in a mod picked next, named by their file names:", TextWrapping = Avalonia.Media.TextWrapping.Wrap },
@@ -282,10 +294,11 @@ public partial class ArtBrowserWindow : Window
             new TextBlock { Text = "Name", IsVisible = pictures.Count == 1 },
             name,
             info,
+            colors,
             error,
             Buttons(ok, cancel));
 
-        (ArtKind, List<(string, byte[])>)? answer = null;
+        (ArtKind,List<(string, byte[])>)? answer = null;
         ok.Click += (_, _) =>
         {
             Describe();

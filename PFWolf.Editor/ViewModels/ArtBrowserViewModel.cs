@@ -803,6 +803,21 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
         return $"It replaces the {name.ToUpperInvariant()} the game has{(from != null ? $" (from {from})" : "")}.";
     }
 
+    // How a picture file's colors fare in the game palette; null when it has them all
+    private PaletteFit? FitOf(ArtKind kind, byte[] data)
+        => _content == null ? null : PaletteFit.Check(kind, data, _content.LoadedPalette,
+            Palettes.Where(option => option is { Colors: not null, IsGamePalette: false }).Select(option => (option.Name!, option.Colors!)));
+
+    private string GamePaletteName => Palettes.FirstOrDefault(option => option.IsGamePalette)?.Name ?? "the game palette";
+
+    /// <summary>
+    /// What the game palette does to these picture files' colors, and what would keep them; null
+    /// when it has them all
+    /// </summary>
+    public string? ColorWarning(ArtKind kind, IReadOnlyList<(string Name, byte[] Data)> pictures)
+        => PaletteFit.Describe(pictures.Select(picture => (picture.Name, Fit: FitOf(kind, picture.Data)))
+            .Where(picture => picture.Fit != null).Select(picture => (picture.Name, picture.Fit!)).ToList(), GamePaletteName);
+
     /// <summary>Puts new pictures (or ones in place of the game's of those names) in a mod picked now</summary>
     public async Task AddAsync(ArtKind kind, IReadOnlyList<(string Name, byte[] Data)> pictures)
     {
@@ -828,6 +843,9 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
             return;
         }
         var name = CurrentAssetName;
+        if (Confirm != null && ColorWarning(entry.Kind, [(fileName, data)]) is { } warning
+            && !await Confirm($"Replace {name}", warning, "Replace anyway"))
+            return;
         await Make(mod => ArtFiles.Replace(content, entry.Kind, name, data, mod),
             ModFile == null ? $"A mod to put {fileName} in, in place of the game's {name} (it goes in its {ArtFiles.Folder(entry.Kind)} folder)" : null);
     }
@@ -1075,7 +1093,9 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
 
         var inMod = ArtFiles.InMod(content, art.Kind, art.AssetName) != null;
         await Make(mod => ArtFiles.Replace(content, art.Kind, art.AssetName, data, mod),
-            inMod ? null : $"A mod to put the {art.AssetName} drawn in the other program in (it goes in its {ArtFiles.Folder(art.Kind)} folder)");
+            inMod ? null : $"A mod to put the {art.AssetName} drawn in the other program in (it goes in its {ArtFiles.Folder(art.Kind)} folder)",
+            // Said, not asked: each save may be brought in at once
+            FitOf(art.Kind, data) is { } fit ? $"{fit.Short(GamePaletteName)}, and show in others" : null);
     }
 
     /// <summary>Leaves the pictures saved in the other program as they are (they're still watched)</summary>
@@ -1100,8 +1120,8 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
     private static string UsesText(ArtEntry entry) => entry.Uses.Count == 1 ? entry.Uses[0].Label : $"{entry.Uses.Count} things";
 
     // Works out a change (with a mod picked first when it asks for one), makes it and says so;
-    // false when it isn't made
-    private async Task<bool> Make(Func<string?, ArtChange> plan, string? pickModPrompt)
+    // false when it isn't made. The note goes before where it went, in the status
+    private async Task<bool> Make(Func<string?, ArtChange> plan, string? pickModPrompt, string? note = null)
     {
         string? mod = null;
         if (pickModPrompt != null)
@@ -1115,7 +1135,7 @@ public sealed partial class ArtBrowserViewModel : ObservableObject
         {
             var change = plan(mod);
             var where = change.Apply();
-            Status = $"{change.Summary}: {(change.Writes.Count > 0 ? where : change.ModPath)}";
+            Status = $"{change.Summary}{(note != null ? $" ({note})" : "")}: {(change.Writes.Count > 0 ? where : change.ModPath)}";
             Changed?.Invoke(this, change);
             return true;
         }
