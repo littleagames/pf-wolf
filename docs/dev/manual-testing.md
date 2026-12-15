@@ -1675,11 +1675,14 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       drawn 64 × 64, 4× sharper", its offset 128, 256; a bad scale in a mod's spritedefs shown
       under the sprite; the actor browser's preview of HiResVase256 the size of HiResVase64's,
       "(scale 4)" on its picture line; the demo overlay with a scaled sprite.
-- [ ] **(never tried)** A sprite file for two views: Add a lopsided picture as `GARDA2A8` to a
-      Wolf3D mod, then walk round a guard standing still in the game: sides 2 and 8 mirror each
-      other and don't jump sideways. In the browser, sides 2 and 8 name each other in the details;
-      Edit pixels on side 8 saves `GARDA8.png` and leaves side 2 alone; deleting it brings the
-      mirror back; Delete on side 2 says both go; Rename starts from the file's name.
+- [x] A sprite file for two views in the game: round a guard standing still, sides 2, 3 and 4 and
+      their mirrors 8, 7 and 6 match and don't jump sideways (2026-12-15, in the window: marked
+      `GARDA2A8`, `GARDA3A7` with an off-center offset and `GARDA4A6`, `summon Guard` and `tp` to
+      each side; not watched walking).
+- [ ] **(never tried)** A sprite file for two views in the browser: Add a picture as `GARDA2A8` to
+      a Wolf3D mod. Sides 2 and 8 name each other in the details; Edit pixels on side 8 saves
+      `GARDA8.png` and leaves side 2 alone; deleting it brings the mirror back; Delete on side 2
+      says both go; Rename starts from the file's name.
 
 ## 2.10 Sounds and music (F8)
 
