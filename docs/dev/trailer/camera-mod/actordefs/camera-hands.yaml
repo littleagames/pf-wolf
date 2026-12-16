@@ -1,0 +1,18 @@
+# Empty hands, for shots of a level with no weapon in view: `give CameraHands` in the console
+# (shot.ps1 does it). It shares the knife's slot, so 2, 3 and 4 bring the guns back.
+CameraHands:
+  parent: "WolfWeapon"
+  properties:
+    inventory.type: CameraHands
+    inventory.icon: "Knife"
+    weapon.slot: 1
+    weapon.ammouse1: 0
+    weapon.selectionorder: 1
+  states:
+    Ready:
+      - frame: TNT1 A 1
+        action: A_WeaponReady
+        next-state: Ready
+    Fire:
+      - frame: TNT1 A 6
+        next-state: Ready

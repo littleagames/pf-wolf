@@ -1,0 +1,4 @@
+name: Trailer Bystander
+version: "1.0"
+description: For filming the trailer (docs/dev/trailer/shot.ps1), over the Faction Demo. Nobody is against the player, so the camera can watch the others fight.
+game-packs: [wolf3d]

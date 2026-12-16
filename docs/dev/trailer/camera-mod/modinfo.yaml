@@ -1,0 +1,4 @@
+name: Trailer Camera
+version: "1.0"
+description: For filming the trailer (docs/dev/trailer/shot.ps1). A weapon that draws nothing, so nothing is in front of the view.
+game-packs: [wolf3d]

@@ -1,0 +1,8 @@
+# The player's side, neutral to both of the Faction Demo's others and they to it
+factions:
+  allies:
+    relations: { axis: neutral, mutants: neutral }
+  axis:
+    relations: { allies: neutral }
+  mutants:
+    relations: { allies: neutral }
