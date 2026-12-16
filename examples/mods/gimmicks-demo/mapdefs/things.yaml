@@ -1,0 +1,10 @@
+# The level's own things (examples/tools/make-gimmicks-demo.ps1 places them): the power-ups,
+# the troopers, the informant and the alarm he runs for (actordefs/gimmicks-demo.yaml).
+things:
+  560: { class: Morphine }
+  561: { class: NightEyes }
+  562: { class: Focus }
+  563: { class: FlameTrooper, angles: 90 }       # his back to the door you come in by
+  564: { class: FlameTrooper, angles: 270 }      # facing you
+  565: { class: AlarmInformant, angles: 270 }
+  566: { class: AlarmPoint }

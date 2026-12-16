@@ -1,0 +1,16 @@
+# Merged into the game pack's game-info.yaml: messages over the view on (unless the player has
+# turned them off in Options), so the level's hints show; and the level dark, so Night Eyes
+# (powerup.nightvision) has something to see through. setting-defaults and the shading fields
+# are in the game-info reference:
+# https://www.littleagames.com/pf-wolf/docs/latest/reference/game-info
+setting-defaults:
+  messages: true
+
+maps:
+  MAP01:
+    shading:
+      light: 64
+      fade-color: "#000000"
+      fade-start: 2
+      fade-end: 10
+      max-fade: 90

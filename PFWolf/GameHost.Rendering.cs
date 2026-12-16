@@ -129,7 +129,7 @@ internal static partial class GameHost
             },
             () => playScreen.DrawStatusOverlay(), DrawHudMessages, DrawNetOverlay, DrawConsole,
             () => ScreenshotPending, () => ScreenshotPending = false, TakeScreenshot, UpdateViewQuake,
-            () => WeaponZoom.ScopePicture(), DrawScope, DrawPlayScreen),
+            () => WeaponZoom.ScopePicture(), DrawScope, DrawPlayScreen, NightVisionRemap),
         seeThroughPosts);
 
     // A scope's picture over the whole screen (the original's H_SNIPERSCOPE at 0, 0), with black
@@ -205,7 +205,27 @@ internal static partial class GameHost
 
     static Lighting MakeLighting() =>
         new(GameEngineManager, _videoManager, MapManager,
-            new LightingHooks(() => HeightNumerator, () => ColorTintTables.Clear(), TickActorLights, () => Settings.Options.Lighting));
+            new LightingHooks(() => HeightNumerator, () => ColorTintTables.Clear(), TickActorLights,
+                () => Settings.Options.Lighting && LocalNightVision() == null));
+
+    // The local player's running night-vision power-up (Gameplay/Powerups.cs), if they have one:
+    // while it runs nothing is shaded, and the view is drawn through its remap
+    static string? LocalNightVision()
+    {
+        if (Session.Players.Count == 0)
+            return null;
+        using var _ = Session.ActAs(Session.LocalPlayer);
+        return Gameplay.Powerups.NightVision(InventoryManager);
+    }
+
+    static byte[]? NightVisionRemap()
+    {
+        if (LocalNightVision() is not { } powerup)
+            return null;
+        var tint = Lighting.ParseRgb(InventoryManager.GetStringProperty(powerup, "powerup.viewtint") ?? Gameplay.Powerups.DefaultViewTint,
+            (0x40, 0xFF, 0x40), "powerup.viewtint");
+        return _videoManager.NightVisionRemap(tint.R, tint.G, tint.B);
+    }
 
     private static void RegisterZoneLightActions() => (lighting ??= MakeLighting()).RegisterZoneLightActions();
 

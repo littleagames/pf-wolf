@@ -20,6 +20,7 @@ namespace PFWolf.Gameplay;
 /// <param name="TickPlacedSounds">Sounds placed in the world, heard from the camera: their muffling (Gameplay/SoundMuffling.cs) and the loops from actors (Gameplay/LoopSounds.cs); the tics gone by, 0 while paused</param>
 /// <param name="LevelBonuses">Bonuses for getting all of something on the level (Gameplay/LevelBonuses.cs)</param>
 /// <param name="TickScore">The score box's number climbing to the score (statusbar.yaml score count-up), the tics gone by</param>
+/// <param name="TimeScale256">The share of the time the world gets this frame, in 256ths: the slowest of every player's running powerup.timescale (Gameplay/Powerups.cs)</param>
 internal sealed record LevelLoopHooks(
     Func<bool> DemoTesting,
     Action<uint> TickPlayerBodies,
@@ -37,7 +38,8 @@ internal sealed record LevelLoopHooks(
     Puzzles? Puzzles = null,
     Action<uint>? TickPlacedSounds = null,
     LevelBonuses? LevelBonuses = null,
-    Action<int>? TickScore = null);
+    Action<int>? TickScore = null,
+    Func<int>? TimeScale256 = null);
 
 /// <summary>
 /// Playing a level, a frame at a time until it ends (PlayLoop): the controls, everyone's
@@ -68,6 +70,13 @@ internal sealed class LevelLoop(
 {
     internal int FunnyTicCount;
 
+    // A slowed world's part of a tic left over from the last frame, in 256ths (Powerups.WorldTics):
+    // from 0 at each level start, so demos and games with others play it alike
+    int worldTicCarry;
+
+    /// <summary>The world's tics this frame (session.Tics as the players have them, slowed by a powerup.timescale)</summary>
+    internal uint WorldTics { get; private set; }
+
     /// <summary>
     /// A level's built and about to be played (GameLoop, PlayDemo, RecordDemo, before PlayLoop):
     /// nothing's left over the view from the last level, life or saved game, then the scripts'
@@ -87,6 +96,7 @@ internal sealed class LevelLoop(
         frame.LastTimeCount = (int)GameEngineManager.GetTimeCount();
         frame.FrameOn = 0;
         FunnyTicCount = 0;
+        worldTicCarry = 0;
         input.InitButtonState();
         if (!netPlay.NetJoinResume)             // (just joined mid-level: kept as the host had them)
         {
@@ -179,7 +189,8 @@ internal sealed class LevelLoop(
                 // Every actor lives in map._actors. The player is at its head, so it still
                 // thinks before every enemy, projectile and the BJ-victory actor.
                 FrameProfiler.Mark(FrameProfiler.Section.World);       // doors, pushwalls and switches
-                map.DoActors(session.Tics);
+                WorldTics = Powerups.WorldTics(session.Tics, hooks.TimeScale256?.Invoke() ?? 256, ref worldTicCarry);
+                map.DoActors(session.Tics, worldTics: WorldTics);
                 FrameProfiler.Mark(FrameProfiler.Section.Actors);
                 floorDamage.Tick();                     // floors that hurt (Gameplay/FloorDamage.cs)
                 hooks.TickLevelTimer?.Invoke();         // a level against the clock (Gameplay/LevelTimer.cs)
@@ -229,7 +240,8 @@ internal sealed class LevelLoop(
 
             if (!worldPaused && !puzzlePaused)
             {
-                session.GameState.TimeCount += (int)session.Tics;
+                // the level's clock is the world's, slowed with it (a time-limit, animations)
+                session.GameState.TimeCount += (int)WorldTics;
                 session.GameState.PlayTime += (int)session.Tics;
             }
 

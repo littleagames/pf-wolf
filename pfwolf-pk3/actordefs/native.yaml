@@ -97,6 +97,12 @@ Powerup:
     powerup.timerstyle: ""
     powerup.flash: false
     powerup.endsound: ""
+    powerup.damagefactor: 1       # the share of each hit taken (0.5: half)
+    powerup.endgive: ""           # an item given as it runs out
+    powerup.endhealth: 0          # health added (or, below 0, taken off) as it runs out
+    powerup.nightvision: false
+    powerup.viewtint: "#40FF40"   # a night-vision view's color
+    powerup.timescale: 1          # the share of the time everything but the players gets (0.5: half speed)
 
 Weapon:
   parent: Inventory

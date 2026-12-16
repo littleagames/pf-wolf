@@ -47,6 +47,42 @@ weapon in their hand that kills with every blow, show its own face on the status
 on screen, keep the screen lit, and play a sound when it's over. A death ends it, and so does a
 level change, as `Powerup` keeps none from level to level (`inventory.interhubamount: 0`).
 
+A power-up can also:
+
+- **cut the damage taken**: `powerup.damagefactor: 0.5` takes half of every hit, after armor's
+  share. Two running multiply.
+- **leave something behind** as it runs out: `powerup.endgive` gives an item (its
+  `inventory.amount` of it), and `powerup.endhealth` adds health, or takes it off when it's below 0
+  (never down to below 1). A Morphine shot that leaves the player woozy is a `powerup.endhealth: -10`.
+- **see in the dark**: `powerup.nightvision: true` draws the view as through night-vision goggles.
+  Nothing is darkened by the level's shading, its light zones or its fog, and every color becomes a
+  brighter shade of `powerup.viewtint` (green, `#40FF40`, when left out). Only the player holding it
+  sees it so.
+- **slow time**: `powerup.timescale: 0.5` runs everything but the players at half speed while it
+  lasts: enemies, their shots and every other actor, and the level's clock (a `time-limit`, and the
+  walls' and floors' animations). The players, their weapons and the power-ups' own timers keep to
+  real time. With more than one running, or more than one player holding one, the slowest counts.
+  Demos and games with others play it the same on every machine.
+
+```yaml
+Morphine:
+  parent: Powerup
+  properties:
+    powerup.duration: 1400          # 20 seconds
+    powerup.damagefactor: 0.5
+    powerup.endhealth: -10
+NightEyes:
+  parent: Powerup
+  properties:
+    powerup.duration: 3150          # 45 seconds
+    powerup.nightvision: true
+Focus:
+  parent: Powerup
+  properties:
+    powerup.duration: 560           # 8 seconds
+    powerup.timescale: 0.5
+```
+
 ## Enemies
 
 | Class | What it is |

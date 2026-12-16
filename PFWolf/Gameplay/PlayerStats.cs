@@ -170,6 +170,10 @@ internal sealed class PlayerStats(
                 PlayerState.ArmorPercent = 0;
             points -= saved;
 
+            // A running power-up's share of what's left (powerup.damagefactor: Morphine's half)
+            if (Powerups.DamageFactor(inventory) is var share && share != 1)
+                points = (int)(points * share);
+
             PlayerState.Health -= (short)points;
         }
 
@@ -507,6 +511,28 @@ internal sealed class PlayerStats(
             PlayerState.Weapon = PlayerState.ChosenWeapon = before;
             weapons.DrawWeapon();
             weapons.DrawAmmo();
+        }
+        // What it leaves behind as it wears off (powerup.endgive, powerup.endhealth): only for a
+        // player still alive
+        if (PlayerState.Health > 0)
+        {
+            if (inventory.GetStringProperty(powerup, "powerup.endgive") is { Length: > 0 } given)
+            {
+                if (inventory.CreateActor(given) is Inventory item)
+                    TryApplyInventory(item, inventory.GetIntProperty(given, "inventory.amount", 1));
+                else
+                    Console.WriteLine($"powerup.endgive ({powerup}): '{given}' isn't an item.");
+            }
+            if (inventory.GetIntProperty(powerup, "powerup.endhealth", 0) is var health and not 0)
+            {
+                if (health > 0)
+                    HealSelf(health);
+                else
+                {
+                    PlayerState.Health = (short)Math.Max(PlayerState.Health + health, 1);
+                    statusBar.DrawHealth();
+                }
+            }
         }
         statusBar.DrawFace();
         hooks.Powerup?.Invoke(powerup, false);

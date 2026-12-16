@@ -718,6 +718,8 @@ internal partial record Monster : Actor
         // body, after the last of the enemies dies)
         if (!RuntimeFlags.Has(ObjFlags.AttackMode) || !RuntimeFlags.Has(ObjFlags.Shootable))
             return false;
+        if (Retreating)
+            return false;           // running off (A_RetreatTo "shootable"): nothing else till it's there
 
         if (!HasFoe)
         {
@@ -1733,6 +1735,8 @@ internal partial record Monster : Actor
                     player's shot or blow their weapon's `weapon.damagetype` (a back-stab's,
                     `weapon.backstabtype`, Backstab when unset). Death.Fire,
                     Death.Melee, Death.Stealth... (any case)
+      BackDeath     a killing blow from behind it (see HITS FROM BEHIND), when the class has
+                    that state: the flamethrower trooper's tank going up
       XDeath        an overkill: a killing blow of at least `death.gibdamage`, or health left
                     below -`death.gibhealth`; with `death.gibtypes: [...]`, only by those types
       Death         otherwise
@@ -1766,7 +1770,44 @@ internal partial record Monster : Actor
     /// <summary>The state it dies into, killed by <paramref name="attacker"/> (see DEATH STATES)</summary>
     internal string DeathStateFor(Entities.Actors.Actor? attacker) =>
         ChooseDeathState(ResolvedStates.Keys, KillingDamageType(attacker), _killingBlow, Hitpoints,
-            PropertyInt("death.gibdamage", 0), PropertyInt("death.gibhealth", -1), PropertyStrings("death.gibtypes"));
+            PropertyInt("death.gibdamage", 0), PropertyInt("death.gibhealth", -1), PropertyStrings("death.gibtypes"),
+            fromBehind: ResolvedStates.ContainsKey("BackDeath") && HitFromBehind(attacker));
+
+    /*
+    =============================================================================
+    HITS FROM BEHIND
+
+    A class with a BackPain state flinches into it, in place of Pain (or Pain1), when it's hurt
+    from behind; one with a BackDeath state dies into it when it's killed from behind, unless
+    the blow's damage type has its own Death.<Type> (Midnight Assault's flamethrower trooper,
+    whose tank goes up when it's shot in the back; a back-stab can still be a quiet death).
+
+    From behind is where whoever dealt the blow stands (the shooter of a missile or a blast,
+    the thrower of a grenade), not where the blow struck: within `back.angle` degrees (60 when
+    left out) either side of straight behind the way the actor faces. A blow with no one behind
+    it (a trap, a floor) is never from behind.
+    =============================================================================
+    */
+
+    /// <summary>Whether the blow <paramref name="attacker"/> dealt came from behind it (see HITS FROM BEHIND)</summary>
+    internal bool HitFromBehind(Entities.Actors.Actor? attacker)
+    {
+        var source = attacker?.Shooter ?? attacker;
+        if (source == null || ReferenceEquals(source, this) || source.X == X && source.Y == Y)
+            return false;
+        return IsBehind(Gameplay.ProjectileActions.FacingAngle(this), X, Y, source.X, source.Y, PropertyInt("back.angle", 60));
+    }
+
+    /// <summary>
+    /// Whether a point (global units) is within <paramref name="halfAngle"/> degrees either side of
+    /// straight behind something at (x, y) facing <paramref name="facing"/> (degrees, 0 east, 90 north)
+    /// </summary>
+    internal static bool IsBehind(int facing, int x, int y, int fromX, int fromY, int halfAngle)
+    {
+        double toward = Math.Atan2(y - fromY, fromX - x) * 180 / Math.PI;
+        double apart = ((toward - facing) % 360 + 360) % 360;      // 0: straight ahead
+        return Math.Abs(apart - 180) <= Math.Clamp(halfAngle, 0, 180);
+    }
 
     /// <summary>
     /// The death state among <paramref name="states"/>: Death.(damage type), then XDeath for an
@@ -1774,11 +1815,14 @@ internal partial record Monster : Actor
     /// when that's 0 or more; only by gibTypes when there are any), then Death
     /// </summary>
     internal static string ChooseDeathState(IEnumerable<string> states, string? damageType, int blow, int healthLeft,
-        int gibDamage, int gibHealth, IReadOnlyCollection<string> gibTypes)
+        int gibDamage, int gibHealth, IReadOnlyCollection<string> gibTypes, bool fromBehind = false)
     {
         var names = states as ICollection<string> ?? states.ToList();
         if (damageType is { Length: > 0 } && names.FirstOrDefault(s => s.Equals("Death." + damageType, StringComparison.OrdinalIgnoreCase)) is { } typed)
             return typed;
+
+        if (fromBehind && names.Contains("BackDeath"))
+            return "BackDeath";
 
         bool overkill = gibDamage > 0 && blow >= gibDamage || gibHealth >= 0 && healthLeft < -gibHealth;
         bool gibbingType = gibTypes.Count == 0 || damageType != null && gibTypes.Contains(damageType, StringComparer.OrdinalIgnoreCase);
@@ -2082,6 +2126,16 @@ internal partial record Monster : Actor
         if (OnHurt(oldHitpoints))
             return;
 
+        // Shot running off (A_RetreatTo "shootable": the informant), it keeps running: its
+        // RetreatPain state, when it has one, else no flinch (see RETREATING)
+        if (Retreating)
+        {
+            if (ResolvedStates.ContainsKey("RetreatPain"))
+                SetState("RetreatPain");
+            OnPain();
+            return;
+        }
+
         if (!RuntimeFlags.Has(ObjFlags.AttackMode) && NoticesWhenHurt)
             FirstSighting();
 
@@ -2095,6 +2149,10 @@ internal partial record Monster : Actor
             int stage = Hitpoints > 3 * fullHealth / 4 ? 0 : Hitpoints > fullHealth / 2 ? 1 : Hitpoints > fullHealth / 4 ? 2 : 3;
             SetState(damageStates[Math.Min(stage, damageStates.Count - 1)]);
         }
+        // Hurt from behind, its BackPain state when it has one (see HITS FROM BEHIND)
+        else if (ResolvedStates.ContainsKey("BackPain") && (!PropertyBool("monster.painonce") || oldHitpoints >= fullHealth)
+            && HitFromBehind(attacker))
+            SetState("BackPain");
         // As DamageActor: "Pain" with odd hitpoints left, its "Pain1" variant (when it has one)
         // with even, so the flinch looks different hit to hit
         else if (ResolvedStates.ContainsKey("Pain") && (!PropertyBool("monster.painonce") || oldHitpoints >= fullHealth))
@@ -2287,9 +2345,13 @@ internal partial record Monster : Actor
 
                                     RETREATING
 
-    A_RetreatTo("Class"[, tag[, speed]]) sends a monster off to the nearest actor of that class
-    (with that tag, if given: a marker the map places), at that speed if given; it can't be
-    shot on the way. T_Retreat runs it there by the shortest open way (doors opened as it
+    A_RetreatTo("Class"[, tag[, speed[, "shootable"]]]) sends a monster off to the nearest
+    actor of that class (with that tag, if given: a marker the map places; 0 for any), at that
+    speed if given (0 or left out: its own); it can't be shot on the way, unless "shootable"
+    is given (Midnight Assault's informant running for the alarm, who can be stopped). Shot on
+    its way and still alive, it keeps running: to its RetreatPain state if it has one (which
+    goes back to its Retreat state), else without a flinch; it doesn't stop to fight, nor
+    give up as its foes die. T_Retreat runs it there by the shortest open way (doors opened as it
     reaches them; another monster in the way it waits behind), and once it's within 3 tiles
     each way it's put on the spot and goes to its Retreated state (Midnight Assault's
     Commander, running off between phases to come back as the next: T_Retreat,
@@ -2301,6 +2363,9 @@ internal partial record Monster : Actor
 
     // Its retreat's goal tile (A_RetreatTo); -1 for none
     internal int RetreatX = -1, RetreatY = -1;
+
+    /// <summary>Whether it's on its way somewhere (A_RetreatTo), still alive</summary>
+    internal bool Retreating => RetreatX >= 0 && Hitpoints > 0;
 
     /// <summary>A_RetreatTo: see RETREATING</summary>
     internal void RetreatTo(string[] args)
@@ -2321,7 +2386,9 @@ internal partial record Monster : Actor
         (RetreatX, RetreatY) = (goal.TileX, goal.TileY);
         if (int.TryParse(args.ElementAtOrDefault(2), out var speed) && speed > 0)
             Speed = speed;
-        RuntimeFlags &= ~ObjFlags.Shootable;        // out of reach on its way
+        // Out of reach on its way, unless it's to be shootable ("shootable", any case)
+        if (!args.Skip(3).Any(a => a.Trim().Equals("shootable", StringComparison.OrdinalIgnoreCase)))
+            RuntimeFlags &= ~ObjFlags.Shootable;
         Dir = ObjDir.NoDir;
     }
 

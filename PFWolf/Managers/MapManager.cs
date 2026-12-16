@@ -2838,9 +2838,38 @@ internal class MapManager
         }
     }
 
-    internal void DoActors(uint tics, bool players = true)
+    /// <summary>
+    /// Every actor's tic: the players (and what a player is using) for <paramref name="tics"/>,
+    /// everything else for <paramref name="worldTics"/> (the same when null), as a power-up's
+    /// powerup.timescale slows the world but not them (Gameplay/Powerups.cs). With no world tics
+    /// this frame, nothing else thinks at all; session.Tics is the world's while it does.
+    /// </summary>
+    internal void DoActors(uint tics, bool players = true, uint? worldTics = null)
     {
         FindCombatants();
+        uint world = worldTics ?? tics;
+
+        // Something that isn't a player's thinks on the world's time
+        void DoWorldActor(Entities.Actors.Actor ob)
+        {
+            if (world == tics)
+            {
+                DoActor(ob, tics);
+                return;
+            }
+            if (world == 0)
+                return;
+            uint playerTics = session.Tics;
+            session.Tics = world;
+            try
+            {
+                DoActor(ob, world);
+            }
+            finally
+            {
+                session.Tics = playerTics;
+            }
+        }
 
         var node = _actors.First;
         while (node != null)
@@ -2861,7 +2890,7 @@ internal class MapManager
                 if (user.IsRemoved || node.Value.CurrentState?.StateName.Equals("Use", StringComparison.OrdinalIgnoreCase) != true)
                 {
                     node.Value.UsedBy = null;
-                    DoActor(node.Value, tics);
+                    DoWorldActor(node.Value);
                 }
                 else
                 {
@@ -2872,7 +2901,7 @@ internal class MapManager
                 }
             }
             else
-                DoActor(node.Value, tics);
+                DoWorldActor(node.Value);
 
             // Read Next only after the actor has run, so anything it appended (a rocket's smoke,
             // a thrown projectile) is still visited this frame -- but before unlinking, since

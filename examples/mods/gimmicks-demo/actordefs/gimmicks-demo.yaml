@@ -1,0 +1,135 @@
+# The demo's actors: three power-ups, the flamethrower trooper and the informant, all built
+# from Wolf3D's sprites through color translations (this mod's translations.yaml).
+#
+# POWER-UPS (a Powerup class: built-in-classes in the manual). Each counts down top right
+# (powerup.timerstyle: this mod's hud-messages.yaml).
+#   Morphine   20 seconds of half damage (powerup.damagefactor: 0.5), and a woozy 5 health
+#              off as it wears off (powerup.endhealth: -5, never below 1)
+#   NightEyes  45 seconds of night vision (powerup.nightvision): the level's darkness is gone
+#              and everything shows in shades of green (powerup.viewtint)
+#   Focus      10 seconds of slowed time (powerup.timescale: 0.4): every enemy, every flame and
+#              the level's clock run at 40% speed while you move as ever
+#
+# FlameTrooper  a guard with a flamethrower. Shot from behind (back.angle: 60 degrees either
+#               side of straight behind him), his tank sparks (BackPain) and, killed so, goes
+#               up (BackDeath), burning whatever's near: other troopers too
+# AlarmInformant  a grey-coated informant: once he sees you he runs for the alarm
+#               (A_RetreatTo("AlarmPoint", 0, 2048, "shootable")), and can be shot on the
+#               way. Hit, he stumbles (RetreatPain) and keeps running. Reaching it, he raises
+#               the alarm (A_Alarm), and every guard in reach comes for you. (Not named
+#               Informant: that's the engine's own class, Blake Stone's, who never turns on you)
+# AlarmPoint    where the informant runs: an invisible marker
+
+Morphine:
+  parent: Powerup
+  properties:
+    translation: morphine-blue
+    powerup.duration: 1400          # 20 seconds
+    powerup.damagefactor: 0.5
+    powerup.endhealth: -5
+    powerup.timerstyle: PowerupTimer
+    inventory.pickupsound: "misc/medkit_pkup"
+    inventory.pickupmessage: "Morphine: half damage for 20 seconds"
+  states:
+    Spawn:
+      - MEDI A -1
+
+NightEyes:
+  parent: Powerup
+  properties:
+    translation: nighteyes-green
+    powerup.duration: 3150          # 45 seconds
+    powerup.nightvision: true
+    powerup.viewtint: "#40FF40"
+    powerup.timerstyle: PowerupTimer
+    inventory.pickupsound: "treasure/cross/pickup"
+    inventory.pickupmessage: "Night Eyes: you can see in the dark for 45 seconds"
+  states:
+    Spawn:
+      - CROS A -1
+
+Focus:
+  parent: Powerup
+  properties:
+    translation: focus-cyan
+    powerup.duration: 700           # 10 seconds
+    powerup.timescale: 0.4
+    powerup.timerstyle: PowerupTimer
+    inventory.pickupsound: "treasure/cross/pickup"
+    inventory.pickupmessage: "Focus: the enemy slows for 10 seconds"
+  states:
+    Spawn:
+      - CHAL A -1
+
+FlameTrooper:
+  parent: Guard
+  properties:
+    tag: "Flamethrower Trooper"
+    translation: trooper-orange
+    health: 40
+    points: 400
+    back.angle: 60
+    attacksound: "flame/fire"
+    dropitem: ""
+  states:
+    Attack:
+      - GARD F 15
+      - frame: GARD G 8
+        action: A_FireProjectile("Fire")
+      - frame: GARD G 8
+        action: A_FireProjectile("Fire")
+      - frame: GARD H 15
+        next-state: Chase
+    # Shot in the tank: it sparks, then he carries on
+    BackPain:
+      - frame: GARD I 10 bright
+        light: { intensity: 200, radius: 2, color: "#FF9020" }
+        next-state: Chase
+    # Killed from behind: the tank goes up, burning everything within two tiles
+    BackDeath:
+      - frame: GARD K 6 bright
+        light: { intensity: 255, radius: 4, color: "#FF8020" }
+        action: A_Explode(40, 80, 2, "hurtplayer", "noise")
+      - frame: GARD L 8 bright
+        light: { intensity: 200, radius: 3, color: "#FF6010" }
+        action: A_DeathScream
+      - frame: GARD M 10 bright
+        light: { intensity: 120, radius: 2, color: "#FF4010" }
+      - GARD N -1
+
+AlarmInformant:
+  parent: Guard
+  properties:
+    tag: "Informant"
+    translation: informant-grey
+    health: 15
+    points: 200
+    dropitem: ""
+  states:
+    # Seeing you, he runs for the alarm, still shootable
+    Chase:
+      - frame: GARD B 1
+        action: A_RetreatTo("AlarmPoint", 0, 2048, "shootable")
+        next-state: Retreat
+    Retreat:
+      - frame: GARD B 8
+        think: T_Retreat
+      - frame: GARD C 8
+        think: T_Retreat
+      - frame: GARD D 8
+        think: T_Retreat
+      - frame: GARD E 8
+        think: T_Retreat
+        next-state: Retreat
+    RetreatPain:
+      - frame: GARD I 8
+        next-state: Retreat
+    Retreated:
+      - frame: GARD A 20
+        action: A_Alarm("officer/sight")
+      - frame: GARD A -1
+
+AlarmPoint:
+  states:
+    Spawn:
+      - TNT1 A -1

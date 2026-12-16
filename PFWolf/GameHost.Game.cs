@@ -285,7 +285,22 @@ internal static partial class GameHost
         new LevelLoopHooks(() => DemoTesting, TickPlayerBodies, UpdateSoundListener, UpdateAutomap, () => AutosavePending, AutoSaveGame,
             () => { ZoneAmbience.Tick(); ZoneReverb.Tick(); },
             () => demoTracer.AfterFrame(), () => LevelTimer.Tick(), () => playScreen.ShowQuickInstructions(), () => destructibleWalls.Tick(),
-            particles.Tick, particles.Reset, Puzzles, TickPlacedSounds, LevelBonuses, tics => statusBarDrawing.TickScore(tics)));
+            particles.Tick, particles.Reset, Puzzles, TickPlacedSounds, LevelBonuses, tics => statusBarDrawing.TickScore(tics),
+            WorldTimeScale256));
+
+    // The slowest of every player's running powerup.timescale, in 256ths (Gameplay/Powerups.cs)
+    static int WorldTimeScale256()
+    {
+        int scale = 256;
+        foreach (var p in Session.Players)
+        {
+            if (p.Health <= 0)
+                continue;
+            using var _ = Session.ActAs(p);
+            scale = Math.Min(scale, Gameplay.Powerups.TimeScale256(InventoryManager));
+        }
+        return scale;
+    }
 
     // Bonuses for getting all of something on a level (Gameplay/LevelBonuses.cs)
     static LevelBonuses? _levelBonuses;

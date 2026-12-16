@@ -20,6 +20,7 @@ namespace PFWolf.Rendering;
 /// <param name="ScopePicture">The scope's picture while the player looks through one (Gameplay/WeaponZoom.cs), else null</param>
 /// <param name="DrawScope">Draws it over the screen, in place of the weapon in hand</param>
 /// <param name="RedrawPlayScreen">Redraws the status bar and the view's border (the scope covered them)</param>
+/// <param name="ViewRemap">A remap every pixel of the view goes through once it's drawn, weapon and all (a night-vision power-up's), else null</param>
 internal sealed record FrameRefreshHooks(
     Func<FadeStyle> LevelFadeStyle,
     Func<int> LevelFadeTics,
@@ -35,7 +36,8 @@ internal sealed record FrameRefreshHooks(
     Action UpdateViewQuake,
     Func<string?> ScopePicture,
     Action<string> DrawScope,
-    Action? RedrawPlayScreen = null);
+    Action? RedrawPlayScreen = null,
+    Func<byte[]?>? ViewRemap = null);
 
 /// <summary>
 /// One frame of the 3D view: the tics since the last (CalcTics), the view from the camera
@@ -280,6 +282,10 @@ internal sealed class FrameRefresh(
 
         video.UnlockSurface();
         render.Vbuf = 0;
+
+        // Through night-vision goggles, the view's every pixel as a shade of their tint (Gameplay/Powerups.cs)
+        if (hooks.ViewRemap?.Invoke() is { } remap)
+            video.ShadeRegionScaledCoord(render.ViewScreenX, render.ViewScreenY, render.ViewWidth, render.ViewHeight, remap);
 
         if (scope != null)
         {

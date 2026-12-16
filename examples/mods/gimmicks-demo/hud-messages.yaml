@@ -1,0 +1,7 @@
+# Merged into the game's hud-messages.yaml: where the power-ups' timers (powerup.timerstyle)
+# count down, top right; timers sharing it stack in the order they started
+PowerupTimer:
+  anchor: TopRight
+  color: Yellow
+  duration: 70
+  max-lines: 3

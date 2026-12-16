@@ -188,6 +188,7 @@ internal class VideoManager : ITextCanvas
         GamePal = pal.ToSDLColors();
         _darkenTable = null;
         _lightRowBuilder = null;
+        _nightVisionRemaps.Clear();
 
         _colorIndexCache.Clear();
         foreach (var (name, color) in theme?.Colors ?? [])
@@ -801,6 +802,20 @@ internal class VideoManager : ITextCanvas
         _lightRowBuilder ??= new Shading.LightRowBuilder(GamePal.Select(c => new PaletteColor(c.r, c.g, c.b)).ToArray(),
             PaletteCycleInfo.IndicesOf(PaletteCycles()));
         return _lightRowBuilder.Row(level, levels, fadeSteps, fadeR, fadeG, fadeB, tintR, tintG, tintB);
+    }
+
+    // Night-vision remaps (Gameplay/Powerups.cs), by tint, for the palette they were made from
+    private readonly Dictionary<int, byte[]> _nightVisionRemaps = [];
+
+    /// <summary>The game palette's night-vision remap for a tint (Powerups.NightVisionRemap), made on first use</summary>
+    internal byte[] NightVisionRemap(byte tintR, byte tintG, byte tintB)
+    {
+        int key = tintR << 16 | tintG << 8 | tintB;
+        if (_nightVisionRemaps.TryGetValue(key, out var remap))
+            return remap;
+        GetLightRow(0, 2, 1, 0, 0, 0);      // the builder, for its nearest colors
+        var palette = GamePal.Select(c => (c.r, c.g, c.b)).ToArray();
+        return _nightVisionRemaps[key] = Gameplay.Powerups.NightVisionRemap(_lightRowBuilder!.ClosestByLab, palette, (tintR, tintG, tintB));
     }
 
     /// <summary>Replaces every pixel in a rectangle (screen pixels) with its entry in <paramref name="table"/>.</summary>

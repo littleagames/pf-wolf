@@ -57,8 +57,19 @@ the mirrored view, so a lopsided actor still wants all 8.
 
 Every actor starts on its `Spawn` state (a patrolling guard on `Path`). What sends it to its other
 states depends on what it is: an enemy's `Chase` once it's after the player, `Attack` when it
-shoots, `Pain` when it's hurt and `Death` when it dies; a weapon's `Fire` on a press of fire. [Built-in classes](./built-in-classes), [Weapon states](./weapons)
+shoots, `Pain` when it's hurt and `Death` when it dies (`BackPain` and `BackDeath`, when it has them,
+when that's from behind: see below); a weapon's `Fire` on a press of fire. [Built-in classes](./built-in-classes), [Weapon states](./weapons)
 and [Player classes](./player-classes) say which states each kind of actor has.
+
+### Hit from behind
+
+An enemy with a `BackPain` state flinches into it, in place of `Pain`, when whoever hurt it stands
+behind it; one with a `BackDeath` state dies into it when it's killed from behind. A flamethrower
+trooper whose tank goes up when he's shot in the back has a `BackDeath` that explodes
+(`A_Explode`). Behind means within `back.angle` degrees (60 when left out) either side of straight
+behind the way it faces, measured to whoever dealt the blow: the player, or whoever fired the
+missile or threw the grenade. A blow's damage type with a `Death.<Type>` state of its own still
+comes first, so a knife's `Death.Backstab` can stay quiet.
 
 ## Time
 

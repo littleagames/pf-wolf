@@ -1,0 +1,4 @@
+name: Gimmicks Demo
+version: "1.0"
+description: A dark level (replacing Floor 1) with three power-ups (Morphine halves the damage you take, Night Eyes sees in the dark, Focus slows the enemy), flamethrower troopers whose tanks go up when they're shot in the back, and an informant who runs for the alarm.
+game-packs: [wolf3d]

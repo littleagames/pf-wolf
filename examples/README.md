@@ -2883,6 +2883,50 @@ the random seeds are at the top and bottom of it. Edit it and run it again:
 powershell -ExecutionPolicy Bypass -File examples/tools/make-swarm-demo.ps1
 ```
 
+## Gimmicks Demo (`mods/gimmicks-demo`)
+
+A dark level that replaces Floor 1 (Wolfenstein 3D only) showing three power-ups and two
+enemies with a trick to them: Morphine halves the damage you take, Night Eyes lets you see in
+the dark, Focus slows the enemy while you move as ever; a flamethrower trooper's tank goes up
+when he's shot in the back, and an informant runs for the alarm. It's YAML, a level and a
+small script.
+
+```
+PFWolf.exe --file gimmicks-demo
+```
+
+It replaces Floor 1 like the other level demos, so switch on only one of them at a time.
+
+- **The start room:** Morphine (a blue first aid kit), Night Eyes (a green cross) and Focus
+  (a cyan chalice), and a first aid kit. Each power-up counts down at the top right.
+- **The troopers' room:** two flamethrower troopers in scorched orange. One stands with his back
+  to the door: shoot him and his tank sparks, kill him and it goes up, burning anything within
+  two tiles. The other faces you and dies as a guard does, unless you get round behind him.
+  Focus makes their flames crawl.
+- **The hall:** an informant in a grey coat at the far side. Once he sees you he runs for the
+  alarm in the far corner. You can shoot him on the way; a hit he lives through doesn't stop
+  him. If he gets there, the guards in the exit room, deaf to your shots till then, come for you.
+- **The exit room,** past the hall.
+
+### What's in it
+
+- `actordefs/gimmicks-demo.yaml`: `Morphine` (`powerup.damagefactor: 0.5` and
+  `powerup.endhealth: -5`), `NightEyes` (`powerup.nightvision`, `powerup.viewtint`), `Focus`
+  (`powerup.timescale: 0.4`), `FlameTrooper` (a `Guard` with `BackPain` and `BackDeath` states,
+  `back.angle: 60`), `AlarmInformant` (a `Guard` whose `Chase` runs
+  `A_RetreatTo("AlarmPoint", 0, 2048, "shootable")`, with `RetreatPain` and a `Retreated` state
+  that runs `A_Alarm`) and `AlarmPoint`.
+- `translations.yaml`: the power-ups', the trooper's and the informant's colors.
+- `hud-messages.yaml`: `PowerupTimer`, where the power-ups count down.
+- `mapdefs/things.yaml`: objects 560 to 566.
+- `scripts/gimmicks-demo.lua`: a hint as the level starts, and a word as each power-up wears off.
+- `game-info.yaml`: turns messages over the view on, and makes the level dark.
+- `maps/MAP01.wad`: the level, built by `tools/make-gimmicks-demo.ps1` from an ASCII layout:
+
+  ```
+  powershell -ExecutionPolicy Bypass -File examples/tools/make-gimmicks-demo.ps1
+  ```
+
 ## Multiplayer modes and arenas
 
 Playing with others, the host picks how (the lobby's Game row): Co-op, Deathmatch, Team

@@ -1,0 +1,14 @@
+# The demo's colors (the ranges are in the translations reference:
+# https://www.littleagames.com/pf-wolf/docs/latest/reference/translations): each sprite
+# desaturated, then tinted, keeping its shading
+#
+#   morphine-blue   the first aid kit's sprite as a blue Morphine kit
+#   nighteyes-green the cross's sprite as a green Night Eyes charm
+#   focus-cyan      the chalice's sprite as a cyan Focus charm
+#   trooper-orange  a guard's uniform as a flamethrower trooper's scorched orange
+#   informant-grey  a guard as a grey-coated informant
+morphine-blue: ["1:254=%[0,0,0]:[0.4,0.6,2]"]
+nighteyes-green: ["1:254=%[0,0,0]:[0.4,2,0.4]"]
+focus-cyan: ["1:254=%[0,0,0]:[0.4,1.6,1.8]"]
+trooper-orange: ["207:223=%[0,0,0]:[2,0.9,0.3]"]
+informant-grey: ["207:223=%[0,0,0]:[0.9,0.9,0.95]"]

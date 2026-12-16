@@ -98,6 +98,24 @@ public class RetreatTests
     }
 
     [Test]
+    public void A_RetreatTo_Shootable_Can_Be_Shot_On_The_Way()
+    {
+        // Arrange: the informant, running for the alarm at its own speed
+        Point(30, 10, 1);
+        _commander.Hitpoints = 25;
+        int speed = _commander.Speed;
+
+        // Act
+        _commander.RetreatTo(["RetreatPoint", "1", "0", "shootable"]);
+
+        // Assert
+        Assert.That((_commander.RetreatX, _commander.RetreatY), Is.EqualTo((30, 10)));
+        Assert.That(_commander.Speed, Is.EqualTo(speed));
+        Assert.That(_commander.RuntimeFlags.Has(ObjFlags.Shootable), Is.True);
+        Assert.That(_commander.Retreating, Is.True);
+    }
+
+    [Test]
     public void A_RetreatTo_With_No_Such_Marker_Has_No_Goal()
     {
         // Act

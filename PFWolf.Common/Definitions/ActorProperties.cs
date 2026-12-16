@@ -125,6 +125,7 @@ public static class ActorProperties
         Int("death.gibdamage", "A killing blow of at least this much sends it to its XDeath state"),
         Int("death.gibhealth", "Health left below minus this sends it to its XDeath state"),
         List("death.gibtypes", "Only blows of these damage types send it to its XDeath state"),
+        Int("back.angle", "How far either side of straight behind it (degrees) whoever hurts it counts as behind it: its BackPain state then, in place of Pain, and its BackDeath state, in place of Death, XDeath or a Death.Type it has none of", "60"),
 
         // Items
         Int("inventory.amount", "How many of it picking it up gives (points, for treasure)"),
@@ -210,6 +211,12 @@ public static class ActorProperties
         Text("powerup.timerstyle", "Shows the time left (m:ss) in this hud-messages.yaml style"),
         Bool("powerup.flash", "The screen is kept lit, as a pickup's flash"),
         Text("powerup.endsound", "Played as it runs out", hint: FieldHint.Sound),
+        Number("powerup.damagefactor", "The share of each hit the player takes while it runs, after armor's share (0.5: half); several running multiply", "1"),
+        Text("powerup.endgive", "An item given as it runs out, its inventory.amount of it (a health item, another power-up: a crash after a high)", hint: FieldHint.Class),
+        Int("powerup.endhealth", "Health added as it runs out (up to the player's max); below 0, taken off, but never to below 1"),
+        Bool("powerup.nightvision", "The view is drawn as through night-vision goggles while it runs: nothing shaded or darkened by zones or fog, every color as a brighter shade of its powerup.viewtint"),
+        Text("powerup.viewtint", "A night-vision power-up's color, #RRGGBB", "#40FF40"),
+        Number("powerup.timescale", "Everything but the players (enemies, their shots, every other actor) and the level's clock run at this share of the time while it runs (0.5: half speed); the slowest running counts. Demos and games with others play the same", "1"),
 
         // Player classes
         Int("player.starthealth", "A new game's (and a respawn's) health", "100"),

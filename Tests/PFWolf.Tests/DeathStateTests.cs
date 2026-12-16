@@ -52,4 +52,55 @@ public class DeathStateTests
     [Test]
     public void No_Gib_Settings_Never_Gib() =>
         Assert.That(Choose(null, 1000, -1000), Is.EqualTo("Death"));
+
+    // HITS FROM BEHIND: the flamethrower trooper's tank
+    private static readonly string[] FlameStates = ["Spawn", "Death", "XDeath", "BackDeath", "Death.Stealth"];
+
+    private static string ChooseFrom(bool fromBehind, string? type = null, int blow = 20, int gibDamage = 0) =>
+        Monster.ChooseDeathState(FlameStates, type, blow, -1, gibDamage, -1, NoTypes, fromBehind);
+
+    [Test]
+    public void Killed_From_Behind_It_Dies_Its_Back_Death() =>
+        Assert.That(ChooseFrom(true), Is.EqualTo("BackDeath"));
+
+    [Test]
+    public void Killed_From_The_Front_It_Dies_As_Usual() =>
+        Assert.That(ChooseFrom(false), Is.EqualTo("Death"));
+
+    [Test]
+    public void A_Back_Death_Comes_Before_Gibbing() =>
+        Assert.That(ChooseFrom(true, blow: 500, gibDamage: 100), Is.EqualTo("BackDeath"));
+
+    [Test]
+    public void A_Damage_Type_With_Its_Own_State_Comes_Before_A_Back_Death() =>
+        Assert.That(ChooseFrom(true, "Stealth"), Is.EqualTo("Death.Stealth"));
+
+    [Test]
+    public void From_Behind_Without_A_Back_Death_Dies_As_Usual() =>
+        Assert.That(Monster.ChooseDeathState(AllStates, null, 20, -1, 0, -1, NoTypes, fromBehind: true), Is.EqualTo("Death"));
+
+    // Facing east (0); the attacker 2 tiles off at some bearing (degrees, 90 north: y goes down the map)
+    [TestCase(180, 60, true)]       // straight behind
+    [TestCase(239, 60, true)]       // just inside the edge
+    [TestCase(121, 60, true)]
+    [TestCase(250, 60, false)]
+    [TestCase(90, 60, false)]       // beside it
+    [TestCase(0, 60, false)]        // in front
+    [TestCase(90, 90, true)]        // a wider back.angle takes in its side
+    public void Behind_Is_Within_Its_Back_Angle_Of_Straight_Behind(int bearing, int halfAngle, bool behind)
+    {
+        int x = 0x100000, y = 0x100000;
+        int fromX = x + (int)Math.Round(Math.Cos(bearing * Math.PI / 180) * 0x20000);
+        int fromY = y - (int)Math.Round(Math.Sin(bearing * Math.PI / 180) * 0x20000);
+
+        Assert.That(Monster.IsBehind(0, x, y, fromX, fromY, halfAngle), Is.EqualTo(behind));
+    }
+
+    [Test]
+    public void Behind_Follows_The_Way_It_Faces()
+    {
+        // Facing north (90): someone due south (further down the map) is behind it
+        Assert.That(Monster.IsBehind(90, 0x100000, 0x100000, 0x100000, 0x120000, 60), Is.True);
+        Assert.That(Monster.IsBehind(90, 0x100000, 0x100000, 0x100000, 0x0E0000, 60), Is.False);
+    }
 }
