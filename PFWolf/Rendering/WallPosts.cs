@@ -71,7 +71,7 @@ internal sealed class WallPosts(
         //
         if (!render.ColumnHit && solid)
         {
-            render.WallHeight[render.PixX] = render.PostHeight;
+            render.WallHeight[render.PixX] = render.HitHeight;
             render.ColumnHit = true;
         }
 
@@ -127,10 +127,12 @@ internal sealed class WallPosts(
     internal void StartFrame()
     {
         int story = map.Story;
+        lastheightx = int.MinValue;         // HeightAt's last spot: the projection or FineRows may have changed
         render.ZBase = (story - 1) * GameConstants.TextureSize;
         render.GroundStory = 1 - story;
         render.CeilingStory = map.LevelWallStories - story + 1;
         render.TallestStory = Math.Max(map.MaxWallStories - story + 1, 1);    // a door's at least a story up from the player's floor
+        render.FineRows = render.TallestStory > 1 || render.GroundStory < 0;
         render.OpaqueCeiling = !skyAndFlats.SkyShows && !map.HasCeilingSkies
             && render.CeilingStory * GameConstants.TextureSize > render.ViewEyeZ;
         skyAndFlats.StartCeilingClip();     // with a sky, the ceiling's flats still hide walls above it, pixel by pixel
@@ -183,7 +185,7 @@ internal sealed class WallPosts(
         return true;
     }
 
-    // Writes how near a post (half pixels to half a story) is over rows top to bottom of column x
+    // Writes how near a post (half 256ths of a pixel to half a story) is over rows top to bottom of column x
     void WriteDepth(int x, int top, int bottom, int half)
     {
         if (!render.DepthOn || (uint)x >= (uint)render.ViewWidth)
@@ -191,7 +193,7 @@ internal sealed class WallPosts(
         top = Math.Max(top, 0);
         bottom = Math.Min(bottom, render.ViewHeight - 1);
         if (top <= bottom)
-            Array.Fill(render.Depth, (short)Math.Min(half * 8, short.MaxValue), x * render.ViewHeight + top, bottom - top + 1);
+            Array.Fill(render.Depth, (short)Math.Min(half >> RenderState.HeightShift, short.MaxValue), x * render.ViewHeight + top, bottom - top + 1);
     }
 
     /// <summary>Gets a column ready to trace: every row open, no tile or floor run open</summary>
@@ -211,13 +213,8 @@ internal sealed class WallPosts(
         FlushRun();
     }
 
-    // Half a story's height in pixels for a post height (as WallHeight), as DrawPost takes it
-    static int PostHalf(short height) => height >> 3 is > 0 and var half ? half : 100;
-
-    /// <summary>The screen row of the bottom of story <paramref name="story"/> (from the player's floor) for something height high (as WallHeight)</summary>
-    internal int RowAt(short height, int story) => RowAtHalf(PostHalf(height), story);
-
-    int RowAtHalf(int half, int story) => FloorRow(half) - story * 2 * half;     // a half's at most 4095, a story at most 8 either way
+    /// <summary>The screen row of the bottom of story <paramref name="story"/> (from the player's floor) for a fine height (RenderState.HeightShift)</summary>
+    internal int RowAt(int height, int story) => render.RowAtHalf(render.FineHalf(height), story);
 
     /// <summary>
     /// Something nearer covers rows top to bottom: if they reach the open rows' top or bottom,
@@ -260,7 +257,7 @@ internal sealed class WallPosts(
         int story = map.Story;
         render.CellX = tilex;
         render.CellY = tiley;
-        render.CellEntry = focal ? short.MaxValue : HeightAt(edgex, edgey);
+        render.CellEntry = focal ? RenderState.FocalHeight : HeightAt(edgex, edgey);
         render.CellBlocks = render.CellLowFloors = 0;
         render.CellFloor = 0;
         if ((tile & GameConstants.BitDoor) != 0)
@@ -273,7 +270,7 @@ internal sealed class WallPosts(
                 int ofs = vertical
                     ? LintelColumn(edgey, (render.XTileStep == -1) != doormirrored)
                     : LintelColumn(edgex, (render.YTileStep == 1) != doormirrored);
-                short entry = render.CellEntry;
+                int entry = render.CellEntry;
                 QueuePost(entry, render.GroundStory, 0, frame, ofs, frame, ofs, light: WallLight(edgex, edgey));
                 Occlude(RowAt(entry, 0), RowAt(entry, render.GroundStory) - 1);
             }
@@ -382,7 +379,7 @@ internal sealed class WallPosts(
 
     // Whether a block's face from story first up to story top (from the player's floor), height entry
     // where the trace enters its tile, has any of the column's open rows to show in
-    bool FaceCanShow(short entry, int first, int top) =>
+    bool FaceCanShow(int entry, int first, int top) =>
         RowAt(entry, top) <= render.OpenBottom && RowAt(entry, first) - 1 >= render.OpenTop;
 
     // A floor that shows on the tile being opened, under the block starting at story over (int.MinValue: none)
@@ -440,8 +437,8 @@ internal sealed class WallPosts(
         }
         FlushPlain();
 
-        short entry = render.CellEntry;
-        short exit = HeightAt(edgex, edgey);
+        int entry = render.CellEntry;
+        int exit = HeightAt(edgex, edgey);
         if (exit == 0)
             exit = 1;
 
@@ -463,7 +460,7 @@ internal sealed class WallPosts(
             if (under && render.CellUnderClip[k] != int.MinValue)
                 clipbottom = Math.Min(clipbottom, RowAt(entry, render.CellUnderClip[k]) - 1);
             QueuePost(entry, first, Math.Max(top, first), texture, render.CellOfs[k], texture, render.CellOfs[k],
-                under ? exit : (short)0, render.CellUnderside[k], render.CellLight, render.CellUnderFlat[k], capstory: first, capup: false,
+                under ? exit : 0, render.CellUnderside[k], render.CellLight, render.CellUnderFlat[k], capstory: first, capup: false,
                 cliptop: render.OpenTop, clipbottom: clipbottom);
             if (face)
                 Occlude(RowAt(entry, top), RowAt(entry, first) - 1);
@@ -511,8 +508,8 @@ internal sealed class WallPosts(
             return;
         render.PlainOpen = false;
         FlushRun();
-        short entry = render.PlainFocal ? short.MaxValue : HeightAt(render.PlainEntryX, render.PlainEntryY);
-        short exit = HeightAt(render.PlainExitX, render.PlainExitY);
+        int entry = render.PlainFocal ? RenderState.FocalHeight : HeightAt(render.PlainEntryX, render.PlainEntryY);
+        int exit = HeightAt(render.PlainExitX, render.PlainExitY);
         if (exit == 0)
             exit = 1;
         Occlude(RowAt(exit, 0), RowAt(entry, 0) - 1);
@@ -524,7 +521,7 @@ internal sealed class WallPosts(
 
     // A floor at story floor from where the trace entered a tile to where it left: one more tile of
     // the run of floors at that height, or the start of a run
-    void AddFloorRun(int floor, short entry, short exit)
+    void AddFloorRun(int floor, int entry, int exit)
     {
         if (!(render.RunOpen && render.RunFloor == floor))
         {
@@ -580,12 +577,12 @@ internal sealed class WallPosts(
 
     /// <summary>
     /// Queues a post: stories firststory up to (not including) stories, counted from the
-    /// player's floor, and a cap (underside: the height where the trace leaves, 0 for none) at the
+    /// player's floor, at a fine height, and a cap (underside: the one where the trace leaves, 0 for none) at the
     /// bottom of story capstory, a floor (capup) or an underside. It's clipped to the rows open
     /// now (or cliptop to clipbottom), after any run of floors waiting is queued before it.
     /// </summary>
-    internal void QueuePost(short height, int firststory, int stories, TextureAsset lower, int lowerofs, TextureAsset upper, int upperofs,
-        short underside = 0, TextureAsset? undertexture = null, byte[]? light = null, bool underflat = false,
+    internal void QueuePost(int height, int firststory, int stories, TextureAsset lower, int lowerofs, TextureAsset upper, int upperofs,
+        int underside = 0, TextureAsset? undertexture = null, byte[]? light = null, bool underflat = false,
         TextureAsset? patch = null, int patchofs = 0, int patchstory = 0, int scrollrow = 0, int cliptop = int.MinValue, int clipbottom = int.MaxValue,
         int capstory = 1, bool capup = false, bool fromRun = false)
     {
@@ -633,16 +630,18 @@ internal sealed class WallPosts(
         {
             render.PostCount--;
             int cliptop = render.PostClipTop[render.PostCount], clipbottom = render.PostClipBottom[render.PostCount];
-            DrawPost(render.PixX, render.PostHeights[render.PostCount] >> 3, render.PostFirstStory[render.PostCount], render.PostStories[render.PostCount],
+            int half = render.FineHalf(render.PostHeights[render.PostCount]);
+            int shadeofs = lighting.ShadeOffsetForHeight(render.PostHeights[render.PostCount] >> RenderState.HeightShift);
+            DrawPost(render.PixX, half, render.PostFirstStory[render.PostCount], render.PostStories[render.PostCount],
                 render.PostLower[render.PostCount], render.PostLowerOfs[render.PostCount], render.PostUpper[render.PostCount], render.PostUpperOfs[render.PostCount],
-                render.PostLight[render.PostCount], lighting.ShadeOffsetForHeight(render.PostHeights[render.PostCount]), render.PostScrollRow[render.PostCount],
+                render.PostLight[render.PostCount], shadeofs, render.PostScrollRow[render.PostCount],
                 cliptop, clipbottom);
             if (render.PostPatch[render.PostCount] is { } patch)
-                DrawPatch(render.PixX, render.PostHeights[render.PostCount] >> 3, render.PostFirstStory[render.PostCount], render.PostStories[render.PostCount], patch,
+                DrawPatch(render.PixX, half, render.PostFirstStory[render.PostCount], render.PostStories[render.PostCount], patch,
                     render.PostPatchOfs[render.PostCount], render.PostPatchStory[render.PostCount], render.PostLight[render.PostCount],
-                    lighting.ShadeOffsetForHeight(render.PostHeights[render.PostCount]), cliptop, clipbottom);
+                    shadeofs, cliptop, clipbottom);
             if (render.PostUnderside[render.PostCount] != 0)
-                DrawUnderside(render.PixX, PostHalf(render.PostHeights[render.PostCount]), PostHalf(render.PostUnderside[render.PostCount]),
+                DrawUnderside(render.PixX, half, render.FineHalf(render.PostUnderside[render.PostCount]),
                     render.PostUnderTexture[render.PostCount], render.PostUnderFlat[render.PostCount], render.PostCapStory[render.PostCount],
                     render.PostCapUp[render.PostCount], cliptop, clipbottom);
         }
@@ -651,7 +650,7 @@ internal sealed class WallPosts(
     /// <summary>
     /// Draws a cap: an underside at the bottom of story <paramref name="story"/> (from the
     /// player's floor), or with <paramref name="up"/> a floor there, between where the trace
-    /// enters it (half a story is entryhalf pixels there) and where it leaves (exithalf), in rows
+    /// enters it (half a story is entryhalf 256ths of a pixel there) and where it leaves (exithalf), in rows
     /// cliptop to clipbottom only. It's a flat surface, so each row is textured from where the
     /// view ray meets it, from the texture's bottom story laid flat: one tile of it per tile. A
     /// flat (flat) is sampled as DrawFlats does, its see-through pixels the ceiling (or floor)
@@ -664,8 +663,8 @@ internal sealed class WallPosts(
     {
         // where DrawPost puts the bottom of that story: an underside from the near edge back, a
         // floor from the far edge down to the near one
-        int from = up ? RowAtHalf(exithalf, story) : RowAtHalf(entryhalf, story);
-        int to = (up ? RowAtHalf(entryhalf, story) : RowAtHalf(exithalf, story)) - 1;
+        int from = up ? render.RowAtHalf(exithalf, story) : render.RowAtHalf(entryhalf, story);
+        int to = (up ? render.RowAtHalf(entryhalf, story) : render.RowAtHalf(exithalf, story)) - 1;
         from = Math.Max(from, Math.Max(cliptop, 0));
         to = Math.Min(to, Math.Min(clipbottom, render.ViewHeight - 1));
         if (from > to)
@@ -877,7 +876,7 @@ internal sealed class WallPosts(
         render.ArchOpen = true;
         render.ArchLight = lighting.LightAt(render.HitTile, render.ViewX, render.ViewY);
         render.ArchStories = stories;
-        render.ArchHeight = short.MaxValue;
+        render.ArchHeight = RenderState.FocalHeight;
         render.ArchOfs = 0;
     }
 
@@ -888,7 +887,7 @@ internal sealed class WallPosts(
             return;
         render.ArchOpen = false;
 
-        short exitheight = HeightAt(edgex, edgey);
+        int exitheight = HeightAt(edgex, edgey);
         if (exitheight == 0)
             exitheight = 1;             // 0 means no underside
         int first = render.ArchFirst;
@@ -901,8 +900,8 @@ internal sealed class WallPosts(
         Occlude(RowAt(render.ArchHeight, first), RowAt(exitheight, first) - 1);
     }
 
-    // The height (as WallHeight) of a wall at (x, y)
-    internal short HeightAt(int x, int y)
+    // The fine height (RenderState.HeightShift) of a wall at (x, y)
+    internal int HeightAt(int x, int y)
     {
         // a tile's edge is measured as the trace leaves one tile and again as it enters the next
         if (x == lastheightx && y == lastheighty && render.ViewX == lastviewx && render.ViewY == lastviewy && render.ViewCos == lastviewcos)
@@ -911,13 +910,18 @@ internal sealed class WallPosts(
         int nx = MathUtils.FixedMul(x - render.ViewX, render.ViewCos) - MathUtils.FixedMul(y - render.ViewY, render.ViewSin);
         if (nx < GameConstants.MinDist)
             nx = (int)GameConstants.MinDist;
-        short height = (short)(render.HeightNumerator / (nx >> 8));     // as CalcHeight
+        int height = FineHeight(nx);
         (lastheightx, lastheighty, lastviewx, lastviewy, lastviewcos, lastheight) = (x, y, render.ViewX, render.ViewY, render.ViewCos, height);
         return height;
     }
 
-    int lastheightx = int.MinValue, lastheighty, lastviewx, lastviewy, lastviewcos;
-    short lastheight;
+    int lastheightx = int.MinValue, lastheighty, lastviewx, lastviewy, lastviewcos, lastheight;
+
+    // The fine height of something nx along the view. With FineRows it's worked out from all of nx:
+    // dropping nx's low bits, as vanilla does, is a pixel or more out on a near wall's upper stories
+    int FineHeight(int nx) => render.FineRows
+        ? (int)Math.Min(((long)render.HeightNumerator << 8 + RenderState.HeightShift) / nx, RenderState.FocalHeight)
+        : (short)(render.HeightNumerator / (nx >> 8)) << RenderState.HeightShift;
 
     // Where the trace meets the vertical edge it enters XTile by, and the horizontal one it enters YTile by
     internal int VertEdge => (render.XTileStep == 1 ? render.XTile : render.XTile + 1) << MapConstants.TileShift;
@@ -961,7 +965,7 @@ internal sealed class WallPosts(
     /// counted from the player's floor (story 0, the player's; below it negative). The player's
     /// story is drawn from lower (a door's jamb), the others from upper. A texture covers a story
     /// per StoryTexels rows of its height (64 but for a wide one), from the ground up, and
-    /// repeats above that. half is half a story's height in pixels; lowerofs and UpperOfs are
+    /// repeats above that. half is half a story's height in 256ths of a pixel (RenderState.FineHalf); lowerofs and UpperOfs are
     /// where the trace met the tile, 0 to 4,095 across it (TextureColumn turns that into the
     /// texture's column). Each texel is remapped through shade from shadeofs (a light row and
     /// fade step, see WL_SHADE.cs). scrollrow moves the texels that many 64ths of a story down (a
@@ -970,23 +974,21 @@ internal sealed class WallPosts(
     internal void DrawPost(int x, int half, int firststory, int stories, TextureAsset lower, int lowerofs, TextureAsset upper, int upperofs,
         byte[] shade, int shadeofs, int scrollrow = 0, int cliptop = 0, int clipbottom = int.MaxValue)
     {
-        if (half <= 0) half = 100;
-
         //
-        // row k up from the floor line is k * 128 / half 256ths of a story up the wall; step that
-        // along as whole 256ths (t) plus a remainder. A 64-texel texture's row is t >> 2, which
-        // matches the old ScalePost exactly (floor(floor(4a) / 4) = floor(a))
+        // row k up from the floor line (k in 256ths of a pixel, as half) is k * 128 / half 256ths
+        // of a story up the wall; step that along as whole 256ths (t) plus a remainder. A 64-texel
+        // texture's row is t >> 2, which in whole pixels matches the old ScalePost exactly
+        // (floor(floor(4a) / 4) = floor(a))
         //
-        int floor = FloorRow(half);
-        int bottom = floor - 1 - firststory * 2 * half;
-        int top = Math.Max(floor - stories * 2 * half, cliptop);
+        int bottom = render.RowAtHalf(half, firststory) - 1;
+        int top = Math.Max(render.RowAtHalf(half, stories), cliptop);
         int y = Math.Min(Math.Min(bottom, render.ViewHeight - 1), clipbottom);
         if (top < 0) top = 0;
         if (y < top) return;
         render.Cover(x, top, y);
         WriteDepth(x, top, y, half);
 
-        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long num = render.FineOver(half, firststory, y) * (GameConstants.StoryFine / 2);
         long t = num / half + firststory * GameConstants.StoryFine;     // 256ths of a story up from the player's floor
         long rem = num % half;
         long zbase = (render.ZBase + scrollrow) * (long)GameConstants.StoryFinePerTexel;   // where the texture repeats from: the ground
@@ -996,7 +998,7 @@ internal sealed class WallPosts(
         int lowerheight = lower.Height, upperheight = upper.Height;
         int lowerstory = lower.StoryTexels, upperstory = upper.StoryTexels;
         int lowercolumn = TextureColumn(lower, lowerofs), uppercolumn = TextureColumn(upper, upperofs);
-        int above = skyAndFlats.CeilingClips ? RowAtHalf(half, render.CeilingStory) : int.MinValue;     // rows over the ceiling's height
+        int above = skyAndFlats.CeilingClips ? render.RowAtHalf(half, render.CeilingStory) : int.MinValue;     // rows over the ceiling's height
 
         unsafe
         {
@@ -1018,7 +1020,7 @@ internal sealed class WallPosts(
                     dest[y * pitch] = col;
                 }
 
-                rem += GameConstants.StoryFine / 2;
+                rem += RowStep;
                 while (rem >= half)
                 {
                     rem -= half;
@@ -1027,6 +1029,9 @@ internal sealed class WallPosts(
             }
         }
     }
+
+    // What a row up adds to the remainder DrawPost steps along: half a story's 256ths, in 256ths of a pixel
+    internal const int RowStep = GameConstants.StoryFine / 2 << RenderState.HalfShift;
 
     const byte PatchMask = 0xff;        // a wall patch's see-through pixels, as a flat's
 
@@ -1053,24 +1058,21 @@ internal sealed class WallPosts(
     internal void DrawPatch(int x, int half, int firststory, int stories, TextureAsset patch, int ofs, int story, byte[] shade, int shadeofs,
         int cliptop = 0, int clipbottom = int.MaxValue)
     {
-        if (half <= 0) half = 100;
-
         int height = patch.Height, storytexels = patch.StoryTexels;
         int first = story == 0 ? firststory : story - map.Story;
         int last = story == 0 ? stories : Math.Min(stories, first + (height + storytexels - 1) / storytexels);
         if (first >= last || first < firststory)
             return;                     // on a story the wall doesn't reach
 
-        int floor = FloorRow(half);
-        int bottom = floor - 1 - first * 2 * half;
-        int top = Math.Max(floor - last * 2 * half, cliptop);
+        int bottom = render.RowAtHalf(half, first) - 1;
+        int top = Math.Max(render.RowAtHalf(half, last), cliptop);
         int y = Math.Min(Math.Min(bottom, render.ViewHeight - 1), clipbottom);
         if (top < 0) top = 0;
         if (y < top) return;
 
         // texels up from the patch's bottom, stepped as DrawPost steps the wall's; on every story
         // it repeats from the floor up, so under the floor it's in step with the stories above
-        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long num = render.FineOver(half, first, y) * (GameConstants.StoryFine / 2);
         long t = num / half;            // 256ths of a story up from the patch's bottom
         long rem = num % half;
         long phase = story == 0 ? (long)first * GameConstants.StoryFine + render.ZBase * (long)GameConstants.StoryFinePerTexel : 0;
@@ -1078,7 +1080,7 @@ internal sealed class WallPosts(
 
         byte[] data = patch.RawData;
         int column = TextureColumn(patch, ofs);
-        int above = skyAndFlats.CeilingClips ? RowAtHalf(half, render.CeilingStory) : int.MinValue;     // as DrawPost
+        int above = skyAndFlats.CeilingClips ? render.RowAtHalf(half, render.CeilingStory) : int.MinValue;     // as DrawPost
 
         unsafe
         {
@@ -1093,7 +1095,7 @@ internal sealed class WallPosts(
                         dest[y * pitch] = shade[shadeofs + pixel];
                 }
 
-                rem += GameConstants.StoryFine / 2;
+                rem += RowStep;
                 while (rem >= half)
                 {
                     rem -= half;
@@ -1114,15 +1116,15 @@ internal sealed class WallPosts(
     =
     = CalcHeight
     =
-    = The height (as WallHeight) of the wall the trace just hit, from how far along the view its
-    = intercept is
+    = The fine height (RenderState.HeightShift) of the wall the trace just hit, from how far along
+    = the view its intercept is; and as WallHeight (HitHeight), as vanilla worked it out: what
+    = sprites' own heights are compared with
     =
     ====================
     */
 
-    internal short CalcHeight()
+    internal int CalcHeight()
     {
-        short height;
         int gx, gy, gxt, gyt, nx;
 
 
@@ -1145,8 +1147,8 @@ internal sealed class WallPosts(
         if (nx < GameConstants.MinDist)
             nx = (int)GameConstants.MinDist;             // don't let divide overflow
 
-        height = (short)(render.HeightNumerator / (nx >> 8));
-        return height;
+        render.HitHeight = (short)(render.HeightNumerator / (nx >> 8));
+        return FineHeight(nx);
     }
 
     // The screen row the floor is on, for something half pixels to half a story

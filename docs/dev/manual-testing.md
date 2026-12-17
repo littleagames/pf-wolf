@@ -731,6 +731,10 @@ Use `--cheats` and the console (`tp`, `summon`, `where`) to get to them quickly.
       from above (headless screenshots, 2026-11-08). **(never tried)** walking along a bridge and
       off its end, turning round over a drop, a very low eye height, high `vid_scale`, a level
       with a colored ceiling and blocks taller than it (hidden).
+- [ ] Upper stories' edges and texture rows run straight, not in steps of 5 pixels or so: Rooftops
+      Demo's outer walls and sign at 960x600 and 1080p, E1M1 unchanged (headless screenshots,
+      2026-12-17). **(never tried)** in motion: walking along a tall wall, a tall pushwall sliding,
+      a see-through door in a tall level, a guard on the street seen from a roof, rain over tall walls.
 - [ ] **(never tried)** A pushwall pushed and stopped, then `story` changed and back: it's still
       there (its wall id is on plane 0 where it stopped).
 - [ ] **(never tried)** A floor tile with a block solid at the player's story, drawn with its

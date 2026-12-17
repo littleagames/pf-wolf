@@ -28,7 +28,7 @@ public class ParticleLooksTests
     // On a palette of greys (index n is grey n), what laying index src over index dst gives
     private static int Blended(PointDrawing.Blend blend, int src, int dst)
     {
-        var points = new PointDrawing(LightingTests.GreyVideo(), null!, half => half);
+        var points = new PointDrawing(LightingTests.GreyVideo(), null!);
         return points.BlendTable(blend)![src << 8 | dst];
     }
 
@@ -46,7 +46,7 @@ public class ParticleLooksTests
 
     [Test]
     public void Opaque_Has_No_Table() =>
-        Assert.That(new PointDrawing(LightingTests.GreyVideo(), null!, half => half).BlendTable(PointDrawing.Blend.Opaque), Is.Null);
+        Assert.That(new PointDrawing(LightingTests.GreyVideo(), null!).BlendTable(PointDrawing.Blend.Opaque), Is.Null);
 
     [Test]
     public void The_Frames_List_Grows_For_As_Many_Points_And_Sprites_As_Come()
@@ -56,7 +56,7 @@ public class ParticleLooksTests
         {
             ViewWidth = 320, ViewHeight = 160, HeightNumerator = 0x100000,
         };
-        var points = new PointDrawing(null!, render, half => half);
+        var points = new PointDrawing(null!, render);
         var sprite = new SpriteAsset { Width = 2, Height = 2, RawData = new byte[4], OpacityMask = [1, 1, 1, 1] };
 
         // Act: past the first 256 slots, both ways of adding

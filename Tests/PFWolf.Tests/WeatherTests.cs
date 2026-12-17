@@ -10,7 +10,7 @@ public class WeatherTests
     private static (Weather Weather, RenderState Render) Make()
     {
         var render = new RenderState(new TextureAsset { RawData = new byte[64 * 64] }, new byte[256]);
-        var weather = new Weather(null!, null!, null!, null!, render, new GameSession(), half => half);
+        var weather = new Weather(null!, null!, null!, null!, render, new GameSession());
         return (weather, render);
     }
 

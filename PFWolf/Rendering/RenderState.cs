@@ -74,7 +74,7 @@ internal sealed class RenderState
     // the posts a column draws, nearest last: each wall the trace hits queues one (QueuePost)
     //
     internal int PostCount;
-    internal readonly short[] PostHeights = new short[MaxPosts];
+    internal readonly int[] PostHeights = new int[MaxPosts];         // fine heights (HeightShift)
     internal readonly sbyte[] PostFirstStory = new sbyte[MaxPosts];  // below 0: stories under the floor
     internal readonly int[] PostClipTop = new int[MaxPosts];         // the only rows it's drawn in
     internal readonly int[] PostClipBottom = new int[MaxPosts];
@@ -84,7 +84,7 @@ internal sealed class RenderState
     internal readonly TextureAsset[] PostUpper = new TextureAsset[MaxPosts];
     internal readonly int[] PostUpperOfs = new int[MaxPosts];
     internal readonly int[] PostScrollRow = new int[MaxPosts];          // texels down a scroller has moved it
-    internal readonly short[] PostUnderside = new short[MaxPosts];     // a cap's: the height where the trace leaves (0: none)
+    internal readonly int[] PostUnderside = new int[MaxPosts];         // a cap's: the fine height where the trace leaves (0: none)
     internal readonly TextureAsset?[] PostUnderTexture = new TextureAsset?[MaxPosts];
     internal readonly bool[] PostUnderFlat = new bool[MaxPosts];         // the cap's texture is a flat
     internal readonly sbyte[] PostCapStory = new sbyte[MaxPosts];       // the story the cap is at the bottom of
@@ -110,7 +110,7 @@ internal sealed class RenderState
     internal const int MaxSeeThrough = 4;
     internal bool AnySeeThrough;        // this frame's trace queued one
     internal int[] SeeThroughCount = [];
-    internal short[] SeeThroughHeight = [];
+    internal int[] SeeThroughHeight = [];   // fine heights (HeightShift)
     internal byte[] SeeThroughStories = [];
     internal TextureAsset[] SeeThroughLower = [], SeeThroughUpper = [];
     internal int[] SeeThroughLowerOfs = [], SeeThroughUpperOfs = [];
@@ -126,7 +126,7 @@ internal sealed class RenderState
         CoverBottom = new int[width * MaxCovers];
 
         SeeThroughCount = new int[width];
-        SeeThroughHeight = new short[width * MaxSeeThrough];
+        SeeThroughHeight = new int[width * MaxSeeThrough];
         SeeThroughStories = new byte[width * MaxSeeThrough];
         SeeThroughLower = new TextureAsset[width * MaxSeeThrough];
         SeeThroughUpper = new TextureAsset[width * MaxSeeThrough];
@@ -149,7 +149,8 @@ internal sealed class RenderState
     }
 
     internal int HitTile = -1;
-    internal short PostHeight;         // the height (as WallHeight) of the post ScalePost queues
+    internal int PostHeight;            // the fine height (HeightShift) of the post ScalePost queues
+    internal short HitHeight;           // and as WallHeight, which sprites are measured against
     internal int HitFirst;              // the wall the trace just hit: the story its block starts at,
     internal int HitStories;            // and the one it stops below, counted up from the player's floor (0)
     internal bool ColumnHit;            // this column's trace has hit a wall: WallHeight is set
@@ -163,6 +164,49 @@ internal sealed class RenderState
     internal int CeilingStory;          // the level's ceiling (the top of its walls)
     internal bool OpaqueCeiling;        // no sky: the ceiling hides what's above it, and clips the walls
     internal int TallestStory;          // the top of the tallest block anywhere
+
+    //
+    // Fine heights: a wall's height as WallHeight, but in 32nds, so half a story there is
+    // fine height / 256 pixels. Vanilla drew with half a story in whole pixels, which is at most a
+    // pixel out at the top of a one story wall; a story up that's 3 pixels, two up 5, and so on,
+    // so walls taller than a story stepped in blocks. FineRows keeps the fraction for them.
+    //
+    internal const int HeightShift = 5;         // a fine height >> HeightShift is as WallHeight
+    internal const int HalfShift = 8;           // a fine half story (FineHalf) >> HalfShift is pixels
+    internal const int FocalHeight = short.MaxValue << HeightShift;     // the nearest there is: where the view itself is
+
+    /// <summary>
+    /// The frame has stories over or under the player's, so rows are worked out to a fraction of a
+    /// pixel (WallPosts.StartFrame). A level of one story walls has whole pixels, as vanilla drew it.
+    /// </summary>
+    internal bool FineRows;
+
+    /// <summary>Half a story in 256ths of a pixel, for a post's fine height: whole pixels unless FineRows</summary>
+    internal int FineHalf(int height)
+    {
+        int half = FineRows ? height : height & -(1 << HalfShift);
+        return half > 0 ? half : 100 << HalfShift;      // vanilla's: too far off to have a height
+    }
+
+    /// <summary>
+    /// The screen row of the bottom of story <paramref name="story"/> (from the player's floor) for
+    /// something half 256ths of a pixel to half a story: rounded just the once, however far up it is
+    /// </summary>
+    internal int RowAtHalf(int half, int story) =>
+        CenterY + (int)((long)half * (ViewEyeZ - story * GameConstants.TextureSize) >> HalfShift + 5);     // >> 5: half a story's 32 texels
+
+    /// <summary>
+    /// How far over the bottom of story <paramref name="story"/> row y's bottom edge is, in 256ths
+    /// of a pixel: what DrawPost steps its texels from. 0 or more for the rows above RowAtHalf's.
+    /// </summary>
+    internal long FineOver(int half, int story, int y)
+    {
+        // the floor's line; in whole pixels it's the row it's on, as vanilla had it
+        long floor = (long)half * ViewEyeZ >> 5;
+        if (!FineRows)
+            floor = floor >> HalfShift << HalfShift;
+        return floor - 2L * half * story - ((long)(y + 1 - CenterY) << HalfShift);
+    }
 
     // How near what's drawn at each pixel is (as WallHeight: higher is nearer; 0 is the sky),
     // column by column (x * ViewHeight + y), on a frame with things off the player's story to
@@ -189,7 +233,7 @@ internal sealed class RenderState
     // a run of plain tiles, what they cover worked out once it ends (the edges it starts and ends at)
     internal bool PlainOpen, PlainFocal;
     internal int PlainEntryX, PlainEntryY, PlainExitX, PlainExitY;
-    internal short CellEntry;           // the height (as WallHeight) where the trace entered it (short.MaxValue: the view is in it)
+    internal int CellEntry;             // the fine height where the trace entered it (FocalHeight: the view is in it)
     internal byte[] CellLight;
 
     // its blocks the trace sees from outside (not one it's solid with: WallHits draws that), up to
@@ -217,7 +261,7 @@ internal sealed class RenderState
     // ends, clipped to the rows open when it started
     internal bool RunOpen;
     internal int RunFloor;
-    internal short RunEntry, RunExit;
+    internal int RunEntry, RunExit;
     internal int RunClipTop, RunClipBottom;
 
     // the wall patch for the post ScalePost queues, if it has one
@@ -232,7 +276,7 @@ internal sealed class RenderState
     // the arch the trace is passing under
     //
     internal bool ArchOpen;
-    internal short ArchHeight;          // where the trace entered it (short.MaxValue: the view is inside)
+    internal int ArchHeight;            // the fine height where the trace entered it (FocalHeight: the view is inside)
     internal int ArchFirst;             // the stories above the floor it starts at (1 for a door's lintel)
     internal int ArchStories;
     internal TextureAsset? ArchTexture;

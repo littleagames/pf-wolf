@@ -10,11 +10,9 @@ namespace PFWolf.Rendering;
 /// in front of a taller one. A see-through door farther away in a pixel's column is drawn
 /// before the pixel is (SeeThroughPosts), so the point shows in front of it.
 /// </summary>
-/// <param name="floorRow">The screen row the floor is on for something half high (WL_DRAW's FloorRow)</param>
 internal sealed class PointDrawing(
     VideoManager video,
     RenderState render,
-    Func<int, int> floorRow,
     SeeThroughPosts? seeThrough = null)
 {
     internal enum Shape : byte
@@ -80,25 +78,19 @@ internal sealed class PointDrawing(
         for (int i = 0; i < render.PostCount; i++, at++)
         {
             // the rows DrawPost fills
-            int half = render.PostHeights[i] >> 3;
-            if (half <= 0) half = 100;
-            int floor = floorRow(half);
-            int top = floor - render.PostStories[i] * 2 * half;
-            int bottom = floor - 1 - render.PostFirstStory[i] * 2 * half;
+            int half = render.FineHalf(render.PostHeights[i]);
+            int top = render.RowAtHalf(half, render.PostStories[i]);
+            int bottom = render.RowAtHalf(half, render.PostFirstStory[i]) - 1;
             // an arch's underside is above all that's past it too, up to where the trace leaves it
             // (a floor at another height hides nothing above it)
             if (render.PostUnderside[i] != 0 && !render.PostCapUp[i])
-            {
-                int exithalf = render.PostUnderside[i] >> 3;
-                if (exithalf <= 0) exithalf = 100;
-                bottom = Math.Max(bottom, floorRow(exithalf) - render.PostCapStory[i] * 2 * exithalf - 1);
-            }
+                bottom = Math.Max(bottom, render.RowAtHalf(render.FineHalf(render.PostUnderside[i]), render.PostCapStory[i]) - 1);
 
             // a post is only drawn in the rows open when it was queued
             top = Math.Max(top, render.PostClipTop[i]);
             bottom = Math.Min(bottom, render.PostClipBottom[i]);
 
-            occheight[at] = render.PostHeights[i];
+            occheight[at] = (short)(render.PostHeights[i] >> RenderState.HeightShift);
             occtop[at] = (short)Math.Clamp(top, short.MinValue, short.MaxValue);
             occbottom[at] = (short)Math.Clamp(bottom, short.MinValue, short.MaxValue);
         }

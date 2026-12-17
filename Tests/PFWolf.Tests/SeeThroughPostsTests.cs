@@ -32,9 +32,10 @@ public class SeeThroughPostsTests
             ScreenOfs = 0,
             ViewWidth = Width,
             ViewHeight = Height,
+            CenterY = Floor, ViewEyeZ = 0,      // eyes on the floor: it's the horizon
         };
         _render.SizeCovers(Width);
-        _posts = new SeeThroughPosts(video, new Lighting(null!, null!, null!, null!), _render, _ => Floor);
+        _posts = new SeeThroughPosts(video, new Lighting(null!, null!, null!, null!), _render);
     }
 
     [TearDown]
@@ -53,7 +54,7 @@ public class SeeThroughPostsTests
     private void Keep(int x, short height, TextureAsset texture)
     {
         int at = x * RenderState.MaxSeeThrough + _render.SeeThroughCount[x]++;
-        _render.SeeThroughHeight[at] = height;
+        _render.SeeThroughHeight[at] = height << RenderState.HeightShift;
         _render.SeeThroughStories[at] = 1;
         _render.SeeThroughLower[at] = _render.SeeThroughUpper[at] = texture;
         _render.SeeThroughLight[at] = Unshaded;

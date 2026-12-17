@@ -127,7 +127,8 @@ internal sealed class SpriteScaler(
         // bottom row, so a story tall), raised by the actor's Z (a grenade in the air)
         var (originx, originy) = spriteAsset.Origin;
         xcenter = sprite.ViewX - TexelsToPixels(originx, height, scale);
-        toppix = RaisedTop(floorRow(height), originy, sprite.Z, height, scale);
+        toppix = sprite.OffStory ? StandRow(sprite.ViewHeight, sprite.Z) - TexelsToPixels(originy, height, scale)
+            : RaisedTop(floorRow(height), originy, sprite.Z, height, scale);
 
         byte[] shade = sprite.Bright ? Lighting.NoShade : lighting.LightAt(lighting.TileIndex(sprite.TileX, sprite.TileY), sprite.WorldX, sprite.WorldY);
         int shadeofs = sprite.Bright ? 0 : lighting.LightenedShadeOffset(sprite.ViewHeight, sprite.Lighten);
@@ -238,6 +239,14 @@ internal sealed class SpriteScaler(
                 ScaleColumn((short)x1, (short)toppix, fracstep, spriteAsset, i, shade, 0);
         }
     }
+
+    /// <summary>
+    /// The screen row of a spot z texels over the player's floor, for a sprite height high (as
+    /// WallHeight), from its fraction too: a thing stories up (or down) keeps to the block it
+    /// stands on, whose own rows are worked out that finely (RenderState.FineRows)
+    /// </summary>
+    internal int StandRow(int height, double z) =>
+        render.CenterY + (int)Math.Floor(height / 8.0 * (render.ViewEyeZ - z) / (GameConstants.TextureSize / 2));
 
     /// <summary>
     /// The screen pixels one of a sprite's pixels takes (16.16), for a sprite drawn

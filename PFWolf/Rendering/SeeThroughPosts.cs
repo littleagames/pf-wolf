@@ -10,12 +10,10 @@ namespace PFWolf.Rendering;
 /// a sprite's column (or a raindrop) is drawn, the doors in that column farther away than it are
 /// (DrawBeyond), and the rest once they all are (DrawRest).
 /// </summary>
-/// <param name="floorRow">The screen row the floor is on for something half high (WL_DRAW's FloorRow)</param>
 internal sealed class SeeThroughPosts(
     VideoManager video,
     Lighting lighting,
-    RenderState render,
-    Func<int, int> floorRow)
+    RenderState render)
 {
     const byte Mask = 0xff;             // a masked texture's see-through pixels
 
@@ -26,7 +24,7 @@ internal sealed class SeeThroughPosts(
             return;
         int first = x * RenderState.MaxSeeThrough;
         int left = render.SeeThroughCount[x];
-        while (left > 0 && render.SeeThroughHeight[first + left - 1] < height)
+        while (left > 0 && render.SeeThroughHeight[first + left - 1] >> RenderState.HeightShift < height)
         {
             left--;
             render.SeeThroughCount[x] = left;
@@ -51,19 +49,16 @@ internal sealed class SeeThroughPosts(
     /// </summary>
     void DrawDoor(int x, int at)
     {
-        short height = render.SeeThroughHeight[at];
-        int half = height >> 3;
-        if (half <= 0) half = 100;
+        int height = render.SeeThroughHeight[at];
+        int half = render.FineHalf(height);
 
-        int floor = floorRow(half);
-        int bottom = floor - 1;
-        int top = floor - render.SeeThroughStories[at] * 2 * half;
-        int y = Math.Min(bottom, render.ViewHeight - 1);
+        int top = render.RowAtHalf(half, render.SeeThroughStories[at]);
+        int y = Math.Min(render.RowAtHalf(half, 0) - 1, render.ViewHeight - 1);
         if (top < 0) top = 0;
         if (y < top) return;
 
         // stepped as DrawPost steps a wall's texels
-        long num = (long)(bottom - y) * (GameConstants.StoryFine / 2);
+        long num = render.FineOver(half, 0, y) * (GameConstants.StoryFine / 2);
         long t = num / half;            // 256ths of a story up from the floor
         long rem = num % half;
         int pitch = (int)video.BufferPitch;
@@ -75,7 +70,7 @@ internal sealed class SeeThroughPosts(
         int lowercolumn = WallPosts.TextureColumn(lower, render.SeeThroughLowerOfs[at]);
         int uppercolumn = WallPosts.TextureColumn(upper, render.SeeThroughUpperOfs[at]);
         byte[] shade = render.SeeThroughLight[at];
-        int shadeofs = lighting.ShadeOffsetForHeight(height);
+        int shadeofs = lighting.ShadeOffsetForHeight(height >> RenderState.HeightShift);
 
         unsafe
         {
@@ -94,7 +89,7 @@ internal sealed class SeeThroughPosts(
                 if (texel != Mask)
                     dest[y * pitch] = shade[shadeofs + texel];
 
-                rem += GameConstants.StoryFine / 2;
+                rem += WallPosts.RowStep;
                 while (rem >= half)
                 {
                     rem -= half;

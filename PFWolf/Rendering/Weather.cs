@@ -24,11 +24,10 @@ internal sealed class Weather(
     Lighting lighting,
     RenderState render,
     GameSession session,
-    Func<int, int> floorRow,
     SeeThroughPosts? seeThrough = null,
     PointDrawing? points = null)
 {
-    readonly PointDrawing points = points ?? new PointDrawing(video, render, floorRow, seeThrough);
+    readonly PointDrawing points = points ?? new PointDrawing(video, render, seeThrough);
 
     internal WeatherInfo? LevelWeather;      // the level's rain or snow, null for none
     internal string? LevelWeatherName;

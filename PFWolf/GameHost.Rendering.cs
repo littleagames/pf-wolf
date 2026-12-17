@@ -246,14 +246,14 @@ internal static partial class GameHost
     // Rain and snow (Rendering/Weather.cs)
     static Weather weather = null!;     // made in InitServices
 
-    static Weather MakeWeather() => new(GameEngineManager, _videoManager, MapManager, lighting, Render, Session, FloorRow, seeThroughPosts, pointDrawing);
+    static Weather MakeWeather() => new(GameEngineManager, _videoManager, MapManager, lighting, Render, Session, seeThroughPosts, pointDrawing);
 
     // ==== Particles ==============================================================================
 
     // Rain, snow and particles drawn in among the sprites (Rendering/PointDrawing.cs)
     static PointDrawing pointDrawing = null!;       // made in InitServices
 
-    static PointDrawing MakePointDrawing() => new(_videoManager, Render, FloorRow, seeThroughPosts);
+    static PointDrawing MakePointDrawing() => new(_videoManager, Render, seeThroughPosts);
 
     // Particle effects, only for show (Rendering/Particles.cs)
     static Particles particles = null!;     // made in InitServices
@@ -269,7 +269,7 @@ internal static partial class GameHost
     // Doors with masked textures, drawn among the sprites (Rendering/SeeThroughPosts.cs)
     static SeeThroughPosts seeThroughPosts = null!;     // made in InitServices
 
-    static SeeThroughPosts MakeSeeThroughPosts() => new(_videoManager, lighting, Render, FloorRow);
+    static SeeThroughPosts MakeSeeThroughPosts() => new(_videoManager, lighting, Render);
 
     // Whether a door's own faces, or its locked ones, are masked textures: sight goes through it shut
     static bool DoorSeesThrough(MapTextureTranslation door) =>

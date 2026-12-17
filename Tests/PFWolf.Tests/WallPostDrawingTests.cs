@@ -11,6 +11,7 @@ namespace PFWolf.Tests;
 public class WallPostDrawingTests
 {
     private const int Width = 4, Height = 128;
+    private const int Pixel = 1 << RenderState.HalfShift;      // half a story is given in 256ths of a pixel
 
     private byte[] _screen = null!;
     private GCHandle _pinned;
@@ -74,7 +75,7 @@ public class WallPostDrawingTests
         _render.CenterY = Height - 64;
 
         // Act
-        _posts.DrawPost(1, 64, 0, 1, Rows(128, 128), 0, Rows(128, 128), 0, Unshaded, 0);
+        _posts.DrawPost(1, 64 * Pixel, 0, 1, Rows(128, 128), 0, Rows(128, 128), 0, Unshaded, 0);
 
         // Assert: a screen row a texel, rows 0 to 127
         Assert.That(Upward(1), Is.EqualTo(Enumerable.Range(1, 128).Select(i => (byte)i).ToArray()));
@@ -87,7 +88,7 @@ public class WallPostDrawingTests
         _render.CenterY = Height - 64;
 
         // Act
-        _posts.DrawPost(1, 64, 0, 1, Rows(64, 128), 0, Rows(64, 128), 0, Unshaded, 0);
+        _posts.DrawPost(1, 64 * Pixel, 0, 1, Rows(64, 128), 0, Rows(64, 128), 0, Unshaded, 0);
 
         // Assert: its bottom 64 rows, each 2 screen rows high, as before
         Assert.That(Upward(1), Is.EqualTo(Enumerable.Range(0, 128).Select(k => (byte)(1 + k / 2)).ToArray()));
@@ -100,7 +101,7 @@ public class WallPostDrawingTests
         _render.CenterY = Height - 32;
 
         // Act
-        _posts.DrawPost(1, 32, 0, 2, Rows(128, 256), 0, Rows(128, 256), 0, Unshaded, 0);
+        _posts.DrawPost(1, 32 * Pixel, 0, 2, Rows(128, 256), 0, Rows(128, 256), 0, Unshaded, 0);
 
         // Assert: 64 pixels a story shows every other one of the 256 rows, all the way up
         Assert.That(Upward(1), Is.EqualTo(Enumerable.Range(0, 128).Select(k => (byte)(1 + 2 * k)).ToArray()));
@@ -113,7 +114,7 @@ public class WallPostDrawingTests
         _render.CenterY = Height - 32;
 
         // Act
-        _posts.DrawPost(1, 32, 0, 2, Rows(64, 64, first: 1), 0, Rows(128, 128, first: 100), 0, Unshaded, 0);
+        _posts.DrawPost(1, 32 * Pixel, 0, 2, Rows(64, 64, first: 1), 0, Rows(128, 128, first: 100), 0, Unshaded, 0);
 
         // Assert: the jamb's 64 rows, then the wall's story from its own bottom, every other row
         var expected = Enumerable.Range(0, 64).Select(k => (byte)(1 + k))
@@ -128,7 +129,7 @@ public class WallPostDrawingTests
         _render.CenterY = Height - 64;
 
         // Act
-        _posts.DrawPost(1, 64, 0, 1, Rows(128, 64), 0, Rows(128, 64), 0, Unshaded, 0);
+        _posts.DrawPost(1, 64 * Pixel, 0, 1, Rows(128, 64), 0, Rows(128, 64), 0, Unshaded, 0);
 
         // Assert: its 64 rows twice
         var once = Enumerable.Range(1, 64).Select(i => (byte)i);
@@ -145,11 +146,37 @@ public class WallPostDrawingTests
             patch.RawData[x * 128 + 127 - 5] = 0xff;
 
         // Act: on the player's story (map story 0, so story 1)
-        _posts.DrawPatch(1, 64, 0, 1, patch, 0, 1, Unshaded, 0);
+        _posts.DrawPatch(1, 64 * Pixel, 0, 1, patch, 0, 1, Unshaded, 0);
 
         // Assert
         var expected = Enumerable.Range(0, 128).Select(r => r == 5 ? (byte)0 : (byte)(1 + r)).ToArray();
         Assert.That(Upward(1), Is.EqualTo(expected));
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(97)]
+    [TestCase(255)]
+    public void A_Half_Story_Between_Whole_Pixels_Draws_Each_Story_Up_To_Its_Top(int fraction)
+    {
+        // Arrange: three stories of 40-odd pixels, a tall level's rows; a texture of three stories,
+        // so a row past the top (or under the bottom) would show a texel from the wrong end
+        _render.FineRows = true;
+        _render.CenterY = Height - 21;
+        int half = 20 * Pixel + fraction;
+
+        // Act
+        _posts.DrawPost(1, half, 0, 3, Rows(64, 192), 0, Rows(64, 192), 0, Unshaded, 0);
+
+        // Assert: from the bottom up to the top row, each row's texel is the one at its height
+        int top = _render.RowAtHalf(half, 3), bottom = _render.RowAtHalf(half, 0) - 1;
+        Assert.That((_screen[(top - 1) * Width + 1], _screen[Math.Min(bottom + 1, Height - 1) * Width + 1]), Is.EqualTo(((byte)0, bottom == Height - 1 ? _screen[bottom * Width + 1] : (byte)0)));
+        for (int y = top; y <= bottom; y++)
+        {
+            double up = (_render.CenterY - (y + 1)) / (half / (double)Pixel) * 32 + 32;     // texels over the floor
+            Assert.That(_screen[y * Width + 1], Is.InRange(1, 192));
+            Assert.That(_screen[y * Width + 1], Is.EqualTo(1 + Math.Floor(up)).Within(1), $"row {y}");
+        }
     }
 
     [TestCase(0, 64, 0)]

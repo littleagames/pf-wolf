@@ -32,8 +32,8 @@ public class WallPostsTests
     public void A_Wall_Twice_As_Far_Along_The_View_Is_Half_As_Tall()
     {
         // Act
-        short near = _posts.HeightAt(12 * Tile + Tile / 2, 10 * Tile + Tile / 2);
-        short far = _posts.HeightAt(14 * Tile + Tile / 2, 10 * Tile + Tile / 2);
+        int near = _posts.HeightAt(12 * Tile + Tile / 2, 10 * Tile + Tile / 2);
+        int far = _posts.HeightAt(14 * Tile + Tile / 2, 10 * Tile + Tile / 2);
 
         // Assert
         Assert.That(near, Is.EqualTo(2 * far));
@@ -147,7 +147,7 @@ public class WallPostsTests
 
         // Assert
         Assert.That(_render.PostCount, Is.EqualTo(2));
-        Assert.That((_render.PostHeights[1], _render.PostStories[1], _render.PostLowerOfs[1], _render.PostUpperOfs[1]), Is.EqualTo(((short)100, (sbyte)2, 64, 128)));
+        Assert.That((_render.PostHeights[1], _render.PostStories[1], _render.PostLowerOfs[1], _render.PostUpperOfs[1]), Is.EqualTo((100, (sbyte)2, 64, 128)));
         Assert.That((_render.PostPatchOfs[1], _render.PostPatchStory[1]), Is.EqualTo((5, (byte)1)));
     }
 
@@ -156,8 +156,36 @@ public class WallPostsTests
     [TestCase(-2, 2)]                   // two down
     public void A_Storys_Row_Is_Measured_From_The_Floor_Row(int story, int stories)
     {
-        short height = 160;             // half a story is 20 pixels
+        int height = 160 << RenderState.HeightShift;    // half a story is 20 pixels
         Assert.That(_posts.RowAt(height, story), Is.EqualTo(_posts.FloorRow(20) + stories * 40));
+    }
+
+    [TestCase(1)]
+    [TestCase(3)]                       // in whole pixels, these tops jumped 5 rows
+    [TestCase(8)]                       // and 15
+    [TestCase(-3)]
+    public void A_Tall_Walls_Top_Moves_A_Row_At_A_Time_As_It_Gets_Farther(int story)
+    {
+        // Arrange: a level taller than a story, a 960 wide view's scale
+        _render.FineRows = true;
+        _render.HeightNumerator = 0xA0000;
+        int RowAlong(int nx) => _posts.RowAt(_posts.HeightAt(_render.ViewX + nx, _render.ViewY), story);
+
+        // Act / Assert: a 256th of a tile at a time, from 10 tiles off (where that's under a pixel even 8 stories up)
+        for (int nx = 10 * Tile; nx < 20 * Tile; nx += Tile / 256)
+            Assert.That(Math.Abs(RowAlong(nx + Tile / 256) - RowAlong(nx)), Is.LessThanOrEqualTo(1), $"nx {nx}");
+    }
+
+    [Test]
+    public void A_Level_Of_One_Story_Walls_Keeps_Vanillas_Whole_Pixels()
+    {
+        // Act: an odd distance, so the height has a fraction
+        int height = _posts.HeightAt(_render.ViewX + 7 * Tile + 1234, _render.ViewY);
+
+        // Assert: the height vanilla's divide gives, and rows from its whole pixels
+        int vanilla = _render.HeightNumerator / ((7 * Tile + 1234) >> 8);
+        Assert.That(height >> RenderState.HeightShift, Is.EqualTo(vanilla));
+        Assert.That((_posts.RowAt(height, 0), _posts.RowAt(height, 1)), Is.EqualTo((80 + (vanilla >> 3), 80 - (vanilla >> 3))));
     }
 
     [Test]
@@ -213,7 +241,7 @@ public class WallPostsTests
         // (8 a half-story pixel); the ceiling's rows likewise; nearer rows are nearer
         int half = 20;
         Assert.That(_render.DepthRows[_posts.FloorRow(half)], Is.EqualTo(half * 8).Within(8));
-        Assert.That(_render.DepthRows[_posts.RowAt((short)(half * 8), 1)], Is.EqualTo(half * 8).Within(8));
+        Assert.That(_render.DepthRows[_posts.RowAt(half * 8 << RenderState.HeightShift, 1)], Is.EqualTo(half * 8).Within(8));
         Assert.That(_render.DepthRows[150], Is.GreaterThan(_render.DepthRows[_posts.FloorRow(half)]));
 
         // with a sky there's no ceiling: the rows over the horizon are far off
@@ -282,7 +310,7 @@ public class WallPostsTests
         _posts.FinishColumn();
 
         // Assert: the level's flats draw it later; the rows it and the ceiling over it cover close in
-        short exit = _posts.HeightAt(12 * Tile, 10 * Tile + Tile / 2);
+        int exit = _posts.HeightAt(12 * Tile, 10 * Tile + Tile / 2);
         Assert.That(_render.PostCount, Is.Zero);
         Assert.That(_render.OpenBottom, Is.EqualTo(_posts.RowAt(exit, 0) - 1));
         Assert.That(_render.OpenTop, Is.EqualTo(_posts.RowAt(exit, 1)));
@@ -353,7 +381,7 @@ public class WallPostsTests
         CrossTile11();
 
         // Assert: its top a story down, then the ground three down, only below the block's bottom
-        short entry = _posts.HeightAt(11 * Tile, 10 * Tile + Tile / 2);
+        int entry = _posts.HeightAt(11 * Tile, 10 * Tile + Tile / 2);
         Assert.That(_render.PostCount, Is.EqualTo(2));
         Assert.That((_render.PostCapUp[0], _render.PostCapStory[0]), Is.EqualTo((true, (sbyte)-1)));
         Assert.That((_render.PostCapUp[1], _render.PostCapStory[1]), Is.EqualTo((true, (sbyte)-3)));
@@ -376,7 +404,7 @@ public class WallPostsTests
         // Assert: the player's floor is a cap too (rows under it are open through the gap, so the
         // level's flats can't be left to fill it); the lower one's top (three down) shows only
         // below the higher block's bottom
-        short entry = _posts.HeightAt(11 * Tile, 10 * Tile + Tile / 2);
+        int entry = _posts.HeightAt(11 * Tile, 10 * Tile + Tile / 2);
         var caps = Enumerable.Range(0, _render.PostCount).Where(p => _render.PostCapUp[p]).ToArray();
         Assert.That(caps.Select(p => _render.PostCapStory[p]), Is.EqualTo(new sbyte[] { 0, -3 }));
         Assert.That(_render.PostClipTop[caps[1]], Is.EqualTo(_posts.RowAt(entry, -2)));
