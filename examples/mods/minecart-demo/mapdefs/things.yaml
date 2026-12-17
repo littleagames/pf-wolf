@@ -1,0 +1,5 @@
+# The Minecart Demo's cart on the object plane (1000-1009 are this mod's), facing east, north, west
+# and south. patrol: 1 sends it off as the level starts; the patrol arrows (objects 90-97) are its
+# track.
+things:
+  1000-1003: { class: MinecartGuard, angles: [0, 90, 180, 270], patrol: 1 }

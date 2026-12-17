@@ -782,6 +782,15 @@ body riding the belt; seen 2026-11-15: the ice and belts render, the belt guard 
       and the wind tunnel to the exit, the boost pads to the crown, the thud sliding into a wall;
       whether the belts' chevrons and scrolling match the way they carry you.
 
+**Minecart Demo level** (`minecart-demo`, Floor 1; MinecartGameTests covers a whole lap, rolling on
+through Path, Fire, Pain and Death, being held up by the player, and a dead cart blocking the
+player and the other cart; seen 2026-12-17: the rails
+meet at the bends, the cart from the front and side, shot and killed on the move)
+- [ ] **(never tried)** Playing it through by hand to the exit; whether the two carts are fair;
+      the cart from behind and at the diagonals as it turns.
+- [ ] **(never tried)** Getting round two wrecks on the way in and at the exit; saving and loading
+      with the carts rolling, and with a wreck (still in the way); a network game.
+
 **Puzzles Demo level** (`puzzles-demo`, Floor 1; seen 2026-11-06: every panel opens and draws,
 the keypad's note and code open its closet)
 - [ ] **(never tried)** Solving each by hand and finding them fair: pipes (the valve's 8 s),

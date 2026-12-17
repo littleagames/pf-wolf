@@ -1,0 +1,15 @@
+# The level's floors (the flat plane, map plane 2: a tile's low byte is its floor), the pictures in
+# flats/. Indices 50 and up. Written by examples/tools/make-minecart-demo.ps1: MCDIRT is bare
+# ground, the rest the track, named for the sides of the tile it joins (MCEW east and west; two
+# pairs where a siding meets the loop).
+flats:
+  floor:
+    50: MCDIRT
+    51: MCEN
+    52: MCES
+    53: MCES_EW
+    54: MCEW
+    55: MCEW_NW
+    56: MCNS
+    57: MCNW
+    58: MCSW

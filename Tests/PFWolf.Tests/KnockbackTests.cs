@@ -27,6 +27,9 @@ public class KnockbackTests
         Window:
           parent: Guard
           flags: [WALLSPRITE]
+        Canister:
+          parent: Guard
+          flags: [KEEPSOLID]
         Rocket:
           properties:
             knockback: 16384
@@ -243,6 +246,27 @@ public class KnockbackTests
         Assert.That(guard.X, Is.EqualTo(Center(10) + 3 * 16384));
         Assert.That(guard.TileX, Is.EqualTo((byte)11));
         Assert.That((guard.DispX, guard.DispY), Is.EqualTo((0, 0)));
+    }
+
+    [Test]
+    public void A_Body_Still_In_The_Way_Takes_Its_Mark_Along()
+    {
+        // Arrange: a KEEPSOLID body, marked where it fell, shoved onto the next tile east
+        var body = Make("Canister", 10, 10);
+        body.Active = ActiveType.Yes;
+        _map.MarkActorTile(body);
+        foreach (var _ in Enumerable.Range(0, 3))
+            body.Knock(Rocket(8, 10));
+        body.Hitpoints = 0;
+        body.RuntimeFlags = (body.RuntimeFlags & ~ObjFlags.Shootable) | ObjFlags.NonMark;
+
+        // Act
+        _map.DoActor(body, 70);
+
+        // Assert: it blocks the tile it's on now, and no longer the one it left
+        Assert.That(body.TileX, Is.EqualTo((byte)11));
+        Assert.That(_map.ActorMarkAt(11, 10), Is.SameAs(body));
+        Assert.That(_map.ActorMarkAt(10, 10), Is.Null);
     }
 
     [Test]

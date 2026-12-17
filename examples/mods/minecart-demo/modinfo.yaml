@@ -1,0 +1,4 @@
+name: Minecart Demo
+version: "1.0"
+description: A guard in a minecart who never leaves his track - he rolls on round it while he aims, fires, flinches and dies.
+game-packs: [wolf3d]

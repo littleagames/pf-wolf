@@ -1,0 +1,62 @@
+# The Minecart Demo's enemy: a guard in a cart that follows its track whatever state he's in.
+#
+# What moves an actor is its frames' think, not its state. T_Path walks it along the patrol arrows
+# (objects 90-97 on the map), so with T_Path on every frame of every state the cart never leaves
+# the track: he aims, fires, flinches and dies on the move. A frame can have an action as well as
+# its think, which is how he shoots.
+#
+# The flags:
+#   BLIND             T_Path doesn't look out for the player. It must be here: without it, seeing
+#                     you sends him off to chase you, and T_Path in an enemy that's been roused
+#                     stops the game with an error. A_JumpIfInSight does the looking instead,
+#                     all round him.
+#   KEEPTILEONDEATH   killed between two tiles he rolls on to the next, rather than jumping back
+#   KEEPSOLID         dead, the cart is still in the way, of you and of the next cart
+#   NOKNOCKBACK       shots don't shove him off the rails
+MinecartGuard:
+  parent: Monster
+  flags: [BLIND, KEEPTILEONDEATH, KEEPSOLID, NOKNOCKBACK]
+  properties:
+    tag: "Minecart Guard"
+    health: 50
+    speed: 2048                 # 1/65536 tile a tic: a little over 2 tiles a second
+    points: 200
+    attacksound: "guard/attack"
+    deathsound: "guard/death"
+    dropitem: "DroppedClip"
+  states:
+    # Placed on the map with patrol: 1 he starts on Path. He's back here if there's no one left to
+    # fight (every player dead), so this rolls too.
+    Spawn:
+      - { frame: MCRT A 8, think: T_Path }
+      - goto Path
+    # About three quarters of a second between shots
+    Path:
+      - { frame: MCRT ABABA 8, think: T_Path }
+      - { frame: MCRT B 8, think: T_Path, action: 'A_JumpIfInSight("Fire", 12)' }
+    # Not called Attack: an enemy in a state of that name is drawn turned to whoever he's after,
+    # which would turn the cart on its rails. In any other he's drawn going the way he's going.
+    Fire:
+      - { frame: MCRT C 20, think: T_Path }
+      - { frame: MCRT D 8, think: T_Path, action: T_Shoot }
+      - { frame: MCRT C 12, think: T_Path }
+      - goto Path
+    Pain:
+      - { frame: MCRT E 10, think: T_Path }
+      - goto Path
+    # The first hit goes through here on its way to Pain (he's noticed you)
+    Chase:
+      - { frame: MCRT A 8, think: T_Path }
+      - goto Path
+    # The cart runs on a while with no one driving, then to the middle of a tile (A_StopOnTile, in
+    # scripts/minecart-demo.lua), and stops: Wreck has no T_Path.
+    Death:
+      - { frame: MCRT F 12, think: T_Path, action: A_DeathScream }
+      - { frame: MCRT G 12, think: T_Path }
+      - { frame: MCRT H 70, think: T_Path }
+      - goto Coast
+    Coast:
+      - { frame: MCRT H 1, think: T_Path, action: 'A_StopOnTile("Wreck")' }
+      - loop
+    Wreck:
+      - MCRT H -1

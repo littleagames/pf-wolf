@@ -2927,6 +2927,75 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
   powershell -ExecutionPolicy Bypass -File examples/tools/make-gimmicks-demo.ps1
   ```
 
+## Minecart Demo (`mods/minecart-demo`)
+
+A cave that replaces Floor 1 (Wolfenstein 3D only) with an enemy **on rails**: a guard in a
+minecart who goes round his track whatever else he's doing, rolling on while he aims, fires,
+flinches and dies. It's YAML, a level, art a script draws, and one small Lua action.
+
+```
+PFWolf.exe --file minecart-demo
+```
+
+It replaces Floor 1 like the other level demos, so switch on only one of them at a time.
+
+- **The start room:** the door north leads up to the track.
+- **The cavern:** two carts go round one loop, in and out of a tunnel down the west side. Each
+  guard shoots at you whenever he has a clear line within 12 tiles, whichever way he's going.
+  Stand on the rails and a cart stops against you until you move. Kill its guard and the cart
+  runs on a few tiles and stays there, in your way and the other cart's. There's ammo and a first
+  aid kit in the middle.
+- **The exit** is across the track on the east side.
+
+### How it works
+
+What moves an actor is its frames' `think`, not its state. `T_Path` walks an enemy along the
+patrol arrows, so an enemy with `think: T_Path` on every frame of every state never leaves them.
+Shooting is a frame's `action`, which it can have as well as a think. To make one of your own:
+
+- **Give it the `BLIND` flag.** Without it `T_Path` looks out for the player, sends the enemy off
+  to chase them, and stops the game with an error once it's been roused.
+  `A_JumpIfInSight("Fire", 12)` does the looking instead.
+- **Don't call its shooting state `Attack`.** An enemy in a state of that name is drawn turned to
+  whoever it's after, which would turn the cart on its rails. In any other (`Fire` here) its 8
+  views show the way it's going.
+- **`KEEPTILEONDEATH`** lets it roll on to the next tile as it dies rather than jump back to the
+  one it's over. It doesn't make the dead cart block anything: that's **`KEEPSOLID`**.
+  **`NOKNOCKBACK`** keeps shots from shoving it off its track.
+- **Stop a `KEEPSOLID` one in the middle of a tile.** An enemy holds one tile at a time, so a cart
+  left between two would have the next park halfway inside it. `A_StopOnTile("Wreck")`, the
+  demo's Lua action, rolls it to the middle of the tile it's heading for and stops it there.
+- **Leave a way round the track.** A wreck is there for good, so what the player has to reach
+  mustn't be through a gap one cart can fill.
+- **Put an arrow on every tile of the track,** not only at its corners. Blocked on a tile with an
+  arrow (by another enemy, say) it tries again till the way's clear; on one without, it stops for
+  good. A tile holds one object, so start the enemy on a siding beside the loop, as here.
+
+It goes from the middle of one tile to the middle of the next, so it turns sharply however the
+rails are drawn, and the cart and its rider are one actor: nothing in the engine can seat one
+actor in another that moves. While a cart waits for another to move on, it's drawn from the front.
+With you in front of one, the next can roll up into it: an enemy holds the tile it's heading for,
+even when you're keeping it from getting there.
+
+### What's in it
+
+- `actordefs/minecart-demo.yaml`: `MinecartGuard`.
+- `scripts/minecart-demo.lua`: `A_StopOnTile`.
+- `mapdefs/things.yaml`: objects 1000 to 1003, the cart facing east, north, west and south, with
+  `patrol: 1` so it sets off as the level starts.
+- `mapdefs/flats.yaml` and `flats/`: dirt, and the rails for each way the track crosses a tile.
+- `sprites/`: the cart (`MCRT`) rolling, aiming, firing, hit, dying and empty, from 8 sides in
+  five files a frame (`MCRTA2A8.png` is view 2, and mirrored view 8).
+- `maps/MAP01.wad`: the level.
+
+The pictures (placeholders), `mapdefs/flats.yaml` and the level are made by
+`tools/make-minecart-demo.ps1`. The level is an ASCII layout in it, with the track drawn as arrows
+(`>>>v`); the script follows them to place the patrol arrows and lay the rails. Edit it and run it
+again:
+
+```
+powershell -ExecutionPolicy Bypass -File examples/tools/make-minecart-demo.ps1
+```
 ## Multiplayer modes and arenas
 
 Playing with others, the host picks how (the lobby's Game row): Co-op, Deathmatch, Team

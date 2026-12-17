@@ -2954,6 +2954,10 @@ internal class MapManager
         bool marks = ob is Entities.Actors.Monster && (ob.RuntimeFlags & (ObjFlags.NonMark | ObjFlags.NeverMark)) == 0;
         if (marks)
             UnmarkActorTile((Entities.Actors.Monster)ob);
+        // So is a KEEPSOLID body, which may still be moving (a dead man's minecart rolling on, one
+        // shoved or sliding): its mark left behind would block every tile it had been on
+        else if (ob is Entities.Actors.Monster body && body.HasFlag("KEEPSOLID"))
+            LiftMark(body);
 
         // A shove from a hit eases out (Monster.Knockback.cs)
         if (ob is Entities.Actors.Monster { Pushing: true } shoved)
@@ -3066,6 +3070,16 @@ internal class MapManager
             UnmarkActorTile(ob.TileX, ob.TileY);
         else if (storygrids.TryGetValue(ob.Story, out var grid) && grid[ob.TileX, ob.TileY] is ActorMark)
             grid[ob.TileX, ob.TileY] = null;
+    }
+
+    /// <summary>Clears an enemy's own mark from its tile, leaving anything else that's there (another enemy's, a door)</summary>
+    internal void LiftMark(Entities.Actors.Monster ob)
+    {
+        if (!InMap(ob.TileX, ob.TileY))
+            return;
+        ref var spot = ref GridOf(ob)[ob.TileX, ob.TileY];
+        if (spot is ActorMark mark && ReferenceEquals(mark.Who, ob))
+            spot = null;
     }
 
     /// <summary>The enemy marked on a tile (MarkActorTile), if any</summary>

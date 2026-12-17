@@ -1853,6 +1853,8 @@ internal partial record Monster : Actor
         // and in the way (bstone's KeepSolid): it's marked again whenever its tile is free
         if (!HasFlag("KEEPTILEONDEATH"))
         {
+            if (HasFlag("KEEPSOLID") && (TileX, TileY) != (tilex, tiley))
+                MapManager.LiftMark(this);      // off the tile it was walking to; its next tic marks this one
             TileX = (byte)tilex;
             TileY = (byte)tiley;
             SyncPosition();
