@@ -321,6 +321,18 @@ internal sealed class SpriteDrawing(
                 // sees isn't somewhere the actor could be showing from. One on the map's edge
                 // has neighbours off it, which count as unseen.
                 bool Seen(int x, int y) => map.InMap(x, y) && map.Spotvis[x, y] && map.TileMap[x, y] == 0;
+                // One on another story is seen over the walls round it too (a sniper behind a
+                // window that's a wall on the player's story, where the view's rays stop): open
+                // floor the player sees within two tiles counts. It's clipped against what's in
+                // front of it in each column as it's drawn.
+                bool SeenNear()
+                {
+                    for (int dy = -2; dy <= 2; dy++)
+                        for (int dx = -2; dx <= 2; dx++)
+                            if (Seen(atx + dx, aty + dy))
+                                return true;
+                    return false;
+                }
                 if (!(map.Spotvis[atx, aty]
                     || Seen(atx - 1, aty)
                     || Seen(atx + 1, aty)
@@ -329,7 +341,8 @@ internal sealed class SpriteDrawing(
                     || Seen(atx + 1, aty - 1)
                     || Seen(atx, aty + 1)
                     || Seen(atx - 1, aty + 1)
-                    || Seen(atx + 1, aty + 1)))
+                    || Seen(atx + 1, aty + 1)
+                    || !map.OnPlayersStory(actor) && SeenNear()))
                 {
                     actor.RuntimeFlags &= ~ObjFlags.Visible;
                     continue;

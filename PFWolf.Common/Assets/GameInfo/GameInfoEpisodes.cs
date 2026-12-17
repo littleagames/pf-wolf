@@ -131,6 +131,14 @@ public record ClusterInfo
     public bool Hub { get; init; }
 
     /// <summary>
+    /// With hub: the cluster's levels are kept while the player is away in other clusters too
+    /// (a safehouse hub with missions of their own clusters: each mission starts afresh every
+    /// time it's played, and the hub is found as it was left on coming back). They're forgotten
+    /// only when a new game starts. Without it, leaving the cluster forgets them.
+    /// </summary>
+    public bool KeepWhileAway { get; init; }
+
+    /// <summary>
     /// Article shown after the win tally (Wolf3D's ENDARTn), when set
     /// </summary>
     public string? EndText { get; init; }

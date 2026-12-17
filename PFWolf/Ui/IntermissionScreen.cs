@@ -397,7 +397,7 @@ internal sealed class IntermissionScreen(GameEngineManager engine, AssetManager 
 
         lastBreathTime = (int)GameEngineManager.GetTimeCount();
         input.StartAck();
-        while (!input.CheckAck())
+        while (!engine.GameParams.NoWait && !input.CheckAck())     // scripted (--nowait): on at once
             BjBreathe();
 
         //

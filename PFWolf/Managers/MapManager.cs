@@ -512,9 +512,12 @@ internal class MapManager
 
                 // Things only stand on open floor: an object-plane value on a wall or door is
                 // something else (Blake Stone's door locks, switch and teleporter data), unless
-                // the thing is one made to sit in a wall (`in-wall: true`, a trap shooter)
+                // the thing is one made to sit in a wall (`in-wall: true`, a trap shooter), or
+                // plane 6 sets it on a story of its own that's open there (a sniper behind a
+                // window on story 2 over a ground floor that's solid on the player's story)
                 int objtile = MapSpot(x, y, 1);
-                if (data.Things.TryGetValue(objtile, out var thingXlat) && (!solid || thingXlat.InWall && !data.Doors.ContainsKey(tile)))
+                if (data.Things.TryGetValue(objtile, out var thingXlat)
+                    && (!solid || thingXlat.InWall && !data.Doors.ContainsKey(tile) || !data.Doors.ContainsKey(tile) && StandsOffStory(x, y)))
                 {
                     SpawnThing(x, y, thingXlat);
                     continue;
@@ -1516,6 +1519,19 @@ internal class MapManager
     /// player's story; else story 1, the ground (a street under the roofs).
     /// </summary>
     internal int ThingStory(int x, int y) => ThingStory(x, y, MapSpot(x, y, StoryPlane));
+
+    /// <summary>
+    /// Whether plane 6 sets a thing on a tile on another story than the player's, one that's open
+    /// there (no block takes it in): it stands there though the tile is
+    /// solid on the player's story
+    /// </summary>
+    internal bool StandsOffStory(int x, int y)
+    {
+        int story = MapSpot(x, y, StoryPlane);
+        if (story is < 1 or > GameConstants.MaxWallStories || story == Story)
+            return false;
+        return !TileBlocks(x, y).Any(block => block.Start <= story && story <= block.Stop);
+    }
 
     /// <summary>A thing's story, as <see cref="ThingStory(int, int)"/>, with its own setting (a UWMF extra thing's) in place of plane 6</summary>
     internal int ThingStory(int x, int y, int set)

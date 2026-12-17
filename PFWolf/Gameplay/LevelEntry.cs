@@ -34,16 +34,13 @@ internal sealed class LevelEntry(
 {
     /// <summary>
     /// Builds the level for GameState.MapOn (GameLoop): a kept hub level as it was left, or the
-    /// map afresh. Moving to another cluster forgets the kept levels. True when it's a kept level.
+    /// map afresh. Moving to another cluster forgets the kept levels (but a keep-while-away hub's). True when it's a kept level.
     /// </summary>
     internal bool EnterLevel()
     {
         mapManager.ExitSwitch.Clear();
         if (hubs.LevelMap != null && hubs.ClusterOf(hubs.LevelMap) != hubs.ClusterOf(session.GameState.MapOn))
-        {
-            hubs.HubLevels.Clear();
-            hubs.FloorScores.Clear();
-        }
+            hubs.ForgetLevelsAway();
 
         bool restored = RestoreHubLevel(session.GameState.MapOn);
         if (!restored)

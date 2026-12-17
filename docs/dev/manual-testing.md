@@ -1041,6 +1041,13 @@ the keypad's note and code open its closet)
       dying in a level and in the hub, saving and loading mid-hub (kept levels, entrance), and a
       second trip into a finished level (back at its elevator, enemies still dead, its elevator
       switch up again and taking you back to the hub; the hub's lever up again too).
+- [ ] A hub kept between missions (game-info `keep-while-away`, the Midnight Resistance
+      prototypes' safehouse): it's as it was left after a mission of another cluster, the mission
+      starts afresh (headless, 2026-12-16). **(never tried)** by hand: the panels, dying in a
+      mission, a new game forgetting the hub.
+- [ ] Things behind a wall on another story (a plane-6 story that's open there: the prototypes'
+      snipers) are placed and drawn (headless screenshot, 2026-12-16). **(never tried)** by hand:
+      shooting them in their windows, them shooting back, none showing through a wall.
 - [ ] **(never tried)** Mission Demo: the elevator used with objectives left stays up (refused),
       then works once they're done. Floor 2 (The Transmitter): the gold-key elevator tried before
       the transmitter's wrecked says so and keeps the key (status bar), then takes you out (and

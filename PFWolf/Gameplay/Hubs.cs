@@ -9,7 +9,8 @@ namespace PFWolf.Gameplay;
 
 A cluster with `hub: true` (game-info) keeps its levels as they were left: going back to
 one finds it as the player left it (Blake Stone's floors). Each level left is kept as a
-save's level body, with its counts, until the game moves to another cluster or starts anew.
+save's level body, with its counts, until the game moves to another cluster or starts anew
+(a `keep-while-away` hub's, only until the game starts anew: a safehouse between missions).
 Saves hold the kept levels, the maps the player has been on (the elevator's unlocked
 floors) and the player as they came into the level, which game-info's
 death.restores-level-start puts them back to when they die.
@@ -91,6 +92,23 @@ internal sealed class Hubs(GameEngineManager engine, MapManager mapManager, Game
             if (info.Cluster == cluster && info.FloorNumber >= 0 && !FloorOpen(map) && UnlockedMaps.Add(map))
                 opened++;
         return opened;
+    }
+
+    /// <summary>Whether a map's cluster is a hub kept while the player is away (game-info keep-while-away)</summary>
+    internal bool IsKeptWhileAway(string map) =>
+        engine.GetGameInfo().Maps.TryGetValue(map, out var info)
+        && engine.GetGameInfo().Clusters.TryGetValue(info.Cluster, out var cluster) && cluster.Hub && cluster.KeepWhileAway;
+
+    /// <summary>
+    /// The game has moved to another cluster: the kept levels are forgotten, but those of a
+    /// keep-while-away hub (a safehouse the player comes back to between missions)
+    /// </summary>
+    internal void ForgetLevelsAway()
+    {
+        foreach (var map in HubLevels.Keys.Where(m => !IsKeptWhileAway(m)).ToList())
+            HubLevels.Remove(map);
+        foreach (var map in FloorScores.Keys.Where(m => !IsKeptWhileAway(m)).ToList())
+            FloorScores.Remove(map);
     }
 
     /// <summary>A new game: nothing kept, nowhere been</summary>
