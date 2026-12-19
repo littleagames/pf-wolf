@@ -224,7 +224,26 @@ public class CrouchingTests
     public void A_Crouched_Back_Stab_Needs_The_Crouch(string weapon, bool crouching, bool stabs)
     {
         // Arrange: the player right behind the guard, both facing east
-        var guard = GuardWithPlayerAt(-1.1, 0);
+        var (guard, attacks) = KnifeBehindGuard(ObjDir.East, weapon, crouching);
+
+        // Act / Assert
+        Assert.That(attacks.BackstabTarget(), stabs ? Is.SameAs(guard) : Is.Null);
+    }
+
+    [Test]
+    public void One_That_Faces_No_Way_Has_No_Back_To_Stab()
+    {
+        // Arrange: mapdefs `angles: -1` (its angle is left at 0, east)
+        var (_, attacks) = KnifeBehindGuard(ObjDir.NoDir, "Knife", crouching: false);
+
+        // Act / Assert
+        Assert.That(attacks.BackstabTarget(), Is.Null);
+    }
+
+    // An unaware guard facing that way, and the player just west of it, facing east, weapon in hand
+    private (Monster Guard, PlayerAttacks Attacks) KnifeBehindGuard(ObjDir facing, string weapon, bool crouching)
+    {
+        var guard = GuardWithPlayerAt(-1.1, 0, facing);
         guard.Hitpoints = 25;
         guard.RuntimeFlags |= ObjFlags.Shootable | ObjFlags.Visible;
         guard.ViewX = 160;
@@ -236,8 +255,6 @@ public class CrouchingTests
         var player = _session.Player;
         var attacks = new PlayerAttacks(_map, _actors, new FactionManager(new Lazy<AssetManager>(() => new AssetManager()), new Lazy<InventoryManager>(() => _actors)), null!, _session,
             new PlayerAttackHooks(() => (player.X, player.Y, 0, 0x10000), () => 160, () => 10, (_, _, _) => { }, _ => { }, () => 1));
-
-        // Act / Assert
-        Assert.That(attacks.BackstabTarget(), stabs ? Is.SameAs(guard) : Is.Null);
+        return (guard, attacks);
     }
 }

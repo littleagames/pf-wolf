@@ -250,7 +250,10 @@ internal sealed class PlayerAttacks(
         return Math.Min(d, 360 - d);
     }
 
-    bool BackTurned(Entities.Actors.Monster monster) => BackTurned(ProjectileActions.FacingAngle(monster), session.Player.Angle);
+    // One that faces no way (mapdefs `angles: -1`: it sees all round) has no back to turn, as End of
+    // Destiny's KnifeAttack, where a nodir enemy can't be stabbed in it
+    bool BackTurned(Entities.Actors.Monster monster) =>
+        monster.Dir != ObjDir.NoDir && BackTurned(ProjectileActions.FacingAngle(monster), session.Player.Angle);
 
     /// <summary>An enemy facing within 30 degrees of the way the player does has its back to them</summary>
     internal static bool BackTurned(int enemyFacing, int playerAngle) => Apart(enemyFacing, playerAngle) < 30;
