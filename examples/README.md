@@ -623,7 +623,8 @@ keeping the version before each save as `NAME.pk3.bak`.
   and automap colors, and its level-end and victory screens.
 - `graphics/`: the title, signon screen and font sheets, and the pictures the shared menus and
   the engine draw by name, which Wolf3D's VGAGRAPH would give: `c_cursor1`/`2` (the menu cursor),
-  `c_selected`/`c_notselected`, `c_diskloading1`/`2`, and the headings `c_options`, `c_control`,
+  `c_selected`/`c_notselected`, `c_diskloading1`/`2` (without them the Loading/Saving box is just
+  its text), and the headings `c_options`, `c_control`,
   `c_customize`, `c_loadgame`, `c_savegame`, `c_fxtitle` and `c_mouselback`.
 - `textures/`, `sprites/`, `sounds/` and `maps/MAP01.wad`: the walls, the blaster and pickups,
   the sounds (with `sounds/sound-seq.yaml` naming them) and the level.

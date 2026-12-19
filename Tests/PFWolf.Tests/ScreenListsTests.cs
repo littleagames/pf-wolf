@@ -151,4 +151,16 @@ public class LoadSaveLayoutTests
         Assert.That(layout.HelpY + 7, Is.LessThanOrEqualTo(171));
         Assert.That(layout.Details, Has.Count.EqualTo(6));
     }
+
+    // A game with no disk pictures: the Loading/Saving box fits its text, centred where the disk's box is
+    [Test]
+    public void ProgressBoxWithoutADiskFitsTheText()
+    {
+        var (x, y, w, h, textX, textY) = LoadSaveScreen.TextOnlyBox(80, 13);
+
+        Assert.That((w, h), Is.EqualTo((94, 21)));
+        Assert.That((textX - x, textY - y), Is.EqualTo((7, 4)));
+        Assert.That(x + w / 2, Is.EqualTo(LoadSaveScreen.LsaX + LoadSaveScreen.LsaW / 2).Within(1));
+        Assert.That(y + h / 2, Is.EqualTo(LoadSaveScreen.LsaY + LoadSaveScreen.LsaH / 2).Within(1));
+    }
 }

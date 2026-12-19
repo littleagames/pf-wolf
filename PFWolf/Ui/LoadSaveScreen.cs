@@ -346,7 +346,8 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
 
     /// <summary>
     /// The "Loading..." or "Saving..." box, with the disk the save code animates; where the disk
-    /// goes, or (0, 0) for none. With the layout's progress-message, Blake Stone's screen instead.
+    /// goes, or (0, 0) for none: a game with no disk pictures gets a box round just the text. With
+    /// the layout's progress-message, Blake Stone's screen instead.
     /// </summary>
     internal (int DiskX, int DiskY) DrawLSAction(int which)
     {
@@ -356,21 +357,38 @@ internal sealed class LoadSaveScreen(GameEngineManager engine, AssetManager asse
             return (0, 0);
         }
 
-        DrawLSActionBox(which);
-        return (LsaX + 8, LsaY + 5);
+        bool disk = graphics.HasPicture("c_diskloading1");
+        DrawLSActionBox(which, disk);
+        return disk ? (LsaX + 8, LsaY + 5) : (0, 0);
     }
 
-    private void DrawLSActionBox(int which)
+    private void DrawLSActionBox(int which, bool disk)
     {
-        var language = assets.GetText("en-us");
-        draw.DrawWindow(LsaX, LsaY, LsaW, LsaH, "TEXTCOLOR");
-        draw.DrawOutline(LsaX, LsaY, LsaW, LsaH, "Black", "HIGHLIGHT");
-        graphics.DrawPic("c_diskloading1", LsaX + 8, LsaY + 5);
+        var text = (which == 0 ? "$STR_LOADING" : "$STR_SAVING").ToLanguageText(assets.GetText("en-us")) + "...";
+        var style = new TextStyle(UiFonts.LargeFont, "Black", "TEXTCOLOR");
+        var (x, y, w, h, textX, textY) = (LsaX, LsaY, LsaW, LsaH, LsaX + 46, LsaY + 13);
+        if (!disk)
+        {
+            ui.MeasureText(text, style.Font, out int textWidth, out int textHeight);
+            (x, y, w, h, textX, textY) = TextOnlyBox(textWidth, textHeight);
+        }
 
-        var text = which == 0 ? "$STR_LOADING" : "$STR_SAVING";
-        ui.TextAt(LsaX + 46, LsaY + 13, new TextStyle(UiFonts.LargeFont, "Black", "TEXTCOLOR")).Print(text.ToLanguageText(language) + "...");
+        draw.DrawWindow(x, y, w, h, "TEXTCOLOR");
+        draw.DrawOutline(x, y, w, h, "Black", "HIGHLIGHT");
+        if (disk)
+            graphics.DrawPic("c_diskloading1", LsaX + 8, LsaY + 5);
+        ui.TextAt(textX, textY, style).Print(text);
 
         video.Update();
+    }
+
+    /// <summary>The box with no disk: fitted round the text, its middle where the disk's box has its</summary>
+    internal static (int X, int Y, int W, int H, int TextX, int TextY) TextOnlyBox(int textWidth, int textHeight)
+    {
+        const int marginX = 7, marginY = 4;
+        int w = textWidth + 2 * marginX, h = textHeight + 2 * marginY;
+        int x = LsaX + (LsaW - w) / 2, y = LsaY + (LsaH - h) / 2;
+        return (x, y, w, h, x + marginX, y + marginY);
     }
 
     ////////////////////////
