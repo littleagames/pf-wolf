@@ -195,7 +195,7 @@ internal static partial class GameHost
 
     // A map's starting loadout (Gameplay/MapLoadouts.cs)
     static MapLoadouts? _mapLoadouts;
-    static MapLoadouts MapLoadouts => _mapLoadouts ??= new MapLoadouts(InventoryManager, playerWeapons, Session);
+    static MapLoadouts MapLoadouts => _mapLoadouts ??= new MapLoadouts(InventoryManager, playerWeapons, statusBarDrawing, Session);
 
     internal static void SetupGameLevel() => levelSetup.SetupGameLevel();
 

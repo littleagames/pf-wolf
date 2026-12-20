@@ -9,7 +9,7 @@ namespace PFWolf.Gameplay;
 /// magazine stays, as the original's clips did), items given, and health set or capped. A saved
 /// game loads as it was.
 /// </summary>
-internal sealed class MapLoadouts(InventoryManager inventory, PlayerWeapons weapons, GameSession session)
+internal sealed class MapLoadouts(InventoryManager inventory, PlayerWeapons weapons, StatusBarDrawing statusBar, GameSession session)
 {
     /// <summary>Gives every player the loadout (none: nothing changes)</summary>
     internal void Apply(MapLoadout? loadout)
@@ -23,7 +23,10 @@ internal sealed class MapLoadouts(InventoryManager inventory, PlayerWeapons weap
         }
 
         // The status bar was drawn before the level was set up (GameLoop's DrawPlayScreen), with
-        // what the player had then: its weapon and ammo show the loadout's
+        // what the player had then: the parts a loadout changes show its own
+        statusBar.DrawHealth();
+        statusBar.DrawFace();
+        statusBar.DrawKeys();           // a key given
         weapons.DrawWeapon();
         weapons.DrawAmmo();
     }

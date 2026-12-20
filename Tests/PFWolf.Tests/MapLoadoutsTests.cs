@@ -1,4 +1,6 @@
 using PFWolf.Assets;
+using PFWolf.Fonts;
+using PFWolf.Managers;
 
 namespace PFWolf.Tests;
 
@@ -47,6 +49,17 @@ public class MapLoadoutsTests
     private GameSession _session = null!;
     private InventoryManager _inventory = null!;
     private MapLoadouts _loadouts = null!;
+    private StatusBarDrawing _bar = null!;
+    private RecordingFont _numbers = null!;
+
+    // Keeps what's drawn in it instead of drawing it
+    private sealed class RecordingFont : Font
+    {
+        public List<string> Drawn { get; } = [];
+        public override int Height => 8;
+        public override int Advance(char ch) => 8;
+        protected override void DrawText(ITextCanvas video, int x, int y, string text, string color, bool silhouette, byte[]? rowColors) => Drawn.Add(text);
+    }
 
     [SetUp]
     public void Make()
@@ -60,10 +73,16 @@ public class MapLoadoutsTests
         _session.PlayerState.Weapon = _session.PlayerState.ChosenWeapon = "Shotgun";
         _session.PlayerState.Health = 80;
 
-        var bar = new StatusBarDrawing(null!, null, null!, null!, _inventory, null!, null!, null!, _session,
+        // A bar with no layout, so nothing's drawn, until a test gives it one
+        var noAssets = new Lazy<AssetManager>(() => throw new InvalidOperationException("no assets in this test"));
+        var video = new VideoManager(noAssets);
+        var fonts = new FontManager(noAssets, video);
+        fonts.Register("Numbers", _numbers = new RecordingFont());
+        var graphics = new GraphicManager(video, noAssets, fonts);
+        _bar = new StatusBarDrawing(null!, null, video, graphics, _inventory, null!, null!, new UiText(graphics, fonts), _session,
             new Configuration.GameSettings(), new StatusBarHooks(map => map, (text, _, _) => [text]));
-        var weapons = new PlayerWeapons(_inventory, null!, bar, _session, new PlayerWeaponsHooks(_ => { }));
-        _loadouts = new MapLoadouts(_inventory, weapons, _session);
+        var weapons = new PlayerWeapons(_inventory, null!, _bar, _session, new PlayerWeaponsHooks(_ => { }));
+        _loadouts = new MapLoadouts(_inventory, weapons, _bar, _session);
     }
 
     private static MapLoadout Loadout(string yaml) => PFWolf.Loaders.YamlDataEntryLoader.Deserialize<MapLoadout>(yaml);
@@ -97,6 +116,22 @@ public class MapLoadoutsTests
         Assert.That(_session.PlayerState.Health, Is.EqualTo(1));
         Assert.That(_inventory.Items.Where(i => i.Value > 0).Select(i => i.Key), Is.EquivalentTo(new[] { "PistolMag", "Medkit" }));
         Assert.That(_session.PlayerState.Weapon, Is.Null);
+    }
+
+    [TestCase("health: 50\n", " 50")]
+    [TestCase("health-cap: 30\n", " 30")]
+    public void The_Status_Bar_Shows_The_Health_It_Sets(string loadout, string shown)
+    {
+        // Arrange: the bar drawn before the level was set up, as GameLoop's is
+        _bar.StatusBar = new StatusBarAsset(new() { ["health"] = new StatusBarElement { Digits = 3, Font = "Numbers" } });
+        _bar.DrawHealth();
+        Assert.That(_numbers.Drawn, Is.Not.Empty.And.All.EqualTo(" 80"));
+
+        // Act
+        _loadouts.Apply(Loadout(loadout));
+
+        // Assert
+        Assert.That(_numbers.Drawn[^1], Is.EqualTo(shown));
     }
 
     [Test]
