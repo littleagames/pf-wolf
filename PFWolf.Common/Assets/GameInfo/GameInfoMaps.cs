@@ -391,6 +391,12 @@ public record MapLoadout
     /// </summary>
     public bool TakeWeapons { get; init; }
 
+    /// <summary>
+    /// Items taken, every one held (End of Destiny's secret levels take the medkits: `take: [Medkit]`),
+    /// after the weapons and before what's given
+    /// </summary>
+    public List<string> Take { get; init; } = new();
+
     /// <summary>Items given (class: amount), weapons included</summary>
     public Dictionary<string, int> Give { get; init; } = new();
 

@@ -240,6 +240,39 @@ public class CrouchingTests
         Assert.That(attacks.BackstabTarget(), Is.Null);
     }
 
+    // A guard that keeps the blows dealt to it (its type, as Monster.Damage would see it) instead of taking them
+    private sealed record BlowRecorder : Monster
+    {
+        [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+        public BlowRecorder(Monster guard) : base(guard) { }
+        public List<(uint Damage, string? Type)> Blows { get; } = [];
+        internal override void Damage(uint damage, PFWolf.Entities.Actors.Actor? attacker = null) => Blows.Add((damage, BlowType));
+    }
+
+    [TestCase(false, true)]
+    [TestCase(true, false)]     // already fighting: an ordinary blow (at most 15)
+    public void A_Back_Stab_Kills_Only_An_Unaware_Enemy(bool fighting, bool stabbed)
+    {
+        // Arrange: right behind the guard (25 health), both facing east
+        var (guard, attacks) = KnifeBehindGuard(ObjDir.East, "Knife", crouching: false);
+        var recorder = new BlowRecorder(guard);
+        _map.GetActors().Remove(guard);
+        _map.GetActors().AddLast(recorder);
+        if (fighting)
+            recorder.RuntimeFlags |= ObjFlags.AttackMode;
+
+        // Act
+        attacks.KnifeAttack(_session.Player);
+
+        // Assert: a back-stab is a blow of all its health, of the Backstab type
+        Assert.That(recorder.Blows, Has.Count.EqualTo(1));
+        var (damage, type) = recorder.Blows[0];
+        if (stabbed)
+            Assert.That((damage, type), Is.EqualTo((25u, "Backstab")));
+        else
+            Assert.That(damage <= 15 && type == null, Is.True, $"{damage} {type}");
+    }
+
     // An unaware guard facing that way, and the player just west of it, facing east, weapon in hand
     private (Monster Guard, PlayerAttacks Attacks) KnifeBehindGuard(ObjDir facing, string weapon, bool crouching)
     {

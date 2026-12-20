@@ -6,7 +6,8 @@ namespace PFWolf.Gameplay;
 /// <summary>
 /// A map's starting loadout (game-info map `loadout:`, Midnight Assault's SetupMapSpecialFeatures):
 /// as the level starts afresh, each player's weapons and ammo can be taken (what's loaded in a
-/// magazine stays, as the original's clips did), items given, and health set or capped. A saved
+/// magazine stays, as the original's clips did), other items taken (`take:`, End of Destiny's
+/// medkits on its secret levels), items given, and health set or capped. A saved
 /// game loads as it was.
 /// </summary>
 internal sealed class MapLoadouts(InventoryManager inventory, PlayerWeapons weapons, StatusBarDrawing statusBar, GameSession session)
@@ -57,6 +58,17 @@ internal sealed class MapLoadouts(InventoryManager inventory, PlayerWeapons weap
                     inventory.Take(item, count);
             }
             armed = true;
+        }
+
+        foreach (var item in loadout.Take)
+        {
+            if (inventory.FindClass(item, "Inventory") == null)
+            {
+                Console.WriteLine($"Map loadout: no item class {item} to take.");
+                continue;
+            }
+            if (inventory.Take(item, int.MaxValue) > 0 && inventory.FindClass(item, "Weapon") != null)
+                armed = true;       // a weapon taken: another goes in hand
         }
 
         foreach (var (item, amount) in loadout.Give)

@@ -204,8 +204,9 @@ internal sealed class PlayerAttacks(
         }
 
         // A weapon with weapon.backstab kills an enemy outright from behind while it's unaware
-        // (Midnight Assault's knife: KnifeAttack's "insta-kill if back-stabbed")
-        if (closest is Entities.Actors.Monster target && WeaponIs("weapon.backstab") && PlacedToBackstab && BackTurned(target))
+        // (Midnight Assault's knife: KnifeAttack's "insta-kill if back-stabbed"; End of Destiny's,
+        // !FL_ATTACKMODE): one already fighting takes an ordinary blow
+        if (WeaponIs("weapon.backstab") && BackstabTarget() is { } target && ReferenceEquals(target, closest))
         {
             // its own damage type, for the death it dies (weapon.backstabtype, Backstab when not set:
             // Monster DEATH STATES); End of Destiny's are stealth kills

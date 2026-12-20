@@ -160,6 +160,22 @@ public class MapLoadoutsTests
     }
 
     [Test]
+    public void End_Of_Destiny_Secret_Level_Takes_The_Medkits_Too()
+    {
+        _loadouts.Apply(Loadout("take-weapons: true\ntake: [Medkit]\ngive: { Knife: 1 }\n"));
+        Assert.That(_inventory.Items.Where(i => i.Value > 0).Select(i => i.Key), Is.EquivalentTo(new[] { "Knife", "PistolMag" }));
+    }
+
+    [Test]
+    public void Taking_The_Weapon_In_Hand_Puts_Another_There()
+    {
+        _loadouts.Apply(Loadout("take: [Shotgun]\n"));
+        Assert.That(_inventory.Has("Shotgun"), Is.False);
+        Assert.That(_session.PlayerState.Weapon, Is.EqualTo("Pistol"));
+        Assert.That(_inventory.Has("AmmoShells"), Is.True);
+    }
+
+    [Test]
     public void No_Loadout_Changes_Nothing()
     {
         _loadouts.Apply(null);
