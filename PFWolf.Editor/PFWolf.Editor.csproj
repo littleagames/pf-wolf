@@ -26,10 +26,12 @@
     <AssemblyMetadata Include="Website" Value="https://www.littleagames.com" />
   </ItemGroup>
 
-  <!-- The window icon (App.axaml) and the splash screen's logo; the source art is icons/pfwolf-editor.svg -->
+  <!-- The window icon (App.axaml) and the splash screen's logos, the editor's and Little A Games';
+       the editor's source art is icons/pfwolf-editor.svg -->
   <ItemGroup>
     <AvaloniaResource Include="..\icons\pfwolf-editor.ico" Link="Assets\pfwolf-editor.ico" />
     <AvaloniaResource Include="..\icons\pfwolf-editor-256.png" Link="Assets\pfwolf-editor-256.png" />
+    <AvaloniaResource Include="..\icons\little-a-games.png" Link="Assets\little-a-games.png" />
   </ItemGroup>
 
   <!-- The splash screen's credits (EditorInfo): one line each, edited freely -->

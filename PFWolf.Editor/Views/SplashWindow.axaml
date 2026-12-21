@@ -17,8 +17,19 @@
       <views:BlueprintBackground Grid.RowSpan="2" />
 
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="28,28,28,16">
-        <Image Grid.Column="0" Source="/Assets/pfwolf-editor-256.png" Width="168" Height="168"
-               VerticalAlignment="Top" Margin="0,0,28,0" />
+        <DockPanel Grid.Column="0" Width="168" Margin="0,0,28,0">
+          <Image DockPanel.Dock="Top" Source="/Assets/pfwolf-editor-256.png" Width="168" Height="168" />
+
+          <!-- The studio's cube, cut from above the name in its picture, which would be too small to read here -->
+          <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+            <Image Height="52" RenderOptions.BitmapInterpolationMode="HighQuality">
+              <Image.Source>
+                <CroppedBitmap Source="/Assets/little-a-games.png" SourceRect="0,0,664,626" />
+              </Image.Source>
+            </Image>
+            <TextBlock Text="Little A Games" Foreground="White" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </DockPanel>
 
         <DockPanel Grid.Column="1">
           <StackPanel DockPanel.Dock="Top" Spacing="2">

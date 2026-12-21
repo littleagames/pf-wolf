@@ -1533,7 +1533,7 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 
 ## 2.1 Start-up and loading
 
-- [ ] Splash shows load status, closes when loaded; `--nosplash` skips it.
+- [ ] Splash shows the Little A Games logo under the editor's and the load status, closes when loaded; `--nosplash` skips it.
 - [ ] Command line `PFWolf.Editor.exe <game folder> [mods...]` opens that folder and those mods.
 - [ ] Each game loads: W, A, S, SD, SW, B, PS, SA; *By the data files or mods* picks right.
 - [ ] Mods list: Add pk3…, Add folder…, Remove, right-click menu; pfwolf.pk3 can't be added.
