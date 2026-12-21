@@ -8,7 +8,7 @@ internal sealed class OptionsMenu(VideoManager video, MenuDrawing draw, MenuLoop
     internal ControlPanelMenuInfo OptItems = null!;
     /// <summary>
     /// The Options submenu. Each item runs its own screen (Sound, Control, Change View, Video,
-    /// Game Options, Mods), and this menu is drawn again when that screen is left.
+    /// Game Options, Mods, About), and this menu is drawn again when that screen is left.
     /// </summary>
     internal int Run()
     {

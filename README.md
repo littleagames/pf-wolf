@@ -1,5 +1,14 @@
 # PFWolf
 
+<a href="https://www.littleagames.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="icons/little-a-games.png">
+    <img src="icons/little-a-games-black.png" alt="Little A Games" width="120" align="right">
+  </picture>
+</a>
+
+Made by **[Little A Games](https://www.littleagames.com)**.
+
 **Project-Friendly Wolfenstein 3D**: a source port of Wolfenstein 3D in C# (.NET 10, SDL2), built
 so you can make a game, or change one, with data files instead of changing the engine. It comes
 with **PFWolf Editor**, a map and content editor for the same files.

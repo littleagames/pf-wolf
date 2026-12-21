@@ -1,6 +1,6 @@
 # Blake Stone's look (bstone's 3d_menu.cpp), in place of menudefs/options.yaml
 # Game options (no Change View: Blake Stone's view is a fixed size): Sound, Controls and the
-# Game Switches (game-options.yaml), as bstone's, then Video and Mods
+# Game Switches (game-options.yaml), as bstone's, then Video, Mods and About
 music: "MEETINGA"
 type: "blake-menu"
 position: { x: 111, y: 70 }
@@ -22,3 +22,4 @@ menu-items:
   - { id: "gameoptions", type: "MenuSwitcher", text: "SWITCHES", short-key: W, enabled: true, action: "CP_GameOptions" }
   - { id: "video", type: "MenuSwitcher", text: "VIDEO", short-key: V, enabled: true, action: "CP_Video" }
   - { id: "mods", type: "MenuSwitcher", text: "MODS", short-key: M, enabled: true, action: "CP_Mods" }
+  - { id: "about", type: "MenuSwitcher", text: "ABOUT PFWOLF", short-key: A, enabled: true, action: "CP_About" }

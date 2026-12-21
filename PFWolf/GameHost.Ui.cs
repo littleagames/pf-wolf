@@ -251,6 +251,7 @@ internal static partial class GameHost
             ("CP_Video", RunVideoMenu),
             ("CP_GameOptions", RunGameOptionsMenu),
             ("CP_Mods", RunModsMenu),
+            ("CP_About", RunAbout),
             ("CP_Sound", RunSoundMenu),
             ("CP_Control", RunControlMenu),
             ("CP_ControllerSettings", RunControllerSettings),
@@ -292,6 +293,10 @@ internal static partial class GameHost
 
     // The Mods screen (Ui/ModsMenu.cs, made in InitServices); menudefs' CP_Mods action
     static ModsMenu modsMenu = null!;
+
+    // About PFWolf (Ui/AboutScreen.cs); menudefs' CP_About action
+    static AboutScreen aboutScreen = null!;
+    internal static int RunAbout(int _) => aboutScreen.Run();
 
     // Customize controls (Ui/CustomizeControlsScreen.cs); CustomControls keeps its name for menudefs
     static CustomizeControlsScreen customizeScreen = null!;

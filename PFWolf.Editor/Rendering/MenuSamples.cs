@@ -105,6 +105,7 @@ public static class MenuSamples
         "load-game" or "save-game" => "The game draws the saved games' list and the highlighted one's picture over this menu's components.",
         "customize" => "The game draws the Customize controls rows (each control's keys and buttons) over this menu's components.",
         "mods" => "The game draws the mods' list over this menu (here, sample mods).",
+        "about" => "The game puts its version after the version label's text.",
         "join-game" => "The game lists the games found on the network (here, sample ones).",
         "lobby" => "The game draws the lobby's players and settings over this menu's components.",
         "net-rules" => "The game fills in the rules' values (here, sample values).",

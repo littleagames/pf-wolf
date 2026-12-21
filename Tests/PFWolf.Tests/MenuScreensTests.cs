@@ -297,12 +297,20 @@ public class ModsMenuTests
         Assert.That(ModCatalog.Url, Is.EqualTo("https://www.littleagames.com/pf-wolf/docs/mods/"));
     }
 
+    [Test]
+    public void The_About_Screens_Items_Each_Have_A_Page()
+    {
+        foreach (var (id, page) in AboutScreen.ItemPages)
+            Assert.That(WebPage.Address(page), Does.StartWith("https://"), id);
+    }
+
+    [TestCase("https://github.com/littleagames/pf-wolf/issues", "github.com\n/littleagames/pf-wolf/issues")]
     [TestCase("https://www.littleagames.com/pf-wolf/docs/mods/", "www.littleagames.com\n/pf-wolf/docs/mods/")]
     [TestCase("https://example.com", "example.com")]
     [TestCase("http://example.com/", "example.com/")]
     public void The_Catalogs_Address_Is_Shown_Without_Its_Scheme_And_Split_Before_Its_Path(string url, string shown)
     {
         // Act / Assert
-        Assert.That(ModCatalog.ShortText(url), Is.EqualTo(shown));
+        Assert.That(WebPage.ShortText(url), Is.EqualTo(shown));
     }
 }

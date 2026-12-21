@@ -23,7 +23,7 @@ components:
   -
     id: "window"
     type: "Window"
-    params: { x: 68, y: 79, width: 178, height: 84 }
+    params: { x: 68, y: 79, width: 178, height: 97 }
   -
     id: "title"
     type: "Graphic"
@@ -74,3 +74,11 @@ menu-items:
       short-key: M
       enabled: true
       action: "CP_Mods"
+  # Who makes PFWolf, its version and website
+  -
+      id: "about"
+      type: "MenuSwitcher"
+      text: "$MENU_ABOUT"
+      short-key: A
+      enabled: true
+      action: "CP_About"

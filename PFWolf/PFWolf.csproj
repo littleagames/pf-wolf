@@ -21,10 +21,15 @@
 	<!-- The docs site's mod catalog, which the Mods menu opens in a browser (Ui/ModCatalog.cs) -->
 	<ItemGroup>
 		<AssemblyMetadata Include="ModCatalog" Value="https://www.littleagames.com/pf-wolf/docs/mods/" />
+		<!-- What Options, About PFWolf opens (Ui/AboutScreen.cs) -->
+		<AssemblyMetadata Include="Website" Value="https://www.littleagames.com" />
+		<AssemblyMetadata Include="Issues" Value="https://github.com/littleagames/pf-wolf/issues" />
 	</ItemGroup>
 	<!-- The SDL window's icon (VideoManager.SetWindowIcon); the source art is icons/pfwolf.svg -->
 	<ItemGroup>
 		<EmbeddedResource Include="..\icons\pfwolf-64.png" LogicalName="pfwolf-icon.png" />
+		<!-- The loading screen's logo (Ui/LoadingScreen.cs) -->
+		<EmbeddedResource Include="..\icons\little-a-games.png" LogicalName="little-a-games.png" />
 	</ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommandLineParser" Version="2.9.1" />

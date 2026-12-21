@@ -1,0 +1,59 @@
+# Options' About PFWolf: who makes the engine, which version this is, and where to find more. The
+# items with ids website and issues open those pages in the player's browser (Ui/AboutScreen.cs).
+music: "WONDERIN"
+type: "wolf3d-menu"
+position:
+  x: 48
+  y: 126
+indent: 24
+components:
+  -
+    id: "background"
+    type: "Background"
+    params: { color: "BORDCOLOR" }
+  -
+    id: "legend"
+    type: "Graphic"
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
+  -
+    id: "title"
+    type: "Label"
+    params: { text: "$MENU_ABOUT", horizontal-orientation: "center", y: 18, color: "READHCOLOR" }
+  -
+    id: "window"
+    type: "Window"
+    params: { x: 16, y: 38, width: 288, height: 122 }
+  -
+    id: "logo"
+    type: "Graphic"
+    params: { name: "LITTLEA", x: 30, y: 48 }
+  # The running build's version goes after this one's text
+  -
+    id: "version"
+    type: "Label"
+    params: { text: "PFWolf", font: "SmallFont", x: 114, y: 54, color: "READHCOLOR" }
+  -
+    id: "author"
+    type: "Label"
+    params: { text: "$STR_ABOUT_AUTHOR", font: "SmallFont", x: 114, y: 68, color: "HIGHLIGHT" }
+  -
+    id: "address"
+    type: "Label"
+    params: { text: "www.littleagames.com", font: "SmallFont", x: 114, y: 82, color: "READCOLOR" }
+  -
+    id: "license"
+    type: "Label"
+    params: { text: "$STR_ABOUT_LICENSE", font: "SmallFont", x: 114, y: 96, color: "TEXTCOLOR" }
+menu-items:
+  -
+      id: "website"
+      type: "MenuSwitcher"
+      text: "$STR_ABOUT_WEBSITE"
+      short-key: V
+      enabled: true
+  -
+      id: "issues"
+      type: "MenuSwitcher"
+      text: "$STR_ABOUT_ISSUES"
+      short-key: R
+      enabled: true

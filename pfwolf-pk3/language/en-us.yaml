@@ -25,6 +25,7 @@ $MENU_QUIT: "Quit"
 $MENU_VIDEO: "Video"
 $MENU_MODS: "Mods"
 $MENU_GAMEOPTIONS: "Game Options"
+$MENU_ABOUT: "About PFWolf"
 
 # Game Options
 $STR_FREELOOK: "Look Up/Down"
@@ -46,6 +47,14 @@ $STR_MODS_CATALOG_NOBROWSER: "No browser could be\nopened. The mod\ncatalog is a
 $STR_MODS_RESTART: "The mods change when\nthe game starts again.\nRestart now? ({YESBUTTONNAME} or {NOBUTTONNAME})"
 $STR_MODS_RESTART_INGAME: "The mods change when\nthe game starts again,\nending this game.\nRestart now? ({YESBUTTONNAME} or {NOBUTTONNAME})"
 $STR_MODS_NOTSAVED: "Your choice of mods\ncouldn't be saved."
+
+# About PFWolf
+$STR_ABOUT_AUTHOR: "Made by Little A Games"
+$STR_ABOUT_LICENSE: "Free and open source"
+$STR_ABOUT_WEBSITE: "Visit Our Website"
+$STR_ABOUT_ISSUES: "Report a Problem"
+$STR_ABOUT_OPENED: "The page is opening\nin your browser."
+$STR_ABOUT_NOBROWSER: "No browser could be\nopened. The page is at"
 
 # Multiplayer
 $MENU_MULTIPLAYER: "Multiplayer"

@@ -211,8 +211,8 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
     private void OpenCatalog()
     {
         var language = assets.GetText("en-us");
-        var where = ModCatalog.ShortText(ModCatalog.Url!);
-        draw.Message(ModCatalog.Open()
+        var where = WebPage.ShortText(ModCatalog.Url!);
+        draw.Message(WebPage.Open(ModCatalog.Url!)
             ? "$STR_MODS_CATALOG_OPENED".ToLanguageText(language)
             : $"{"$STR_MODS_CATALOG_NOBROWSER".ToLanguageText(language)}\n{where}");
         input.ClearKeysDown();

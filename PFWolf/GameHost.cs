@@ -339,6 +339,7 @@ internal static partial class GameHost
         changeViewScreen = new ChangeViewScreen(AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop, menuInput, ui,
             Settings, Session, new ChangeViewHooks(ShowViewSize, NewViewSize, () => viewSetup.AllowedViewSize(4)));
         optionsMenu = new OptionsMenu(_videoManager, menuDrawing, menuLoop, menuInput, menuDefs);
+        aboutScreen = new AboutScreen(AssetManager, _inputManager, _videoManager, _graphicManager, menuDrawing, menuLoop, menuInput, menuDefs);
         gameOptionsMenu = new GameOptionsMenu(_videoManager, HudMessageManager, Settings.Options, menuDrawing, menuLoop, menuInput, menuDefs);
         playerDeath = MakePlayerDeath();
         newGameMenu = new NewGameMenu(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, _graphicManager,
@@ -423,7 +424,7 @@ internal static partial class GameHost
     //
     static readonly WarpRequest warpRequest = new();    // --warp, --skill, --start
 
-    // The icon and progress bar the window shows while the assets are read (Ui/LoadingScreen.cs)
+    // The logo and progress bar the window shows while the assets are read (Ui/LoadingScreen.cs)
     static readonly LoadingScreen loadingScreen = new();
 
     /// <summary>Runs the game: what Main does (GameHost.cs)</summary>
@@ -525,6 +526,8 @@ internal static partial class GameHost
     {
         bool didjukebox = false;
         var theme = AssetManager.FindInGamePack<ColorThemeAsset>("colors");
+        if (!GameEngineManager.GameParams.NoWait)
+            loadingScreen.Hold();   // the logo stays long enough to see when loading was quick
         loadingScreen.Close();      // the game's renderer takes the window over
         _videoManager.Init(theme, GameEngineManager.ReadVideoConfig());
         _graphicManager.MenuBackdrop = GameEngineManager.GetGameInfo().Menu.Backdrop;

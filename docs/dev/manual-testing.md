@@ -39,9 +39,11 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] Signon screen (W, S): engine version + commit, game, mods, video, input, sound, content
       lines read right; a warning shows on the warning line and the rest are counted.
 - [ ] Window title is the release's title for each pack.
-- [ ] The window opens straight away with the PFWolf icon and a red progress bar on black (no
-      blank white window first), the bar fills while the assets load, then the signon shows in
-      the same window and the title changes from "PFWolf" to the game's.
+- [ ] The window opens straight away with the Little A Games logo over the PFWolf icon and a red
+      progress bar on black (no blank white window first), the bar fills while the assets load,
+      then the signon shows in the same window and the title changes from "PFWolf" to the game's.
+- [ ] The logo stays up for about 2 seconds even when loading is quicker; a key or click goes on
+      to the signon at once (and doesn't also pass its "Press a key"); `--nowait` doesn't wait.
 - [ ] **(never tried)** The loading bar with Fullscreen on: the screen goes black with the bar,
       then the signon, without the window flicking between modes.
 - [ ] **(never tried)** The loading bar with several big mods enabled, and on a cold start (just
@@ -64,6 +66,9 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] **(never tried)** `on-key: ignore` on a movie really ignores keys.
 - [ ] Each main-menu item opens and returns (New Game, Sound, Control, Load, Save, Options, Read
       This / View Scores / Back to Demo / Quit) in W, S, B.
+- [ ] Options → About PFWolf (W, S, B, PS): the logo, version and author read well; Visit Our Website
+      and Report a Problem open the right pages in the browser, and a key goes back to the screen.
+- [ ] **(never tried)** The same in fullscreen, and with a controller.
 - [ ] Options submenus: Video, Game Options, Messages, Mods, Controls, Controller. Re-open Sound
       and Control after the Options layout change: nothing overlaps.
 - [ ] B: Blake menus (highlight bar, selection pic, checkbox offsets), Instructions / Story /
