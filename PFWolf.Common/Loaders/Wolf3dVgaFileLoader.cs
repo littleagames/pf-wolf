@@ -412,17 +412,8 @@ public class Wolf3dVgaFileLoader
             else
                 nodeval = hufftable[huffptr].Bit1;
 
-            if (mask == 0x80)
-            {
-                if (sourceIndex >= source.Length)
-                    break; // no more compressed bits left to resolve this symbol
-
-                val = source[sourceIndex++];
-                mask = 1;
-            }
-            else
-                mask <<= 1;
-
+            // Before looking for more bits: the very last bit can finish a symbol (the 36-tile
+            // TILE8 of haphazard, Totenkopf and others ends that way)
             if (nodeval < 256)
             {
                 dest.Add((byte)nodeval);
@@ -432,6 +423,17 @@ public class Wolf3dVgaFileLoader
             {
                 huffptr = (nodeval - 256);
             }
+
+            if (mask == 0x80)
+            {
+                if (sourceIndex >= source.Length)
+                    break; // no more compressed bits left
+
+                val = source[sourceIndex++];
+                mask = 1;
+            }
+            else
+                mask <<= 1;
         }
 
         return dest.ToArray();
