@@ -89,6 +89,55 @@ public class GameScriptsTests
         Assert.That(Printed(), Has.Some.EqualTo("24.5"));
     }
 
+    [TestCase(270, ObjDir.South, 270)]
+    [TestCase(0, ObjDir.East, 0)]
+    [TestCase(-90, ObjDir.South, 270)]
+    [TestCase(450, ObjDir.North, 90)]
+    [TestCase(22, ObjDir.East, 0)]              // the nearest of the eight ways
+    [TestCase(23, ObjDir.NorthEast, 45)]
+    [TestCase(338, ObjDir.East, 0)]
+    public void A_Script_Turns_A_Standing_Enemy(int angle, object dir, int read)
+    {
+        // Arrange
+        var host = Host();
+        var guard = new Entities.Actors.Monster { Name = "Guard", Dir = ObjDir.North };
+        host.Globals["guard"] = LuaActor.Of(guard);
+
+        // Act
+        host.Execute($"guard.angle = {angle} print('angle', guard.angle)");
+
+        // Assert
+        Assert.That(guard.Dir, Is.EqualTo(dir));
+        Assert.That(Printed(), Has.Some.EqualTo($"angle\t{read}"));
+    }
+
+    [TestCase(0x8000)]      // half way to the next tile
+    [TestCase(-3)]          // waiting for door 2 to open
+    public void An_Enemy_On_Its_Way_Keeps_It_When_A_Script_Sets_Its_Angle(int distance)
+    {
+        var host = Host();
+        var guard = new Entities.Actors.Monster { Name = "Guard", Dir = ObjDir.North, Distance = distance };
+        host.Globals["guard"] = LuaActor.Of(guard);
+
+        host.Execute("guard.angle = 270 print('angle', guard.angle)");
+
+        Assert.That((guard.Dir, guard.Distance), Is.EqualTo((ObjDir.North, distance)));
+        Assert.That(Printed(), Has.Some.EqualTo("angle\t90"));
+    }
+
+    [Test]
+    public void A_Projectile_Keeps_The_Very_Angle_A_Script_Sets()
+    {
+        var host = Host();
+        var orb = new Entities.Actors.Monster { Name = "Orb", Dir = ObjDir.NoDir, Flags = ["PROJECTILE"] };
+        host.Globals["orb"] = LuaActor.Of(orb);
+
+        host.Execute("orb.angle = 17 print('angle', orb.angle)");
+
+        Assert.That((orb.Dir, (int)orb.Angle), Is.EqualTo((ObjDir.NoDir, 17)));
+        Assert.That(Printed(), Has.Some.EqualTo("angle\t17"));
+    }
+
     [Test]
     public void A_Script_Sets_And_Stops_The_Ambient_Loop()
     {

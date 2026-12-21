@@ -37,7 +37,7 @@ public class ScriptHookGameTests
         }
     }
 
-    private const int PlayerFacingEast = 20, GuardFacingWest = 110, ToughGuardFacingWest = 500;
+    private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500;
 
     // Prints each hook as it's called, and the player's health each second
     private const string HookScript = """
@@ -129,6 +129,43 @@ public class ScriptHookGameTests
         Assert.That(lines, Has.None.EqualTo("HOOK damage Guard"));
         Assert.That(lines, Has.Some.StartsWith("HOOK enter 12 32"));
         Assert.That(lines, Has.Some.StartsWith("HOOK hud "));
+    }
+
+    // Turns the guard round three seconds in, once, and prints its angle as it's set and on later tics
+    private const string TurnScript = """
+        game.onsight(function(monster) print("HOOK sight " .. monster.name .. " " .. (game.time() >= 210 and "turned" or "early")) end)
+        game.ondamage(function(victim) if victim.isplayer then return 0 end end)
+        local turned, after = false, 0
+        game.ontick(function()
+          local guard = game.actors("Guard")[1]
+          if turned then
+            after = after + 1
+            if after <= 2 then print("HOOK later " .. guard.angle .. " " .. guard.state) end
+            return
+          end
+          if game.time() < 210 then return end
+          turned = true
+          print("HOOK before " .. guard.angle .. " " .. guard.state)
+          guard.angle = TURN
+          print("HOOK set " .. guard.angle)
+        end)
+        """;
+
+    [TestCase(180, 180, true)]      // round to the player
+    [TestCase(10, 0, false)]        // the nearest way is east: its back still to them (not a diagonal, which sees all round in a demo)
+    public void A_Standing_Guard_Turned_Round_By_A_Script_Faces_And_Sees_That_Way(int angle, int faces, bool sees)
+    {
+        // Arrange: the player west of a guard with its back to them, who never sees them till it's turned
+        var mod = WriteArena(TurnScript.Replace("TURN", angle.ToString()), (11, PlayerFacingEast), (16, GuardFacingEast));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 500));
+
+        // Assert
+        Assert.That(lines, Has.Some.EqualTo("HOOK before 0 Spawn"));
+        Assert.That(lines, Has.Some.EqualTo($"HOOK set {faces}"));
+        Assert.That(lines.First(line => line.StartsWith("HOOK later ")), Does.StartWith($"HOOK later {faces} "));
+        Assert.That(lines.Where(line => line.StartsWith("HOOK sight ")), Is.EqualTo(sees ? new[] { "HOOK sight Guard turned" } : []));
     }
 
     // Steers the guard by A* (pathto), keeps the player unhurt, and prints where the guard is twice a second

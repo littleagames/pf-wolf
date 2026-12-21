@@ -304,7 +304,9 @@ internal sealed partial class GameScripts(
                     break;
                 case "angle":
                     self.Angle = (short)(((int)Math.Round(NumberArg(c, 2, 0)) % GameConstants.Angles + GameConstants.Angles) % GameConstants.Angles);
-                    if (self is not Entities.Actors.Monster and not Entities.Actors.PlayerPawn)
+                    if (self is Entities.Actors.Monster turning)
+                        turning.TurnToFace(self.Angle);
+                    else if (self is not Entities.Actors.PlayerPawn)
                         self.Dir = ObjDir.NoDir;       // its facing is its angle from now on
                     break;
                 default:

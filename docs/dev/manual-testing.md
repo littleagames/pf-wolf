@@ -997,6 +997,9 @@ the keypad's note and code open its closet)
       walls and a living guard's 3/8-tile limit): a dead body sliding (and staying on the tile it
       ends on), a walk-over trigger or floor code stepped onto by a move, `onenter` told of it, a
       riding player, pushwalls and doors in the way, diagonals and wall sprites, a netgame in step.
+- [ ] **(never tried)** Setting an enemy's `angle` in play (ScriptHookGameTests covers a standing
+      guard turned round to see the player): the sprite turning on screen, a diagonal way, one
+      walking (it keeps its way), Blake Stone's enemies, a wall sprite's panel, a netgame in step.
 - [ ] **(never tried)** movement.lua (movement-demo; MovementGameTests covers a player on ice, mud
       and a conveyor in a straight hall): how ice feels (turning, strafing, running), a `kick` pad
       (facing and fixed), `onbump`, guards skidding on ice, a body shot on ice sliding on, a

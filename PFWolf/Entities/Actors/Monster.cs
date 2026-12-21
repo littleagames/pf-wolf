@@ -265,6 +265,18 @@ internal partial record Monster : Actor
             _canPass ??= CanPassTile, _canPassDiagonally ??= CanPassDiagonally);
 
     /// <summary>
+    /// Turns it on the spot to the nearest of the eight ways to an angle (degrees, 0 to 359): a
+    /// script setting its angle. Between two tiles, or waiting at a door, it keeps its way, which
+    /// is where it's walking: turned there, it would come off the tiles. A PROJECTILE goes by its
+    /// Angle, and has no way of its own.
+    /// </summary>
+    internal void TurnToFace(int angle)
+    {
+        if (Distance == 0 && !HasFlag("PROJECTILE"))
+            Dir = (ObjDir)((angle * 2 + 45) / 90 % 8);
+    }
+
+    /// <summary>
     /// The scripts' say in its next way (game.onchasedir), choosing it in a mode ("chase",
     /// "dodge", "run", "follow"): true when the way a script gave is taken (or it's told to
     /// stand); false, with its way as it was, for the game's own choice

@@ -163,7 +163,7 @@ public static class ScriptApi
         Field("y", "Where it is north-south, in tiles (y grows southward)"),
         Field("tilex", "The tile it's on, east-west"),
         Field("tiley", "The tile it's on, north-south"),
-        Field("angle", "Degrees, 0 east, 90 north: the way it faces, or a projectile flies", settable: true),
+        Field("angle", "Degrees, 0 east, 90 north: the way it faces, or a projectile flies. Set, an enemy turns on the spot to the nearest of the eight ways (and sees that way); one between two tiles, or waiting at a door, keeps the way it's walking", settable: true),
         Field("health", "Its health (a player's too)"),
         Field("speed", "Its speed, 1/65536 tile a tic", settable: true),
         Field("z", "How much higher than its art puts it it's drawn, in texels (64 a story; negative is lower): only how it looks", settable: true),
