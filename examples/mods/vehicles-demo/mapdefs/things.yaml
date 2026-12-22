@@ -6,3 +6,6 @@ things:
   941:
     class: Tank
     angles: 0
+  942:
+    class: Mech
+    angles: 0

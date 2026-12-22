@@ -31,6 +31,10 @@ public class CrouchingTests
           properties:
             "player.crouchheight": 16
             "player.crouchspeed": 0.5
+        Boat: {}
+        Mech:
+          properties:
+            "vehicle.eyeheight": 54
         Monster: {}
         Guard:
           parent: Monster
@@ -141,6 +145,41 @@ public class CrouchingTests
         _session.PlayerState.Health = 0;
         Hold(true);
         Assert.That(_session.PlayerState.Crouching, Is.False, "dead");
+    }
+
+    [Test]
+    public void A_Vehicles_Eye_Height_Is_Eased_Up_To_And_Back_From()
+    {
+        // Arrange
+        var player = _session.PlayerState;
+        player.Vehicle = "Mech";
+
+        // Act / Assert
+        Hold(false);
+        Assert.That(player.EyeZ, Is.EqualTo(32 + Crouching.DropPerTic));
+        Hold(true, 30);
+        Assert.That((player.Crouching, player.EyeZ, player.VehicleRise), Is.EqualTo((false, 54, 22)), "no crouching in it");
+        player.Vehicle = null;
+        Hold(false);
+        Assert.That(player.EyeZ, Is.EqualTo(54 - Crouching.DropPerTic));
+        Hold(false, 30);
+        Assert.That((player.EyeZ, player.VehicleRise), Is.EqualTo((32, 0)));
+    }
+
+    [Test]
+    public void Climbing_In_From_A_Crouch_Comes_Up_To_The_Vehicles_Height()
+    {
+        // Arrange
+        Hold(true, 30);
+
+        // Act
+        _session.PlayerState.Vehicle = "Mech";
+        Hold(false, 40);
+
+        // Assert, and back on their feet at once (dead, or a new level) with nothing of it left
+        Assert.That(_session.PlayerState.EyeZ, Is.EqualTo(54));
+        _classes.StandUp(_session.PlayerState);
+        Assert.That((_session.PlayerState.EyeZ, _session.PlayerState.VehicleRise), Is.EqualTo((32, 0)));
     }
 
     [Test]

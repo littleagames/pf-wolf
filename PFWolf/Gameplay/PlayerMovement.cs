@@ -14,6 +14,7 @@ namespace PFWolf.Gameplay;
 /// <param name="ActivateTrigger">Runs a mapdefs trigger (a walk-over one, stepped onto)</param>
 /// <param name="Throttle">Riding a vehicle, a tic's forward/back control: how far it carries them, backwards below 0 (Gameplay/Vehicles.cs)</param>
 /// <param name="Stalled">Riding, the vehicle couldn't move at all: it stops</param>
+/// <param name="Walk">Riding one that walks, a tic's forward/back and sideways controls: how far it steps ahead and to the right; null for one with a throttle</param>
 internal sealed record PlayerMovementHooks(
     Func<string, double> PlayerFactor,
     Func<double> MaxPitch,
@@ -24,7 +25,8 @@ internal sealed record PlayerMovementHooks(
     Func<int, uint, int>? Throttle = null,
     Action? Stalled = null,
     Func<bool>? AreasFollowPlayer = null,
-    Func<bool>? AreasMarkPlayer = null);
+    Func<bool>? AreasMarkPlayer = null,
+    Func<int, int, uint, (int Ahead, int Right)?>? Walk = null);
 
 /// <summary>
 /// The acting player's movement: turning, looking up and down, walking and strafing from their
@@ -194,6 +196,17 @@ internal sealed class PlayerMovement(
         //
         if (riding)
         {
+            // one that walks (a mech) steps as they would on foot, sideways too; not during a cutscene
+            bool still = playerstate.CinematicTics > 0;
+            if (hooks.Walk?.Invoke(still ? 0 : playerinput.ControlY, still ? 0 : SideControl(playerinput, playerstate, tics), tics) is { } step)
+            {
+                if (step.Right != 0)
+                    Thrust((ob.Angle + (step.Right > 0 ? 3 : 1) * (ANGLES / 4)) % ANGLES, Math.Abs(step.Right));
+                if (step.Ahead != 0)
+                    Thrust(step.Ahead > 0 ? ob.Angle : (ob.Angle + ANGLES / 2) % ANGLES, Math.Abs(step.Ahead));
+                return;
+            }
+
             if (hooks.Throttle?.Invoke(playerinput.ControlY, tics) is { } carry and not 0)
             {
                 var (fromx, fromy) = (ob.X, ob.Y);
@@ -218,6 +231,21 @@ internal sealed class PlayerMovement(
                 angle -= ANGLES;
             Move(angle, (int)(playerinput.ControlY * GameConstants.BackMoveScale * forward));          // move backwards
         }
+    }
+
+    // How far the controls ask to go sideways this frame, right above 0: the strafe keys, a
+    // stick's strafe, and turning with the strafe button held, as ControlMovement strafes on foot
+    static int SideControl(Entities.PlayerInput input, Entities.PlayerState state, uint tics)
+    {
+        int key = (input.IsPressed(ButtonType.Run) ? GameConstants.RunMove : GameConstants.BaseMove) * (int)tics;
+        int side = input.ControlStrafe;
+        if (input.IsPressed(ButtonType.StrafeLeft))
+            side -= key;
+        if (input.IsPressed(ButtonType.StrafeRight))
+            side += key;
+        if (state.TurnAround == 0 && input.IsPressed(ButtonType.Strafe))
+            side += input.ControlX;
+        return side;
     }
 
     /// <summary>

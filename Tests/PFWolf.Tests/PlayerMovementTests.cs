@@ -192,6 +192,54 @@ public class PlayerMovementTests
         Assert.That(_session.PlayerState.Pitch, Is.Zero);
     }
 
+    // Riding something that walks (Vehicles.Walk), facing east: what the controls ask of it, and
+    // where its step then takes them
+    [TestCase(ButtonType.StrafeRight, false, 35)]
+    [TestCase(ButtonType.StrafeRight, true, 70)]
+    [TestCase(ButtonType.StrafeLeft, false, -35)]
+    [TestCase(ButtonType.Strafe, false, 50)]        // turning with strafe held
+    public void Riding_One_That_Walks_They_Strafe(object buttonArg, bool run, int asked)
+    {
+        // Arrange: a map to walk on, its sines and cosines, and a vehicle that steps 100 for each 1 it's asked
+        _map = new MapManager(new Lazy<AssetManager>(() => new AssetManager()), null!, _session, null)
+        {
+            MapWidth = MapConstants.ClassicMapSize, MapHeight = MapConstants.ClassicMapSize,
+            TileMap = new ushort[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+            ActorAt = new Actor?[MapConstants.ClassicMapSize, MapConstants.ClassicMapSize],
+        };
+        TrigTables.BuildTables();
+        typeof(MapManager).GetField("mapsegs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        (int Y, int Side)? controls = null;
+        var movement = new PlayerMovement(_map, new AudioManager(new Lazy<AssetManager>(() => null!), _session), _pushWalls, _session,
+            new PlayerMovementHooks(_ => 1, () => 20, _sounds.Add, (_, _, _, _, _, _, _) => null, (_, _) => { }, (_, _, _, _) => { },
+                Throttle: (_, _) => throw new InvalidOperationException("it has no throttle"),
+                Walk: (y, side, _) => { controls = (y, side); return (-y * 100, side * 100); }));
+        var pawn = Player();
+        var (x, y) = (pawn.X, pawn.Y);
+        _session.Tics = 1;
+        _session.PlayerState.Vehicle = "Mech";
+        var cmd = run ? Buttons((ButtonType)buttonArg, ButtonType.Run) : Buttons((ButtonType)buttonArg);
+        cmd.ControlY = -20;
+        cmd.ControlX = (ButtonType)buttonArg == ButtonType.Strafe ? 50 : 0;
+        _session.PlayerInput.Begin(cmd);
+
+        // Act
+        _movement = movement;
+        _movement.ControlMovement(pawn);
+
+        // Assert: right is south, y more
+        Assert.That(controls, Is.EqualTo(((int, int)?)(-20, asked)));
+        Assert.That(pawn.X - x, Is.EqualTo(2000).Within(2));
+        Assert.That(pawn.Y - y, Is.EqualTo(asked * 100).Within(2));
+        Assert.That(pawn.Angle, Is.Zero);
+
+        // and in a cutscene they stand still
+        _session.PlayerState.CinematicTics = 10;
+        _movement.ControlMovement(pawn);
+        Assert.That(controls, Is.EqualTo(((int, int)?)(0, 0)));
+    }
+
     [Test]
     public void Open_Floor_Lets_The_Player_Stand()
     {

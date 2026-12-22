@@ -35,6 +35,10 @@ internal sealed class ViewQuake
         nextRumble = NextRumble();
     }
 
+    /// <summary>Whether an actor is the one looked through: the player, or their body (what they ride, Gameplay/PlayerBodies.cs)</summary>
+    internal static bool IsOwn(Entities.Actors.Actor ob, Entities.Actors.Actor? watched) =>
+        ReferenceEquals(ob, watched) || watched is Entities.Actors.PlayerPawn { State.Body: { } body } && ReferenceEquals(ob, body);
+
     /// <summary>How hard the view's shaking now: 0 for still</summary>
     internal double Intensity { get; private set; }
 

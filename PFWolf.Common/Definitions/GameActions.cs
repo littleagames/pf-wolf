@@ -91,7 +91,7 @@ public static class GameActions
         new("A_ActorSound", Actor, "A_ActorSound(\"blastsound\")", "Plays its sound property of that name from where it is (one picked at random from a list), as A_DeathScream its `deathsound`"),
         new("A_AnimDelay", Actor, "A_AnimDelay(base[, mask])", "Its smart-anim frames from here on each last base + (a random number & mask) tics, rolled once now (Blake Stone's blowing-up grenade: 3 + (random & 7)); A_AnimDelay(-1) gives them their own tics back"),
         new("A_Taunt", Actor, "A_Taunt(\"a\", \"b\", ...)", "One of the sounds at random, as the acting player's, heard by everyone else from where they stand (a Prop Hunt prop's fire)"),
-        new("A_Quake", Actor, "A_Quake(min[, max][, \"near\"])", "Shakes the view, at a power (0-200) rolled from min to max; with \"near\", only while its area is joined to the player's"),
+        new("A_Quake", Actor, "A_Quake(min[, max][, \"near\" | \"own\"])", "Shakes the view, at a power (0-200) rolled from min to max; with \"near\", only while its area is joined to the player's; with \"own\", on a vehicle's Ride states, only for its rider"),
         new("A_MakeNoise", Actor, "A_MakeNoise", "A noise, as a shot's: enemies in the areas joined to the player's come"),
         new("A_PlayerFire", Actor, "A_PlayerFire(\"off\" | \"on\")", "The player's weapon can't fire, or can again (Goldfire morphing); a level starts with it on"),
         new("A_BlastDoors", Actor, "A_BlastDoors([\"Class\"])", "Blows open for good the doors on and round its tile that are at most half open, unlocked and not one-way, putting one of the class in each (the fission detonator)"),

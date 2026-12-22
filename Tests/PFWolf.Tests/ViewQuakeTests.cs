@@ -5,6 +5,20 @@ namespace PFWolf.Tests;
 public class ViewQuakeTests
 {
     [Test]
+    public void Ones_Own_Is_The_Watched_Player_Or_Their_Body()
+    {
+        // Arrange: two players, each with a body (what they ride)
+        Entities.Actors.PlayerPawn Rider() => new() { State = new Entities.PlayerState { Body = new Entities.Actors.Monster { Name = "Mech" } } };
+        var (watched, other) = (Rider(), Rider());
+
+        // Act / Assert
+        Assert.That(ViewQuake.IsOwn(watched, watched), Is.True);
+        Assert.That(ViewQuake.IsOwn(watched.State.Body!, watched), Is.True);
+        Assert.That(ViewQuake.IsOwn(other.State.Body!, watched), Is.False);
+        Assert.That(ViewQuake.IsOwn(other.State.Body!, null), Is.False);
+    }
+
+    [Test]
     public void A_Still_View_Isnt_Pushed()
     {
         Assert.That(new ViewQuake(new Random(1)).Update(5, 0), Is.Zero);

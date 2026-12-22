@@ -87,9 +87,14 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
         inventory.GetIntProperty(p.PlayerClass, "player.crouchheight", 0) is > 0 and var height
             ? Math.Clamp(height, GameConstants.MinEye, GameConstants.MaxEye) : null;
 
+    /// <summary>How high a player's eyes are in what they're riding, in texels: its `vehicle.eyeheight`; null on foot, or when it gives none</summary>
+    internal int? VehicleEyeZ(Entities.PlayerState p) =>
+        p.Vehicle is { } vehicle && inventory.GetIntProperty(vehicle, "vehicle.eyeheight", 0) is > 0 and var height
+            ? Math.Clamp(height, GameConstants.MinEye, GameConstants.MaxEye) : null;
+
     /// <summary>On their feet at full height at once, not crouching: a level starting, or back from the dead</summary>
     internal void StandUp(Entities.PlayerState p) =>
-        (p.EyeZ, p.CrouchDrop, p.Crouching) = (StandingEyeZ(p), 0, false);
+        (p.EyeZ, p.CrouchDrop, p.VehicleRise, p.Crouching) = (StandingEyeZ(p), 0, 0, false);
 
     /// <summary>
     /// Whether the class may pick up a weapon or ammo: with a `player.weapons` list, only the

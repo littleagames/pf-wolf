@@ -164,14 +164,17 @@ internal static partial class GameHost
     }
 
     /// <summary>
-    /// A_Quake(min[, max][, "near"]): shakes the view, at a power (0-200) rolled from min to max
+    /// A_Quake(min[, max][, "near" | "own"]): shakes the view, at a power (0-200) rolled from min to max
     /// (Midnight Assault's blasts). With "near", only while the actor's area is joined to the
-    /// player's, as Midnight Assault's tank rumbled only when it could be heard (A_TankTrackSound)
+    /// player's, as Midnight Assault's tank rumbled only when it could be heard (A_TankTrackSound).
+    /// With "own", only for the player whose body it is, or who's watched (a mech's steps, felt in it)
     /// </summary>
     static void Quake(Entities.Actors.Actor ob, string[] args)
     {
         if (args.Any(a => a.Trim().Equals("near", StringComparison.OrdinalIgnoreCase))
             && ob.AreaNumber < MapManager.Floors.NumAreas && Session.Areas.AreaByPlayer[ob.AreaNumber] == 0)
+            return;
+        if (args.Any(a => a.Trim().Equals("own", StringComparison.OrdinalIgnoreCase)) && !ViewQuake.IsOwn(ob, Session.Camera.Target))
             return;
         int min = args.Length > 0 && int.TryParse(args[0], out var a0) ? a0 : 0;
         int max = args.Length > 1 && int.TryParse(args[1], out var a1) ? a1 : min;
@@ -303,7 +306,7 @@ internal static partial class GameHost
     internal static void SetEyeHeight(int z)
     {
         PlayerEyeZ = Math.Clamp(z, MinEye, MaxEye);
-        PlayerState.CrouchDrop = 0;         // their height standing from now on
+        PlayerState.CrouchDrop = PlayerState.VehicleRise = 0;         // their height standing from now on
     }
 
     // The `spectate` command (Gameplay/Spectating.cs)

@@ -1149,6 +1149,16 @@ can reach), not played by hand.
       ceiling; the day sky over the courtyard; a shell's red blast killing the dogs. **(never
       tried)**: the shell seen in flight from the side (its 8 views) and the quake; the tank's
       engine, gun and blast by ear.
+- [ ] The mech in the Vehicles Demo (2026-12-22; `vehicle.movement: walk`, `vehicle.strafespeed`,
+      `vehicle.eyeheight`, `A_Quake(7, 7, "own")`). Seen, with console commands and a held arrow key:
+      boarding, the view up at 54 and back to 32 on climbing out; walking and running forward,
+      back and sideways at the actordefs' speeds, stopping at walls; a guard stopping it at a
+      walk and trodden down at a run, ahead and sideways; the guns firing and killing; 40% of a
+      hit taken; saving and loading aboard. **(never tried)**: how it feels to drive by hand
+      (mouse, controller, diagonals); the footfalls and guns by ear; whether the footfall's shake
+      is too much or too little; the wreck (single player starts the level again too soon to see
+      it); its walking frames from another player's view; a real netgame, only the rider's view
+      shaking; the view easing up and down as it's boarded and left.
 - [ ] Vehicles in multiplayer (2026-11-15; the Vehicle Arenas pack outside the repo, `D:\projects\Wolf3D\Vehicle Arenas (PFWolf)`,
       or any map with a vehicle). Seen headless with `addplayer` + `gamemode deathmatch` (Lua
       `jump('Use')` boarding): a rider drawn to the other as the vehicle (Ride state), the

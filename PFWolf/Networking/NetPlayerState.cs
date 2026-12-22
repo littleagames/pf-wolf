@@ -52,6 +52,7 @@ internal static class NetPlayerState
         bw.Write(p.EyeZ);
         bw.Write(p.Crouching);
         bw.Write(p.CrouchDrop);
+        bw.Write(p.VehicleRise);
         bw.Write(p.DeadTics);
         bw.Write(p.DeathAngle);
         bw.Write(p.TurnAround);
@@ -115,6 +116,7 @@ internal static class NetPlayerState
         p.EyeZ = br.ReadInt32();
         p.Crouching = br.ReadBoolean();
         p.CrouchDrop = br.ReadInt32();
+        p.VehicleRise = br.ReadInt32();
         p.DeadTics = br.ReadInt32();
         p.DeathAngle = br.ReadInt16();
         p.TurnAround = br.ReadInt32();

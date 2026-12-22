@@ -8,6 +8,12 @@
 #   Tank        slow and heavy: the same controls, its cannon in your hands while you're in it
 #               (vehicle.weapon), a quarter of every hit, and anything it runs into at speed is
 #               crushed (vehicle.crushdamage)
+#   Mech        walks rather than drives (vehicle.movement: walk): it goes where you press at once,
+#               sideways too, faster with run held. You look out from up in its cockpit
+#               (vehicle.eyeheight), its guns are in your hands, and what it steps into at a run
+#               is trodden down. Its looks and footfall are Wolf3D's Mecha Hitler's.
+#   MechWreck   what's left of it when its rider's killed
+#   MechGuns    its pair of guns, firing in turn
 #   TankCannon  the cannon: a shell that bursts where it lands; no ammo, and only ever held in
 #               the tank (weapon.mounted)
 #   TankShell   the shell in flight
@@ -59,6 +65,90 @@ Tank:
       - frame: VDTK A 1
         action: 'A_Board("vehicles/tank", "Fire: the cannon. Run them down. Use: open a door, or climb out.")'
         next-state: Spawn
+
+Mech:
+  properties:
+    usemessage: "Press use to climb into the mech"
+    vehicle.movement: walk
+    # At a run; half as fast without run held (you walk at 5250 a tic on foot, and run at 10500)
+    vehicle.maxspeed: 5600
+    vehicle.reverse: 3600
+    vehicle.strafespeed: 4000
+    # Near the ceiling (64), where your own eyes are at 32
+    vehicle.eyeheight: 54
+    vehicle.exitanywhere: true
+    vehicle.exitsound: vehicles/out
+    vehicle.noexit: "No room to climb down here."
+    vehicle.weapon: MechGuns
+    vehicle.damagetaken: 0.4
+    # Only at a run: 2800 a tic is its walk
+    vehicle.crushdamage: 100
+    vehicle.crushspeed: 3000
+    vehicle.crushsound: vehicles/crunch
+    vehicle.wreck: MechWreck
+    # The footfall A_ActiveSound makes, from where the mech is
+    activesound: hitler/active
+  flags: [SOLID]
+  states:
+    Spawn:
+      - MECH A -1
+    Use:
+      - frame: MECH A 1
+        action: 'A_Board("vehicles/out", "Walk and strafe as on foot; run to trample. Fire: the guns. Use: open a door, or climb down.")'
+        next-state: Spawn
+    # How others see it, and its steps, which its rider feels as well ("own": no one else's view
+    # shakes). With no RideMissile state it goes on stepping while it fires.
+    Ride:
+      - MECH A -1
+    RideSee:
+      - frame: MECH A 14
+        action: A_ActiveSound
+      - frame: MECH A 0
+        action: A_Quake(7, 7, "own")
+      - MECH B 10
+      - frame: MECH C 14
+        action: A_ActiveSound
+      - frame: MECH C 0
+        action: A_Quake(7, 7, "own")
+      - frame: MECH D 10
+        next-state: RideSee
+
+MechWreck:
+  states:
+    Spawn:
+      - frame: MECH H 10
+        action: A_PlaySound("vehicles/boom", "positional")
+      - MECH IJ 10
+      - MECH K -1
+
+MechGuns:
+  parent: WolfWeapon
+  properties:
+    tag: "Mech Guns"
+    attacksound: weapon/gatling/attack
+    inventory.icon: VDICMG
+    weapon.mounted: true
+    weapon.ammouse1: 0
+    weapon.ammogive1: 0
+  states:
+    Ready:
+      - frame: VDMG A 1
+        action: A_WeaponReady
+        next-state: Ready
+    Fire:
+      - frame: VDMG A 4
+        next-state: Hold
+    Hold:
+      - frame: VDMG B 6 bright
+        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
+        action: A_GunAttack
+      - frame: VDMG C 6 bright
+        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
+        action: A_GunAttack
+      - frame: VDMG A 0
+        action: A_ReFire
+      - frame: VDMG A 6
+        next-state: Ready
 
 TankCannon:
   parent: WolfWeapon

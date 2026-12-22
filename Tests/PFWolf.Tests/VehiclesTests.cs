@@ -53,6 +53,28 @@ public class VehiclesTests
               - sprite: TANK
                 frames: [A]
                 tics-per-frame: -1
+        Mech:
+          properties:
+            "vehicle.movement": walk
+            "vehicle.maxspeed": 700
+            "vehicle.reverse": 350
+            "vehicle.strafespeed": 210
+            "vehicle.crushdamage": 30
+            "vehicle.crushspeed": 200
+          states:
+            Spawn:
+              - sprite: MECH
+                frames: [A]
+                tics-per-frame: -1
+        PlainMech:
+          properties:
+            "vehicle.movement": Walk
+            "vehicle.maxspeed": 600
+          states:
+            Spawn:
+              - sprite: MECH
+                frames: [A]
+                tics-per-frame: -1
         Boat:
           properties:
             "vehicle.maxspeed": 100
@@ -120,10 +142,12 @@ public class VehiclesTests
     }
 
     // The tank in the boat's place, boarded
-    private Entities.Actors.Actor BoardTank()
+    private Entities.Actors.Actor BoardTank() => BoardInstead("Tank");
+
+    private Entities.Actors.Actor BoardInstead(string vehicle)
     {
         _map.GetActors().Remove(_boat);
-        var tank = _inventory.CreateActor("Tank")!;
+        var tank = _inventory.CreateActor(vehicle)!;
         tank.SetPosition(11, 10);
         _map.GetActors().AddLast(tank);
         _vehicles.Board(tank, []);
@@ -145,6 +169,68 @@ public class VehiclesTests
         _vehicles.Throttle(-1, 1);
         Assert.That(_session.PlayerState.VehicleSpeed, Is.Zero);               // ...to a stop, not past it
         Assert.That(_vehicles.Throttle(-1, 1), Is.EqualTo(10));                // then forward
+    }
+
+    [TestCase(-140, 0, 1400, 0)]        // a run ahead (RunMove a tic), two tics of it at 700
+    [TestCase(-70, 0, 700, 0)]          // a walk
+    [TestCase(-900, 0, 1400, 0)]        // a mouse shoved forward is no faster
+    [TestCase(140, 0, -700, 0)]
+    [TestCase(0, 140, 0, 420)]
+    [TestCase(0, -140, 0, -420)]
+    [TestCase(-140, 70, 1400, 210)]     // both at once
+    [TestCase(0, 0, 0, 0)]
+    public void One_That_Walks_Answers_The_Controls_At_Once(int controlY, int controlSide, int ahead, int right)
+    {
+        // Arrange
+        BoardInstead("Mech");
+
+        // Act / Assert: and stops at once, with no speed kept
+        Assert.That(_vehicles.Walk(controlY, controlSide, 2), Is.EqualTo(((int, int)?)(ahead, right)));
+        Assert.That(_vehicles.Walk(0, 0, 2), Is.EqualTo(((int, int)?)(0, 0)));
+        Assert.That((_session.PlayerState.VehicleSpeed, _session.PlayerState.VehicleThrottle), Is.EqualTo((0, 0)));
+    }
+
+    [Test]
+    public void One_That_Walks_Goes_Back_And_Sideways_As_On_Foot_When_Its_Not_Said()
+    {
+        BoardInstead("PlainMech");
+
+        Assert.That(_vehicles.Walk(70, 70, 1), Is.EqualTo(((int, int)?)(-400, 600)));
+    }
+
+    [Test]
+    public void One_With_A_Throttle_Doesnt_Walk()
+    {
+        Assert.That(_vehicles.Walk(-70, 70, 1), Is.Null, "on foot");
+        BoardTank();
+        Assert.That(_vehicles.Walk(-70, 70, 1), Is.Null);
+    }
+
+    // Facing east at 11,10 (north is y less): what's trodden down is what's in the way it's going
+    [TestCase(-70, 0, 12, 10, true)]
+    [TestCase(-35, 0, 12, 10, true)]
+    [TestCase(-15, 0, 12, 10, false)]   // too slow
+    [TestCase(-70, 0, 10, 10, false)]   // behind
+    [TestCase(70, 0, 10, 10, true)]
+    [TestCase(0, 70, 11, 11, true)]     // to its right, south
+    [TestCase(0, 70, 11, 9, false)]
+    [TestCase(0, -70, 11, 9, true)]     // to its left, north
+    [TestCase(0, -70, 12, 10, false)]   // ahead, stepping sideways
+    [TestCase(0, 0, 12, 10, false)]
+    public void One_That_Walks_Treads_Down_What_Is_In_The_Way_Its_Going(int controlY, int controlSide, int x, int y, bool trodden)
+    {
+        // Arrange
+        BoardInstead("Mech");
+        var dog = (Monster)_inventory.CreateActor("Dog")!;
+        dog.SetPosition(x, y);
+        dog.RuntimeFlags |= ObjFlags.Shootable;
+        _map.GetActors().AddLast(dog);
+
+        // Act
+        _vehicles.Walk(controlY, controlSide, 1);
+
+        // Assert
+        Assert.That(_crushed, Has.Count.EqualTo(trodden ? 1 : 0));
     }
 
     [Test]

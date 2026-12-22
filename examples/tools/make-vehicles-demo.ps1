@@ -1,5 +1,6 @@
 # Builds examples/mods/vehicles-demo: its floors and ceiling (flats/*.png), sky
-# (graphics/VDSKY.png), the jeep, the tank, the tank's cannon and its shell (sprites/*.png), its
+# (graphics/VDSKY.png), the jeep, the tank, the tank's cannon and its shell, the mech's guns
+# (sprites/*.png; the mech itself is Wolf3D's Mecha Hitler, out of the game's own data), its
 # sounds (sounds/*.wav) and its level (maps/MAP01.wad). Run it after changing any of them:
 #
 #   powershell -ExecutionPolicy Bypass -File examples/tools/make-vehicles-demo.ps1 [-MidnightAssault <midnight-assault.pk3>]
@@ -8,7 +9,7 @@
 # out of its pk3 under this mod's own names; the jeep, the cannon in your hands and the rest of
 # the sounds, which it has none of, are made here.
 #
-# The level: a motor pool in the west with a jeep and a tank parked in it; a courtyard full of
+# The level: a motor pool in the west with a jeep, a tank and a mech parked in it; a courtyard full of
 # guards and dogs behind its door; a bunker of SS and an officer past the courtyard; and the
 # exit beneath the bunker.
 
@@ -89,6 +90,37 @@ Save-Drawing "$modDir\sprites\VDCNB0.png" 64 64 {
 # blue (the bar draws it over the last weapon's picture, so it mustn't be see-through)
 Save-MAIcon $ma 'TANKA0.bmp' "$modDir\graphics\VDICCN.png" -Background ([Drawing.Color]::FromArgb(255, 0, 0, 164))
 
+# The mech's guns, one either side of the view: A is still, B the left one firing, C the right
+function Add-MechGun($g, [bool]$Right) {
+    $x = { param([double[]]$xs) $out = @(); for ($i = 0; $i -lt $xs.Length; $i += 2) { $out += $(if ($Right) { 64 - $xs[$i] } else { $xs[$i] }); $out += $xs[$i + 1] }; , [double[]]$out }
+    Add-Poly $g @(56, 56, 60) (& $x @(0, 64, 0, 52, 10, 46, 17, 50, 15, 64))        # the arm
+    Add-Poly $g @(92, 92, 96) (& $x @(0, 54, 9, 47, 13, 49, 2, 60))                 # lit along its top
+    Add-Poly $g @(36, 36, 40) (& $x @(9, 48, 16, 51, 22, 43, 18, 40))               # the barrels
+    Add-Poly $g @(120, 120, 124) (& $x @(10, 48, 12, 49, 20, 41, 18, 40))
+}
+foreach ($frame in 'A', 'B', 'C') {
+    Save-Drawing "$modDir\sprites\VDMG${frame}0.png" 64 64 {
+        param($g)
+        if ($frame -ne 'A') {
+            $fx = if ($frame -eq 'B') { 21 } else { 43 }
+            Add-Ellipse $g @(255, 160, 40) ($fx - 6) 32 12 12
+            Add-Ellipse $g @(255, 230, 120) ($fx - 3) 35 6 6
+        }
+        Add-MechGun $g $false
+        Add-MechGun $g $true
+    }
+}
+# and their status bar picture: a pair of barrels, on the bar's blue
+Save-Drawing "$modDir\graphics\VDICMG.png" 48 24 {
+    param($g)
+    Add-Rect $g @(0, 0, 164) 0 0 48 24
+    foreach ($y in 5, 14) {
+        Add-Rect $g @(56, 56, 60) 6 $y 14 6
+        Add-Rect $g @(120, 120, 124) 20 ($y + 1) 22 3
+        Add-Rect $g @(36, 36, 40) 20 ($y + 4) 22 1
+    }
+}
+
 #
 # SOUNDS: the tank's engine, its gun and the shell's blast are Midnight Assault's
 #
@@ -143,7 +175,7 @@ $Layout = @(
     '#......#.........B.........B.....#.....#'
     '#......-..g.........g.........d..-..o..#'   # y=24 the doors out of the motor pool and into the bunker
     '#..T...#.........B.........B.....#.....#'   #      the tank
-    '#......#......g..........g.......#..s..#'
+    '#....M.#......g..........g.......#..s..#'   #      the mech
     '#a.h...#.........................#.....#'
     '###################################|####'   # y=28 the way down to the exit
     '##################################eeX###'
@@ -155,7 +187,7 @@ $MotorPool = 108; $Courtyard = 109; $Bunker = 110; $ExitRoom = 111
 # Flats (the mod's mapdefs/flats.yaml): concrete under a roof indoors, tarmac under the sky out
 $Indoors = 40 + 40 * 256; $Outdoors = 41
 # Things (the mod's mapdefs/things.yaml)
-$Jeep = 940; $Tank = 941
+$Jeep = 940; $Tank = 941; $Mech = 942
 
 $Tiles = [Collections.Hashtable]::new([StringComparer]::Ordinal)
 $Tiles['#'] = @{ Plane0 = 1 }                                           # grey stone
@@ -165,6 +197,7 @@ $Tiles['|'] = @{ Plane0 = 91; Flat = $Indoors }                        # door, p
 $Tiles['P'] = @{ Plane0 = $MotorPool; Plane1 = 20 }                     # player start, facing east
 $Tiles['J'] = @{ Plane0 = $MotorPool; Plane1 = $Jeep }
 $Tiles['T'] = @{ Plane0 = $MotorPool; Plane1 = $Tank }
+$Tiles['M'] = @{ Plane0 = $MotorPool; Plane1 = $Mech }
 $Tiles['g'] = @{ Plane0 = $MotorPool; Plane1 = 110 }                    # guard facing west
 $Tiles['d'] = @{ Plane0 = $MotorPool; Plane1 = 136 }                    # dog facing west
 $Tiles['s'] = @{ Plane0 = $MotorPool; Plane1 = 128 }                    # SS facing west

@@ -18,6 +18,14 @@ way they face. With a `vehicle.reverse` top speed, back goes on into reverse onc
 (and forward brakes out of it); `vehicle.drag` slows it with neither pressed (else it holds its
 speed). Running into a wall stops it. The HUD's power meter shows the throttle.
 
+One with `vehicle.movement: walk` (a mech) walks instead, as the player does on foot: it answers
+the controls at once, with no speed to build up or lose, at half its top speed unless they run,
+and strafes. `vehicle.maxspeed` is its run ahead, `vehicle.reverse` its run back (two thirds of
+that when left out, as on foot) and `vehicle.strafespeed` its run sideways (as fast as ahead when
+left out). Its RideSee state is its steps: their sound, and an A_Quake(..., "own") that only its
+rider feels. `vehicle.eyeheight` is how high they look out from, in any vehicle; the view eases
+up to it and back down (Gameplay/Crouching.cs).
+
 It can't go onto a dock (an object-plane thing whose class has `docktile: true`); use beside one
 gets them off onto it -- the one ahead first, then the sides, then behind -- with the thing put
 back where they were, its `vehicle.exitmessage` and `vehicle.exitsound`. With
@@ -66,6 +74,9 @@ internal sealed class Vehicles(MapManager map, InventoryManager inventory, GameS
 {
     // How long an enemy run into is spared another crush, in tics
     const int CrushWait = 35;
+
+    // vehicle.maxspeed when it's left out
+    const int DefaultMaxSpeed = 20 * (int)GameConstants.MoveScale;
 
     // Enemies and players just run into, and the tics until they can be again: by reference, as
     // actors are records whose value (and hash) changes as they're hurt and move
@@ -139,7 +150,7 @@ internal sealed class Vehicles(MapManager map, InventoryManager inventory, GameS
     internal int Throttle(int controlY, uint tics)
     {
         var playerstate = session.PlayerState;
-        int max = Math.Max(Property("vehicle.maxspeed", 20 * (int)GameConstants.MoveScale), 1);
+        int max = Math.Max(Property("vehicle.maxspeed", DefaultMaxSpeed), 1);
         int reverse = Math.Max(Property("vehicle.reverse", 0), 0);
         int accel = Property("vehicle.accel", 20) * (int)tics, brake = Property("vehicle.brake", 40) * (int)tics;
         int drag = Math.Max(Property("vehicle.drag", 0), 0) * (int)tics;
@@ -152,9 +163,37 @@ internal sealed class Vehicles(MapManager map, InventoryManager inventory, GameS
             speed = speed > 0 ? Math.Max(speed - drag, 0) : Math.Min(speed + drag, 0);
         playerstate.VehicleSpeed = speed = Math.Clamp(speed, -reverse, max);
         playerstate.VehicleThrottle = Math.Abs(speed) * 100 / (speed < 0 ? Math.Max(reverse, 1) : max);
-        Crush(speed * (int)tics, tics);
+        Crush(speed < 0 ? 180 : 0, Math.Abs(speed), tics);
         return speed * (int)tics;
     }
+
+    /// <summary>
+    /// Riding one that walks (vehicle.movement: walk), a tic's controls: how far it steps the way
+    /// they face (back, below 0) and to their right (left, below 0), in global units; null for one
+    /// with a throttle
+    /// </summary>
+    /// <param name="controlY">Forward (below 0) or back, RunMove a tic at a run</param>
+    /// <param name="controlSide">Right, or left (below 0), the same</param>
+    internal (int Ahead, int Right)? Walk(int controlY, int controlSide, uint tics)
+    {
+        if (!Walks)
+            return null;
+
+        int max = Math.Max(Property("vehicle.maxspeed", DefaultMaxSpeed), 1);
+        int back = Math.Max(Property("vehicle.reverse", max * 2 / 3), 0);
+        int side = Math.Max(Property("vehicle.strafespeed", max), 0);
+        int full = GameConstants.RunMove * (int)tics;       // a mouse or a stick can ask for more
+        int Step(int control, int speed) => (int)((long)speed * Math.Clamp(control, -full, full) / GameConstants.RunMove);
+        int ahead = controlY < 0 ? Step(-controlY, max) : -Step(controlY, back), right = Step(controlSide, side);
+
+        // What's in the way it's going, which needn't be the way they face, is trodden down
+        int going = (int)Math.Round(Math.Atan2(-right, ahead) * 180 / Math.PI);
+        Crush(going, tics == 0 ? 0 : (int)(Math.Sqrt((double)ahead * ahead + (double)right * right) / tics), tics);
+        return (ahead, right);
+    }
+
+    // vehicle.movement: walk, else its throttle
+    bool Walks => string.Equals(Text("vehicle.movement")?.Trim(), "walk", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The vehicle ran into something and couldn't move at all this tic: it stops dead</summary>
     internal void Stalled()
@@ -163,8 +202,9 @@ internal sealed class Vehicles(MapManager map, InventoryManager inventory, GameS
             session.PlayerState.VehicleSpeed = session.PlayerState.VehicleThrottle = 0;
     }
 
-    // vehicle.crushdamage: enemies just ahead the way it's going, at speed, are hurt
-    void Crush(int carry, uint tics)
+    // vehicle.crushdamage: enemies just ahead the way it's going, at speed, are hurt. going is
+    // that way from the way they face (degrees, to the left), speed how fast (global units a tic)
+    void Crush(int going, int speed, uint tics)
     {
         foreach (var victim in crushed.Keys.ToList())
             if ((crushed[victim] -= (int)tics) <= 0)
@@ -173,18 +213,18 @@ internal sealed class Vehicles(MapManager map, InventoryManager inventory, GameS
         int damage = Property("vehicle.crushdamage", 0);
         if (damage <= 0 || hooks.Crush == null || session.PlayerState.Pawn is not { } player)
             return;
-        int max = Math.Max(Property("vehicle.maxspeed", 20 * (int)GameConstants.MoveScale), 1);
-        if (Math.Abs(session.PlayerState.VehicleSpeed) < Math.Max(Property("vehicle.crushspeed", max / 4), 1))
+        int max = Math.Max(Property("vehicle.maxspeed", DefaultMaxSpeed), 1);
+        if (speed < Math.Max(Property("vehicle.crushspeed", max / 4), 1))
             return;
 
-        // The way it's going: the way they face, or back in reverse (y runs south, angles north)
-        double angle = player.Angle * Math.PI / 180 + (carry < 0 ? Math.PI : 0);
+        // The way it's going (y runs south, angles north)
+        double angle = (player.Angle + going) * Math.PI / 180;
         double ax = Math.Cos(angle), ay = -Math.Sin(angle);
-        long reach = 0x10000 + Math.Abs(carry) + 0x800;
+        long reach = 0x10000 + (long)speed * tics + 0x800;
         bool Ahead(Entities.Actors.Actor victim)
         {
             long dx = victim.X - player.X, dy = victim.Y - player.Y;
-            return Math.Abs(dx) <= reach && Math.Abs(dy) <= reach && dx * ax + dy * ay > 0;
+            return Math.Abs(dx) <= reach && Math.Abs(dy) <= reach && dx * ax + dy * ay > 1;      // more than rounding: not right beside it
         }
 
         // Found first, then hurt: a death can drop things into the level's actors

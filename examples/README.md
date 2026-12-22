@@ -1369,7 +1369,7 @@ tag and things under you.
 
 A motor pool level that replaces Floor 1 (Wolfenstein 3D only), to show off **vehicles on land**:
 a quick jeep and a slow, heavy tank with a cannon, to drive through a courtyard of guards and
-into a bunker. It's YAML, a level and the art and sounds a script makes; no code.
+into a bunker, and a mech that walks there instead. It's YAML, a level and the art and sounds a script makes; no code.
 
 ```
 PFWolf.exe --file vehicles-demo
@@ -1377,8 +1377,8 @@ PFWolf.exe --file vehicles-demo
 
 It replaces Floor 1 like the other level demos, so switch on only one of them at a time.
 
-- **The motor pool,** where you start beside the jeep, with the tank parked further down. Face
-  either one and press use to get in. Forward is the throttle; back brakes, and once you've
+- **The motor pool,** where you start beside the jeep, with the tank and the mech parked further down.
+  Face one and press use to get in. In the jeep and the tank, forward is the throttle; back brakes, and once you've
   stopped it reverses; with neither held you coast to a stop. Driving into a wall stops you dead.
   Use facing a door opens it; use anywhere else gets you out, at the side if there's room.
 - **The jeep** is quick, and you keep your own gun, but you take most of a hit and it only
@@ -1386,6 +1386,10 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
 - **The tank** is slow, but its cannon is in your hands while you're in it (fire for a shell
   that bursts where it lands, a second and a half to load the next), you take a quarter of every
   hit, and anything it runs into at speed is crushed. Get out and your own gun's back.
+- **The mech** walks as you do: it goes where you press at once, strafes, and stops when you let
+  go, faster with run held. You look out from up in its cockpit and feel each footfall, its two
+  guns never run dry, you take two fifths of every hit, and at a run it treads down what's in its
+  way, forwards, backwards or sideways. Killed in it, you leave its wreck behind.
 - **The courtyard,** out under the sky past the motor pool's door: guards and dogs among oil
   drums. **The bunker** beyond it: SS and an officer, and the way down to the exit.
 
@@ -1399,16 +1403,22 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
     `vehicle.damagetaken` (the share of a hit you take inside), and `vehicle.crushdamage`,
     `vehicle.crushspeed` and `vehicle.crushsound` (running enemies down). The tank's
     `vehicle.weapon: TankCannon` is in your hands while you ride, and you can't change it.
+  - `Mech`, the same but for `vehicle.movement: walk`: no accel, brake or drag, just
+    `vehicle.maxspeed`, `vehicle.reverse` and `vehicle.strafespeed` (all at a run; half that
+    without), and `vehicle.eyeheight`, how high you look out from. Its `RideSee` state is its
+    steps: `A_ActiveSound` for the footfall, and `A_Quake(7, 7, "own")`, which only its rider
+    feels. It's Wolf3D's Mecha Hitler, picture and footfall, so it's seen from the front only,
+    and needs the full game's data. `MechGuns` are in your hands, and `MechWreck` is what's left.
   - `TankCannon`, the cannon (`weapon.mounted: true`, so it's never kept, and no ammo), firing
     `TankShell`: Midnight Assault's shell (`VDSH`, seen from its 8 sides, and its blast) with
     Wolf3D's own smoke trail, an `A_Quake` and an `A_Explode` burst.
-- `mapdefs/things.yaml`: objects 940 (the jeep) and 941 (the tank).
+- `mapdefs/things.yaml`: objects 940 (the jeep), 941 (the tank) and 942 (the mech).
 - `mapdefs/flats.yaml`: concrete and a beamed ceiling indoors, tarmac under the sky outdoors.
 - `statusbar.yaml`: a `power-meter` along the bottom of the status bar showing the throttle,
   forward or in reverse.
 - `game-info.yaml`: the sky, and messages over the view on.
 - `flats/`, `graphics/` (the sky and the cannon's status bar picture), `sprites/` (the jeep, the
-  tank, the cannon in your hands and its shell) and `sounds/` (both engines, the cannon, the
+  tank, the cannon in your hands and its shell, the mech's guns) and `sounds/` (both engines, the cannon, the
   shell's blast, the crunch and the door), named in `sounds/sound-seq.yaml`.
 - `maps/MAP01.wad`: the level.
 
