@@ -69,6 +69,12 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] Options → About PFWolf (W, S, B, PS): the logo, version and author read well; Visit Our Website
       and Report a Problem open the right pages in the browser, and a key goes back to the screen.
 - [ ] **(never tried)** The same in fullscreen, and with a controller.
+- [ ] A newer version (2026-12-22): with an older build, or `updates.json` in the settings folder
+      edited to hold a made-up `v99.0.0` with a `LastCheck` of today, the main menu says so from the
+      title (W, S, B) and not once a game is being played. Options → About PFWolf → Tell Me of New
+      Versions off takes the line away, and it stays off next time.
+- [ ] **(never tried)** Tab, and X on a controller, open that version's page in the browser; a
+      stand-alone game has the item greyed; offline, nothing is said and the start is no slower.
 - [ ] Options submenus: Video, Game Options, Messages, Mods, Controls, Controller. Re-open Sound
       and Control after the Options layout change: nothing overlaps.
 - [ ] B: Blake menus (highlight bar, selection pic, checkbox offsets), Instructions / Story /
@@ -1561,6 +1567,10 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] Each game loads: W, A, S, SD, SW, B, PS, SA; *By the data files or mods* picks right.
 - [ ] Mods list: Add pk3…, Add folder…, Remove, right-click menu; pfwolf.pk3 can't be added.
 - [ ] Changing mods shows the reload banner; *Load the game again* applies it.
+- [ ] A newer version (2026-12-22, `updates.json` as in 1.2) shows the blue banner.
+- [ ] **(never tried)** Its What's new, Download, Skip this version (stays hidden next time) and ✕
+      (back next time); Help → Check for updates now, online and offline; Check as the editor starts off.
+- [ ] A mod with `pfwolf: ">=99"` is listed once in Problems loading.
 - [ ] Problems loading panel lists a broken picture / bad YAML from a scratch mod.
 
 ## 2.2 Map view

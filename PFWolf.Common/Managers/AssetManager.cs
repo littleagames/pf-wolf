@@ -35,9 +35,12 @@ public class AssetManager
     /// <summary>What went wrong finding or loading the mods</summary>
     public List<string> ModWarnings { get; } = [];
 
+    /// <summary>How many of ModWarnings, from the first, WarningLog was told as the mods were opened</summary>
+    public int ModWarningsTold { get; private set; }
+
     /// <summary>
     /// The engine's version, which mods' modinfo.yaml pfwolf ranges are checked against; null
-    /// (the editor, tests) leaves them unchecked
+    /// (the tests) leaves them unchecked
     /// </summary>
     public Version? EngineVersion { get; set; }
 
@@ -702,6 +705,7 @@ public class AssetManager
 
         foreach (var warning in ModWarnings)
             WarningLog.Write(warning);
+        ModWarningsTold = ModWarnings.Count;
         return mods;
     }
 

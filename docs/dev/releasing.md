@@ -22,12 +22,17 @@ the Mac apps need codesign, iconutil and sips). The Windows zip can be made here
 
 1. **Version.** `Version`, `FileVersion` and `AssemblyVersion` in PFWolf/PFWolf.csproj and
    PFWolf.Editor/PFWolf.Editor.csproj (nothing else holds it). Commit as "Bump to x.y.z".
+   In the same commit, raise `pfwolf: ">=…"` in the `modinfo.yaml` of each example mod (and
+   multiplayer-pk3) that's new or changed since the last tag to this version: it may use what
+   the last one didn't have. `git diff --stat <last tag> -- examples/mods multiplayer-pk3`.
 2. **Dry run.** Actions → Package → Run workflow on the branch. Without a tag it only builds
    the downloads (as the run's artifacts), so a broken script costs a fix, not a re-tag.
    Start each download on its own system: docs/dev/manual-testing.md, Part 3.
 3. **Tag** the commit to release (the bump, or the last one after it: the workflow that runs is
    the tagged commit's), annotated, as the earlier ones are: `v0.9.1-beta` (`-alpha`,
    `-beta`, `-rc` make it a pre-release; no suffix is a full release).
+   The programs built from it know the tag (`ReleaseTag` in the two csproj files), which is how
+   they tell a beta from the final release when they look for a newer version.
    `git tag -a v0.9.1-beta -m "PFWolf 0.9.1 beta"`
 4. **Push** the branch, then the tag: `git push origin v0.9.1-beta`. The tag runs the Package
    workflow, whose last job makes a draft release ("PFWolf 0.9.1 beta") with every download and
@@ -35,7 +40,8 @@ the Mac apps need codesign, iconutil and sips). The Windows zip can be made here
    moving it (`git push -f origin v0.9.1-beta`) runs it again and replaces the draft's files.
 5. **Notes.** On the draft: what's new, what changed for mods (modinfo, YAML definitions, the
    Lua API, UWMF, saves), what's known not to work, and the first-run steps for the unsigned
-   Mac apps (packaging/macos/README.txt). Then **Publish release**.
+   Mac apps (packaging/macos/README.txt). Then **Publish release**: within
+   a day, players' main menus and the editor mention it and link this page.
 6. **Website.** Rebuild it, or its docs stay on the last version: they take the newest `vX.Y.Z`
    tag only when the site is built, and a release here doesn't start that. In the
    littleagames/website repository: Actions → "Build project and deploy to SmarterASP.NET" →

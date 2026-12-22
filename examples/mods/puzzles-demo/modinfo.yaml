@@ -1,4 +1,5 @@
 name: Puzzles Demo
 version: "1.0"
+pfwolf: ">=0.9.5"
 description: Puzzles (mini-games) as Lua scripts, to copy into your own mods, and a hall of terminals (replacing Floor 1) to try them on. Each terminal's puzzle opens a locked closet; fail the needle and the barracks come for you.
 game-packs: [wolf3d]

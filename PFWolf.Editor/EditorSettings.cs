@@ -29,6 +29,12 @@ public sealed class EditorSettings
     /// <summary>Whether the splash screen shows at startup; --nosplash skips it for one run</summary>
     public bool ShowSplash { get; set; } = true;
 
+    /// <summary>Whether the editor looks for a newer PFWolf as it starts (at most once a day)</summary>
+    public bool CheckForUpdates { get; set; } = true;
+
+    /// <summary>The release tag Skip this version was picked for: not mentioned again</summary>
+    public string SkippedVersion { get; set; } = "";
+
     private static string FilePath => Path.Combine(PFWolf.Loaders.UserSettingsFolder.Path, "Editor", "editor.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };

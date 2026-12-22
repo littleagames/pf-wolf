@@ -21,7 +21,8 @@ internal sealed record ControlPanelHooks(Func<int, int> SaveGame, Func<int, int>
 /// </summary>
 internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     MenuDrawing draw, MenuLoop loop, MenuDefs defs, ArticleReader articles, HighScoresScreen highScores, SoundMenu soundMenu,
-    ControlMenus controlMenus, ChangeViewScreen changeView, Func<GameInfoSettings> settings, GameSession session, ControlPanelHooks hooks)
+    ControlMenus controlMenus, ChangeViewScreen changeView, Func<GameInfoSettings> settings, GameSession session, ControlPanelHooks hooks,
+    UpdateNotice updates)
 {
     // Loaded from menudefs/ in CheckForEpisodes
     internal ControlPanelItem[] MainMenu = [];
@@ -142,9 +143,25 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
         //
         // MAIN MENU LOOP
         //
+        // Tab (or the middle mouse button or X) opens a newer version's page, while the menu mentions one
+        bool openUpdate = false;
+        bool UpdateKey(ControlInfo ci)
+            => openUpdate = updates.Showing != null && (ci.Button2 || input.IsKeyDown(ScanCodes.Tab));
+
         while (StartGame == 0)
         {
-            which = loop.HandleMenu(MainItems, MainMenu, null);
+            which = loop.HandleMenu(MainItems, MainMenu, null, keys: UpdateKey);
+            if (which == -2)    // that key, or a mod's longer menu scrolled (visible-rows)
+            {
+                if (openUpdate)
+                {
+                    openUpdate = false;
+                    loop.ShootSnd();
+                    updates.Open();
+                }
+                DrawMainMenu();
+                continue;
+            }
             ShowHeldEasterEgg();
             switch (which < 0 ? "quit" : MenuDefs.SelectedId(MainMenu, which))
             {
@@ -260,7 +277,8 @@ internal sealed class ControlPanel(GameEngineManager engine, AssetManager assets
     {
         var language = assets.GetText("en-us");
 
-        defs.DrawMenuComponents("main-menu");
+        defs.DrawMenuComponents("main-menu", UpdateNotice.LabelId);
+        updates.Draw();
 
         //
         // CHANGE "GAME" AND "DEMO"

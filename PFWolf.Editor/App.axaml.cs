@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using PFWolf.Editor.ViewModels;
 using PFWolf.Editor.Views;
+using PFWolf.Updates;
 
 namespace PFWolf.Editor;
 
@@ -27,6 +28,9 @@ public partial class App : Application
             // The splash goes up first and shows the load below; it closes itself once that's done
             if (settings.ShowSplash && !noSplash)
                 new SplashWindow(viewModel).Show();
+
+            // In the background: a newer version shows a banner once GitHub has answered
+            _ = viewModel.CheckForUpdatesAtStartAsync(UpdateCheck.Default, UpdateCheck.VersionOf(typeof(App).Assembly));
 
             // A game folder given on the command line opens straight away, with the mods after it
             // (pk3s or folders) in place of the remembered ones: a standalone game's mod opens

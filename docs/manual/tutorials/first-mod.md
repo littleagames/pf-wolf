@@ -34,9 +34,12 @@ version: "1.0"
 author: Your name
 description: Darker levels, lit by their own lamps.
 game-packs: [wolf3d]
+pfwolf: ">=0.9.5"
 ```
 
 `game-packs` says which games it's for, so it's only loaded in Wolfenstein 3D.
+`pfwolf` says which versions of PFWolf it works in: put the one you're making it with, and an older
+one tells the player it's too old for the mod.
 [modinfo.yaml](../../reference/modinfo) has every field.
 
 Start the game with it:

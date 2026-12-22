@@ -347,7 +347,8 @@ internal static partial class GameHost
         changeViewScreen = new ChangeViewScreen(AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop, menuInput, ui,
             Settings, Session, new ChangeViewHooks(ShowViewSize, NewViewSize, () => viewSetup.AllowedViewSize(4)));
         optionsMenu = new OptionsMenu(_videoManager, menuDrawing, menuLoop, menuInput, menuDefs);
-        aboutScreen = new AboutScreen(AssetManager, _inputManager, _videoManager, _graphicManager, menuDrawing, menuLoop, menuInput, menuDefs);
+        aboutScreen = new AboutScreen(AssetManager, _inputManager, _videoManager, _graphicManager, menuDrawing, menuLoop, menuInput, menuDefs, () => updateNotice);
+        updateNotice = new UpdateNotice(Updates.UpdateCheck.Default, GameEngineManager, AssetManager, _graphicManager, Session, aboutScreen.Open);
         gameOptionsMenu = new GameOptionsMenu(_videoManager, HudMessageManager, Settings.Options, menuDrawing, menuLoop, menuInput, menuDefs);
         playerDeath = MakePlayerDeath();
         newGameMenu = new NewGameMenu(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, _graphicManager,
@@ -361,7 +362,8 @@ internal static partial class GameHost
             LoadoutChosen = picks => newGames.NewGameLoadout = picks,
         };
         controlPanel = new ControlPanel(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop,
-            menuDefs, articleReader, highScoresScreen, soundMenu, controlMenus, changeViewScreen, () => gameInfoSettings, Session, MakeControlPanelHooks());
+            menuDefs, articleReader, highScoresScreen, soundMenu, controlMenus, changeViewScreen, () => gameInfoSettings, Session, MakeControlPanelHooks(),
+            updateNotice);
         moviePlayer = new MoviePlayer(AssetManager, _videoManager, _inputManager, AudioManager, menuInput);
         mainGameLoop = MakeMainGameLoop();
         quickKeys = new QuickKeys(GameEngineManager, AssetManager, _videoManager, AudioManager, _inputManager, menuDrawing, menuLoop,
@@ -514,6 +516,8 @@ internal static partial class GameHost
         // The game's own default keys (game-info default-controls), before the config's are read over them
         foreach (var problem in Controls.SetGameDefaults(GameEngineManager.GetGameInfo().DefaultControls))
             Console.WriteLine($"game-info default-controls: {problem}");
+
+        updateNotice.Start();     // in the background, while the signon screen is up: the main menu says when a newer version is out
 
         InitGame();
 

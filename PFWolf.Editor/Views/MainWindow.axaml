@@ -206,7 +206,28 @@
         <MenuItem Header="Play from _here" Command="{Binding PlayHereCommand}" InputGesture="Shift+F5"
                   ToolTip.Tip="Over the map: start on the tile under the pointer (from the menu: the selected tile)" />
       </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="Check for _updates now" Command="{Binding CheckForUpdatesNowCommand}"
+                  ToolTip.Tip="Asks GitHub whether there's a newer PFWolf" />
+        <MenuItem Header="Check as the editor _starts" ToggleType="CheckBox" IsChecked="{Binding ChecksForUpdates}"
+                  ToolTip.Tip="At most once a day. Only the public list of releases is read: nothing about you or your mods is sent" />
+      </MenuItem>
     </Menu>
+
+    <!-- A newer PFWolf is out -->
+    <Border DockPanel.Dock="Top" Padding="10,6" Background="#403080F0" BorderBrush="#C03080F0" BorderThickness="0,0,0,1"
+            IsVisible="{Binding UpdateMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Grid.Column="0" Text="{Binding UpdateMessage}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Content="What's new" Command="{Binding ShowWhatsNewCommand}" Classes="accent"
+                ToolTip.Tip="The release's notes, in your browser" />
+        <Button Grid.Column="2" Content="Download" Command="{Binding DownloadUpdateCommand}"
+                ToolTip.Tip="Downloads it with your browser. Unzip it to a folder of its own to keep this version too" />
+        <Button Grid.Column="3" Content="Skip this version" Command="{Binding SkipUpdateCommand}" />
+        <Button Grid.Column="4" Content="✕" Command="{Binding DismissUpdateCommand}" Background="Transparent"
+                ToolTip.Tip="Hide this until the editor starts again" />
+      </Grid>
+    </Border>
 
     <!-- The mods changed since the game loaded: it needs loading again to use them -->
     <Border DockPanel.Dock="Top" Padding="10,6" Background="#40F0B030" BorderBrush="#C0F0B030" BorderThickness="0,0,0,1"

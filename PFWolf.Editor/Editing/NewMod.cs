@@ -97,6 +97,9 @@ public static partial class NewMod
         return null;
     }
 
+    // modinfo's pfwolf: this version and later, as it's made with this one
+    private static string MadeFor => $"# The PFWolf versions it works in: older ones warn that it may not\npfwolf: \">={EditorInfo.ModVersion}\"\n";
+
     /// <summary>
     /// The files the new mod starts with, by their path in it; a stand-alone game's include
     /// <paramref name="palette"/> as palettes/wolfpal.pal when it's given
@@ -114,6 +117,7 @@ public static partial class NewMod
                 $"name: {name}\n" +
                 id +
                 "version: \"1.0\"\n" +
+                MadeFor +
                 $"description: \"A mod for {request.BasePack}\"\n" +
                 "# The games it loads in (and the games built on them)\n" +
                 $"game-packs: [{request.BasePack}]\n"));
@@ -124,6 +128,7 @@ public static partial class NewMod
             $"name: {name}\n" +
             id +
             "version: \"1.0\"\n" +
+            MadeFor +
             "description: \"A stand-alone game\"\n"));
         files.Add(("gamepack-info.yaml",
             "# The game this mod is. Built on standalone, it needs no other game's data files, and starts\n" +

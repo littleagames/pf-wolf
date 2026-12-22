@@ -1,4 +1,5 @@
 name: Bob Demo
 version: "1.0"
+pfwolf: ">=0.9.5"
 description: Each weapon bobs its own way as you walk, showing off every weapon bob style.
 game-packs: [wolf3d]

@@ -15,6 +15,9 @@ public static class EditorInfo
     /// <summary>"0.6.0", with the commit's first 7 characters after a "+" when the build knows it</summary>
     public static string Version { get; } = ReadVersion();
 
+    /// <summary>This version's three numbers ("0.9.5"), as modinfo.yaml's pfwolf names them (the game's are the same)</summary>
+    public static string ModVersion { get; } = PFWolf.Loaders.VersionRange.Format(Assembly.GetName().Version!);
+
     public static string Authors { get; } = ReadMetadata("Authors") ?? "";
 
     public static string Copyright { get; } = Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? "";

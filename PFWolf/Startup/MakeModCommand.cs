@@ -87,7 +87,8 @@ internal static class MakeModCommand
             var match = RawDataModGenerator.Match(dataFolder, release, candidates.First(candidate => candidate.ReleaseId == release).ModFiles);
             // Run again on a mod made before: the names given since are kept
             var previous = Path.Combine(modFolder, "raw-data-map.yaml");
-            var files = RawDataModWriter.Write(match, gameId, title, File.Exists(previous) ? File.ReadAllText(previous) : null, palette);
+            var files = RawDataModWriter.Write(match, gameId, title, File.Exists(previous) ? File.ReadAllText(previous) : null, palette,
+                typeof(MakeModCommand).Assembly.GetName().Version);
             var clashes = RawDataModWriter.Save(files, modFolder, gameParams.Overwrite);
             if (clashes.Count > 0 && !gameParams.Overwrite)
             {

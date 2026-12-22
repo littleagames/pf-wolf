@@ -1,4 +1,5 @@
 name: Attract Demo
 version: "1.0"
+pfwolf: ">=0.9.5"
 description: A title loop of its own - a title card, then a demo of its showcase level, written as input in a script rather than recorded - for Wolfenstein 3D.
 game-packs: [wolf3d]

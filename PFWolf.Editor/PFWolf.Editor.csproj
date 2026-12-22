@@ -26,6 +26,12 @@
     <AssemblyMetadata Include="Website" Value="https://www.littleagames.com" />
   </ItemGroup>
 
+  <!-- The tag a release is built from, which says when it's a beta ("v0.9.5-beta"), for the update
+       check (PFWolf.Common/Updates): GitHub Actions sets these as the Package workflow builds a tag -->
+  <ItemGroup Condition="'$(GITHUB_REF_TYPE)' == 'tag'">
+    <AssemblyMetadata Include="ReleaseTag" Value="$(GITHUB_REF_NAME)" />
+  </ItemGroup>
+
   <!-- The window icon (App.axaml) and the splash screen's logos, the editor's and Little A Games';
        the editor's source art is icons/pfwolf-editor.svg -->
   <ItemGroup>

@@ -1,4 +1,5 @@
 name: Two Weapons Demo
 version: "1.0"
+pfwolf: ">=0.9.5"
 description: Carry only two weapons at a time, and swap the one in hand for one on the floor with the use key - with a shotgun, a scoped rifle and a bazooka (Midnight Assault's art and sounds) beside Wolf3D's own guns, and a level (replacing Floor 1) that makes you choose.
 game-packs: [wolf3d]

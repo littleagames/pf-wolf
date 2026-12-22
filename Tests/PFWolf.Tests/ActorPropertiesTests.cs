@@ -28,7 +28,8 @@ public class ActorPropertiesTests
             foreach (var file in Directory.EnumerateFiles(Path.Combine(TestPaths.RepoRoot(), project), "*.cs", SearchOption.AllDirectories))
             {
                 var path = file.Replace('\\', '/');
-                if (!path.Contains("/bin/") && !path.Contains("/obj/") && !path.EndsWith("/ActorProperties.cs"))
+                // UpdateCheck's properties are GitHub's JSON, not an actor's
+                if (!path.Contains("/bin/") && !path.Contains("/obj/") && !path.EndsWith("/ActorProperties.cs") && !path.EndsWith("/UpdateCheck.cs"))
                     yield return (Path.GetFileName(file), File.ReadAllText(file));
             }
         }

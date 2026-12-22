@@ -53,6 +53,8 @@ $STR_ABOUT_AUTHOR: "Made by Little A Games"
 $STR_ABOUT_LICENSE: "Free and open source"
 $STR_ABOUT_WEBSITE: "Visit Our Website"
 $STR_ABOUT_ISSUES: "Report a Problem"
+$STR_ABOUT_UPDATES: "Tell Me of New Versions"
+$STR_UPDATE_AVAILABLE: "Tab/X: Get PFWolf {version}"
 $STR_ABOUT_OPENED: "The page is opening\nin your browser."
 $STR_ABOUT_NOBROWSER: "No browser could be\nopened. The page is at"
 

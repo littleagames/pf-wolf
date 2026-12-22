@@ -29,6 +29,17 @@ the first time macOS asks before opening them: right-click the app and choose **
 macOS 15 and later, **System Settings → Privacy & Security → Open Anyway**). In the editor, pick
 PFWolf.app as the game folder.
 
+## New versions
+
+When a newer PFWolf is out, a line on the main menu says so, and Tab (or X on a controller) opens
+its page in your browser, with its notes and downloads. Nothing is downloaded or changed for you.
+PFWolf looks at most once a day, at GitHub's public list of releases, and sends nothing about you
+or your mods. Switch it off with **Options → About PFWolf → Tell Me of New Versions**. Stand-alone
+games made with PFWolf never look.
+
+You don't have to update. Each version runs from its own folder, so unzip a new one beside the old
+one to keep both: a mod or game you like can stay on the version it was made for.
+
 ## Playing a mod
 
 A mod is a folder, a `.zip` or a `.pk3` with the game's data files in it. There are three ways to load one:

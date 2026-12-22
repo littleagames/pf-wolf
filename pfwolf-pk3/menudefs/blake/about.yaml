@@ -22,3 +22,4 @@ components:
 menu-items:
   - { id: "website", type: "MenuSwitcher", text: "VISIT OUR WEBSITE", short-key: V, enabled: true }
   - { id: "issues", type: "MenuSwitcher", text: "REPORT A PROBLEM", short-key: R, enabled: true }
+  - { id: "updates", type: "ToggleMenuItem", text: "TELL ME OF UPDATES", short-key: T, enabled: true }

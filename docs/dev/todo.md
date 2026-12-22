@@ -13,8 +13,8 @@ the catalog, get one on its own.
 - On each release, zip each `examples/mods/<id>` folder's contents (not the folder itself) as
   `<id>.pk3` and attach them to the GitHub release, beside the game's own build. A script in
   `examples/tools/` (or a CI workflow on tag push, if pf-wolf gets CI) keeps it repeatable.
-- Give the example mods' `modinfo.yaml` an `id` (their folder names) and a `pfwolf` range, now
-  that a release pins them to a version.
+- Give the example mods' `modinfo.yaml` an `id` (their folder names). Check first that it doesn't
+  orphan their high scores. (They have a `pfwolf` range since 2026-12-22.)
 - In the website repo, `docs-site/scripts/catalog.mjs`: a bundled mod's page also links its
   `.pk3` on the latest release (`<repo>/releases/download/<tag>/<id>.pk3`), alongside "comes with
   PFWolf". Decide whether a bundled entry gives the link itself or it's worked out from the tag.

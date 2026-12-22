@@ -1,4 +1,5 @@
 name: Switch Demo
 version: "1.0"
+pfwolf: ">=0.9.5"
 description: A small level (replacing Floor 1) showing off wall switches, tags and switchable lights.
 game-packs: [wolf3d]

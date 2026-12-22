@@ -42,6 +42,11 @@ components:
     id: "title"
     type: "Graphic"
     params: { name: "c_options", horizontal-orientation: "Center", y: 0 }
+  # Shown from the title when a newer PFWolf is out (Ui/UpdateNotice.cs), with its version
+  -
+    id: "update"
+    type: "Label"
+    params: { text: "$STR_UPDATE_AVAILABLE", font: "SmallFont", horizontal-orientation: "Center", y: 175, color: "READHCOLOR" }
 # Items without an action are handled by the main menu loop (by id)
 menu-items:
   -

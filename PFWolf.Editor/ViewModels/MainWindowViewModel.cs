@@ -2433,7 +2433,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 Directory.SetCurrentDirectory(GameFolder);
                 var palette = request.PaletteFile != null ? RawDataModPalette.FromFile(request.PaletteFile) : null;
                 var match = RawDataModGenerator.Match(request.DataFolder, request.Base.ReleaseId, request.Base.ModFiles);
-                return RawDataModWriter.Write(match, request.GameId, request.Title, File.Exists(previous) ? File.ReadAllText(previous) : null, palette);
+                return RawDataModWriter.Write(match, request.GameId, request.Title, File.Exists(previous) ? File.ReadAllText(previous) : null, palette,
+                    typeof(EditorInfo).Assembly.GetName().Version);
             });
 
             var clashes = RawDataModWriter.Save(files, request.ModFolder, overwrite: false);

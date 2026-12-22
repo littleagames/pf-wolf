@@ -47,8 +47,9 @@ public static partial class RawDataModWriter
     /// the files were edited): a new or changed chunk whose [hash] it gives keeps the name it has there</param>
     /// <param name="palette">The mod's own palette (its exe's), written as palettes/NAME.pal for the
     /// base game's game-palette; null keeps the base game's</param>
+    /// <param name="madeWith">The PFWolf version it's made with, for modinfo's pfwolf; null leaves that out</param>
     public static RawDataModFiles Write(RawDataMatch match, string gameId, string title, string? previousRawDataMap = null,
-        RawDataModPalette? palette = null)
+        RawDataModPalette? palette = null, Version? madeWith = null)
     {
         var kept = previousRawDataMap == null ? [] : KeptNames(previousRawDataMap);
         match = WithKeptNames(match, kept);
@@ -57,7 +58,7 @@ public static partial class RawDataModWriter
 
         var texts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["modinfo.yaml"] = ModInfo(gameId, title, match),
+            ["modinfo.yaml"] = ModInfo(gameId, title, match, madeWith),
             ["gamepack-info.yaml"] = GamePackInfo(match, gameId, title),
         };
 
@@ -208,14 +209,14 @@ public static partial class RawDataModWriter
     private static bool SamePath(string a, string b)
         => Path.GetFullPath(a).TrimEnd(Path.DirectorySeparatorChar).Equals(Path.GetFullPath(b).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
 
-    private static string ModInfo(string gameId, string title, RawDataMatch match)
+    private static string ModInfo(string gameId, string title, RawDataMatch match, Version? madeWith)
         => $"""
             # Made by PFWolf's raw data mod generator from data files built on {match.BaseReleaseId}
             name: {Quote(title)}
             id: {gameId}
             game-packs: [{gameId}]
 
-            """;
+            """ + (madeWith == null ? "" : $"pfwolf: \">={VersionRange.Format(madeWith)}\"\n");
 
     private static string GamePackInfo(RawDataMatch match, string gameId, string title)
     {

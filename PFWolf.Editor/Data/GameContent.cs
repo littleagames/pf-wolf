@@ -104,9 +104,10 @@ public sealed class GameContent
         progress?.Invoke("Picking the game");
         var game = GameTypes.PickGame(requestedPack, modList);
 
-        var assets = new AssetManager();
+        // The editor's version is the game's: a mod's modinfo pfwolf range is checked as the game checks it
+        var assets = new AssetManager { EngineVersion = typeof(GameContent).Assembly.GetName().Version };
         assets.Load(game.PackId, game.ReleaseId, modList, progress);
-        foreach (var warning in assets.ModWarnings)
+        foreach (var warning in assets.ModWarnings.Skip(assets.ModWarningsTold))
             WarningLog.Write(warning);
 
         progress?.Invoke("Reading the definitions");

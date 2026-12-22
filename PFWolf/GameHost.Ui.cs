@@ -299,6 +299,9 @@ internal static partial class GameHost
     static AboutScreen aboutScreen = null!;
     internal static int RunAbout(int _) => aboutScreen.Run();
 
+    // The main menu's line for a newer version (Ui/UpdateNotice.cs)
+    static UpdateNotice updateNotice = null!;
+
     // Customize controls (Ui/CustomizeControlsScreen.cs); CustomControls keeps its name for menudefs
     static CustomizeControlsScreen customizeScreen = null!;
     internal static int CustomControls(int _) => customizeScreen.Run();

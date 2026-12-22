@@ -23,6 +23,7 @@ version: "1.0"
 author: Your name
 description: A pistol that fires three shots at a press.
 game-packs: [wolf3d]
+pfwolf: ">=0.9.5"
 ```
 
 ## 2. Make the class
