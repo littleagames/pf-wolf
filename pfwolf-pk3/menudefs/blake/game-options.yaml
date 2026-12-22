@@ -37,3 +37,4 @@ menu-items:
   - { id: "crosshair", type: "ToggleMenuItem", text: "CROSSHAIR", short-key: H, enabled: true, description: "TOGGLES THE CROSSHAIR" }
   - { id: "autosave", type: "ToggleMenuItem", text: "AUTOSAVE", short-key: S, enabled: true, description: "SAVES AS EACH FLOOR IS ENTERED" }
   - { id: "soundmuffling", type: "ToggleMenuItem", text: "MUFFLE THRU DOORS", short-key: O, enabled: true, description: "MUFFLES SOUNDS BEHIND DOORS" }
+  - { id: "vehicleviewbob", type: "ToggleMenuItem", text: "VEHICLE VIEW BOB", short-key: V, enabled: true, description: "VIEW DIPS WITH A WALKER'S STEPS" }

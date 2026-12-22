@@ -65,6 +65,9 @@ public record SettingDefaultsInfo
     /// </summary>
     public bool? SoundMuffling { get; init; }
 
+    /// <summary>The view dipping with the steps of a vehicle that walks, where it has a vehicle.eyebob (default true; vehiclebob)</summary>
+    public bool? VehicleViewBob { get; init; }
+
     /// <summary>Running without holding Run; holding it walks (default false; alwaysrun)</summary>
     public bool? AlwaysRun { get; init; }
 

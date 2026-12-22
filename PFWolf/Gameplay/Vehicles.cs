@@ -24,7 +24,8 @@ and strafes. `vehicle.maxspeed` is its run ahead, `vehicle.reverse` its run back
 that when left out, as on foot) and `vehicle.strafespeed` its run sideways (as fast as ahead when
 left out). Its RideSee state is its steps: their sound, and an A_Quake(..., "own") that only its
 rider feels. `vehicle.eyeheight` is how high they look out from, in any vehicle; the view eases
-up to it and back down (Gameplay/Crouching.cs).
+up to it and back down (Gameplay/Crouching.cs). `vehicle.eyebob` dips it
+with each of those steps (Gameplay/ViewBob.cs).
 
 It can't go onto a dock (an object-plane thing whose class has `docktile: true`); use beside one
 gets them off onto it -- the one ahead first, then the sides, then behind -- with the thing put

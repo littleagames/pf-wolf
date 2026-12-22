@@ -1159,6 +1159,11 @@ can reach), not played by hand.
       is too much or too little; the wreck (single player starts the level again too soon to see
       it); its walking frames from another player's view; a real netgame, only the rider's view
       shaking; the view easing up and down as it's boarded and left.
+- [ ] The mech's view bob (2026-12-22; `vehicle.eyebob`, Game Options → Vehicle View Bob,
+      `vehiclebob`). Seen, frame by frame headless: the view 4 down as each foot lands and level
+      between, level again once stopped, steady with `vehiclebob 0` (kept in config.cfg).
+      **(never tried)**: how it feels in motion, capped and uncapped, and with the footfall's
+      shake on top; the menu row in Wolf3D's, Blake Stone's and Planet Strike's Game Options.
 - [ ] Vehicles in multiplayer (2026-11-15; the Vehicle Arenas pack outside the repo, `D:\projects\Wolf3D\Vehicle Arenas (PFWolf)`,
       or any map with a vehicle). Seen headless with `addplayer` + `gamemode deathmatch` (Lua
       `jump('Use')` boarding): a rider drawn to the other as the vehicle (Ride state), the

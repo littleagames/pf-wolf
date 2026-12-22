@@ -76,6 +76,7 @@ public static class ActorProperties
         Int("vehicle.maxspeed", "A vehicle (A_Board): its top speed, in global units a tic (65536 a tile)", "3000"),
         Int("vehicle.strafespeed", "A vehicle that walks (vehicle.movement: walk): its top speed sideways (0: it can't strafe); vehicle.maxspeed when left out"),
         Int("vehicle.eyeheight", "A vehicle: how high its rider looks out from, in texels (4-60; 64 a story, 32 an ordinary player's eyes); their own height when left out"),
+        Int("vehicle.eyebob", "A vehicle that walks: how far its rider's view dips with each step, in texels (64 a story). Lowest as a frame of its RideSee state with an action (a footfall's sound) ends; one dip a time round when none has. Only as the view's drawn, and Game Options' Vehicle View Bob switches it off", "0"),
         Int("vehicle.accel", "A vehicle: how much forward adds to its speed each tic", "20"),
         Int("vehicle.brake", "A vehicle: how much back takes off its speed each tic", "40"),
         Text("vehicle.exitmessage", "A vehicle: shown as its rider steps off onto a dock"),

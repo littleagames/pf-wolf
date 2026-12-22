@@ -1,7 +1,7 @@
 music: "WONDERIN"
 type: "wolf3d-menu"
 # The Game Options settings (freelook, msg_enabled, am_stats, autosave, weaponbob,
-# weaponbob_sway, alwaysrun, crosshair, hud_markers, s_muffle). Each starts as game-info setting-defaults has it, and is the player's own
+# weaponbob_sway, alwaysrun, crosshair, hud_markers, s_muffle, vehiclebob). Each starts as game-info setting-defaults has it, and is the player's own
 # choice once they switch it. As wide as the Mods menu, so the longest names (Objective Markers,
 # Muffle Thru Doors) clear the scroll marks at the window's right
 position:
@@ -87,4 +87,10 @@ menu-items:
       type: "ToggleMenuItem"
       text: "$STR_SOUNDMUFFLING"
       short-key: U
+      enabled: true
+  -
+      id: "vehicleviewbob"
+      type: "ToggleMenuItem"
+      text: "$STR_VEHICLEVIEWBOB"
+      short-key: V
       enabled: true

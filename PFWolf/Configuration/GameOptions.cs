@@ -20,6 +20,7 @@ internal enum GameOption : byte
     HeartbeatSound,     // the status bar heart monitor's beats are heard (heart-monitor beat-sound: Blake Stone's)
     ObjectiveMarkers,   // a match mode's objectives marked over the view, through walls and at its edges (Ui/ObjectiveMarkerDrawing.cs)
     SoundMuffling,      // placed sounds quieter through each shut door between (Gameplay/SoundMuffling.cs)
+    VehicleViewBob,     // the view dips with a walking vehicle's steps, where it has a vehicle.eyebob (Gameplay/ViewBob.cs)
     Count,
 }
 
@@ -43,6 +44,7 @@ internal sealed class GameOptions
         GameOption.ShowCeilings => true,
         GameOption.ShowFloors => true,
         GameOption.ObjectiveMarkers => true,
+        GameOption.VehicleViewBob => true,
         _ => false,
     };
 
@@ -64,6 +66,7 @@ internal sealed class GameOptions
         GameOption.HeartbeatSound => "s_heartbeat",
         GameOption.ObjectiveMarkers => "hud_markers",
         GameOption.SoundMuffling => "s_muffle",
+        GameOption.VehicleViewBob => "vehiclebob",
         _ => throw new ArgumentOutOfRangeException(nameof(option)),
     };
 
@@ -100,6 +103,7 @@ internal sealed class GameOptions
         gameDefaults[(int)GameOption.HeartbeatSound] = d.HeartbeatSound;
         gameDefaults[(int)GameOption.ObjectiveMarkers] = d.ObjectiveMarkers;
         gameDefaults[(int)GameOption.SoundMuffling] = d.SoundMuffling;
+        gameDefaults[(int)GameOption.VehicleViewBob] = d.VehicleViewBob;
     }
 
     // Shorthands for the code that asks
@@ -118,4 +122,5 @@ internal sealed class GameOptions
     internal bool HeartbeatSound => this[GameOption.HeartbeatSound];
     internal bool ObjectiveMarkers => this[GameOption.ObjectiveMarkers];
     internal bool SoundMuffling => this[GameOption.SoundMuffling];
+    internal bool VehicleViewBob => this[GameOption.VehicleViewBob];
 }

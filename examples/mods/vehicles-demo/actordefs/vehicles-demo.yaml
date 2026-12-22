@@ -10,7 +10,8 @@
 #               crushed (vehicle.crushdamage)
 #   Mech        walks rather than drives (vehicle.movement: walk): it goes where you press at once,
 #               sideways too, faster with run held. You look out from up in its cockpit
-#               (vehicle.eyeheight), its guns are in your hands, and what it steps into at a run
+#               (vehicle.eyeheight), dipping with its steps (vehicle.eyebob),
+#               its guns are in your hands, and what it steps into at a run
 #               is trodden down. Its looks and footfall are Wolf3D's Mecha Hitler's.
 #   MechWreck   what's left of it when its rider's killed
 #   MechGuns    its pair of guns, firing in turn
@@ -76,6 +77,8 @@ Mech:
     vehicle.strafespeed: 4000
     # Near the ceiling (64), where your own eyes are at 32
     vehicle.eyeheight: 54
+    # The view dips this far as each foot lands (Options, Game Options, Vehicle View Bob)
+    vehicle.eyebob: 4
     vehicle.exitanywhere: true
     vehicle.exitsound: vehicles/out
     vehicle.noexit: "No room to climb down here."

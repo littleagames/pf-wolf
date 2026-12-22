@@ -1405,7 +1405,10 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
     `vehicle.weapon: TankCannon` is in your hands while you ride, and you can't change it.
   - `Mech`, the same but for `vehicle.movement: walk`: no accel, brake or drag, just
     `vehicle.maxspeed`, `vehicle.reverse` and `vehicle.strafespeed` (all at a run; half that
-    without), and `vehicle.eyeheight`, how high you look out from. Its `RideSee` state is its
+    without), `vehicle.eyeheight`, how high you look out from, and `vehicle.eyebob`, how far the
+    view dips as each
+    foot lands (Options → Game Options → Vehicle View Bob switches that off). Its
+    `RideSee` state is its
     steps: `A_ActiveSound` for the footfall, and `A_Quake(7, 7, "own")`, which only its rider
     feels. It's Wolf3D's Mecha Hitler, picture and footfall, so it's seen from the front only,
     and needs the full game's data. `MechGuns` are in your hands, and `MechWreck` is what's left.

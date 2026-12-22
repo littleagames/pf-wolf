@@ -33,6 +33,7 @@ internal sealed class GameOptionsMenu(VideoManager video, HudMessageManager mess
         ("heartbeat", GameOption.HeartbeatSound),
         ("objectivemarkers", GameOption.ObjectiveMarkers),
         ("soundmuffling", GameOption.SoundMuffling),
+        ("vehicleviewbob", GameOption.VehicleViewBob),
     ];
 
     // Where the marks go while the rows scroll (visible-rows): inside the window's right edge, clear

@@ -36,6 +36,7 @@ $STR_ALWAYSRUN: "Always Run"
 $STR_CROSSHAIR: "Crosshair"
 $STR_OBJECTIVEMARKERS: "Objective Markers"
 $STR_SOUNDMUFFLING: "Muffle Thru Doors"
+$STR_VEHICLEVIEWBOB: "Vehicle View Bob"
 
 # Mods
 $STR_MODS_NONE: "There are no mods in\nthe mods folder beside\nthe game."

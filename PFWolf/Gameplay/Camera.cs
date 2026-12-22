@@ -69,6 +69,9 @@ internal sealed class Camera(GameSession session)
     /// <summary>Whether a tile is open for the chasing view to stand in (no wall or shut door); unset, none is</summary>
     internal Func<int, int, bool>? IsOpenTile { get; set; }
 
+    /// <summary>How far the player's own view is down for a step of what they ride, in texels (Gameplay/ViewBob.cs); unset, level</summary>
+    internal Func<int>? StepDip { get; set; }
+
     /// <summary>How far behind and how much higher than the player's eyes the chasing view is (global units, texels)</summary>
     internal const int ChaseDistance = (int)MapConstants.TileGlobal * 3 / 2, ChaseRise = 16;
 
@@ -137,7 +140,8 @@ internal sealed class Camera(GameSession session)
     internal int EyeZ => Target switch
     {
         null => fixedeyez,
-        PlayerPawn pawn => Chasing ? Math.Min(pawn.State.EyeZ + ChaseRise, GameConstants.MaxEye) : pawn.State.EyeZ,
+        PlayerPawn pawn => Chasing ? Math.Min(pawn.State.EyeZ + ChaseRise, GameConstants.MaxEye)
+            : OnPlayer && StepDip?.Invoke() is > 0 and var dip ? Math.Max(pawn.State.EyeZ - dip, GameConstants.MinEye) : pawn.State.EyeZ,
         _ => GameConstants.EyeDefault,
     };
 

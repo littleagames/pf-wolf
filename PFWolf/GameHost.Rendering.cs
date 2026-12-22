@@ -318,7 +318,14 @@ internal static partial class GameHost
     // What others see of each player (Gameplay/PlayerBodies.cs)
     static PlayerBodies playerBodies = null!;       // made in InitServices
 
-    internal static void TickPlayerBodies(uint tics) => playerBodies.TickPlayerBodies(tics);
+    static ViewBob viewBob = null!;                 // made in InitServices
+
+    internal static void TickPlayerBodies(uint tics)
+    {
+        playerBodies.TickPlayerBodies(tics);
+        viewBob.Tick(tics);         // in time with the steps the bodies just took
+    }
+
     static Entities.Actors.Actor? VisiblePlayerBody(PlayerPawn pawn) => playerBodies.VisiblePlayerBody(pawn);
     static bool IsPlayerBody(Entities.Actors.Actor actor) => playerBodies.IsPlayerBody(actor);
     internal static string DrawnSprite(Entities.Actors.Actor actor) => playerBodies.DrawnSprite(actor);

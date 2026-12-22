@@ -77,6 +77,7 @@ public class GameOptionCommandsTests
     [TestCase("weaponbob_sway", GameOption.WeaponBobSway)]
     [TestCase("alwaysrun", GameOption.AlwaysRun)]
     [TestCase("crosshair", GameOption.Crosshair)]
+    [TestCase("vehiclebob", GameOption.VehicleViewBob)]
     public void Each_Setting_Goes_Back_To_The_Games_Default(string command, object optionArg)
     {
         // Arrange: NUnit's test methods are public, so the internal enum comes in as object

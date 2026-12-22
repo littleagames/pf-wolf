@@ -227,6 +227,8 @@ internal static partial class GameHost
         spriteDrawing = MakeSpriteDrawing();
         spriteDrawing.Interpolation = frameInterpolation;
         playerBodies = new PlayerBodies(AssetManager, MapManager, InventoryManager, spriteDrawing, Session);
+        viewBob = new ViewBob(InventoryManager, Session, () => Settings.Options.VehicleViewBob);
+        Session.Camera.StepDip = () => viewBob.Dip;
         playerView = MakePlayerView();
         levelEditCommands = new LevelEditCommands(_consoleManager, AssetManager, MapManager, lighting, actorLights, weather, skyAndFlats, Render,
             consoleTargets, Session, destructibleWalls);
