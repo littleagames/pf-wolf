@@ -28,6 +28,7 @@ public class PlayerWeaponsTests
           parent: Weapon
           properties:
             "weapon.slot": 1
+            "weapon.uncounted": true
             "weapon.selectionorder": 3700
         Pistol:
           parent: Weapon
@@ -88,6 +89,10 @@ public class PlayerWeaponsTests
           properties:
             "weapongiver.weapon": [ChainGun, MachineGun, Shotgun]
             "weapon.ammogive1": 6
+        MountedGun:
+          parent: Weapon
+          properties:
+            "weapon.mounted": true
         BobGun:
           parent: Weapon
           properties:
@@ -110,6 +115,7 @@ public class PlayerWeaponsTests
         public readonly List<int> SlotItemsUsed = [];
         public bool AmmoCheat { get => Session.AmmoCheat != 0; set => Session.AmmoCheat = (byte)(value ? 1 : 0); }
         public readonly PlayerWeapons Weapons;
+        public Assets.WeaponLimitInfo Limit = new();
 
         public Rig(params string[] held)
         {
@@ -120,7 +126,7 @@ public class PlayerWeaponsTests
             // picture is still looked up in the inventory)
             var bar = new StatusBarDrawing(null!, null, null!, null!, Inventory, null!, null!, null!, Session,
                 new Configuration.GameSettings(), new StatusBarHooks(map => map, (text, _, _) => [text]));
-            Weapons = new PlayerWeapons(Inventory, null!, bar, Session, new PlayerWeaponsHooks(SlotItemsUsed.Add));
+            Weapons = new PlayerWeapons(Inventory, null!, bar, Session, new PlayerWeaponsHooks(SlotItemsUsed.Add, Limit: () => Limit));
         }
 
         public string? InHand
@@ -135,6 +141,82 @@ public class PlayerWeaponsTests
             Weapons.CheckWeaponChange();
             Session.PlayerInput.SetPressed((ButtonType)button, false);
         }
+    }
+
+    private static PFWolf.Entities.Actors.Weapon Lying(Rig rig, string name) =>
+        (PFWolf.Entities.Actors.Weapon)rig.Inventory.CreateActor(name)!;
+
+    [Test]
+    public void Without_A_Limit_There_Is_Always_Room()
+    {
+        var rig = new Rig("Knife", "Pistol", "MachineGun", "ChainGun");
+        Assert.That(rig.Weapons.NoRoomFor(Lying(rig, "Shotgun")), Is.False);
+        Assert.That(rig.Weapons.WeaponToSwap(), Is.Null);
+    }
+
+    [Test]
+    public void The_Knife_And_A_Manned_Gun_Dont_Count_Toward_The_Limit()
+    {
+        // Arrange
+        var rig = new Rig("Knife", "MountedGun", "Pistol") { Limit = new() { Count = 2 } };
+
+        // Act / Assert: room for one more, then none
+        Assert.That(rig.Weapons.NoRoomFor(Lying(rig, "Shotgun")), Is.False);
+        rig.Inventory.Give("MachineGun", 1);
+        Assert.That(rig.Weapons.NoRoomFor(Lying(rig, "Shotgun")), Is.True);
+    }
+
+    [Test]
+    public void At_The_Limit_A_Weapon_Already_Held_Still_Gives_Its_Ammo()
+    {
+        // Arrange: the upgrade is for the chain gun
+        var rig = new Rig("Knife", "ChainGun", "Pistol") { Limit = new() { Count = 2 } };
+
+        // Act
+        bool took = rig.Weapons.TryGiveWeapon(Lying(rig, "LadderUpgrade"));
+
+        // Assert
+        Assert.That(took, Is.True);
+        Assert.That(rig.Inventory.GetCount("Clip"), Is.EqualTo(6));
+    }
+
+    [Test]
+    public void With_A_Limit_A_Giver_Gives_Only_The_Weapon_Its_For()
+    {
+        // Arrange
+        var rig = new Rig("Knife") { Limit = new() { Count = 2 } };
+
+        // Act
+        rig.Weapons.TryGiveWeapon(Lying(rig, "LadderUpgrade"));
+
+        // Assert
+        Assert.That(rig.Weapons.OwnedWeapons(), Is.EqualTo(new[] { "Knife", "ChainGun" }));
+    }
+
+    [Test]
+    public void At_The_Limit_A_Weapon_Given_Isnt_Taken()
+    {
+        // Arrange: from a script's A_GiveInventory, say
+        var rig = new Rig("Pistol", "MachineGun") { Limit = new() { Count = 2 } };
+
+        // Act / Assert
+        Assert.That(rig.Weapons.TryGiveWeapon(Lying(rig, "Shotgun")), Is.False);
+        Assert.That(rig.Inventory.Has("Shotgun"), Is.False);
+    }
+
+    [TestCase("MachineGun", "MachineGun", "MachineGun")]    // the one in hand
+    [TestCase("Knife", "MachineGun", "MachineGun")]         // out of ammo, the knife's in its place
+    [TestCase("Knife", "Knife", "Pistol")]                  // the knife picked: the worst of the rest
+    public void A_Swap_Gives_Up(string inHand, string chosen, string expected)
+    {
+        // Arrange
+        var rig = new Rig("Knife", "Pistol", "MachineGun") { Limit = new() { Count = 2 } };
+        (rig.Session.PlayerState.Weapon, rig.Session.PlayerState.ChosenWeapon) = (inHand, chosen);
+
+        // Act / Assert
+        Assert.That(rig.Weapons.WeaponToSwap(), Is.EqualTo(expected));
+        rig.Limit = rig.Limit with { Swap = "never" };
+        Assert.That(rig.Weapons.WeaponToSwap(), Is.Null);
     }
 
     [Test]

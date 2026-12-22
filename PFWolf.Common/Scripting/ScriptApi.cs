@@ -179,7 +179,7 @@ public static class ScriptApi
         Field("translation", "The color translation it's drawn through (translations.yaml), nil for its own colors; set nil for its faction's", settable: true),
         Field("temp1", "A whole number of its own, -32768 to 32767, kept in saved games: a script's state for the actor. Set, it's rounded and kept within that", settable: true),
         Field("temp2", "A whole number of its own, -32768 to 32767, kept in saved games", settable: true),
-        Field("temp3", "A whole number of its own, -32768 to 32767, kept in saved games", settable: true),
+        Field("temp3", "A whole number of its own, -32768 to 32767, kept in saved games. On a weapon a player put down for another (game-info weapon-limit), the rounds left in it plus one", settable: true),
     ];
 
     public static IReadOnlyList<ScriptApiEntry> ActorMethods { get; } =

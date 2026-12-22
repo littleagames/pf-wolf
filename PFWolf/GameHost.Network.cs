@@ -225,7 +225,7 @@ internal static partial class GameHost
 
     static (int x, int y, int angle) DeathmatchSpot(PlayerPawn self) => deathmatch.DeathmatchSpot(self);
     static void GiveDeathmatchKeys() => deathmatch.GiveDeathmatchKeys();
-    static bool HasWeaponFrom(Weapon pickup) => deathmatch.HasWeaponFrom(pickup);
+    static bool HasWeaponFrom(Weapon pickup) => deathmatch.HasWeaponFrom(pickup, firstOnly: playerWeapons.HasLimit);
     static void QueueItemRespawn(Inventory item) => deathmatch.QueueItemRespawn(item);
     static void CountFrag(Entities.PlayerState victim, Entities.Actors.Actor? killer) => deathmatch.PlayerKilled(victim, killer);
     static bool MayRespawn(Entities.PlayerState p) => deathmatch.Objective?.MayRespawn(p) ?? true;

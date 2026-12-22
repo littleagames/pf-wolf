@@ -1,0 +1,239 @@
+# The Two Weapons Demo's weapons: three that are each best at something, so which two to carry is a
+# choice (game-info weapon-limit). The Arsenal Demo explains how weapons like these are made. Their
+# pictures and sounds are Midnight Assault's (examples/tools/make-two-weapons-demo.ps1).
+#
+#   PumpShotgun     close up: seven pellets from a tube of six shells
+#   MarksmanRifle   far off: a scope (hold Z), and a far harder shot once zoomed in
+#   TubeBazooka     a crowd: one rocket at a time, its blast catching you too
+#
+# A weapon put down in a swap keeps the rounds loaded in it (weapon.magazine), and gives nothing
+# more when it's picked up again. The ammo it uses stays with the player.
+
+# Wolf3D's pistol has no picture for the floor (no level ever had one to pick up), and a weapon
+# without one is simply gone when it's swapped away. This gives it one, so it can be taken back.
+Pistol:
+  properties:
+    inventory.pickupsound: twoweapons/pickup
+    inventory.pickupmessage: "Picked up a pistol."
+  flags: [INVENTORY.ALWAYSPICKUP]
+  states:
+    Spawn:
+      - TWPP A -1
+
+#
+# THE SHOTGUN
+#
+
+PumpShotgun:
+  parent: WolfWeapon
+  properties:
+    tag: "Shotgun"
+    attacksound: twoweapons/shotgun
+    inventory.type: PumpShotgun
+    inventory.icon: TWICSG
+    inventory.pickupsound: twoweapons/pickup
+    inventory.pickupmessage: "Picked up a shotgun!"
+    weapon.slot: 7
+    weapon.selectionorder: 1200
+    weapon.ammotype1: PumpShells
+    weapon.ammouse1: 1
+    weapon.ammogive1: 8
+    weapon.magazine: PumpTube
+  flags: [INVENTORY.ALWAYSPICKUP]
+  states:
+    Spawn:
+      - TWSP A -1
+    Ready:
+      - frame: TWSG A 1
+        action: A_WeaponReady
+        next-state: Ready
+    Fire:
+      # 7 pellets, up to 6 degrees either side, 6-14 damage each
+      - TWSG B 6
+      - frame: TWSG C 6 bright
+        light: { intensity: 230, radius: 4, color: "#FFE0A0" }
+        action: A_FirePellets(7, 6, 6, 14)
+      - frame: TWSG D 6
+        action: A_PlaySound("twoweapons/pump")
+      - frame: TWSG EFGH 6
+        next-state: Ready
+    # A shell at a time, going round while there's room and shells left
+    Reload:
+      - frame: TWSR A 12
+        action: A_PlaySound("twoweapons/loadpump")
+      - frame: TWSR B 12
+        next-state: ReloadLoop
+    ReloadLoop:
+      - TWSR C 12
+      - frame: TWSR D 8
+        action: A_PlaySound("twoweapons/shell")
+      - frame: TWSR E 8
+        action: A_Reload(1, "ReloadMore")
+      - TWSR FB 8
+      - frame: TWSR A 8
+        action: A_PlaySound("twoweapons/loadpump")
+        next-state: Ready
+    ReloadMore:
+      - frame: TWSR FB 8
+        next-state: ReloadLoop
+
+PumpTube:
+  parent: Ammo
+  properties:
+    inventory.type: PumpTube
+    inventory.maxamount: 6
+
+PumpShells:
+  parent: Ammo
+  properties:
+    inventory.type: PumpShells
+    inventory.amount: 8
+    inventory.maxamount: 50
+    inventory.pickupmessage: "Picked up shells."
+  states:
+    Spawn:
+      - TWSB A -1
+
+#
+# THE SCOPED RIFLE
+#
+
+MarksmanRifle:
+  parent: WolfWeapon
+  properties:
+    tag: "Scoped Rifle"
+    attacksound: twoweapons/rifle
+    inventory.type: MarksmanRifle
+    inventory.icon: TWICRF
+    inventory.pickupsound: twoweapons/pickup
+    inventory.pickupmessage: "Picked up a scoped rifle! Hold Z to zoom."
+    weapon.slot: 9
+    weapon.selectionorder: 1250
+    weapon.ammotype1: MarksmanRounds
+    weapon.ammouse1: 1
+    weapon.ammogive1: 10
+    weapon.zoom: 4
+    weapon.zoompic: TWSCOPE
+    weapon.zoomsound: twoweapons/zoom
+    weapon.zoomturn: 3
+  flags: [INVENTORY.ALWAYSPICKUP]
+  states:
+    Spawn:
+      - TWRP A -1
+    Ready:
+      - frame: TWRV A 1
+        action: A_WeaponReady
+        next-state: Ready
+    # From the hip: 25-50, then working the bolt
+    Fire:
+      - TWRF A 4
+      - frame: TWRF B 5 bright
+        light: { intensity: 220, radius: 3, color: "#FFF0D0" }
+        action: A_FireBullet(25, 50)
+      - frame: TWRF CD 6
+        next-state: Bolt
+    # Zoomed all the way in: 90-160, enough for an SS at the far end of the range
+    ZoomFire:
+      - TWRF A 4
+      - frame: TWRF B 5
+        action: A_FireBullet(90, 160)
+      - frame: TWRF CD 6
+        next-state: Bolt
+    Bolt:
+      - frame: TWRB A 5
+        action: A_PlaySound("twoweapons/bolt")
+      - frame: TWRB BCDEFG 5
+        next-state: Ready
+
+MarksmanRounds:
+  parent: Ammo
+  properties:
+    inventory.type: MarksmanRounds
+    inventory.amount: 5
+    inventory.maxamount: 30
+    inventory.pickupmessage: "Picked up rifle rounds."
+  states:
+    Spawn:
+      - TWRA A -1
+
+#
+# THE BAZOOKA
+#
+
+TubeBazooka:
+  parent: WolfWeapon
+  properties:
+    tag: "Bazooka"
+    attacksound: twoweapons/bazooka
+    inventory.type: TubeBazooka
+    inventory.icon: TWICBZ
+    inventory.pickupsound: twoweapons/bazookapickup
+    inventory.pickupmessage: "Picked up a bazooka!"
+    weapon.slot: 8
+    # Below the pistol: its blast can catch you, so finding room for it doesn't put it in hand.
+    # Swapped for, it's taken in hand whatever its order
+    weapon.selectionorder: 2400
+    weapon.ammotype1: TubeRockets
+    weapon.ammouse1: 1
+    weapon.ammogive1: 3
+    weapon.magazine: TubeLoaded
+  flags: [INVENTORY.ALWAYSPICKUP]
+  states:
+    Spawn:
+      - TWBP A -1
+    Ready:
+      - frame: TWBZ A 1
+        action: A_WeaponReady
+        next-state: Ready
+    Fire:
+      - TWBZ B 6
+      - frame: TWBZ C 6 bright
+        light: { intensity: 230, radius: 4, color: "#FFC080" }
+        action: A_FireMissile("TubeRocket")
+      - frame: TWBZ DEF 6
+        next-state: Ready
+    Reload:
+      - frame: TWBR A 10
+        action: A_PlaySound("twoweapons/bazookaload")
+      - TWBR BCDEF 10
+      - frame: TWBR G 10
+        action: A_Reload
+      - frame: TWBR HIJK 10
+        next-state: Ready
+
+TubeLoaded:
+  parent: Ammo
+  properties:
+    inventory.type: TubeLoaded
+    inventory.maxamount: 1
+
+TubeRockets:
+  parent: Ammo
+  properties:
+    inventory.type: TubeRockets
+    inventory.amount: 2
+    inventory.maxamount: 10
+    inventory.pickupmessage: "Picked up rockets."
+  states:
+    Spawn:
+      - TWBA A -1
+
+TubeRocket:
+  flags: [PROJECTILE]
+  properties:
+    speed: 16384
+    deathsound: twoweapons/rockethit
+  states:
+    Spawn:
+      - frame: TWRK A 3
+        think: A_Missile(30, 60)
+        action: A_SpawnThing("Smoke")
+    Death:
+      - frame: TWRK B 0
+        action: A_Quake(0, 14)
+      - frame: TWRK B 6 bright
+        light: { intensity: 255, radius: 5, color: "#FFC080" }
+        action: A_Explode(60, 160, 2, "hurtplayer", "falloff")
+      - TWRK CD 6 bright
+      - frame: TNT1 A 0
+        action: A_Remove

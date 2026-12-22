@@ -25,7 +25,8 @@ internal sealed record PickupHooks(
 /// The acting player picking up an item they walk over: unless their class may not, or they
 /// can't take it (health at 100, a key already held), it gives what it gives, plays its sound,
 /// shows its message and flash, counts as treasure, and goes -- or in deathmatch stays (a
-/// weapon) or comes back later.
+/// weapon) or comes back later. With a game-info weapon-limit, a weapon there's no room for stays
+/// on the floor, and SwapWeapon puts one down for it.
 /// </summary>
 internal sealed class Pickups(
     MapManager map,
@@ -33,29 +34,75 @@ internal sealed class Pickups(
     HudMessageManager hudMessages,
     PlayerClassRules classes,
     PlayerStats stats,
+    PlayerWeapons weapons,
     GameSession session,
     PickupHooks hooks)
 {
     internal void GetBonus(Inventory builtActor)
     {
-        if ((session.PlayState == PlayState.Died))
-            return;
-
-        if (builtActor.Properties.Count == 0)
-            return;
-
-        // An item for other player classes stays on the floor
-        if (!classes.PlayerClassCanPickUp(builtActor.Name))
-            return;
-
-        // Deathmatch: a weapon stays where it is, so it's only for a player without it yet
-        if (session.GameMode.KeepsItems() && builtActor is Weapon weaponPickup && hooks.HasWeaponFrom(weaponPickup))
+        // No room for another weapon (game-info weapon-limit): only the use key swaps for it
+        if (!IsForPlayer(builtActor) || builtActor is Weapon weapon && weapons.NoRoomFor(weapon))
             return;
 
         // A script may keep it on the floor (game.ontrypickup)
         if (hooks.MayTake?.Invoke(builtActor) == false)
             return;
 
+        Take(builtActor);
+    }
+
+    // Whether an item's there for the acting player at all, whatever they're carrying
+    bool IsForPlayer(Inventory item)
+    {
+        if (session.PlayState == PlayState.Died || item.Properties.Count == 0)
+            return false;
+
+        // An item for other player classes stays on the floor
+        if (!classes.PlayerClassCanPickUp(item.Name))
+            return false;
+
+        // Deathmatch: a weapon stays where it is, so it's only for a player without it yet
+        return !(session.GameMode.KeepsItems() && item is Weapon weapon && hooks.HasWeaponFrom(weapon));
+    }
+
+    /// <summary>
+    /// The weapon the use key would swap for (game-info weapon-limit): the nearest of the items the
+    /// acting player is at (nearest first) that's for them and there's no room for; else null
+    /// </summary>
+    internal Weapon? WeaponWithoutRoom(IEnumerable<Inventory> items) =>
+        items.OfType<Weapon>().FirstOrDefault(weapon => weapons.NoRoomFor(weapon) && IsForPlayer(weapon));
+
+    /// <summary>
+    /// Puts down the weapon in hand (PlayerWeapons.WeaponToSwap) and takes this one, in hand. The one
+    /// put down lies where this one did, with the rounds that were loaded in it. One that has no
+    /// picture on the floor is gone, and so is any in the modes whose weapons stay on the map for
+    /// everyone (they'd pile up): their loaded rounds go back to the player's ammo. False when
+    /// nothing could be swapped, or a script kept the weapon where it is.
+    /// </summary>
+    internal bool SwapWeapon(Weapon pickup)
+    {
+        if (!weapons.NoRoomFor(pickup) || !IsForPlayer(pickup) || weapons.WeaponToSwap() is not { } old
+            || hooks.MayTake?.Invoke(pickup) == false)
+            return false;
+
+        int tilex = (int)pickup.Position.X, tiley = (int)pickup.Position.Y, story = map.StoryOf(pickup);
+        int rounds = weapons.GiveUpWeapon(old);
+        if (session.GameMode.KeepsItems() || !weapons.CanBeDropped(old))
+        {
+            if (rounds > 0)
+                weapons.GiveAmmo(weapons.WeaponAmmoType(old)!, rounds);
+        }
+        else if (map.SpawnThing(tilex, tiley, new Assets.MapActorTranslation { Class = old }, countKill: false, story: story) is { } dropped)
+            PlayerWeapons.SetDroppedRounds(dropped, rounds);
+
+        Take(pickup);
+        weapons.TakeInHand(PlayerWeapons.GivenWeapons(pickup)[0]);
+        return true;
+    }
+
+    // Gives the acting player an item and takes it off the floor, if there's anything in it for them
+    void Take(Inventory builtActor)
+    {
         // An item the player can't take (health at 100 or above a health item's
         // health.takenbelow, a key already held) stays on the floor, unless it's flagged
         // ALWAYSPICKUP.

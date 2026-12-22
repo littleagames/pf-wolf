@@ -2997,6 +2997,49 @@ again:
 ```
 powershell -ExecutionPolicy Bypass -File examples/tools/make-minecart-demo.ps1
 ```
+## Two Weapons Demo (`mods/two-weapons-demo`)
+
+You can carry **only two weapons**, besides the knife. Walk up to a third and it stays on the
+floor: press **Use** to swap the one in your hand for it. With a pistol, a **shotgun**, a **scoped
+rifle**, a **bazooka**, and Wolf3D's machine gun and gatling gun to choose from, on a level
+(replacing Floor 1) whose rooms each suit a different one.
+
+```
+PFWolf.exe --file two-weapons-demo
+```
+
+It replaces Floor 1 like the other level demos, so switch on only one of them at a time. The limit
+works on every level.
+
+- **The armory,** where you start with the pistol and one free place: a shotgun, a machine gun and a
+  scoped rifle, with their ammo. The first you walk over is yours. For another, stand at it and
+  press Use. The one you put down lies there with the rounds left in it, so you can change your mind.
+- **The long hall:** SS at the far end, for the rifle (hold **Z** to zoom).
+- **Close quarters:** dogs and guards among pillars, for the shotgun.
+- **The store:** a bazooka, a gatling gun, and ammo for everything.
+- **The last hall:** SS in a knot. The exit is east of it.
+
+Every SS leaves its machine gun, to swap for when you run dry. The keys are 7 (shotgun), 8
+(bazooka) and 9 (rifle).
+
+### What's in it
+
+- `game-info.yaml`: `weapon-limit: { count: 2, swap: use }`, which is all the limit takes (the
+  [Weapon states](https://www.littleagames.com/pf-wolf/docs/latest/manual/weapons) page has its
+  other settings), and messages over the view on.
+- `actordefs/weapons.yaml`: the three weapons and their ammo, made as the Arsenal Demo's are, and a
+  `Spawn` state for Wolf3D's `Pistol`. Without one it would be gone once you swapped it away.
+- `mapdefs/things.yaml`: objects 1000-1005, the weapons and their ammo, for any level to place.
+- `sprites/`, `graphics/` and `sounds/`, all named `TW...`, and `maps/MAP01.wad`.
+
+The pictures and sounds are **Midnight Assault's**, copied by `tools/make-two-weapons-demo.ps1`,
+which also builds the level. Edit it and run it again, giving it the pk3 if it isn't where the
+script looks:
+
+```
+powershell -ExecutionPolicy Bypass -File examples/tools/make-two-weapons-demo.ps1 [-MidnightAssault <path to midnight-assault.pk3>]
+```
+
 ## Multiplayer modes and arenas
 
 Playing with others, the host picks how (the lobby's Game row): Co-op, Deathmatch, Team

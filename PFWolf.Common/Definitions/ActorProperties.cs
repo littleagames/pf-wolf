@@ -165,6 +165,7 @@ public static class ActorProperties
 
         // Weapons
         Int("weapon.slot", "The slot key (1-9, 0) that picks it; none: only next and previous weapon reach it"),
+        Bool("weapon.uncounted", "It doesn't count toward game-info's weapon-limit, so it's always kept (the knife)"),
         Int("weapon.selectionorder", "How good it is: lower is better (the one put in hand, the one picked when ammo runs out)"),
         Text("weapon.ammotype1", "The ammo item it fires", hint: FieldHint.Class),
         Int("weapon.ammouse1", "Ammo a shot costs (0: it needs none, as the knife)"),

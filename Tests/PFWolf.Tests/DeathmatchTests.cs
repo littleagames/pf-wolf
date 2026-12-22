@@ -334,6 +334,19 @@ public class DeathmatchTests
         rig.Inventory.Give("MachineGun", 1);
         Assert.That(rig.Deathmatch.HasWeaponFrom(upgrade), Is.True);
     }
+
+    [Test]
+    public void With_A_Weapon_Limit_An_Upgrade_Is_Had_With_The_Weapon_Its_For()
+    {
+        // Arrange: the machine gun it also names isn't given then
+        var rig = new Rig();
+        rig.Inventory.Give("ChainGun", 1);
+        var upgrade = new Weapon { Name = "GatlingUpgrade" };
+        upgrade.Properties["weapongiver.weapon"] = new List<object> { "ChainGun", "MachineGun" };
+
+        // Act / Assert
+        Assert.That(rig.Deathmatch.HasWeaponFrom(upgrade, firstOnly: true), Is.True);
+    }
 }
 
 public class ScoreboardTests

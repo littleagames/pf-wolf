@@ -351,10 +351,15 @@ internal sealed class PlayerStats(
 
     /// <summary>
     /// Whether giving the item would do anything now: a health item, unless health is full or
-    /// above its `health.takenbelow`; without giving it
+    /// above its `health.takenbelow`, a weapon, unless the weapon-limit leaves no room for it;
+    /// without giving it
     /// </summary>
-    internal bool CouldTakeInventory(Inventory item) =>
-        item is not Entities.Actors.Health || HealthTakesIt(item);
+    internal bool CouldTakeInventory(Inventory item) => item switch
+    {
+        Entities.Actors.Health => HealthTakesIt(item),
+        Entities.Actors.Weapon weapon => !weapons.NoRoomFor(weapon),
+        _ => true,
+    };
 
     // A health item helps: health is under the player's max, and no more than its
     // `health.takenbelow` when it has one (Wolf3D's blood and gibs, 10; Blake Stone's water puddle, 15)

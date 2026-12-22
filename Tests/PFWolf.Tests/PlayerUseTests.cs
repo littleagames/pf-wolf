@@ -356,6 +356,62 @@ public class PlayerUseTests
         Assert.That(PlayerAttacks.FacesPlayer(enemy, player), Is.EqualTo(faces));
     }
 
+    // The use key with a weapon to swap for at the player's feet (game-info weapon-limit)
+    private PlayerUse UseOverAWeapon(Func<bool> swap)
+    {
+        _map.MapWidth = _map.MapHeight = MapConstants.ClassicMapSize;
+        typeof(MapManager).GetField("mapsegs", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        typeof(MapManager).GetField("_levelMapData", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(_map, new MapObjectTranslationAsset());
+        return new(_map, null!, _inventory, null!, new LevelAI(_map, null!, null!, _session), new TimedSwitches(_map, _session), _session,
+            new PlayerUseHooks(_ => { }, () => false, SwapWeapon: swap, SwapMessage: () => ("Press Use to swap", "Center")));
+    }
+
+    [Test]
+    public void Use_Swaps_For_The_Weapon_On_The_Floor_Once_A_Press()
+    {
+        // Arrange: a tile of open floor ahead
+        int swaps = 0;
+        var use = UseOverAWeapon(() => ++swaps > 0);
+
+        // Act: pressed, and still held the next tic
+        use.PressUse();
+        use.PressUse();
+
+        // Assert
+        Assert.That(swaps, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void An_Actor_To_Use_Ahead_Comes_Before_A_Swap()
+    {
+        // Arrange
+        int swaps = 0;
+        var prisoner = Prisoner(Tile, 0);
+        var use = UseOverAWeapon(() => ++swaps > 0);
+
+        // Act
+        var message = use.FacingMessage(_session.Player);
+        use.PressUse();
+
+        // Assert
+        Assert.That(prisoner.CurrentState!.StateName, Is.EqualTo("Use"));
+        Assert.That(swaps, Is.Zero);
+        Assert.That(message.Text, Is.Null);
+    }
+
+    [Test]
+    public void The_Swap_Message_Shows_Over_Open_Floor_But_Not_Facing_A_Door()
+    {
+        // Arrange
+        var use = UseOverAWeapon(() => true);
+
+        // Act / Assert: use would open the door instead
+        Assert.That(use.FacingMessage(_session.Player), Is.EqualTo(("Press Use to swap", "Center")));
+        _map.TileMap[11, 10] = GameConstants.BitDoor;
+        Assert.That(use.FacingMessage(_session.Player).Text, Is.Null);
+    }
+
     [Test]
     public void Nothing_Is_Used_Without_The_Item()
     {

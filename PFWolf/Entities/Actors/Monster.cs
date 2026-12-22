@@ -2034,7 +2034,8 @@ internal partial record Monster : Actor
     /// <summary>
     /// What a dying actor leaves: its `dropweapon` while the player hasn't got it (by default,
     /// while they hold nothing as good, by weapon.selectionorder, as the SS's machine gun; with
-    /// `dropweapon.ifmissing`, while they haven't got that weapon, as Blake Stone's guards), else
+    /// `dropweapon.ifmissing`, while they haven't got that weapon, as Blake Stone's guards; with a
+    /// game-info weapon-limit, always, since they may want it another time), else
     /// its `dropitem`. With `dropitem.alt`, the alt instead `dropitem.altchance` times in 256, and
     /// always once it's out of ammo (`monster.ammo`). `dropitem.needsammo`: nothing at all once
     /// it's out of ammo.
@@ -2043,6 +2044,8 @@ internal partial record Monster : Actor
     {
         if (Properties.TryGetValue("dropweapon", out var dropweapon) && dropweapon is string weaponName)
         {
+            if (World.PlayerWeapons.HasLimit)
+                return weaponName;
             if (PropertyBool("dropweapon.ifmissing"))
             {
                 if (!InventoryManager.Has(weaponName))

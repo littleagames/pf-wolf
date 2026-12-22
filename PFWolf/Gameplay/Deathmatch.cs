@@ -245,9 +245,12 @@ internal sealed class Deathmatch(
         statusBar.DrawKeys();
     }
 
-    /// <summary>Whether the acting player already has every weapon a pickup gives (it then stays, for someone without them)</summary>
-    internal bool HasWeaponFrom(Weapon pickup) =>
-        PlayerWeapons.GivenWeapons(pickup).All(inventory.Has);
+    /// <summary>
+    /// Whether the acting player already has every weapon a pickup gives (it then stays, for someone
+    /// without them); firstOnly: with a weapon-limit, a giver only gives the weapon it's for
+    /// </summary>
+    internal bool HasWeaponFrom(Weapon pickup, bool firstOnly = false) =>
+        firstOnly ? inventory.Has(PlayerWeapons.GivenWeapons(pickup)[0]) : PlayerWeapons.GivenWeapons(pickup).All(inventory.Has);
 
     /// <summary>An item has just been taken: it comes back where it was after a while</summary>
     internal void QueueItemRespawn(Inventory item) =>

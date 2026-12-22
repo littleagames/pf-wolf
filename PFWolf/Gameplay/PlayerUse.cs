@@ -24,6 +24,8 @@ namespace PFWolf.Gameplay;
 /// <param name="VehicleMessage">Riding, the message kept up while a dock is beside them (vehicle.dockmessage), else null</param>
 /// <param name="UseWallSound">The sound use at a wall makes (game-info rules.use-wall-sound), else null for none</param>
 /// <param name="SoundPlaying">Whether a sound is still sounding, so use held down doesn't start it again over itself</param>
+/// <param name="SwapWeapon">Swaps the weapon in hand for one on the floor there's no room for (game-info weapon-limit): true if it did (Pickups.SwapWeapon)</param>
+/// <param name="SwapMessage">The message kept up while standing at such a weapon, and its style; null text for none</param>
 internal sealed record PlayerUseHooks(
     Action<string> PlayPlayerSound,
     Func<bool> Dismount,
@@ -42,7 +44,9 @@ internal sealed record PlayerUseHooks(
     Func<string, bool>? MayExit = null,
     Func<string?>? VehicleMessage = null,
     Func<string?>? UseWallSound = null,
-    Func<string, bool>? SoundPlaying = null);
+    Func<string, bool>? SoundPlaying = null,
+    Func<bool>? SwapWeapon = null,
+    Func<(string? Text, string? Style)>? SwapMessage = null);
 
 /// <summary>
 /// The acting player's use key: what's ahead of them -- a mapdefs use trigger, a patch's switch,
@@ -410,7 +414,8 @@ internal sealed class PlayerUse(
     /// refused message ("2 items left to sabotage to exit level."), as the original's
     /// CheckFacingTile. Else the `usemessage` of the actor the use key would use (in its
     /// `usemessage.style`; not on a state its usehint.except names): the beaten Commander's
-    /// "Press Use to apprehend the Commander". Only for the local player, alive and not riding.
+    /// "Press Use to apprehend the Commander". Else, with nothing ahead that use works, the weapon on
+    /// the floor there's no room for (game-info weapon-limit). Only for the local player, alive and not riding.
     /// </summary>
     internal void ShowFacingMessage()
     {
@@ -431,13 +436,26 @@ internal sealed class PlayerUse(
     /// <summary>The facing message there is now, and its style (see ShowFacingMessage); null text for none</summary>
     internal (string? Text, string? Style) FacingMessage(Entities.Actors.Actor player)
     {
-        var (x, y, _) = FacingTile(player);
+        var (x, y, dir) = FacingTile(player);
         if (map.InMap(x, y) && map.GetTrigger(x, y) is { IsWalkOver: false, FacingMessage.Length: > 0 } trigger)
             return (FacingText(trigger, hooks.ExitBlock?.Invoke() ?? (false, null)), trigger.FacingStyle);
         if (UsableActor() is { } actor && !OnExceptedState(actor)
             && actor.Properties.TryGetValue("usemessage", out var message) && message?.ToString() is { Length: > 0 } text)
             return (text, actor.Properties.TryGetValue("usemessage.style", out var style) ? style?.ToString() : null);
+        if (hooks.SwapMessage != null && !WorksAhead(x, y, dir) && UsableActor() == null)
+            return hooks.SwapMessage();
         return (null, null);
+    }
+
+    // Whether use works something on the tile ahead (a trigger, a switch or a door), before anything
+    // the player's standing at. Not a pushwall: the message going away there would give the secret away
+    bool WorksAhead(int x, int y, ControlDir dir)
+    {
+        if (!map.InMap(x, y))
+            return false;
+        int tile = map.TileMap[x, y];
+        return (tile & BitDoor) != 0 || map.GetTrigger(x, y) is { IsWalkOver: false } trigger && !IsPushWall(trigger) || PatchSwitchAt(x, y, dir) != null
+            || map.GetMapData().Walls.TryGetValue(tile & ~BitWall, out var wall) && wall.Switch is { } wallSwitch && wallSwitch.UsableFrom(dir);
     }
 
     /// <summary>
@@ -567,9 +585,9 @@ internal sealed class PlayerUse(
         {
             // Nothing ahead to use: the match mode's own use (a Prop Hunt disguise), else use an
             // actor that's there to be used (its Use state), else talk to whoever's there
-            // (BlakeMonster.TalkTo), else held long enough, use an item that's used that way
-            // (Planet Strike's fission detonator)
-            if (hooks.ModeUse?.Invoke() == true || TryUseActor() || levelAI.TryTalk())
+            // (BlakeMonster.TalkTo), else swap for the weapon at their feet (weapon-limit), else held
+            // long enough, use an item that's used that way (Planet Strike's fission detonator)
+            if (hooks.ModeUse?.Invoke() == true || TryUseActor() || levelAI.TryTalk() || TrySwapWeapon())
                 ResetUseHeld();
             else
                 UseHeldItem();
@@ -607,6 +625,16 @@ internal sealed class PlayerUse(
         // Its Use state's actions are this player's, even run on its own think a tic later
         chosen.UsedBy = session.Player;
         chosen.SetState("Use");
+        return true;
+    }
+
+    // A fresh press swaps, once: held on, the weapon just put down would be next
+    bool TrySwapWeapon()
+    {
+        var playerinput = session.PlayerInput;
+        if (playerinput.IsHeld(ButtonType.Use) || hooks.SwapWeapon?.Invoke() != true)
+            return false;
+        playerinput.SetHeld(ButtonType.Use, true);
         return true;
     }
 

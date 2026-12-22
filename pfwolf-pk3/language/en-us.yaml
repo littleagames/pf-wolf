@@ -402,6 +402,11 @@ $LOCKEDSWITCH: "This switch is locked."
 $SWITCHNEEDGOLDKEY: "You need the gold key to use this switch."
 $SWITCHNEEDSILVERKEY: "You need the silver key to use this switch."
 
+# Standing at a weapon with no room for it (game-info weapon-limit): %o the weapon that would be
+# dropped, %n the one on the floor (each its tag, or its class)
+$SWAPWEAPON: "Press Use to swap your %o for the %n."
+$WEAPONSFULL: "You can't carry another weapon."
+
 # Obituaries: what killed the player. An actor's "obituary" can use %o (the player's tag),
 # %k (the killer's tag, or its class) and %% (a percent sign).
 $OB_DIED: "You died."

@@ -92,6 +92,35 @@ public record WeaponSwitchingInfo
     public string? FallbackMessageStyle { get; init; }
 }
 
+/// <summary>
+/// Game-info `weapon-limit:`. Unset, a player carries every weapon they find. With a count they carry
+/// that many, not counting those that are `weapon.uncounted` (the knife), papers or guns they only
+/// man, ride or struggle with; one more stays on the floor until they swap for it.
+/// </summary>
+public record WeaponLimitInfo
+{
+    /// <summary>The most weapons a player can carry; 0 (default) for no limit</summary>
+    public int Count { get; init; }
+
+    /// <summary>
+    /// With no room left, what a weapon on the floor does: "use" (default: the use key swaps the one
+    /// in hand for it) or "never" (it stays there)
+    /// </summary>
+    public string Swap { get; init; } = "use";
+
+    /// <summary>
+    /// Shown while standing at a weapon use would swap for: a $language key or the text, with %o for
+    /// the weapon that would be dropped and %n for the one taken; empty for none
+    /// </summary>
+    public string SwapMessage { get; init; } = "$SWAPWEAPON";
+
+    /// <summary>Shown while standing at a weapon there's no room for, with swap: never (%n the weapon); empty for none</summary>
+    public string FullMessage { get; init; } = "$WEAPONSFULL";
+
+    /// <summary>The style for both messages; unset, the locked doors' (hud-messages lock-style)</summary>
+    public string? MessageStyle { get; init; }
+}
+
 /// <summary>The style each kind of message over the view is shown in (whether they're on is setting-defaults messages)</summary>
 public record HudMessagesInfo
 {

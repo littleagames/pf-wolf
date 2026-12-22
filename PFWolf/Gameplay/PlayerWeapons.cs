@@ -7,10 +7,12 @@ namespace PFWolf.Gameplay;
 /// <param name="UseSlotItem">An empty slot's key: uses an item held for that slot (Planet Strike's fission detonator)</param>
 /// <param name="Switching">Game-info weapon-switching; Wolf3D's way when null</param>
 /// <param name="ShowMessage">Shows a message (text or $KEY, style or null) to the acting player</param>
+/// <param name="Limit">Game-info weapon-limit; none when null</param>
 internal sealed record PlayerWeaponsHooks(
     Action<int> UseSlotItem,
     Func<Assets.WeaponSwitchingInfo>? Switching = null,
-    Action<string, string?>? ShowMessage = null);
+    Action<string, string?>? ShowMessage = null,
+    Func<Assets.WeaponLimitInfo>? Limit = null);
 
 /// <summary>
 /// The acting player's weapons as inventory: picking one by slot or next/previous, what a shot
@@ -40,6 +42,14 @@ internal sealed class PlayerWeapons(
     internal Assets.WeaponSwitchingInfo Switching => hooks.Switching?.Invoke() ?? DefaultSwitching;
 
     static readonly Assets.WeaponSwitchingInfo DefaultSwitching = new();
+
+    /// <summary>Game-info weapon-limit (none when the game has none)</summary>
+    internal Assets.WeaponLimitInfo Limit => hooks.Limit?.Invoke() ?? NoLimit;
+
+    static readonly Assets.WeaponLimitInfo NoLimit = new();
+
+    /// <summary>Whether a player can only carry so many weapons</summary>
+    internal bool HasLimit => Limit.Count > 0;
 
     void ShowMessage(string? text, string? style)
     {
@@ -357,18 +367,98 @@ internal sealed class PlayerWeapons(
     internal static List<string> GivenWeapons(Entities.Actors.Actor pickup) =>
         GivenWeapons(pickup.Name, pickup.Properties.GetValueOrDefault("weapongiver.weapon"));
 
+    // Whether a held weapon takes up one of the weapon-limit's places: not one that's
+    // weapon.uncounted (the knife), nor what the player only has for a while (a gun they man or
+    // ride with, a struggle's, a disguise's papers)
+    bool CountsTowardLimit(string weapon) =>
+        !IsSet(weapon, "weapon.uncounted") && !IsSet(weapon, "weapon.mounted") && !IsSet(weapon, "weapon.latch")
+        && !IsSet(weapon, "weapon.papers") && !string.Equals(weapon, session.PlayerState.VehicleGun, StringComparison.OrdinalIgnoreCase);
+
+    bool IsSet(string weapon, string property) =>
+        inventory.GetProperty(weapon, property) is { } value && (value is true || bool.TryParse(value.ToString(), out var b) && b);
+
+    /// <summary>
+    /// Whether the weapon-limit keeps the acting player from taking a pickup's weapon: it's not one
+    /// they have (its ammo they can always take), and as many as they can carry are held already
+    /// </summary>
+    internal bool NoRoomFor(Entities.Actors.Weapon pickup)
+    {
+        if (!HasLimit)
+            return false;
+        var weapon = GivenWeapons(pickup)[0];
+        return !inventory.Has(weapon) && CountsTowardLimit(weapon) && OwnedWeapons().Count(CountsTowardLimit) >= Limit.Count;
+    }
+
+    /// <summary>
+    /// The held weapon a swap leaves behind (game-info weapon-limit): the one in hand, or with an
+    /// uncounted one in hand (the knife) the one it's in place of, else the worst they have. Null
+    /// when nothing can be swapped now: weapons can't be changed, or use isn't the way to.
+    /// </summary>
+    internal string? WeaponToSwap()
+    {
+        var playerstate = session.PlayerState;
+        if (!HasLimit || string.Equals(Limit.Swap, "never", StringComparison.OrdinalIgnoreCase)
+            || playerstate.Mount != null || playerstate.Latch != null || playerstate.VehicleGun != null || Powerups.HoldsAWeapon(inventory))
+            return null;
+
+        var counted = OwnedWeapons().Where(CountsTowardLimit).ToList();
+        return counted.Find(w => w == playerstate.Weapon) ?? counted.Find(w => w == playerstate.ChosenWeapon)
+            ?? counted.OrderByDescending(WeaponSelectionOrder).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Takes a held weapon away with the rounds loaded in it, which it returns (0 for one with no
+    /// magazine, or whose magazine another held weapon loads from too)
+    /// </summary>
+    internal int GiveUpWeapon(string weapon)
+    {
+        inventory.Take(weapon, inventory.GetCount(weapon));
+        if (WeaponMagazine(weapon) is not { } magazine
+            || OwnedWeapons().Any(w => string.Equals(WeaponMagazine(w), magazine, StringComparison.OrdinalIgnoreCase)))
+            return 0;
+        return inventory.Take(magazine, inventory.GetCount(magazine));
+    }
+
+    /// <summary>
+    /// Whether a weapon can lie on the floor: it has a Spawn state (Wolf3D's pistol hasn't, as no
+    /// level ever had one to pick up)
+    /// </summary>
+    internal bool CanBeDropped(string weapon) =>
+        inventory.CreateActor(weapon)?.ResolvedStates.ContainsKey("Spawn") == true;
+
+    /// <summary>A weapon just swapped for taken in hand, whatever the game's pickup-switch</summary>
+    internal void TakeInHand(string weapon)
+    {
+        session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = inventory.GetItemType(weapon);
+        DrawWeapon();
+    }
+
+    /// <summary>
+    /// Marks a weapon a player put down with the rounds left in it, which are all it gives whoever
+    /// picks it up: not another weapon.ammogive1, or putting one down and taking it back would make
+    /// ammo. Kept in Temp3 (one more than the rounds; 0 for any other pickup), which saves and
+    /// joining games carry already.
+    /// </summary>
+    internal static void SetDroppedRounds(Entities.Actors.Actor weapon, int rounds) =>
+        weapon.Temp3 = (short)Math.Min(rounds + 1, short.MaxValue);
+
+    static int? DroppedRounds(Entities.Actors.Actor weapon) => weapon.Temp3 > 0 ? weapon.Temp3 - 1 : null;
+
     // The pickup's ammo goes with the weapon it's for; the rest of a giver's weapons come
     // without any (vanilla's chaingun gave 6 rounds in all), and only those the player's class
-    // can hold (canHold).
+    // can hold (canHold). With a weapon-limit a giver only gives the weapon it's for, and a weapon
+    // there's no room for gives nothing.
     internal bool TryGiveWeapon(Entities.Actors.Weapon pickup, Func<string, bool>? canHold = null)
     {
-        var ammoGive = pickup.Properties.TryGetValue("weapon.ammogive1", out var ammo)
+        if (NoRoomFor(pickup))
+            return false;
+        var ammoGive = DroppedRounds(pickup) ?? (pickup.Properties.TryGetValue("weapon.ammogive1", out var ammo)
             ? Convert.ToInt32(ammo)
-            : 0;
+            : 0);
 
         var given = GivenWeapons(pickup);
         bool took = TryGiveWeapon(given[0], ammoGive);
-        foreach (var weapon in given.Skip(1).Where(w => canHold?.Invoke(w) != false))
+        foreach (var weapon in given.Skip(HasLimit ? given.Count : 1).Where(w => canHold?.Invoke(w) != false))
             took |= TryGiveWeapon(weapon, 0);
         return took;
     }

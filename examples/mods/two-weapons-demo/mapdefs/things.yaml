@@ -1,0 +1,8 @@
+# The Two Weapons Demo's pickups, by object-plane id (1000-1009 are this mod's), for any level to place
+things:
+  1000: { class: PumpShotgun, angles: 0 }
+  1001: { class: PumpShells, angles: 0 }
+  1002: { class: MarksmanRifle, angles: 0 }
+  1003: { class: MarksmanRounds, angles: 0 }
+  1004: { class: TubeBazooka, angles: 0 }
+  1005: { class: TubeRockets, angles: 0 }

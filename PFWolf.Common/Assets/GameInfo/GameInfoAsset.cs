@@ -203,6 +203,12 @@ public record GameInfoAsset : Asset
     public WeaponSwitchingInfo WeaponSwitching { get; init; } = new();
 
     /// <summary>
+    /// How many weapons a player can carry at a time (Gameplay/PlayerWeapons.cs), and whether use
+    /// swaps the one in hand for one on the floor. No limit when unset.
+    /// </summary>
+    public WeaponLimitInfo WeaponLimit { get; init; } = new();
+
+    /// <summary>
     /// What players hear (and see) as their kill streaks grow in a versus game and as a match
     /// ends (Gameplay/Announcer.cs). Nothing when unset.
     /// </summary>

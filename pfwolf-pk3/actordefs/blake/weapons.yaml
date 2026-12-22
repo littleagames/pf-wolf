@@ -14,6 +14,7 @@ AutoChargePistol:
     inventory.type: AutoChargePistol
     inventory.icon: "WeaponPic1"
     weapon.slot: 1
+    weapon.uncounted: true         # always kept, whatever a mod's weapon-limit
     weapon.selectionorder: 3700
     weapon.chargetics: 50
     weapon.silent: true            # its shots alert no one

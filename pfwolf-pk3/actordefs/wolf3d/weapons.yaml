@@ -22,6 +22,7 @@ Knife:
     inventory.type: Knife
     inventory.icon: "Knife"
     weapon.slot: 1
+    weapon.uncounted: true         # always kept, whatever a mod's weapon-limit
     weapon.bodysprite: PLKN
     weapon.ammouse1: 0
     weapon.selectionorder: 3700

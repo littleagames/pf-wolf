@@ -1,0 +1,11 @@
+# Merged into the game pack's game-info.yaml. This is all it takes to limit the weapons a player
+# carries: two, besides the knife (weapon.uncounted, in the game's own weapons.yaml). With two
+# held, a third stays on the floor until the use key swaps the one in hand for it. `swap: never`
+# would leave it there for good.
+weapon-limit:
+  count: 2
+  swap: use
+
+# Messages over the view on, for the pickups' (the swap's own hint shows either way)
+setting-defaults:
+  messages: true

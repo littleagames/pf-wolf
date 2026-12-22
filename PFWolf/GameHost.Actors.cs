@@ -59,7 +59,7 @@ internal static partial class GameHost
     static Pickups pickups = null!;     // made in InitServices
 
     static Pickups MakePickups() =>
-        new(MapManager, _videoManager, HudMessageManager, playerClassRules, playerStats, Session,
+        new(MapManager, _videoManager, HudMessageManager, playerClassRules, playerStats, playerWeapons, Session,
             new PickupHooks(PlayPlayerSound, HasWeaponFrom,
                 () => NetRules.ItemRespawn, QueueItemRespawn, item => deathmatch.Objective?.ItemTaken(item),
                 item => gameScripts.RunTryPickupHooks(Session.Player, item),
@@ -394,7 +394,37 @@ internal static partial class GameHost
     static PlayerWeapons MakePlayerWeapons() =>
         new(InventoryManager, _graphicManager, statusBarDrawing, Session, new PlayerWeaponsHooks(UseSlotItem,
             () => GameEngineManager.GetGameInfo().WeaponSwitching,
-            (message, style) => HudMessageManager.Show(HudMessageKind.Lock, message, style)));
+            (message, style) => HudMessageManager.Show(HudMessageKind.Lock, message, style),
+            () => GameEngineManager.GetGameInfo().WeaponLimit));
+
+    // With a weapon-limit and no room, the weapon on the floor the acting player's at, and the use
+    // key swapping for it (Gameplay/Pickups.cs)
+    static Weapon? WeaponWithoutRoom() =>
+        playerWeapons.HasLimit ? pickups.WeaponWithoutRoom(playerView.ItemsAtPlayer()) : null;
+
+    static bool SwapWeapon() => WeaponWithoutRoom() is { } weapon && pickups.SwapWeapon(weapon);
+
+    static (string?, string?) SwapMessage()
+    {
+        if (WeaponWithoutRoom() is not { } weapon)
+            return (null, null);
+        var limit = playerWeapons.Limit;
+        bool never = limit.Swap.Equals("never", StringComparison.OrdinalIgnoreCase);
+        var old = playerWeapons.WeaponToSwap();
+        if (old == null && !never)
+            return (null, null);        // not now (a power-up holds the weapon in hand)
+        return (HudMessageManager.FillPlaceholders(HudMessageManager.Localize(never ? limit.FullMessage : limit.SwapMessage),
+            new Dictionary<char, string>
+            {
+                ['o'] = old == null ? "" : WeaponLabel(old),
+                ['n'] = WeaponLabel(PlayerWeapons.GivenWeapons(weapon)[0]),
+            }), limit.MessageStyle);
+    }
+
+    // A weapon's name for a message: its tag, else its class with its words apart (Machine Gun)
+    static string WeaponLabel(string weapon) =>
+        InventoryManager.GetStringProperty(weapon, "tag") is { Length: > 0 } tag ? HudMessageManager.Localize(tag)
+            : System.Text.RegularExpressions.Regex.Replace(weapon, "(?<=[a-z])(?=[A-Z])", " ");
 
     // The use key, switches, mapdefs triggers, the exits and held items' use (Gameplay/PlayerUse.cs)
     static PlayerUse playerUse = null!;     // made in InitServices
@@ -414,7 +444,8 @@ internal static partial class GameHost
                 kind => gameScripts.RunExitHooks(Session.Player, kind),
                 () => Vehicles.DockMessage(),
                 () => GameEngineManager.GetGameInfo().Rules.UseWallSound,
-                name => AudioManager.IsPlaying(name)));
+                name => AudioManager.IsPlaying(name),
+                SwapWeapon, SwapMessage));
 
     private static void ActivateTrigger(MapTriggerTranslation trigger, int tilex, int tiley, ControlDir dir) => playerUse.ActivateTrigger(trigger, tilex, tiley, dir);
     private static void UseSwitch(MapSwitchTranslation wallSwitch, int tilex, int tiley, ControlDir dir) => playerUse.UseSwitch(wallSwitch, tilex, tiley, dir);

@@ -1009,6 +1009,13 @@ the keypad's note and code open its closet)
       and a conveyor in a straight hall): how ice feels (turning, strafing, running), a `kick` pad
       (facing and fixed), `onbump`, guards skidding on ice, a body shot on ice sliding on, a
       riding player, a save/load mid-slide (they stop), a netgame in step.
+- [ ] **(never tried)** `weapon-limit` by hand (TwoWeaponsDemoGameTests covers taking, swapping, the
+      rounds left in a weapon, and a save): `swap: never` and its message, Blake Stone and Planet
+      Strike with a limit (the auto-charge pistol kept, enemies' drops), swapping while a power-up
+      holds the weapon, on a story, beside a door (Use opens it) and beside someone to talk to, a
+      vending machine selling a weapon with no room for it.
+- [ ] **(never tried)** `weapon-limit` in a netgame: co-op (each player's own hint, one taking what
+      another put down, staying in step) and deathmatch (the weapon stays, the old one vanishes).
 
 ## 1.13 Sound and music (by ear)
 
@@ -1435,6 +1442,9 @@ can reach), not played by hand.
       - a mod's game-info.yaml with the old flat keys (`death-fade-style`, `menu-music`,
         `demo-skill`, `menu-easter-eggs: !remove`...) does what it did: the transitions-demo
         mod's fades as they were in 0.9.5's copy of it, Spear demo's I+D egg still gone.
+- [ ] **(never tried)** Two Weapons Demo (`--file two-weapons-demo`) played through by hand: the hint
+      at each weapon in the armory, holding Use not swapping back, picking what to carry room by
+      room, whether the ammo laid out is enough, the exit, and the sounds.
 
 ## 1.15 Multiplayer
 

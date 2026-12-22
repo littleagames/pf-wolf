@@ -213,6 +213,47 @@ GatlingGun:
 
 The [Bob Demo](../../examples/mods/bob-demo) gives each of Wolf3D's weapons a different style.
 
+## Carrying only so many weapons
+
+A player normally carries every weapon they find. `weapon-limit` in `game-info.yaml` caps it:
+
+```yaml
+weapon-limit:
+  count: 2
+  swap: use
+```
+
+With two held, a third stays on the floor. Standing at it shows "Press Use to swap your Pistol for
+the Shotgun.", and a press of **Use** puts down the weapon in hand and takes the other. Anything
+Use works ahead of the player (a door, a switch, someone to talk to) comes first.
+
+| Setting | What it does |
+| --- | --- |
+| `count` | The most weapons a player can carry. 0, or no `weapon-limit`, for no limit |
+| `swap` | `use` (the default), or `never`: a weapon there's no room for just stays there |
+| `swap-message` | The hint, a language key or the text: `%o` is the weapon put down, `%n` the one taken. Empty for none |
+| `full-message` | Shown in its place with `swap: never` |
+| `message-style` | Their style in `hud-messages.yaml`; without it, the locked doors' |
+
+What counts, and what happens to the ammo:
+
+- A weapon with `weapon.uncounted: true` is always kept and takes up no room: the knife, and Blake
+  Stone's auto-charge pistol. Nor do guns the player only mans or rides with.
+- With the knife in hand, a swap puts down the weapon it's in place of, or else the worst of the
+  others.
+- The weapon put down keeps the rounds in its magazine (`weapon.magazine`), and gives only those to
+  whoever takes it, not another `weapon.ammogive1`. The rest of the ammo stays with the player.
+- A weapon needs a `Spawn` state to lie on the floor. One without, like Wolf3D's pistol, is gone
+  once it's swapped away, and its loaded rounds go back to the player.
+- Walking over a weapon already held still gives its ammo.
+- A pickup that gives several weapons (`weapongiver.weapon`) gives only the first.
+- An enemy with `dropweapon` always drops it, even with `dropweapon.ifmissing`.
+- In deathmatch, where weapons stay on the map, the one put down vanishes instead of piling up.
+  Each swap there gives the new weapon's ammo again.
+- What a player starts with (`player.startitem`), the `give` cheat and MLI ignore the limit.
+
+The [Two Weapons Demo](../../examples/mods/two-weapons-demo) is a level built around it.
+
 ## See also
 
 - [Actions](../reference/actions) lists every weapon action and its arguments.

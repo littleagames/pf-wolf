@@ -55,9 +55,22 @@ internal sealed class PlayerView(
         if (map.Player == null)
             return;
 
+        // Taken after the walk: GetBonus removes them from the actor list
+        if (ItemsInReach() is { } touched)
+            foreach (var (item, _) in touched)
+                hooks.GetBonus(item);
+    }
+
+    /// <summary>The items the player is on (as TouchItems picks up), nearest first: what a swap picks from (Pickups.SwapWeapon)</summary>
+    internal IEnumerable<Inventory> ItemsAtPlayer() =>
+        ItemsInReach()?.OrderBy(touched => touched.Distance).Select(touched => touched.Item) ?? [];
+
+    // The items within the player's grabbing distance and how far off each is, in the actors' order; null for none
+    List<(Inventory Item, long Distance)>? ItemsInReach()
+    {
         var player = session.Player;
         var (fromx, fromy, fromsin, fromcos) = PlayerViewOrigin();
-        List<Inventory>? touched = null;
+        List<(Inventory, long)>? touched = null;
 
         foreach (var actor in map.GetActors())
         {
@@ -77,13 +90,12 @@ internal sealed class PlayerView(
             bool grab = nx - 0x2000 < MapConstants.TileGlobal && ny > -MapConstants.TileGlobal / 2 && ny < MapConstants.TileGlobal / 2;
             bool seen = nx > 0 || (tx == player.TileX && ty == player.TileY);
             if (grab && seen)
-                (touched ??= []).Add(item);
+            {
+                long dx = (tx << MapConstants.TileShift) + 0x8000 - player.X, dy = (ty << MapConstants.TileShift) + 0x8000 - player.Y;
+                (touched ??= []).Add((item, dx * dx + dy * dy));
+            }
         }
-
-        // Taken after the walk: GetBonus removes them from the actor list
-        if (touched != null)
-            foreach (var item in touched)
-                hooks.GetBonus(item);
+        return touched;
     }
 
     /// <summary>
