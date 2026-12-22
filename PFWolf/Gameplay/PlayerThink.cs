@@ -15,9 +15,10 @@ namespace PFWolf.Gameplay;
 /// <param name="WeaponChanged">The weapon in the acting player's hand has changed, from and to (game.onweaponswitch)</param>
 /// <param name="Puzzle">The acting player's open puzzle thinks (Gameplay/Puzzles.cs): true if they have one, whose think this is</param>
 /// <param name="Crouch">The acting player goes down or up with the crouch button (Gameplay/Crouching.cs)</param>
+/// <param name="DropWeapon">The acting player puts the weapon in hand down (Gameplay/Pickups.cs)</param>
 internal sealed record PlayerThinkHooks(Action UpdateRadar, Func<bool> VictoryRunning, Action InitAreas, Action<bool> UpdateZoom,
     Func<bool>? Waiting = null, Action<int, int>? EnteredTile = null, Action<string, string>? WeaponChanged = null,
-    Func<bool>? Puzzle = null, Action? Crouch = null);
+    Func<bool>? Puzzle = null, Action? Crouch = null, Action? DropWeapon = null);
 
 /// <summary>
 /// The acting player's think each tic (T_Player): the status bar's face and gauges, changing
@@ -86,7 +87,11 @@ internal sealed class PlayerThink(
                     playerinput.SetPressed(ButtonType.Attack, false);
             }
             else
+            {
                 weapons.CheckWeaponChange();
+                if (playerinput.IsFreshPress(ButtonType.DropWeapon) && !WeaponInHand.IsReloading(session.PlayerState.WeaponSprite))
+                    hooks.DropWeapon?.Invoke();
+            }
             hooks.UpdateZoom(WeaponInHand.IsReloading(session.PlayerState.WeaponSprite));
 
             if (playerinput.IsPressed(ButtonType.Use))

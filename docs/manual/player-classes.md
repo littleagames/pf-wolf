@@ -30,6 +30,9 @@ game-info's `player-classes` lists the classes a new game can be played as, and 
 menu shows them. With none or one listed there's no choosing. See the
 [game-info reference](../reference/game-info).
 
+A class can carry fewer weapons than another (`player.weaponlimit`), and a game can let the player
+pick what to start with: see [Weapon states](./weapons).
+
 ## What other players see
 
 In a game with others, each player is drawn where they stand, as their class's states (the

@@ -18,7 +18,17 @@ internal sealed record CheatCommandsHooks(
     Action<int> SetEyeHeight,
     Action? PressUse = null,
     Action<ButtonType, int>? PressButton = null,
-    Func<int>? UnlockAllFloors = null);
+    Func<int>? UnlockAllFloors = null)
+{
+    /// <summary>The weapons players pick to start with (game-info loadout, Gameplay/Loadouts.cs)</summary>
+    internal Loadouts? Loadouts { get; init; }
+
+    /// <summary>The ones new games are started with, if any were picked</summary>
+    internal Func<IReadOnlyList<string>?>? NewGameLoadout { get; init; }
+
+    /// <summary>Picks them</summary>
+    internal Action<IReadOnlyList<string>?>? SetNewGameLoadout { get; init; }
+}
 
 /// <summary>
 /// The cheats (the old Tab debug keys, plus a few new ones): god, NoClip, give, map, exitlevel,
@@ -79,6 +89,9 @@ internal sealed class CheatCommands(
         console.Register("hurt", "Damages the player.", "hurt [points]", HurtCommand, InLevel | Solo);
         console.Register("playerclass", "Shows the class being played as and the classes there are; with a name, the class new games are played as.",
             "playerclass [class]", PlayerClassCommand, complete: (_, i) => i == 0 ? classRules.PlayerClasses() : []);
+        console.Register("loadout", "Shows the weapons new games can be started with (game-info loadout); with names, the ones they are, or none for the class's own.",
+            "loadout [none | weapon...]", LoadoutCommand,
+            complete: (_, i) => [.. hooks.Loadouts?.Choices(hooks.NewGamePlayerClass() ?? classRules.DefaultPlayerClass) ?? [], .. i == 0 ? new[] { "none" } : []]);
     }
     /// <summary>The item classes `give` accepts by name (see GiveItem).</summary>
     internal IEnumerable<string> GivableItems() =>
@@ -158,6 +171,28 @@ internal sealed class CheatCommands(
             console.Print($"Playing as {session.PlayerState.PlayerClass}");
         console.Print($"New games are played as {hooks.NewGamePlayerClass() ?? classRules.DefaultPlayerClass}");
         console.Print($"Classes: {string.Join(", ", classes)}");
+    }
+
+    internal void LoadoutCommand(string[] args)
+    {
+        var playerClass = hooks.NewGamePlayerClass() ?? classRules.DefaultPlayerClass;
+        if (hooks.Loadouts is not { } loadouts || loadouts.Needed(playerClass) is not (> 0 and var needed))
+        {
+            console.Print($"{playerClass} has no weapons to pick from (game-info loadout)");
+            return;
+        }
+
+        if (args.Length == 1 && args[0].Equals("none", StringComparison.OrdinalIgnoreCase))
+            hooks.SetNewGameLoadout?.Invoke(null);
+        else if (args.Length > 0)
+        {
+            hooks.SetNewGameLoadout?.Invoke(loadouts.Check(playerClass, args)
+                ?? throw new ArgumentException($"pick {needed} of {string.Join(", ", loadouts.Choices(playerClass))}"));
+        }
+
+        var picks = loadouts.Check(playerClass, hooks.NewGameLoadout?.Invoke());
+        console.Print($"New games are started with {(picks == null ? "the class's own weapons" : string.Join(", ", picks))}");
+        console.Print($"Weapons to pick {needed} of: {string.Join(", ", loadouts.Choices(playerClass))}");
     }
 
     internal void GiveCommand(string[] args)

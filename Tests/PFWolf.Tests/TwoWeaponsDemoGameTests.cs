@@ -61,7 +61,77 @@ public class TwoWeaponsDemoGameTests
         Assert.That(Lines(output, "LYING ").Count(line => line.StartsWith("MachineGun ")), Is.EqualTo(8));
     }
 
+    [Test]
+    public void The_Weapons_Picked_Start_The_Game_And_Come_Back_After_Dying_And_Loading()
+    {
+        // Act: picked before the level starts; died; saved; one put down for the rifle; loaded; died
+        var output = Play("lua held(); god 0; hurt 1000; wait 300; lua held(); save picked; wait 5; " + Rifle + Use + "lua held(); "
+            + "load picked; wait 20; god 0; hurt 1000; wait 300; lua held(); ", first: "loadout TubeBazooka PumpShotgun; ");
+
+        // Assert: Wolf3D's pistol isn't among them, its clip is
+        const string picked = "PumpShotgun Knife,PumpShotgun,TubeBazooka shells 6 rockets 1 clip 8";
+        Assert.That(Lines(output, "HELD "), Is.EqualTo(new[]
+        {
+            picked, picked, "MarksmanRifle Knife,TubeBazooka,MarksmanRifle shells 0 rockets 1 clip 8", picked,
+        }));
+    }
+
+    [Test]
+    public void The_Drop_Key_Puts_The_Weapon_Down_Until_They_Step_Away()
+    {
+        // Act: the shotgun taken and dropped where they stand; turned on the spot; away and back
+        var output = Play(Shotgun + "press dropweapon; wait 20; " + List + "tp 25 43 270; wait 10; " + List + "lua held(); "
+            + Bare + "tp 25 43 90; wait 10; " + List + "lua held(); ");
+
+        // Assert
+        string[] others = ["MachineGun 27 43 0", "MarksmanRifle 31 43 0"];
+        Assert.That(Lines(output, "LYING "), Is.EqualTo(new[]
+        {
+            others[0], others[1], "PumpShotgun 25 43 7", "end",
+            others[0], others[1], "PumpShotgun 25 43 7", "end",
+            others[0], others[1], "end",
+        }));
+        Assert.That(Lines(output, "HELD "), Is.EqualTo(new[]
+        {
+            "Pistol Knife,Pistol shells 0 rockets 0 clip 8", "PumpShotgun Knife,Pistol,PumpShotgun shells 6 rockets 0 clip 8",
+        }));
+    }
+
+    [Test]
+    public void The_Knife_And_The_Last_Weapon_Stay_In_Hand()
+    {
+        // Act: the pistol dropped; then the key again, with only the knife left
+        var output = Play(Bare + "press dropweapon; wait 20; press dropweapon; wait 20; lua held(); " + List);
+
+        // Assert
+        Assert.That(Lines(output, "HELD "), Is.EqualTo(new[] { "Knife Knife shells 0 rockets 0 clip 8" }));
+        Assert.That(Lines(output, "LYING "), Does.Contain("Pistol 29 45 1"));
+        Assert.That(Lines(output, "LYING ").Count(line => line.StartsWith("Knife")), Is.Zero);
+    }
+
+    [Test]
+    public void A_Script_Reads_Takes_And_Drops_Weapons()
+    {
+        // Act
+        var output = Play(Shotgun + "lua p().weapon = 'Pistol'; wait 5; lua held(); lua print('TOOK ' .. p():take('Clip', 3) .. ' ' .. p():take('PumpShotgun')); "
+            + "lua held(); lua print('DROP ' .. tostring(p():dropweapon()) .. ' ' .. tostring(p():dropweapon())); wait 5; lua held(); ");
+
+        // Assert
+        Assert.That(Lines(output, "TOOK "), Is.EqualTo(new[] { "3 1" }));
+        Assert.That(Lines(output, "DROP "), Is.EqualTo(new[] { "true false" }));
+        Assert.That(Lines(output, "HELD "), Is.EqualTo(new[]
+        {
+            "Pistol Knife,Pistol,PumpShotgun shells 6 rockets 0 clip 8", "Pistol Knife,Pistol shells 0 rockets 0 clip 5",
+            "Knife Knife shells 0 rockets 0 clip 5",
+        }));
+    }
+
     private const string Script = """
+        function p() return game.players()[1] end
+        function held()
+          print("HELD " .. p().weapon .. " " .. table.concat(p():weapons(), ",") .. " shells " .. p():count("PumpTube")
+            .. " rockets " .. p():count("TubeLoaded") .. " clip " .. p():count("Clip"))
+        end
         game.onweaponswitch(function(player, from, to) print("SWITCH " .. from .. " " .. to) end)
         function list()
           for _, class in ipairs({ "MachineGun", "MarksmanRifle", "Pistol", "PumpShotgun" }) do
@@ -76,7 +146,8 @@ public class TwoWeaponsDemoGameTests
     private static List<string> Lines(List<string> output, string prefix) =>
         [.. output.Where(line => line.StartsWith(prefix)).Select(line => line[prefix.Length..].Trim())];
 
-    private static List<string> Play(string commands)
+    /// <param name="first">Run before the level starts</param>
+    private static List<string> Play(string commands, string first = "")
     {
         var workFolder = Path.Combine(Path.GetTempPath(), "pfwolf-twoweapons-" + Guid.NewGuid().ToString("N"));
         var probe = Path.Combine(workFolder, "probe");
@@ -86,7 +157,7 @@ public class TwoWeaponsDemoGameTests
             HeadlessGame.PrepareFolder(workFolder, "wolf3d");
             File.WriteAllText(Path.Combine(probe, "modinfo.yaml"), "name: Probe\nversion: \"1\"\ngame-packs: [wolf3d]\n");
             File.WriteAllText(Path.Combine(probe, "scripts", "probe.lua"), Script);
-            var (exitCode, output) = HeadlessGame.Run(workFolder, "wolf3d", "wait 10; god 1; notarget 1; " + commands + "quit", TimeSpan.FromMinutes(2),
+            var (exitCode, output) = HeadlessGame.Run(workFolder, "wolf3d", first + "wait 10; god 1; notarget 1; " + commands + "quit", TimeSpan.FromMinutes(2),
                 ["--warp", "MAP01", "--cheats"], Path.Combine(TestPaths.RepoRoot(), "examples", "mods", "two-weapons-demo"), probe);
             foreach (var line in output)
                 TestContext.Out.WriteLine(line);

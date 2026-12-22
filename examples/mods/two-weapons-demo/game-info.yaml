@@ -6,6 +6,22 @@ weapon-limit:
   count: 2
   swap: use
 
+# Picked as a new game starts (after the class, were there more than one, and before the skill) and
+# in the multiplayer lobby: as many as the limit lets a player carry, which they come back with
+# after dying. `items` is what comes with each. The first two are picked to begin with. A warp
+# straight to a level, and a demo, start with the player's own startitem (the pistol) as ever.
+loadout:
+  weapons:
+    Pistol: {}
+    PumpShotgun:
+      items: { PumpTube: 6, PumpShells: 12 }
+    MachineGun:
+      items: { Clip: 20 }
+    MarksmanRifle:
+      items: { MarksmanRounds: 10 }
+    TubeBazooka:
+      items: { TubeLoaded: 1, TubeRockets: 2 }
+
 # Messages over the view on, for the pickups' (the swap's own hint shows either way)
 setting-defaults:
   messages: true

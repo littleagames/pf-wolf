@@ -99,7 +99,7 @@ public record WeaponSwitchingInfo
 /// </summary>
 public record WeaponLimitInfo
 {
-    /// <summary>The most weapons a player can carry; 0 (default) for no limit</summary>
+    /// <summary>The most weapons a player can carry; 0 (default) for no limit. A class's player.weaponlimit comes before it</summary>
     public int Count { get; init; }
 
     /// <summary>
@@ -119,6 +119,43 @@ public record WeaponLimitInfo
 
     /// <summary>The style for both messages; unset, the locked doors' (hud-messages lock-style)</summary>
     public string? MessageStyle { get; init; }
+
+    /// <summary>Whether the drop weapon key puts the weapon in hand down (default true)</summary>
+    public bool Drop { get; init; } = true;
+}
+
+/// <summary>
+/// Game-info `loadout:`. The weapons a player picks from as a new game starts (after the class,
+/// before the skill) and in the multiplayer lobby. They come back with those after each death, in
+/// place of the weapons player.startitem gives (not the uncounted ones: the knife stays). No
+/// picking when unset, nor in demos.
+/// </summary>
+public record LoadoutInfo
+{
+    /// <summary>How many to pick; 0 (default) for as many as the weapon-limit lets them carry (1 with no limit)</summary>
+    public int Count { get; init; }
+
+    /// <summary>
+    /// The weapons to pick from, keyed by weapon class, in menu order. A class is only offered those
+    /// its player.weapons lets it carry. The first ones are picked to begin with.
+    /// </summary>
+    public Dictionary<string, LoadoutWeaponInfo?> Weapons { get; init; } = [];
+}
+
+/// <summary>A weapon in game-info's loadout: how it's shown, and what comes with it</summary>
+public record LoadoutWeaponInfo
+{
+    /// <summary>The weapon's text on the menu, or a $language key; left out, its tag, else its class name</summary>
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// The picture shown beside the menu while it's highlighted, at the menu's selection-pic when it
+    /// has one; left out, its inventory.icon
+    /// </summary>
+    public string? PicName { get; init; }
+
+    /// <summary>What comes with it, as item: amount (its ammo, and the rounds in its magazine)</summary>
+    public Dictionary<string, int> Items { get; init; } = [];
 }
 
 /// <summary>The style each kind of message over the view is shown in (whether they're on is setting-defaults messages)</summary>

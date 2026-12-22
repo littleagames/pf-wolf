@@ -231,6 +231,7 @@ Use works ahead of the player (a door, a switch, someone to talk to) comes first
 | --- | --- |
 | `count` | The most weapons a player can carry. 0, or no `weapon-limit`, for no limit |
 | `swap` | `use` (the default), or `never`: a weapon there's no room for just stays there |
+| `drop` | Whether the **Drop weapon** key (G) puts the weapon in hand down. `true` unless it says `false` |
 | `swap-message` | The hint, a language key or the text: `%o` is the weapon put down, `%n` the one taken. Empty for none |
 | `full-message` | Shown in its place with `swap: never` |
 | `message-style` | Their style in `hud-messages.yaml`; without it, the locked doors' |
@@ -251,6 +252,66 @@ What counts, and what happens to the ammo:
 - In deathmatch, where weapons stay on the map, the one put down vanishes instead of piling up.
   Each swap there gives the new weapon's ammo again.
 - What a player starts with (`player.startitem`), the `give` cheat and MLI ignore the limit.
+
+**Dropping a weapon.** The key puts the weapon in hand on the floor where the player stands, with
+the rounds in it, and takes up the best one left. It isn't picked up again until they step off it.
+The knife, the last weapon held, one with no `Spawn` state and a gun they only man stay in hand, and
+nothing can be dropped in deathmatch. The key's row in Customize Controls only shows in a game with
+a limit; a controller has no button for it until one is chosen there.
+
+**A limit for each class.** `player.weaponlimit` on a player class comes before the `count`: 1 for a
+scout, 3 for a soldier, 0 for one who carries everything. It works in a game with no `weapon-limit`
+too.
+
+**On the status bar.** The `other-weapons` part of `statusbar.yaml` draws what's carried besides the
+weapon in hand:
+
+```yaml
+other-weapons:
+  x: 268
+  y: 23
+  shrink: 2                 # half the size of its inventory.icon
+  box: [256, 23, 48, 12]    # cleared first
+  box-fill: bar
+```
+
+For more than one, give `spacing` or `spacing-x`, and `count` for more than six. `weapon-pics` names
+a picture for a weapon in place of its icon.
+
+**In Lua**, a player has `weapon` (which can be set), `weapons()`, `count(item)`, `take(item)` and
+`dropweapon()`.
+
+## Picking weapons before a game
+
+`loadout` in `game-info.yaml` lists weapons to choose from as a new game starts, after the class
+and before the skill:
+
+```yaml
+loadout:
+  weapons:
+    Pistol: {}
+    PumpShotgun:
+      items: { PumpTube: 6, PumpShells: 12 }
+    MachineGun:
+      name: "Tommy Gun"
+      pic-name: TOMMYPIC
+      items: { Clip: 20 }
+```
+
+| Setting | What it does |
+| --- | --- |
+| `count` | How many to pick: without it, the class's weapon limit, or one if it has none. Never more than the limit |
+| `weapons` | The weapons, in the menu's order. Each can have a `name` and `pic-name`, else its `tag` and `inventory.icon`, and `items` that come with it |
+
+- The picks take the place of the weapons in the class's `player.startitem`. Its other items, and
+  weapons that are `weapon.uncounted` (the knife), stay.
+- The player gets the same picks after dying, and they're kept in saved games.
+- A class only sees the weapons it can use. With no more of them than it picks, there's no menu and
+  it gets them all.
+- In multiplayer, each player picks in the lobby's Weapons row.
+- A demo, and a level started with `--warp`, start with the class's own weapons. The console's
+  `loadout` command picks some: `loadout PumpShotgun Pistol`, or `loadout none`.
+- The menu is `menudefs/new-loadout.yaml`.
 
 The [Two Weapons Demo](../../examples/mods/two-weapons-demo) is a level built around it.
 

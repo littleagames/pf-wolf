@@ -205,8 +205,11 @@ internal sealed class GameSaves(
         PlayerSaveState.Capture(session.PlayerState, mapManager.GetSavedActors(), TimedSwitches?.Pending ?? [],
             PuzzleSwitches?.States ?? [], Puzzles?.Write(session.PlayerState)).Write(bw);
 
-        // The things switched from other floors (Gameplay/Hubs.cs), last: a version 46 save ends before them
+        // The things switched from other floors (Gameplay/Hubs.cs): a version 46 save ends before them
         hubs.WriteSwitchedFromElsewhere(bw);
+
+        // The weapons they picked to start with (Gameplay/Loadouts.cs), last: a version 47 save ends before them
+        bw.Write(Gameplay.Loadouts.Join(session.PlayerState.Loadout));
     }
 
     /// <summary>The puzzles players work (Gameplay/Puzzles.cs): one open goes into a save</summary>
@@ -217,6 +220,9 @@ internal sealed class GameSaves(
 
     /// <summary>The puzzle switches' fails and lockouts (Gameplay/PuzzleSwitches.cs), kept in a save</summary>
     internal Gameplay.PuzzleSwitches? PuzzleSwitches { get; init; }
+
+    /// <summary>The weapons picked to start with (Gameplay/Loadouts.cs), checked as a save's are loaded</summary>
+    internal Gameplay.Loadouts? Loadouts { get; init; }
 
     /// <summary>Everything a save's body holds, read without changing any game state.</summary>
     internal sealed record SaveGameData(
@@ -229,7 +235,8 @@ internal sealed class GameSaves(
         int WeaponCharge,
         HubState Hubs,
         PlayerSaveState Extras,
-        Dictionary<Hubs.SwitchedThing, bool> SwitchedFromElsewhere);
+        Dictionary<Hubs.SwitchedThing, bool> SwitchedFromElsewhere,
+        string Loadout);
 
     internal SaveGameData ReadSaveBody(BinaryReader br)
     {
@@ -253,7 +260,8 @@ internal sealed class GameSaves(
             WeaponCharge: br.ReadInt32(),
             Hubs: Hubs.ReadHubState(br),
             Extras: PlayerSaveState.Read(br),
-            SwitchedFromElsewhere: br.BaseStream.Position < br.BaseStream.Length ? Hubs.ReadSwitched(br) : []);
+            SwitchedFromElsewhere: br.BaseStream.Position < br.BaseStream.Length ? Hubs.ReadSwitched(br) : [],
+            Loadout: br.BaseStream.Position < br.BaseStream.Length ? br.ReadString() : "");
     }
 
     /// <summary>
@@ -316,6 +324,8 @@ internal sealed class GameSaves(
         session.GameState = data.GameState;
         playersManager.ResetPlayers();         // a save is a single player's game
         session.PlayerState.CopyStatsFrom(data.Player);
+        // What they come back with after dying; their class's own if the game doesn't offer it now
+        session.PlayerState.Loadout = Loadouts?.Check(data.Player.PlayerClass, Gameplay.Loadouts.Split(data.Loadout));
         session.LevelRatios = data.LevelRatios;
         inventoryManager.Restore(data.Inventory);
 

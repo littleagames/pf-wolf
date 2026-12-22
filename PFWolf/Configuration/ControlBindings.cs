@@ -317,6 +317,10 @@ internal sealed class ControlBindings
         // Only does anything with a player class that can crouch (player.crouchheight)
         Default(ButtonType.Crouch, Key(ScanCodes.C), Pad(SDL.SDL_GameControllerButton.SDL_CONTROLLER_BUTTON_B));
 
+        // Only does anything in a game with a weapon-limit (the automap's G is its own while the map
+        // is open). A controller's buttons are all taken: it's bound in Customize Controls
+        Default(ButtonType.DropWeapon, Key(ScanCodes.G));
+
         for (int i = 0; i < DefaultAutomapKeys.Length; i++)
             Add(ControlAction.Of((AutomapAction)i), Key(DefaultAutomapKeys[i]));
 

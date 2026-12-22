@@ -95,6 +95,8 @@ internal enum ButtonType
     ToggleHeartbeat,
     // Held to crouch, with a player class that can (player.crouchheight, Gameplay/Crouching.cs; Midnight Assault's)
     Crouch,
+    // Puts the weapon in hand down, in a game with a weapon-limit (Gameplay/Pickups.cs DropWeapon)
+    DropWeapon,
 
     // TicCmd.Buttons has a bit for each, so there can be no more than 64
     Count

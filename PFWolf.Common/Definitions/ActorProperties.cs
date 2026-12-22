@@ -228,6 +228,7 @@ public static class ActorProperties
         Map("player.startitem", "A new game's (and a respawn's) inventory: item: amount. The best weapon given (lowest weapon.selectionorder) is the one in hand; an armor (a BasicArmor class) is put on, whatever its amount.", item: FieldType.Integer),
         Map("player.maxamount", "Item caps for this class, in place of the items' own inventory.maxamount: item: amount. Any class of an item's type names it (ClipBox for Clip).", item: FieldType.Integer),
         List("player.weapons", "With a list, the class picks up only these weapons (and those built on them) and the ammo they use; every other weapon and ammo stays on the floor. Left out, any.", hint: FieldHint.Class),
+        Int("player.weaponlimit", "The most weapons this class can carry, in place of game-info's weapon-limit count; 0 for no limit"),
         Number("player.damagedealt", "The share of their weapons' damage the player deals", "1"),
         Number("player.damagetaken", "The share of the damage they're dealt the player takes, before the skill's", "1"),
         Number("player.forwardmove", "How fast the player moves forwards and back, as a share of the usual", "1"),

@@ -107,7 +107,7 @@ public record MenuAsset : Asset
 
     /// <summary>
     /// Builds the items from the game instead of menu-items (which are then ignored): episodes,
-    /// skills, player-classes, mods or lan-games
+    /// skills, player-classes, loadout, mods or lan-games
     /// </summary>
     public string? ItemsSource { get; init; }
 

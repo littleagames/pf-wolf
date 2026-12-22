@@ -122,6 +122,59 @@ internal class GraphicManager : IMenuCanvas
         videoManager.DrawImageRegion(asset.RawData, asset.OpacityMask, asset.Width, srcX, srcY, width, height, x, y);
     }
 
+    /// <summary>
+    /// Draws a picture at so many times smaller than it is (1: as it is): each of its blocks of
+    /// pixels becomes the color there's most of in it
+    /// </summary>
+    public void DrawPicShrunk(string graphicName, int x, int y, int times)
+    {
+        if (times <= 1)
+        {
+            DrawPic(graphicName, x, y);
+            return;
+        }
+        if (string.IsNullOrEmpty(graphicName) || assetManager.Value.Find<GraphicAsset>(graphicName) is not { } asset)
+            return;
+        var (pixels, mask, width, height) = Shrink(asset.RawData, asset.OpacityMask, asset.Width, asset.Height, times);
+        videoManager.DrawImageRegion(pixels, mask, width, 0, 0, width, height, x, y);
+    }
+
+    /// <summary>An image so many times smaller: a block of pixels is the color there's most of in it (the first, of two), see-through if most of it is</summary>
+    internal static (byte[] Pixels, byte[]? Mask, int Width, int Height) Shrink(byte[] pixels, byte[]? mask, int width, int height, int times)
+    {
+        int w = Math.Max(width / times, 1), h = Math.Max(height / times, 1);
+        var small = new byte[w * h];
+        var smallMask = mask == null ? null : new byte[w * h];
+        Span<int> counts = stackalloc int[256];
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                counts.Clear();
+                int solid = 0, all = 0, best = -1;
+                for (int sy = y * times; sy < Math.Min((y + 1) * times, height); sy++)
+                {
+                    for (int sx = x * times; sx < Math.Min((x + 1) * times, width); sx++)
+                    {
+                        int at = sy * width + sx;
+                        all++;
+                        if (mask != null && mask[at] == 0)
+                            continue;
+                        solid++;
+                        int color = pixels[at];
+                        counts[color]++;
+                        if (best < 0 || counts[color] > counts[best])
+                            best = color;
+                    }
+                }
+                small[y * w + x] = (byte)Math.Max(best, 0);
+                if (smallMask != null)
+                    smallMask[y * w + x] = (byte)(solid * 2 >= all && solid > 0 ? 1 : 0);
+            }
+        }
+        return (small, smallMask, w, h);
+    }
+
     /// <summary>A picture's size in 320x200 pixels, or null if there's no such picture</summary>
     public (int Width, int Height)? PicSize(string graphicName) =>
         !string.IsNullOrEmpty(graphicName) && assetManager.Value.Find<GraphicAsset>(graphicName) is { } asset

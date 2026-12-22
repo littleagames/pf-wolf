@@ -6,8 +6,10 @@ using PFWolf.Menus;
 
 namespace PFWolf.Ui;
 
+/// <param name="hidden">Whether a control has nothing to do in this game, so its row is left out (the drop weapon key with no weapon-limit)</param>
 internal sealed class CustomizeControlsScreen(AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
-    MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, UiText ui, ControlBindings controls)
+    MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, UiText ui, ControlBindings controls,
+    Func<string, bool>? hidden = null)
 {
     ////////////////////////////////////////////////////////////////////
     //
@@ -60,6 +62,8 @@ internal sealed class CustomizeControlsScreen(AssetManager assets, InputManager 
             {
                 case HeaderMenuItem:
                     rows.Add(new(CustomRowKind.Header, text));
+                    break;
+                case ControlMenuItem control when hidden?.Invoke(control.Control ?? "") == true:
                     break;
                 case ControlMenuItem control when ControlAction.TryParse(control.Control ?? "", out var action):
                     rows.Add(new(CustomRowKind.Control, text, action));

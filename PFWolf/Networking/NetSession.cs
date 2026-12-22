@@ -87,7 +87,7 @@ internal sealed class NetSession : IDisposable
     /// the reason in <paramref name="error"/>, if the port can't be used.
     /// </summary>
     public static NetSession? Host(int port, NetIdentity identity, string name, string playerClass, string color, int maxPlayers,
-        LobbySettings settings, out string? error)
+        LobbySettings settings, out string? error, string loadout = "")
     {
         Current?.Dispose();
         var session = new NetSession(true, identity, port, maxPlayers, settings);
@@ -98,13 +98,14 @@ internal sealed class NetSession : IDisposable
         }
 
         session.LocalSlot = 0;
-        session.Players = [new LobbyPlayer(0, NetProtocol.CleanName(name), playerClass, Ready: true, color)];
+        session.Players = [new LobbyPlayer(0, NetProtocol.CleanName(name), playerClass, Ready: true, color, Loadout: loadout)];
         error = null;
         return Current = session;
     }
 
     /// <summary>Starts joining the game hosted at <paramref name="address"/>: <see cref="IsJoined"/> once the host lets us in</summary>
-    public static NetSession? Join(string address, int port, NetIdentity identity, string name, string playerClass, string color, out string? error)
+    public static NetSession? Join(string address, int port, NetIdentity identity, string name, string playerClass, string color, out string? error,
+        string loadout = "")
     {
         // Resolved here rather than by LiteNetLib, which only says "UnknownHost" without the address
         IPEndPoint endPoint;
@@ -117,11 +118,12 @@ internal sealed class NetSession : IDisposable
             error = $"Couldn't find the address \"{address}\". Type an IP address like 192.168.1.12, or a host name.";
             return null;
         }
-        return Join(endPoint, identity, name, playerClass, color, out error);
+        return Join(endPoint, identity, name, playerClass, color, out error, loadout);
     }
 
     /// <summary>Starts joining the game hosted at <paramref name="endPoint"/></summary>
-    public static NetSession? Join(IPEndPoint endPoint, NetIdentity identity, string name, string playerClass, string color, out string? error)
+    public static NetSession? Join(IPEndPoint endPoint, NetIdentity identity, string name, string playerClass, string color, out string? error,
+        string loadout = "")
     {
         int port = endPoint.Port;
         Current?.Dispose();
@@ -135,7 +137,7 @@ internal sealed class NetSession : IDisposable
         try
         {
             session._host = session._net.Connect(endPoint,
-                new Hello(NetProtocol.Version, identity, NetProtocol.CleanName(name), playerClass, color).Write());
+                new Hello(NetProtocol.Version, identity, NetProtocol.CleanName(name), playerClass, color, loadout).Write());
         }
         catch (Exception e) when (e is System.Net.Sockets.SocketException or ArgumentException or FormatException)
         {
@@ -176,18 +178,19 @@ internal sealed class NetSession : IDisposable
         SendLobby();
     }
 
-    /// <summary>This machine's player picks a class, a color or a team, or says they're ready</summary>
-    public void SetLocal(string playerClass, string color, bool ready, int? team = null)
+    /// <summary>This machine's player picks a class, a color, a team or their weapons ("A,B"), or says they're ready</summary>
+    public void SetLocal(string playerClass, string color, bool ready, int? team = null, string? loadout = null)
     {
         if (LocalPlayer is not { } me)
             return;
         int picked = team ?? me.Team;
-        if (me.PlayerClass == playerClass && me.Color == color && me.Ready == ready && me.Team == picked)
+        loadout ??= me.Loadout;
+        if (me.PlayerClass == playerClass && me.Color == color && me.Ready == ready && me.Team == picked && me.Loadout == loadout)
             return;
 
         if (IsHost)
         {
-            ReplacePlayer(me with { PlayerClass = playerClass, Color = color, Ready = true, Team = picked });
+            ReplacePlayer(me with { PlayerClass = playerClass, Color = color, Ready = true, Team = picked, Loadout = loadout });
             SendLobby();
         }
         else if (_host != null)
@@ -197,6 +200,7 @@ internal sealed class NetSession : IDisposable
             w.Put(ready);
             w.Put(color);
             w.Put((byte)picked);
+            w.Put(loadout);
             _host.Send(w, DeliveryMethod.ReliableOrdered);
         }
     }
@@ -520,7 +524,7 @@ internal sealed class NetSession : IDisposable
         var peer = request.Accept();
         _slotOfPeer[peer.Id] = slot;
         AddPlayer(new LobbyPlayer(slot, NetProtocol.CleanName(hello!.Name), hello.PlayerClass, Ready: false, hello.Color,
-            Gameplay.Deathmatch.SmallerTeam(Players.Select(p => p.Team))));      // on the team with fewer in it
+            Gameplay.Deathmatch.SmallerTeam(Players.Select(p => p.Team)), hello.Loadout));      // on the team with fewer in it
     }
 
     private void OnPeerConnected(NetPeer peer)
@@ -545,7 +549,7 @@ internal sealed class NetSession : IDisposable
             _neededFrom.Add(long.MaxValue);     // until their step is set
             _indexOfSlot[slot] = index;
             _joinPeers[index] = peer;
-            _joining.Enqueue(new NetJoin(index, joiner.Name, joiner.PlayerClass, joiner.Color, joiner.Team));
+            _joining.Enqueue(new NetJoin(index, joiner.Name, joiner.PlayerClass, joiner.Color, joiner.Team, joiner.Loadout));
             Announce($"{joiner.Name} is joining the game");
         }
     }
@@ -608,7 +612,7 @@ internal sealed class NetSession : IDisposable
         switch (type)
         {
             case NetMessage.LobbyChange:
-                ReplacePlayer(player with { PlayerClass = reader.GetString(), Ready = reader.GetBool(), Color = reader.GetString(), Team = reader.GetByte() & 1 });
+                ReplacePlayer(player with { PlayerClass = reader.GetString(), Ready = reader.GetBool(), Color = reader.GetString(), Team = reader.GetByte() & 1, Loadout = reader.GetString() });
                 SendLobby();
                 break;
 

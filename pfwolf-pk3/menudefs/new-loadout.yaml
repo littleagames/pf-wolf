@@ -1,0 +1,42 @@
+music: "WONDERIN"
+type: "wolf3d-menu"
+# Indented enough for each weapon's checkbox between the cursor and its name
+position:
+  x: 25
+  y: 62
+indent: 48
+# The weapons to start with: one item per weapon in game-info's loadout the class can carry (name
+# and pic-name come from there, else the weapon's tag and inventory.icon), then Ready. Only shown
+# when there are more of them than the class starts with. The highlighted weapon's picture is
+# drawn 175 right of the position and 6 above it, in up to 96x100 (cleared first, so a smaller one
+# leaves nothing of the last). A mod can put it elsewhere with selection-pic, and give the box
+# cleared first:
+#   selection-pic: { x: 200, y: 56, width: 96, height: 100, color: "BKGDCOLOR" }
+items-source: "loadout"
+default-selection: 0
+# Laid out for seven rows as the class menu is, growing to ten, past which they scroll
+fit-items:
+  rows: 7
+  min-rows: 7
+  max-rows: 10
+  grow: [ "window" ]
+  move: [ "title" ]
+components:
+  -
+    id: "background"
+    type: "Background"
+    params: { color: "BORDCOLOR" }
+  -
+    id: "legend"
+    type: "Graphic"
+    # Wolf3D's key legend picture: Blake Stone and Planet Strike (built on it) haven't got one
+    game-packs: [ "*", "!blake" ]
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
+  -
+    id: "title"
+    type: "Label"
+    params: { text: "$STR_WHICHWEAPONS", horizontal-orientation: "center", y: 36, color: "READHCOLOR" }
+  -
+    id: "window"
+    type: "Window"
+    params: { x: 20, y: 52, width: 280, height: 111 }

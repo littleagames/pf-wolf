@@ -7,21 +7,36 @@ namespace PFWolf.Ui;
 /// <summary>A class menu item: the actordefs class and its picture (game-info pic-name)</summary>
 internal sealed record PlayerClassChoice(string Class, string? PicName);
 
+/// <summary>A loadout menu item: the weapon's held item type and its picture (game-info loadout)</summary>
+internal sealed record LoadoutChoice(string Weapon, string? PicName);
+
 /// <summary>
 /// New Game: the episode (none to choose with only one), its level (only for an episode with a
-/// level select now), the class (only when there's a choice), then the skill, Esc stepping back
-/// one; then the episode's briefing, if it has one
+/// level select now), the class (only when there's a choice), the weapons to start with
+/// (only when there's a choice: game-info loadout), then the skill, Esc stepping back one; then the episode's briefing, if it has one
 /// </summary>
-/// <param name="startGame">Starts the new game: its skill, episode, first map and class</param>
+/// <param name="startGame">Starts the new game: its skill, episode, first map, class and picked weapons</param>
 /// <param name="episodeOpen">Whether an episode can be picked: not starts-locked, or unlocked since (Gameplay/Unlocks.cs)</param>
 /// <param name="levelSelect">Whether an episode has a level select now (Unlocks.HasLevelSelect)</param>
 /// <param name="levelOpen">Whether a level can be picked on it: not starts-locked, or unlocked since</param>
 internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     GraphicManager graphics, MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, TextPresenter presenter,
-    InventoryManager inventory, GameSession session, Action<short, EpisodeInfo, MapInfo?, string?> startGame, Func<List<string>> playerClasses,
+    InventoryManager inventory, GameSession session, Action<short, EpisodeInfo, MapInfo?, string?, IReadOnlyList<string>?> startGame, Func<List<string>> playerClasses,
     Func<EpisodeInfo, bool> episodeOpen, Func<EpisodeInfo, bool>? levelSelect = null, Func<string, MapInfo, bool>? levelOpen = null,
     Func<string, Gameplay.LevelResult?>? levelRecord = null)
 {
+    /// <summary>The weapons a player picks to start with (Gameplay/Loadouts.cs)</summary>
+    internal Gameplay.Loadouts? Loadouts { get; init; }
+
+    /// <summary>The class a game is played as when the class menu isn't shown</summary>
+    internal Func<string>? CurrentClass { get; init; }
+
+    /// <summary>The weapons last picked, for the menu to start on</summary>
+    internal Func<IReadOnlyList<string>?>? PickedLoadout { get; init; }
+
+    /// <summary>Keeps the weapons picked for next time</summary>
+    internal Action<IReadOnlyList<string>?>? LoadoutChosen { get; init; }
+
     // The menu's stats-panel (menudefs), for the episode or level on row w (Ui/LevelStatsPanel.cs)
     void DrawStats(string menu, int w, Func<int, LevelStats?> statsFor)
     {
@@ -106,6 +121,8 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
         // then skill; Esc steps back one
         bool chooseClass = ClassMenu.Length > 1 && engine.GetGameInfo().ClassMenu;
         string? playerClass = null;
+        bool chooseLoadout = false;
+        IReadOnlyList<string>? loadout = null;
 
         // A game with one episode (Spear) has no episode menu: straight to the class or difficulty menu
         var episodes = engine.GetGameInfo().Episodes;
@@ -261,6 +278,31 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
             loop.ShootSnd();
         }
 
+        // The weapons to start with, when there are more of them than the class carries (with no
+        // more, it has them all)
+        var loadoutFor = playerClass ?? CurrentClass?.Invoke() ?? Gameplay.PlayerClassRules.BasePlayerClass;
+        loadout = Loadouts?.Default(loadoutFor);
+        chooseLoadout = loadout != null && Loadouts!.Choices(loadoutFor).Count > loadout.Count;
+
+    loadoutpart:
+        if (chooseLoadout)
+        {
+            draw.MenuFadeOut();
+            loadout = ChooseLoadout(loadoutFor);
+            if (loadout == null)
+            {
+                draw.MenuFadeOut();
+                if (chooseClass)
+                    goto classpart;
+                if (chooseLevel)
+                    goto levelpart;
+                if (singleEpisode)
+                    return 0;
+                goto firstpart;
+            }
+            LoadoutChosen?.Invoke(loadout);
+        }
+
     skillpart:
         draw.MenuFadeOut();
         DrawNewGame();
@@ -269,6 +311,8 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
             DrawNewGame(fade: false);
         if (which < 0)
         {
+            if (chooseLoadout)
+                goto loadoutpart;
             if (chooseClass)
                 goto classpart;
             if (chooseLevel)
@@ -291,7 +335,7 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
 
         // The game starts, the control panel leaves, and "Read This!" goes back to its normal color
         // one menu item per skill, in order; a level picked is where the episode starts
-        startGame((short)which, startMap == null ? episodeInfo : episodeInfo with { StartMap = startMap }, mapInfo, playerClass);
+        startGame((short)which, startMap == null ? episodeInfo : episodeInfo with { StartMap = startMap }, mapInfo, playerClass, loadout);
         draw.MenuFadeOut();
 
         return 0;
@@ -422,6 +466,98 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
             return;
         DrawSelectionPic(ClassItems, w >= 0 && w < ClassMenu.Length && ClassMenu[w].Data is PlayerClassChoice choice ? choice.PicName : null,
             ClassItems.X + 175, ClassItems.LayoutY - 6, ClassPicWidth, ClassPicHeight);
+    }
+
+    // The loadout menu: loaded as it's shown, its rows those the class can pick from
+    ControlPanelItem[] LoadoutMenu = [];
+    ControlPanelMenuInfo LoadoutItems = null!;
+    string? loadoutClass;
+
+    /// <summary>
+    /// The weapons to start with (menudefs new-loadout): each picked or put back with enter, one
+    /// more than there's room for taking the place of the one picked longest ago; then Ready, once
+    /// enough are picked. Null if they backed out.
+    /// </summary>
+    internal IReadOnlyList<string>? ChooseLoadout(string playerClass)
+    {
+        loadoutClass = playerClass;
+        int needed = Loadouts!.Needed(playerClass);
+        var picks = (Loadouts.Check(playerClass, PickedLoadout?.Invoke()) ?? Loadouts.Default(playerClass) ?? []).ToList();
+        (LoadoutMenu, LoadoutItems) = defs.LoadMenu("new-loadout");
+        DrawNewLoadout(picks, needed);
+        while (true)
+        {
+            int which = loop.HandleMenu(LoadoutItems, LoadoutMenu, DrawNewLoadoutPic);
+            if (which == -2)        // scrolled: drawn again where it now starts
+            {
+                DrawNewLoadout(picks, needed, fade: false);
+                continue;
+            }
+            if (which < 0)
+                return null;
+
+            loop.ShootSnd();
+            if (LoadoutMenu[which].Data is not LoadoutChoice choice)
+                return Loadouts.Check(playerClass, picks);
+            TogglePick(picks, choice.Weapon, needed);
+            DrawNewLoadout(picks, needed, fade: false);
+        }
+    }
+
+    /// <summary>Picks a weapon, or puts it back; past what there's room for, the one picked longest ago goes back</summary>
+    internal static void TogglePick(List<string> picks, string weapon, int needed)
+    {
+        if (picks.RemoveAll(pick => string.Equals(pick, weapon, StringComparison.OrdinalIgnoreCase)) > 0)
+            return;
+        picks.Add(weapon);
+        if (picks.Count > needed)
+            picks.RemoveAt(0);
+    }
+
+    /// <param name="fade">False when it's drawn again, already faded in</param>
+    internal void DrawNewLoadout(List<string> picks, int needed, bool fade = true)
+    {
+        foreach (var row in LoadoutMenu)
+        {
+            row.CheckBox = row.Data is LoadoutChoice choice ? picks.Contains(choice.Weapon, StringComparer.OrdinalIgnoreCase) : null;
+            if (row.CheckBox == null)
+                row.Active = (short)(picks.Count == needed ? 1 : 0);
+        }
+
+        defs.DrawMenuComponents("new-loadout");
+        draw.DrawMenu(LoadoutItems, LoadoutMenu);
+        for (int i = 0; i < LoadoutMenu.Length; i++)
+        {
+            if (LoadoutMenu[i].CheckBox is { } on)
+                draw.DrawMenuCheckbox(LoadoutItems, i, on);
+        }
+        draw.DrawMenuScrollMarks(LoadoutItems, LoadoutMenu, LoadoutItems.ScrollMarkX ?? ScrollMarkX);
+        DrawNewLoadoutPic(LoadoutItems.CurPos);
+        draw.DrawMenuGun(LoadoutItems);
+        video.Update();
+        if (!fade)
+            return;
+        draw.MenuFadeIn();
+        menuInput.WaitKeyUp();
+    }
+
+    // The highlighted weapon's picture, placed as a class's is
+    void DrawNewLoadoutPic(int w)
+    {
+        if (!LoadoutMenu.Any(row => row.Data is LoadoutChoice { PicName.Length: > 0 }))
+            return;
+        DrawSelectionPic(LoadoutItems, w >= 0 && w < LoadoutMenu.Length && LoadoutMenu[w].Data is LoadoutChoice choice ? choice.PicName : null,
+            LoadoutItems.X + 175, LoadoutItems.LayoutY - 6, ClassPicWidth, ClassPicHeight);
+    }
+
+    /// <summary>The new-loadout menu's rows: the weapons the class can pick from, then Ready</summary>
+    internal ControlPanelItem[] LoadoutRows()
+    {
+        var language = assets.GetText("en-us");
+        var playerClass = loadoutClass ?? CurrentClass?.Invoke() ?? Gameplay.PlayerClassRules.BasePlayerClass;
+        var weapons = (Loadouts?.Choices(playerClass) ?? []).Select(weapon =>
+            new ControlPanelItem(1, Loadouts!.NameOf(weapon).ToLanguageText(language), null, new LoadoutChoice(weapon, Loadouts.PictureOf(weapon))));
+        return [.. weapons, new ControlPanelItem(1, "$STR_LOADOUT_READY".ToLanguageText(language), null)];
     }
 
     // The room the class menu keeps for a class picture, cleared before each is drawn

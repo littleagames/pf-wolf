@@ -209,6 +209,11 @@ public record GameInfoAsset : Asset
     public WeaponLimitInfo WeaponLimit { get; init; } = new();
 
     /// <summary>
+    /// The weapons a player picks from as a new game starts (Gameplay/Loadouts.cs). No picking when unset.
+    /// </summary>
+    public LoadoutInfo Loadout { get; init; } = new();
+
+    /// <summary>
     /// What players hear (and see) as their kill streaks grow in a versus game and as a match
     /// ends (Gameplay/Announcer.cs). Nothing when unset.
     /// </summary>

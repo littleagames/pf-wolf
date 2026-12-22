@@ -1,0 +1,11 @@
+# Merged into Wolf3D's status bar, part by part: the weapon in hand's picture moved up a little, to
+# make room for the other weapon carried, half its size, under it.
+weapon:
+  y: 5
+other-weapons:
+  x: 268
+  y: 23
+  shrink: 2
+  # Cleared with that piece of the bar's own picture before each is drawn
+  box: [256, 23, 48, 12]
+  box-fill: bar

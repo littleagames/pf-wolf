@@ -17,9 +17,13 @@ namespace PFWolf.Ui;
 /// <param name="BeginJoinedGame">Takes up a game being played, where the host has got to: null, or what went wrong</param>
 /// <param name="Started">Whether a game has started (StartGame), for the menus to leave to it</param>
 /// <param name="EpisodeOpen">Whether an episode can be played: not starts-locked, or unlocked here (null: all can)</param>
+/// <param name="Loadouts">The weapons players pick to start with (Gameplay/Loadouts.cs)</param>
+/// <param name="PickedLoadout">The ones this machine's player last picked, if any</param>
+/// <param name="LoadoutChosen">Weapons picked in the lobby: the next game played alone starts on them too</param>
 internal sealed record MultiplayerHooks(Func<string> PlayerClass, Action<string> ClassChosen, Func<List<string>> PlayerClasses,
     Func<NetIdentity> Identity, Action<NetSession, StartGameInfo> BeginNetGame, Func<NetSession, JoinStateInfo, string?> BeginJoinedGame,
-    Func<bool> Started, Func<Assets.EpisodeInfo, bool>? EpisodeOpen = null);
+    Func<bool> Started, Func<Assets.EpisodeInfo, bool>? EpisodeOpen = null,
+    Gameplay.Loadouts? Loadouts = null, Func<IReadOnlyList<string>?>? PickedLoadout = null, Action<IReadOnlyList<string>?>? LoadoutChosen = null);
 
 /*
 =============================================================================
@@ -233,7 +237,7 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
             Map: ArenaMaps(GameMode.Deathmatch).FirstOrDefault() ?? "");
 
         var session = NetSession.Host(netStart.HostPort, hooks.Identity(), MpConfig.Name, hooks.PlayerClass(),
-            LocalColor(), PlayerCommands.MaxPlayers, settings, out var error);
+            LocalColor(), PlayerCommands.MaxPlayers, settings, out var error, LocalLoadout(hooks.PlayerClass()));
         if (session == null)
         {
             ShowNetMessage($"{"$STR_MP_HOSTFAILED".ToLanguageText(language)}\n\n{MenuDrawing.WrapForMessage(error ?? "")}");
@@ -454,7 +458,8 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
     internal void ConnectTo(string host, int port)
     {
         typedHost = host;
-        ConnectTo(NetSession.Join(host, port, hooks.Identity(), MpConfig.Name, hooks.PlayerClass(), LocalColor(), out var error),
+        ConnectTo(NetSession.Join(host, port, hooks.Identity(), MpConfig.Name, hooks.PlayerClass(), LocalColor(), out var error,
+                LocalLoadout(hooks.PlayerClass())),
             error, NetAddresses.WithPort(host, port));
     }
 
@@ -462,8 +467,28 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
     void ConnectTo(IPEndPoint at)
     {
         typedHost = null;
-        ConnectTo(NetSession.Join(at, hooks.Identity(), MpConfig.Name, hooks.PlayerClass(), LocalColor(), out var error),
+        ConnectTo(NetSession.Join(at, hooks.Identity(), MpConfig.Name, hooks.PlayerClass(), LocalColor(), out var error,
+                LocalLoadout(hooks.PlayerClass())),
             error, NetAddresses.WithPort(at.Address.ToString(), at.Port));
+    }
+
+    /// <summary>
+    /// The weapons this machine's player starts with as a class, as they're sent ("A,B"): the ones
+    /// last picked, or the first ones if the class can't have those; empty when there are none to pick
+    /// </summary>
+    string LocalLoadout(string playerClass) =>
+        Gameplay.Loadouts.Join(hooks.Loadouts?.FromText(playerClass, Gameplay.Loadouts.Join(hooks.PickedLoadout?.Invoke())));
+
+    /// <summary>Whether the game has weapons to pick from at all (game-info loadout): the lobby has no row for them if not</summary>
+    bool HasLoadouts => engine.GetGameInfo().Loadout.Weapons.Count > 0;
+
+    /// <summary>Picked weapons for the lobby: "Shotgun + Bazooka"; "-" for none</summary>
+    string LoadoutLabel(string playerClass, string loadout)
+    {
+        var language = assets.GetText("en-us");
+        return hooks.Loadouts?.FromText(playerClass, loadout) is { } picks
+            ? string.Join(" + ", picks.Select(weapon => hooks.Loadouts.NameOf(weapon).ToLanguageText(language)))
+            : "-";
     }
 
     /// <summary>The colors players pick from (game-info player-colors)</summary>
@@ -557,6 +582,11 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
     {
         var language = assets.GetText("en-us");
         (LobbyMenu, LobbyItems) = defs.LoadMenu("lobby");
+        if (!HasLoadouts)
+        {
+            LobbyMenu = LobbyMenu.Where(row => row.Id != "loadout").ToArray();
+            LobbyItems.Amount = (short)LobbyMenu.Length;
+        }
         if (MenuDefs.FindMenuItem(LobbyMenu, "go") is { } go)
             go.Text = (session.IsHost ? "$STR_MP_START" : "$STR_MP_READY").ToLanguageText(language);
 
@@ -681,6 +711,7 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
                 case "episode":
                 case "skill":
                 case "class":
+                case "loadout":
                 case "color":
                     StepLobbyChoice(session, which, 1);
                     break;
@@ -724,6 +755,8 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
         }
         MenuDefs.FindMenuItem(LobbyMenu, "skill")?.Active = (short)(host ? 1 : 0);
         MenuDefs.FindMenuItem(LobbyMenu, "class")?.Active = (short)(hooks.PlayerClasses().Count > 1 ? 1 : 0);
+        MenuDefs.FindMenuItem(LobbyMenu, "loadout")?.Active =
+            (short)(me != null && hooks.Loadouts?.Choices(me.PlayerClass).Count > hooks.Loadouts?.Needed(me.PlayerClass) ? 1 : 0);
         bool teams = settings.Mode.IsTeamGame();
         if (MenuDefs.FindMenuItem(LobbyMenu, "color") is { } colorRow)
         {
@@ -744,6 +777,7 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
         DrawLobbyValue("episode", arenas ? MapLabel(settings.Map) : EpisodeLabel(settings.Episode));
         DrawLobbyValue("skill", gameInfo.Skills.Values.ElementAtOrDefault(settings.Skill)?.Name.ToLanguageText(language) ?? "?");
         DrawLobbyValue("class", me == null ? "" : PlayerClassLabel(me.PlayerClass));
+        DrawLobbyValue("loadout", me == null ? "" : LoadoutLabel(me.PlayerClass, me.Loadout));
         DrawLobbyValue("color", me == null ? "" : teams ? GameModes.TeamLabel(me.Team) : ColorLabel(me.Color),
             me == null ? null : PlayerColorText(teams, me.Team, me.Color));
         DrawLobbyValue("rules", RulesSummary(settings));
@@ -1001,7 +1035,18 @@ internal sealed class MultiplayerMenu(GameEngineManager engine, AssetManager ass
                 int current = Math.Max(0, classes.FindIndex(c => string.Equals(c, me.PlayerClass, StringComparison.OrdinalIgnoreCase)));
                 var next = classes[MenuDrawing.StepMenuChoice(current, classes.Count, delta, wrap: true)];
                 hooks.ClassChosen(next);        // the next game played alone starts as it too
-                session.SetLocal(next, me.Color, me.Ready);
+                session.SetLocal(next, me.Color, me.Ready, loadout: LocalLoadout(next));    // (it may carry other weapons)
+                break;
+
+            case "loadout" when session.LocalPlayer is { } me && hooks.Loadouts is { } loadouts:
+                var sets = loadouts.Combinations(me.PlayerClass);
+                if (sets.Count < 2)
+                    return;
+                var now = Gameplay.Loadouts.Join(loadouts.FromText(me.PlayerClass, me.Loadout));
+                int set = Math.Max(0, sets.FindIndex(s => Gameplay.Loadouts.Join(s) == now));
+                var chosen = sets[MenuDrawing.StepMenuChoice(set, sets.Count, delta, wrap: true)];
+                hooks.LoadoutChosen?.Invoke(chosen);        // the next game played alone starts on them too
+                session.SetLocal(me.PlayerClass, me.Color, me.Ready, loadout: Gameplay.Loadouts.Join(chosen));
                 break;
 
             case "color" when settings.Mode.IsTeamGame() && session.LocalPlayer is { } me:

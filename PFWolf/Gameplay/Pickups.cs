@@ -100,6 +100,25 @@ internal sealed class Pickups(
         return true;
     }
 
+    /// <summary>
+    /// The drop weapon key: puts the weapon in hand down where the player stands, with the rounds
+    /// loaded in it, and takes up the best one left. Not in the modes whose weapons stay on the map
+    /// for everyone. False when it stays in hand (PlayerWeapons.WeaponToDrop).
+    /// </summary>
+    /// <param name="whateverTheLimit">Asked by a script: with no weapon-limit too, or one that has no drop key</param>
+    internal bool DropWeapon(bool whateverTheLimit = false)
+    {
+        if (session.GameMode.KeepsItems() || weapons.WeaponToDrop(whateverTheLimit) is not { } old
+            || map.SpawnThing(session.Player.TileX, session.Player.TileY, new Assets.MapActorTranslation { Class = old }, countKill: false,
+                story: map.Story) is not { } dropped)
+            return false;
+
+        PlayerWeapons.SetDroppedRounds(dropped, weapons.GiveUpWeapon(old));
+        PlayerWeapons.SetDroppedBy(dropped, session.PlayerState);
+        weapons.TakeUpBest();
+        return true;
+    }
+
     // Gives the acting player an item and takes it off the floor, if there's anything in it for them
     void Take(Inventory builtActor)
     {

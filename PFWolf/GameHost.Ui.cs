@@ -94,9 +94,9 @@ internal static partial class GameHost
     }
 
     /// <summary>Starts a game from New Game; the control panel then leaves, and "Read This!" goes back to its normal color</summary>
-    static void StartNewGame(short difficulty, EpisodeInfo episode, MapInfo? mapInfo, string? playerClass)
+    static void StartNewGame(short difficulty, EpisodeInfo episode, MapInfo? mapInfo, string? playerClass, IReadOnlyList<string>? loadout)
     {
-        NewGame(difficulty, episode, mapInfo!, playerClass);
+        NewGame(difficulty, episode, mapInfo!, playerClass, loadout);
         StartGame = 1;
         Unlocks.ForgetNews();       // what was unlocked before isn't told on this game's first tally
         FindHelpItem(MainMenu)?.Active = 1;
@@ -287,6 +287,7 @@ internal static partial class GameHost
         };
 
         menuDefs.RegisterSource("player-classes", PlayerClassRows);
+        menuDefs.RegisterSource("loadout", () => newGameMenu.LoadoutRows());
         menuDefs.RegisterSource("mods", BuildModsRows);
         menuDefs.RegisterSource("lan-games", BuildJoinRows);
     }

@@ -25,6 +25,7 @@ public static class MenuSamples
             "skills" => [.. (info?.Skills.Values ?? Enumerable.Empty<SkillInfo>()).Select(skill => new ControlPanelItem(1, Text(skill.Name), null, skill))],
             "player-classes" => [.. PlayerClasses(content).Select(pair =>
                 new ControlPanelItem(1, Text(pair.Value?.Name ?? pair.Key), null, pair.Value ?? new PlayerClassInfo()))],
+            "loadout" => Loadout(content),
             "mods" => [.. Enumerable.Range(1, 6).Select(i => new ControlPanelItem(1, $"Sample mod {i}", null))],
             "lan-games" => [.. Enumerable.Range(1, 3).Select(i => new ControlPanelItem(1, $"Sample game {i} (1/4)", null))],
             _ => [],
@@ -58,6 +59,19 @@ public static class MenuSamples
         return [.. rows];
     }
 
+    /// <summary>How many weapons are shown picked on the weapons menu</summary>
+    public const int LoadoutPicks = 2;
+
+    // game-info's loadout, else a few sample weapons; then Ready
+    private static ControlPanelItem[] Loadout(GameContent content)
+    {
+        var weapons = content.GameInfo?.Loadout.Weapons is { Count: > 0 } loadout
+            ? loadout.Select(pair => (Name: pair.Value?.Name ?? pair.Key, Info: pair.Value ?? new LoadoutWeaponInfo()))
+            : Enumerable.Range(1, 4).Select(i => (Name: $"Sample weapon {i}", Info: new LoadoutWeaponInfo()));
+        return [.. weapons.Select(weapon => new ControlPanelItem(1, MenuCatalog.Shown(content, weapon.Name), null, weapon.Info)),
+            new ControlPanelItem(1, MenuCatalog.Shown(content, "$STR_LOADOUT_READY"), null)];
+    }
+
     // game-info's player classes, else the player's own (one class: the game skips the menu)
     private static IEnumerable<KeyValuePair<string, PlayerClassInfo?>> PlayerClasses(GameContent content)
         => content.GameInfo?.PlayerClasses is { Count: > 0 } classes
@@ -78,12 +92,13 @@ public static class MenuSamples
         })];
     }
 
-    /// <summary>A highlighted row's picture: a skill's, a class's or an episode's pic-name</summary>
+    /// <summary>A highlighted row's picture: a skill's, a class's, a loadout weapon's or an episode's pic-name</summary>
     public static string? PictureOf(ControlPanelItem row) => row.Data switch
     {
         SkillInfo skill => skill.PicName,
         PlayerClassInfo playerClass => playerClass.PicName,
         EpisodeInfo episode => episode.PicName,
+        LoadoutWeaponInfo weapon => weapon.PicName,
         _ => null,
     };
 

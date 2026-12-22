@@ -14,6 +14,7 @@ namespace PFWolf.Gameplay;
 /// <param name="Died">The acting player's been killed, by what if anything (game.onplayerdeath)</param>
 /// <param name="Given">An item's been given to the acting player, so much of it (game.ongive)</param>
 /// <param name="Powerup">A power-up of the acting player's has started (true) or run out (game.onpowerup)</param>
+/// <param name="GiveLoadout">Gives the acting player the weapons they picked to start with (Gameplay/Loadouts.cs)</param>
 internal sealed record PlayerStatsHooks(
     Func<double> SkillDamageTaken,
     Action PlayerDies,
@@ -23,7 +24,8 @@ internal sealed record PlayerStatsHooks(
     Func<int, Entities.Actors.Actor?, string?, int>? Damage = null,
     Action<Entities.Actors.Actor?>? Died = null,
     Action<string, int>? Given = null,
-    Action<string, bool>? Powerup = null);
+    Action<string, bool>? Powerup = null,
+    Action<IReadOnlyList<string>>? GiveLoadout = null);
 
 /// <summary>
 /// The acting player's health, armor, lives and score: taking damage, healing, putting on
@@ -345,6 +347,11 @@ internal sealed class PlayerStats(
         }
         else
             Console.WriteLine($"No player.startitem on actordefs class {playerClass}: the player starts with nothing.");
+
+        // The weapons they picked (game-info loadout), in place of their class's; not for a part in the
+        // mode, which has its own
+        if (PlayerState.Loadout is { } picks && PlayerState.RoleClass == null)
+            hooks.GiveLoadout?.Invoke(picks);
 
         PlayerState.Weapon = PlayerState.ChosenWeapon = weapons.BestWeapon();
     }

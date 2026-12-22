@@ -1016,6 +1016,19 @@ the keypad's note and code open its closet)
       vending machine selling a weapon with no room for it.
 - [ ] **(never tried)** `weapon-limit` in a netgame: co-op (each player's own hint, one taking what
       another put down, staying in step) and deathmatch (the weapon stays, the old one vanishes).
+- [ ] The loadout menu (Two Weapons Demo): picking, a third pick, Ready greyed with one, Esc from the
+      skill menu, starting. Done 2026-12-21 with the keyboard, in Wolf3D only.
+- [ ] **(never tried)** The loadout menu with a controller and the mouse, with player classes before
+      it (a class that can use fewer weapons), in Blake Stone, Planet Strike and Spear, and with
+      more than ten weapons (it scrolls).
+- [ ] The lobby's Weapons row. Done 2026-12-22 on one PC: stepping through the sets, each player
+      starting co-op with their own, one dropping a weapon with G, the two staying in step.
+- [ ] **(never tried)** The Weapons row with a change of class, dying and joining mid-game with picked
+      weapons, two real PCs.
+- [ ] **(never tried)** The drop weapon key by hand: on a story, beside a wall, another player
+      taking it at once in co-op, its Customize Controls row only with a limit, and bound
+      to a controller button.
+- [ ] **(never tried)** `other-weapons` with several weapons (`spacing-x`), on a full-screen HUD.
 
 ## 1.13 Sound and music (by ear)
 

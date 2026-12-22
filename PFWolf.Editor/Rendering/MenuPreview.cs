@@ -188,6 +188,13 @@ public sealed class MenuPreview
     private static void DrawValues(MenuPainter painter, MenuMetadata menu, ControlPanelMenuInfo info, ControlPanelItem[] rows, MenuPreviewState state)
     {
         int toggles = 0;
+        // The weapons menu's: the ones picked to begin with
+        if (string.Equals(menu.ItemsSource, "loadout", StringComparison.OrdinalIgnoreCase))
+        {
+            for (int i = 0; i < rows.Length; i++)
+                if (rows[i].Data is LoadoutWeaponInfo && info.IsRowVisible(i))
+                    painter.DrawMenuCheckbox(info, i, state.ChecksOn && toggles++ < MenuSamples.LoadoutPicks);
+        }
         foreach (var item in menu.MenuItems)
         {
             if (item.Id == null || !rows.Any(row => row.Id == item.Id))
@@ -245,7 +252,7 @@ public sealed class MenuPreview
             case "new-game":
                 Draw(Highlighted(), info.X + 185, Math.Min(info.Y, info.LayoutY) + 7);
                 break;
-            case "new-class":
+            case "new-class" or "new-loadout":
                 if (rows.Any(row => MenuSamples.PictureOf(row) is { Length: > 0 }))
                     Draw(Highlighted(), info.X + 175, info.LayoutY - 6, 96, 100);
                 break;

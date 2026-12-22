@@ -9,11 +9,13 @@ namespace PFWolf.Networking;
 /// <param name="StartGame">The menu's "start the game" (0: not)</param>
 /// <param name="SetStartGame">Sets it</param>
 /// <param name="MenuSong">The menus' music</param>
+/// <param name="Loadout">The weapons a player starts with as a class, from what they picked in the lobby (Loadouts.FromText); null for the class's own</param>
 internal sealed record NetGamesHooks(
     Action<short, EpisodeInfo, MapInfo, string> NewGame,
     Func<int> StartGame,
     Action<int> SetStartGame,
-    Func<string> MenuSong);
+    Func<string> MenuSong,
+    Func<string, string, IReadOnlyList<string>?>? Loadout = null);
 
 /// <summary>
 /// Games with others, from this machine's side: hosting or joining as the command line asks
@@ -134,7 +136,10 @@ internal sealed class NetGames(
             var p = new Entities.PlayerState { Number = i, Name = start.Players[i].Name, Color = color, Team = team };
             game.Players.Add(p);
             using (game.ActAs(p))
-                playersManager.StartPlayer(ClassOrDefault(start.Players[i].PlayerClass));
+            {
+                var playerClass = ClassOrDefault(start.Players[i].PlayerClass);
+                playersManager.StartPlayer(playerClass, hooks.Loadout?.Invoke(playerClass, start.Players[i].Loadout));
+            }
         }
         game.ConsolePlayer = Math.Max(0, start.Players.FindIndex(p => p.Slot == session.LocalSlot));
         game.SetActing(game.LocalPlayer);

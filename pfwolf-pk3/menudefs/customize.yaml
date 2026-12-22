@@ -55,6 +55,8 @@ menu-items:
   - { type: "ControlMenuItem", control: "slot4", text: "$STR_CTL_CHAINGUN" }
   - { type: "ControlMenuItem", control: "nextweapon", text: "$STR_CTL_NEXTWEAPON" }
   - { type: "ControlMenuItem", control: "prevweapon", text: "$STR_CTL_PREVWEAPON" }
+  # Only there in a game with a weapon-limit (game-info)
+  - { type: "ControlMenuItem", control: "dropweapon", text: "$STR_CTL_DROPWEAPON" }
 
   - { type: "HeaderMenuItem", text: "$STR_CTL_GAME" }
   - { type: "ControlMenuItem", control: "esc", text: "$STR_CTL_MENU" }

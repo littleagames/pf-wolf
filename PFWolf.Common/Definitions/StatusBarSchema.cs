@@ -48,6 +48,8 @@ public static class StatusBarSchema
             [.. Placed, "spacing", "spacing-x", "rows", "column-spacing", "size", "key-pics"]),
         (new("weapon", "The weapon in hand's picture (its inventory.icon)"), Placed),
         (new("weapon-corner", "Planet Strike's corner under the weapon picture, a picture for each weapon"), [.. Placed, "weapon-pics"]),
+        (new("other-weapons", "The weapons carried besides the one in hand (not the uncounted ones: the knife), for a game with a weapon-limit"),
+            [.. Placed, .. Box, "weapon-pics", "shrink", "count", "spacing", "spacing-x"]),
         (new("weapon-name", "The weapon in hand's name (its tag)"), Text),
         (new("weapon-slots", "The weapon slot numbers, colored for the weapon in hand, the ones held and the empty ones (Midnight Assault's)"),
             [.. Placed, .. Box, "slots", "font", "colors"]),

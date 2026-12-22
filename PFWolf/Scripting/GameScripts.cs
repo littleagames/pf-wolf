@@ -91,6 +91,21 @@ internal sealed partial class GameScripts(
     /// <summary>actor:move for a player: moves them so far (global units) as walking would, as that player (PlayerMovement.MoveBy); how far they went</summary>
     internal Func<Entities.Actors.PlayerPawn, int, int, (int X, int Y)> MovePlayer { get; init; } = (_, _, _) => (0, 0);
 
+    /// <summary>player.weapon set: takes a held weapon in hand as that player; false if they haven't got it</summary>
+    internal Func<Entities.Actors.PlayerPawn, string, bool> TakeInHand { get; init; } = (_, _) => false;
+
+    /// <summary>player:weapons: the weapons a player holds, in slot order</summary>
+    internal Func<Entities.Actors.PlayerPawn, IReadOnlyList<string>> HeldWeapons { get; init; } = _ => [];
+
+    /// <summary>player:count: how many of an item a player holds</summary>
+    internal Func<Entities.Actors.PlayerPawn, string, int> CountItem { get; init; } = (_, _) => 0;
+
+    /// <summary>player:take: takes up to so many of an item from a player; how many it was</summary>
+    internal Func<Entities.Actors.PlayerPawn, string, int, int> TakeItem { get; init; } = (_, _, _) => 0;
+
+    /// <summary>player:dropweapon: a player puts the weapon in hand down (Pickups.DropWeapon); false if they can't</summary>
+    internal Func<Entities.Actors.PlayerPawn, bool> DropWeapon { get; init; } = _ => false;
+
     /// <summary>The farthest one actor:move goes, either way (4 tiles)</summary>
     internal const double MaxScriptMove = 4;
 
@@ -223,6 +238,33 @@ internal sealed partial class GameScripts(
                 };
                 return c.Return(movedX / (double)MapConstants.TileGlobal, movedY / (double)MapConstants.TileGlobal);
             }),
+            // What a player holds: player:weapons(), player:count(item), player:take(item[, amount])
+            // and player:dropweapon(); anything else holds nothing
+            ["weapons"] = Method("weapons", (c, self) =>
+            {
+                var list = new LuaTable();
+                if (self is Entities.Actors.PlayerPawn pawn)
+                    foreach (var weapon in HeldWeapons(pawn))
+                        list[list.ArrayLength + 1] = weapon;
+                return c.Return(list);
+            }),
+            ["count"] = Method("count", (c, self) =>
+            {
+                var item = StringArg(c, 1);
+                return c.Return(self is Entities.Actors.PlayerPawn pawn ? CountItem(pawn, item) : 0);
+            }),
+            ["take"] = Method("take", (c, self) =>
+            {
+                ChangesTheGame(c, "actor:take");
+                var item = StringArg(c, 1);
+                int amount = Arg(c, 2).Type == LuaValueType.Number ? (int)Math.Clamp(NumberArg(c, 2, 0), 0, int.MaxValue) : int.MaxValue;
+                return c.Return(self is Entities.Actors.PlayerPawn pawn ? TakeItem(pawn, item, amount) : 0);
+            }),
+            ["dropweapon"] = Method("dropweapon", (c, self) =>
+            {
+                ChangesTheGame(c, "actor:dropweapon");
+                return c.Return(self is Entities.Actors.PlayerPawn pawn && session.IsTargetable(pawn) && DropWeapon(pawn));
+            }),
             ["remove"] = Method("remove", (c, self) =>
             {
                 ChangesTheGame(c, "actor:remove");
@@ -254,6 +296,7 @@ internal sealed partial class GameScripts(
                 "removed" => c.Return(self.IsRemoved),
                 "isplayer" => c.Return(self is Entities.Actors.PlayerPawn),
                 "vehicle" => c.Return(self is Entities.Actors.PlayerPawn { State.Vehicle: { } vehicle } ? vehicle : LuaValue.Nil),
+                "weapon" => c.Return(self is Entities.Actors.PlayerPawn { State.Weapon: { } weapon } ? weapon : LuaValue.Nil),
                 "shooter" => c.Return(LuaActor.Of(self.Shooter)),
                 "faction" => c.Return(self.Faction is { } faction ? faction : LuaValue.Nil),
                 "follows" => c.Return(self is Entities.Actors.Monster { Follows: true }),
@@ -302,6 +345,11 @@ internal sealed partial class GameScripts(
                     if (self is Entities.Actors.Monster follower)
                         follower.Follows = Arg(c, 2).ToBoolean();
                     break;
+                case "weapon":
+                    var taken = StringArg(c, 2);
+                    if (self is Entities.Actors.PlayerPawn holder && !TakeInHand(holder, taken))
+                        throw new LuaRuntimeException(c.State, (LuaValue)$"the player hasn't got a {taken} to take in hand", 1);
+                    break;
                 case "angle":
                     self.Angle = (short)(((int)Math.Round(NumberArg(c, 2, 0)) % GameConstants.Angles + GameConstants.Angles) % GameConstants.Angles);
                     if (self is Entities.Actors.Monster turning)
@@ -310,7 +358,7 @@ internal sealed partial class GameScripts(
                         self.Dir = ObjDir.NoDir;       // its facing is its angle from now on
                     break;
                 default:
-                    throw new LuaRuntimeException(c.State, (LuaValue)$"an actor's {key} can't be set (temp1..temp3, angle, speed, z, translation, faction and follows can)", 1);
+                    throw new LuaRuntimeException(c.State, (LuaValue)$"an actor's {key} can't be set (temp1..temp3, angle, speed, z, translation, faction, follows and a player's weapon can)", 1);
             }
             return new(c.Return());
         });

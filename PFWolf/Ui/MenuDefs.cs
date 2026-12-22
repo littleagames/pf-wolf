@@ -77,11 +77,12 @@ internal sealed class MenuDefs(AssetManager assets, GameEngineManager engine, Gr
     /// <summary>The fit-items LoadMenu last worked out for a menu (none before it's loaded)</summary>
     internal MenuFit FitOf(string name) => fits.TryGetValue(name, out var fit) ? fit : default;
 
-    // An items-source row's picture (game-info pic-name): its skill's, class's or episode's
+    // An items-source row's picture (game-info pic-name): its skill's, class's, episode's or loadout weapon's
     static string? PicName(object? data) => data switch
     {
         SkillInfo skill => skill.PicName,
         NewGameMenu.PlayerClassChoice playerClass => playerClass.PicName,
+        LoadoutChoice weapon => weapon.PicName,
         EpisodeInfo episode => episode.PicName,
         _ => null,
     };

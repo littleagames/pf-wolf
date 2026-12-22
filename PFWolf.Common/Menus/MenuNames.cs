@@ -32,12 +32,13 @@ public static class MenuNames
         ["new-episode"] = "The engine: New Game's episode menu",
         ["new-level"] = "The engine: New Game's level menu (an episode's level-select)",
         ["new-class"] = "The engine: New Game's class menu (with more than one player class)",
+        ["new-loadout"] = "The engine: New Game's weapons menu (game-info loadout)",
     };
 
     /// <summary>The game's own actions a MenuSwitcher can run (the original's CP_ routines), and what each does</summary>
     public static IReadOnlyDictionary<string, string> Actions { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["CP_NewGame"] = "Starts a new game: the episode, skill and class menus",
+        ["CP_NewGame"] = "Starts a new game: the episode, class, weapons and skill menus",
         ["CP_Multiplayer"] = "The Multiplayer menu",
         ["CP_Options"] = "The Options menu",
         ["CP_Video"] = "The Video menu",
@@ -61,7 +62,7 @@ public static class MenuNames
     /// <summary>The menus each of the game's actions opens (a screen of the game's own reached from them, too)</summary>
     public static IReadOnlyDictionary<string, string[]> ActionMenus { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["CP_NewGame"] = ["new-game", "new-episode", "new-level", "new-class"],
+        ["CP_NewGame"] = ["new-game", "new-episode", "new-level", "new-class", "new-loadout"],
         ["CP_Multiplayer"] = ["multiplayer", "join-game", "lobby", "net-rules"],
         ["CP_Options"] = ["options"],
         ["CP_Video"] = ["video"],
@@ -92,6 +93,7 @@ public static class MenuNames
         ["episodes"] = "game-info's episodes",
         ["skills"] = "game-info's skills",
         ["player-classes"] = "the player classes (player.yaml)",
+        ["loadout"] = "game-info's loadout: the weapons to start with, and Ready",
         ["mods"] = "the mods in the mods folder",
         ["lan-games"] = "the games found on the network",
     };

@@ -81,7 +81,8 @@ internal static partial class GameHost
                     gameScripts.RunPlayerDeathHooks(Session.Player, killer);
                 },
                 (item, amount) => gameScripts.RunGiveHooks(Session.Player, item, amount),
-                (powerup, started) => gameScripts.RunPowerupHooks(Session.Player, powerup, started)));
+                (powerup, started) => gameScripts.RunPowerupHooks(Session.Player, powerup, started),
+                picks => Loadouts.Give(picks)));
 
     // The attacker's attackinfo, else game-info attack-message; %k the attacker (Blake Stone's
     // REBA "attacking:", which has its picture: an info area script, Ui/TextPresenter.cs). It's
@@ -391,6 +392,9 @@ internal static partial class GameHost
     // The weapons as inventory: picking, ammo, giving, the charge (Gameplay/PlayerWeapons.cs)
     static PlayerWeapons playerWeapons = null!;     // made in InitServices
 
+    // The weapons a player picks to start with (Gameplay/Loadouts.cs)
+    static Loadouts Loadouts = null!;               // made in InitServices
+
     static PlayerWeapons MakePlayerWeapons() =>
         new(InventoryManager, _graphicManager, statusBarDrawing, Session, new PlayerWeaponsHooks(UseSlotItem,
             () => GameEngineManager.GetGameInfo().WeaponSwitching,
@@ -472,7 +476,8 @@ internal static partial class GameHost
             (x, y) => gameScripts.RunEnterHooks(Session.Player, x, y),
             (from, to) => gameScripts.RunWeaponSwitchHooks(Session.Player, from, to),
             () => puzzles?.Think() == true,
-            () => Crouching.Tick()));
+            () => Crouching.Tick(),
+            () => pickups.DropWeapon()));
 
     // Crouching with the crouch button, for a class that can (Gameplay/Crouching.cs)
     static Crouching? _crouching;
@@ -592,7 +597,7 @@ internal static partial class GameHost
             playerWeapons, playerMovement, playerThink, Session,
             new PlayersHooks(PlaySoundLocActor, DeathmatchSpot, GiveDeathmatchKeys, CountFrag, MayRespawn, ShowObituary, ConnectAreas,
                 () => DeathTurnSpeed, () => DeathDropHeight, () => DeathDropSpeed, PlayerColor,
-                (pawn, reason) => gameScripts.RunSpawnHooks(pawn, reason), ShowKillFeed));
+                (pawn, reason) => gameScripts.RunSpawnHooks(pawn, reason), ShowKillFeed, Loadouts.FromText));
 
     internal static void TakeDamage(Entities.Actors.PlayerPawn victim, int points, Entities.Actors.Actor attacker) => playersManager.TakeDamage(victim, points, attacker);
     internal static void PlayPlayerSound(string name) => playersManager.PlayPlayerSound(name);

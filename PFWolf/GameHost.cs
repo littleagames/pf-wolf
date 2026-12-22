@@ -244,6 +244,7 @@ internal static partial class GameHost
         automapDrawing = MakeAutomapDrawing();
         playerClassRules = new PlayerClassRules(GameEngineManager, InventoryManager, Session);
         playerWeapons = MakePlayerWeapons();
+        Loadouts = new Loadouts(() => GameEngineManager.GetGameInfo().Loadout, InventoryManager, playerClassRules, playerWeapons);
         playScreen = MakePlayScreen();
         viewSetup = new ViewSetup(_videoManager, playScreen, Render, playArea, Settings,
             () => GameEngineManager.GetGameInfo().MinViewSize);
@@ -256,7 +257,12 @@ internal static partial class GameHost
         cheatCommands = new CheatCommands(_consoleManager, GameEngineManager, AssetManager, InventoryManager, MapManager, doors, statusBarDrawing,
             playerWeapons, playerClassRules, playerStats, frameRefresh, consoleTargets, Session,
             new CheatCommandsHooks(() => NewGamePlayerClass, playerClass => NewGamePlayerClass = playerClass, SetEyeHeight,
-                () => playerUse.PressUse(), (button, frames) => inputPolling.PressButton(button, frames), hubs.UnlockAllFloors));
+                () => playerUse.PressUse(), (button, frames) => inputPolling.PressButton(button, frames), hubs.UnlockAllFloors)
+            {
+                Loadouts = Loadouts,
+                NewGameLoadout = () => newGames.NewGameLoadout,
+                SetNewGameLoadout = picks => newGames.NewGameLoadout = picks,
+            });
         playerUse = MakePlayerUse();
         playerMovement = MakePlayerMovement();
         playerAttacks = MakePlayerAttacks();
@@ -268,7 +274,7 @@ internal static partial class GameHost
         pickups = MakePickups();
         playerThink = MakePlayerThink();
         playersManager = MakePlayers();
-        newGames = new NewGames(GameEngineManager, InventoryManager, hubs, playersManager, playerClassRules, Session);
+        newGames = new NewGames(GameEngineManager, InventoryManager, hubs, playersManager, playerClassRules, Session, Loadouts);
         hudMessageDrawing = MakeHudMessageDrawing();
         spectating = new Spectating(MapManager, _consoleManager, HudMessageManager, hudMessageDrawing, Session);
         playerCommands = new PlayerCommands(_consoleManager, MapManager, doors, playerClassRules, playersManager, playerThink, deathmatch, Session,
@@ -319,7 +325,9 @@ internal static partial class GameHost
         soundMenu = new SoundMenu(AudioManager, _videoManager, menuDrawing, menuLoop, menuInput, menuDefs);
         controlMenus = new ControlMenus(AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop, menuInput, menuDefs, ui, ControlSettings);
         customizeScreen = new CustomizeControlsScreen(AssetManager, _inputManager, AudioManager, _videoManager,
-            menuDrawing, menuLoop, menuInput, menuDefs, ui, Controls);
+            menuDrawing, menuLoop, menuInput, menuDefs, ui, Controls,
+            hidden: control => control.Equals(nameof(ButtonType.DropWeapon), StringComparison.OrdinalIgnoreCase)
+                && !(GameEngineManager.GetGameInfo().WeaponLimit.Drop && playerClassRules.AnyWeaponLimit));
         textPresenter = new TextPresenter(AssetManager, _inputManager, AudioManager, _videoManager,
             _graphicManager, _fontManager, menuDrawing, menuInput);
         articleReader = new ArticleReader(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager,
@@ -345,7 +353,13 @@ internal static partial class GameHost
         newGameMenu = new NewGameMenu(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, _graphicManager,
             menuDrawing, menuLoop, menuInput, menuDefs, textPresenter, InventoryManager, Session, StartNewGame, PlayerClasses,
             episode => Unlocks.IsOpen(episode), episode => Unlocks.HasLevelSelect(episode), (name, map) => Unlocks.IsOpen(name, map),
-            map => LevelRecords.Get(map));
+            map => LevelRecords.Get(map))
+        {
+            Loadouts = Loadouts,
+            CurrentClass = () => NewGamePlayerClass ?? DefaultPlayerClass,
+            PickedLoadout = () => newGames.NewGameLoadout,
+            LoadoutChosen = picks => newGames.NewGameLoadout = picks,
+        };
         controlPanel = new ControlPanel(GameEngineManager, AssetManager, _inputManager, AudioManager, _videoManager, menuDrawing, menuLoop,
             menuDefs, articleReader, highScoresScreen, soundMenu, controlMenus, changeViewScreen, () => gameInfoSettings, Session, MakeControlPanelHooks());
         moviePlayer = new MoviePlayer(AssetManager, _videoManager, _inputManager, AudioManager, menuInput);
@@ -640,8 +654,9 @@ internal static partial class GameHost
     internal static short DemoSkill => newGames.DemoSkill;
     /// <summary>The class the next new game is played as (the `PlayerClass` command); null for the default</summary>
     internal static string? NewGamePlayerClass { get => newGames.NewGamePlayerClass; set => newGames.NewGamePlayerClass = value; }
-    internal static void NewGame(short difficulty, EpisodeInfo epInfo, MapInfo mapInfo, string? playerClass = null) =>
-        newGames.NewGame(difficulty, epInfo, mapInfo, playerClass);
+    internal static void NewGame(short difficulty, EpisodeInfo epInfo, MapInfo mapInfo, string? playerClass = null,
+        IReadOnlyList<string>? loadout = null) =>
+        newGames.NewGame(difficulty, epInfo, mapInfo, playerClass, loadout);
     private record DigiMapEntry
     {
         public DigiMapEntry(string sound, int index, int channel)

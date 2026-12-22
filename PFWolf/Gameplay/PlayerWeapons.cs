@@ -48,8 +48,25 @@ internal sealed class PlayerWeapons(
 
     static readonly Assets.WeaponLimitInfo NoLimit = new();
 
-    /// <summary>Whether a player can only carry so many weapons</summary>
-    internal bool HasLimit => Limit.Count > 0;
+    /// <summary>
+    /// The most weapons the acting player can carry, 0 for no limit: their class's
+    /// `player.weaponlimit`, else game-info's weapon-limit count
+    /// </summary>
+    internal int LimitCount => LimitOf(session.PlayerState.RoleClass ?? session.PlayerState.PlayerClass);
+
+    /// <summary>The most weapons a player class can carry, 0 for no limit</summary>
+    internal int LimitOf(string playerClass) =>
+        inventory.GetIntProperty(playerClass, "player.weaponlimit", -1) is >= 0 and var own ? own : Math.Max(Limit.Count, 0);
+
+    /// <summary>Whether the acting player can only carry so many weapons</summary>
+    internal bool HasLimit => LimitCount > 0;
+
+    /// <summary>
+    /// Whether anyone in the game can only carry so many: what's everyone's (what an enemy drops)
+    /// goes by this rather than by the player acting now
+    /// </summary>
+    internal bool AnyHasLimit =>
+        Limit.Count > 0 || session.Players.Any(p => LimitOf(p.RoleClass ?? p.PlayerClass) > 0);
 
     void ShowMessage(string? text, string? style)
     {
@@ -322,6 +339,7 @@ internal sealed class PlayerWeapons(
     {
         if (statusBar.StatusBarHidden) return;
         statusBar.DrawWeaponPic();
+        statusBar.DrawOtherWeapons(CountedWeapons());
         statusBar.DrawWeaponName();
         DrawWeaponSlots();
         DrawAmmo();
@@ -367,6 +385,9 @@ internal sealed class PlayerWeapons(
     internal static List<string> GivenWeapons(Entities.Actors.Actor pickup) =>
         GivenWeapons(pickup.Name, pickup.Properties.GetValueOrDefault("weapongiver.weapon"));
 
+    /// <summary>The held weapons that take up the weapon-limit's places</summary>
+    internal List<string> CountedWeapons() => OwnedWeapons().Where(CountsTowardLimit).ToList();
+
     // Whether a held weapon takes up one of the weapon-limit's places: not one that's
     // weapon.uncounted (the knife), nor what the player only has for a while (a gun they man or
     // ride with, a struggle's, a disguise's papers)
@@ -386,7 +407,7 @@ internal sealed class PlayerWeapons(
         if (!HasLimit)
             return false;
         var weapon = GivenWeapons(pickup)[0];
-        return !inventory.Has(weapon) && CountsTowardLimit(weapon) && OwnedWeapons().Count(CountsTowardLimit) >= Limit.Count;
+        return !inventory.Has(weapon) && CountsTowardLimit(weapon) && CountedWeapons().Count >= LimitCount;
     }
 
     /// <summary>
@@ -397,13 +418,63 @@ internal sealed class PlayerWeapons(
     internal string? WeaponToSwap()
     {
         var playerstate = session.PlayerState;
-        if (!HasLimit || string.Equals(Limit.Swap, "never", StringComparison.OrdinalIgnoreCase)
-            || playerstate.Mount != null || playerstate.Latch != null || playerstate.VehicleGun != null || Powerups.HoldsAWeapon(inventory))
+        if (!HasLimit || string.Equals(Limit.Swap, "never", StringComparison.OrdinalIgnoreCase) || WeaponHeldFast)
             return null;
 
-        var counted = OwnedWeapons().Where(CountsTowardLimit).ToList();
+        var counted = CountedWeapons();
         return counted.Find(w => w == playerstate.Weapon) ?? counted.Find(w => w == playerstate.ChosenWeapon)
             ?? counted.OrderByDescending(WeaponSelectionOrder).FirstOrDefault();
+    }
+
+    // The weapon in hand can't be put down: a gun they man or ride with, a struggle, a power-up's
+    bool WeaponHeldFast =>
+        session.PlayerState.Mount != null || session.PlayerState.Latch != null || session.PlayerState.VehicleGun != null
+        || Powerups.HoldsAWeapon(inventory);
+
+    /// <summary>
+    /// The weapon the drop weapon key puts down: the one in hand, if it takes up one of the
+    /// weapon-limit's places, can lie on the floor and isn't the last they have; else null
+    /// </summary>
+    /// <param name="whateverTheLimit">Asked by a script: with no weapon-limit too, or one that has no drop key</param>
+    internal string? WeaponToDrop(bool whateverTheLimit = false)
+    {
+        if (!whateverTheLimit && !(HasLimit && Limit.Drop) || WeaponHeldFast)
+            return null;
+        return session.PlayerState.Weapon is { } weapon && inventory.Has(weapon) && CountsTowardLimit(weapon) && CanBeDropped(weapon)
+            && OwnedWeapons().Count > 1 ? weapon : null;
+    }
+
+    /// <summary>
+    /// Takes up to so many of an item the acting player holds, and returns how many it was: a weapon
+    /// with the rounds loaded in it, and if it was in hand, the best one left is taken up
+    /// </summary>
+    internal int TakeItem(string item, int amount)
+    {
+        var type = inventory.GetItemType(item);
+        int held = inventory.GetCount(type);
+        int taken;
+        if (held > 0 && amount >= held && inventory.FindClass(type, "Weapon") != null)
+        {
+            GiveUpWeapon(type);
+            taken = held;
+        }
+        else
+            taken = inventory.Take(type, amount);
+
+        if (session.PlayerState.ChosenWeapon is { } chosen && !inventory.Has(chosen)
+            || session.PlayerState.Weapon is { } weapon && !inventory.Has(weapon))
+            TakeUpBest();
+        else
+            DrawWeapon();
+        statusBar.DrawKeys();
+        return taken;
+    }
+
+    /// <summary>Takes up the best weapon left that can fire, else the best left, else none</summary>
+    internal void TakeUpBest()
+    {
+        session.PlayerState.Weapon = session.PlayerState.ChosenWeapon = BestWeapon(canFire: true) ?? BestWeapon();
+        DrawWeapon();
     }
 
     /// <summary>
@@ -441,6 +512,17 @@ internal sealed class PlayerWeapons(
     /// </summary>
     internal static void SetDroppedRounds(Entities.Actors.Actor weapon, int rounds) =>
         weapon.Temp3 = (short)Math.Min(rounds + 1, short.MaxValue);
+
+    /// <summary>
+    /// Marks a weapon as just dropped by a player, so it isn't picked straight back up: only once
+    /// they've stepped away from it (Rendering/PlayerView.cs). Kept in Temp2: their number, and one more.
+    /// </summary>
+    internal static void SetDroppedBy(Entities.Actors.Actor weapon, Entities.PlayerState player) =>
+        weapon.Temp2 = (short)(player.Number + 1);
+
+    /// <summary>Whether a player dropped a weapon where they still are (<see cref="SetDroppedBy"/>)</summary>
+    internal static bool WasDroppedBy(Entities.Actors.Actor weapon, Entities.PlayerState player) =>
+        weapon.Temp3 > 0 && weapon.Temp2 == player.Number + 1;
 
     static int? DroppedRounds(Entities.Actors.Actor weapon) => weapon.Temp3 > 0 ? weapon.Temp3 - 1 : null;
 

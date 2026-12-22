@@ -2044,7 +2044,7 @@ internal partial record Monster : Actor
     {
         if (Properties.TryGetValue("dropweapon", out var dropweapon) && dropweapon is string weaponName)
         {
-            if (World.PlayerWeapons.HasLimit)
+            if (World.PlayerWeapons.AnyHasLimit)
                 return weaponName;
             if (PropertyBool("dropweapon.ifmissing"))
             {

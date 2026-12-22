@@ -36,6 +36,8 @@ menu-items:
   - { type: "ControlMenuItem", control: "slot7", text: "$STR_CTL_BSFISSION" }
   - { type: "ControlMenuItem", control: "nextweapon", text: "$STR_CTL_NEXTWEAPON" }
   - { type: "ControlMenuItem", control: "prevweapon", text: "$STR_CTL_PREVWEAPON" }
+  # Only there in a game with a weapon-limit (game-info)
+  - { type: "ControlMenuItem", control: "dropweapon", text: "$STR_CTL_DROPWEAPON" }
 
   - { type: "HeaderMenuItem", text: "$STR_CTL_ACTION" }
   - { type: "ControlMenuItem", control: "use", text: "$STR_CTL_USE" }

@@ -237,7 +237,7 @@ public class MenuDrawingSnapshotTests
     private static bool IsPlain(string name, MenuMetadata menu)
         => menu.ItemsSource == null && menu.StatsPanel == null && menu.MenuItems.Count > 0
            && !menu.MenuItems.Any(item => item is ToggleMenuItem or SliderMenuItem or ChoiceMenuItem)
-           && name is not ("new-level" or "new-episode" or "new-game" or "new-class");
+           && name is not ("new-level" or "new-episode" or "new-game" or "new-class" or "new-loadout");
 
     // A made-up best for the stats panels: an hour and a bit, most kills, some secrets, a Kilroy
     private static readonly LevelStats SampleStats = new(3723, 85, 40,

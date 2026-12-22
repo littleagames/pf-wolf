@@ -70,7 +70,7 @@ public class StatusBarElement
     /// <summary>lives: the sound played when the player is given an extra life</summary>
     public string? Sound { get; set; }
 
-    /// <summary>keys: pixels between one key slot and the next, downwards; enemy-health: between one bar and the next</summary>
+    /// <summary>keys: pixels between one key slot and the next, downwards; enemy-health: between one bar and the next; other-weapons: between one picture and the next, downwards</summary>
     public int Spacing { get; set; }
 
     /// <summary>
@@ -172,7 +172,7 @@ public class StatusBarElement
     /// <summary>icon-*: shown only while the weapon in hand has a magazine (weapon.magazine), e.g. a divider between the clip and the ammo</summary>
     public bool OnlyWithMagazine { get; set; }
 
-    /// <summary>keys: pixels between one key slot and the next, rightwards (spacing is downwards)</summary>
+    /// <summary>keys: pixels between one key slot and the next, rightwards (spacing is downwards); other-weapons: between one picture and the next, rightwards</summary>
     public int SpacingX { get; set; }
 
     /// <summary>
@@ -211,7 +211,7 @@ public class StatusBarElement
     /// <summary>heart-monitor: the trace's pictures ({0:00} the segment number) and how many across, each width wide; enemy-health: the most bars shown</summary>
     public string? SegmentPic { get; set; }
 
-    /// <summary>heart-monitor: how many trace segments across; enemy-health: the most bars shown at once</summary>
+    /// <summary>heart-monitor: how many trace segments across; enemy-health: the most bars shown at once; other-weapons: the most pictures (just one without spacing or spacing-x)</summary>
     public int Count { get; set; } = 6;
 
     /// <summary>heart-monitor: pixels from one trace segment to the next</summary>
@@ -338,8 +338,14 @@ public class StatusBarElement
     /// </summary>
     public Dictionary<string, string> Colors { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>weapon-corner: the picture for each weapon, by its class</summary>
+    /// <summary>
+    /// weapon-corner: the picture for each weapon, by its class. other-weapons: one for a weapon in
+    /// place of its inventory.icon
+    /// </summary>
     public Dictionary<string, string> WeaponPics { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>other-weapons: draws each picture so many times smaller than it is (2: half the size)</summary>
+    public int Shrink { get; set; } = 1;
 
     /// <summary>
     /// keys: the picture for each key, by its class, in place of its key.statusbarpic; a key

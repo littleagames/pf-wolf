@@ -59,8 +59,11 @@ internal sealed record HostInfo(int HostId, string HostName, string GamePack, in
         new(r.GetInt(), r.GetString(), r.GetString(), r.GetByte(), r.GetByte(), r.GetBool(), (GameMode)r.GetByte(), r.GetString());
 }
 
-/// <summary>What a player joining sends with their connection (Color: a game-info player-colors translation, or empty for their class's own)</summary>
-internal sealed record Hello(int Version, NetIdentity Identity, string Name, string PlayerClass, string Color = "")
+/// <summary>
+/// What a player joining sends with their connection (Color: a game-info player-colors translation,
+/// or empty for their class's own; Loadout: the weapons they picked, "A,B", or empty for the first ones)
+/// </summary>
+internal sealed record Hello(int Version, NetIdentity Identity, string Name, string PlayerClass, string Color = "", string Loadout = "")
 {
     public NetDataWriter Write()
     {
@@ -71,6 +74,7 @@ internal sealed record Hello(int Version, NetIdentity Identity, string Name, str
         w.Put(Name);
         w.Put(PlayerClass);
         w.Put(Color);
+        w.Put(Loadout);
         return w;
     }
 
@@ -84,7 +88,7 @@ internal sealed record Hello(int Version, NetIdentity Identity, string Name, str
             int version = r.GetInt();
             if (version != NetProtocol.Version)
                 return new Hello(version, new NetIdentity("", "", "", "", ""), "", "");
-            return new Hello(version, NetIdentity.Read(r), r.GetString(), r.GetString(), r.GetString());
+            return new Hello(version, NetIdentity.Read(r), r.GetString(), r.GetString(), r.GetString(), r.GetString());
         }
         catch (Exception)
         {
@@ -123,8 +127,8 @@ internal sealed record LobbySettings(GameMode Mode, int Episode, int Skill,
             r.GetByte(), r.GetByte());
 }
 
-/// <summary>A player waiting in the lobby, in their slot (the host's is 0), with their class, color (empty: their class's own) and team (0 red, 1 blue: team games)</summary>
-internal sealed record LobbyPlayer(int Slot, string Name, string PlayerClass, bool Ready, string Color = "", int Team = 0)
+/// <summary>A player waiting in the lobby, in their slot (the host's is 0), with their class, color (empty: their class's own), team (0 red, 1 blue: team games) and picked weapons ("A,B")</summary>
+internal sealed record LobbyPlayer(int Slot, string Name, string PlayerClass, bool Ready, string Color = "", int Team = 0, string Loadout = "")
 {
     public void Write(NetDataWriter w)
     {
@@ -134,9 +138,10 @@ internal sealed record LobbyPlayer(int Slot, string Name, string PlayerClass, bo
         w.Put(Ready);
         w.Put(Color);
         w.Put((byte)Team);
+        w.Put(Loadout);
     }
 
-    public static LobbyPlayer Read(NetDataReader r) => new(r.GetByte(), r.GetString(), r.GetString(), r.GetBool(), r.GetString(), r.GetByte());
+    public static LobbyPlayer Read(NetDataReader r) => new(r.GetByte(), r.GetString(), r.GetString(), r.GetBool(), r.GetString(), r.GetByte(), r.GetString());
 
     public static void WriteList(NetDataWriter w, IReadOnlyList<LobbyPlayer> players)
     {
@@ -186,8 +191,8 @@ internal static class TicCmdCodec
     }
 }
 
-/// <summary>A player coming into a game already being played: their index (the next one), name, class, color and team</summary>
-internal sealed record NetJoin(int Index, string Name, string PlayerClass, string Color = "", int Team = 0);
+/// <summary>A player coming into a game already being played: their index (the next one), name, class, color, team and picked weapons</summary>
+internal sealed record NetJoin(int Index, string Name, string PlayerClass, string Color = "", int Team = 0, string Loadout = "");
 
 /// <summary>
 /// Everyone's controls for one frame (a step) of a level (the level'th one played, counting
@@ -209,6 +214,7 @@ internal sealed record TicBundle(int Level, int Step, byte Left, NetJoin? Join, 
             w.Put(Join.PlayerClass);
             w.Put(Join.Color);
             w.Put((byte)Join.Team);
+            w.Put(Join.Loadout);
         }
         w.Put((byte)Cmds.Length);
         foreach (var cmd in Cmds)
@@ -219,7 +225,7 @@ internal sealed record TicBundle(int Level, int Step, byte Left, NetJoin? Join, 
     {
         int level = r.GetInt(), step = r.GetInt();
         byte left = r.GetByte();
-        var join = r.GetBool() ? new NetJoin(r.GetByte(), r.GetString(), r.GetString(), r.GetString(), r.GetByte()) : null;
+        var join = r.GetBool() ? new NetJoin(r.GetByte(), r.GetString(), r.GetString(), r.GetString(), r.GetByte(), r.GetString()) : null;
         var cmds = new Entities.TicCmd[r.GetByte()];
         for (int i = 0; i < cmds.Length; i++)
             cmds[i] = TicCmdCodec.Read(r);

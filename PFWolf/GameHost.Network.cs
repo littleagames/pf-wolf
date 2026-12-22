@@ -42,7 +42,8 @@ internal static partial class GameHost
 
     static NetGames MakeNetGames() => new(GameEngineManager, AssetManager, AudioManager, TranslationManager, menuDrawing, multiplayerMenu,
         netStart, gameSaves, playerClassRules, playersManager, deathmatch, scoreboard, netPlay, Session,
-        new NetGamesHooks((skill, episode, map, playerClass) => NewGame(skill, episode, map, playerClass), () => StartGame, start => StartGame = start, () => MenuSong));
+        new NetGamesHooks((skill, episode, map, playerClass) => NewGame(skill, episode, map, playerClass), () => StartGame, start => StartGame = start, () => MenuSong,
+            Loadouts.FromText));
 
     /// <summary>The command line's --host, --join, --port and --name</summary>
     internal static void SetNetParams(GameParams gameParams) => netGames.SetNetParams(gameParams);
@@ -59,7 +60,10 @@ internal static partial class GameHost
         BeginNetGame: BeginNetGame,
         BeginJoinedGame: BeginJoinedGame,
         Started: () => StartGame != 0,
-        EpisodeOpen: episode => Unlocks.IsOpen(episode));
+        EpisodeOpen: episode => Unlocks.IsOpen(episode),
+        Loadouts: Loadouts,
+        PickedLoadout: () => newGames.NewGameLoadout,
+        LoadoutChosen: picks => newGames.NewGameLoadout = picks);
 
     // ==== NetPlay ================================================================================
 

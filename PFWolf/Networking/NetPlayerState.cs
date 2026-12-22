@@ -33,6 +33,7 @@ internal static class NetPlayerState
         bw.Write(p.Streak);
         bw.Write(p.Disguise ?? "");
         bw.Write(p.RoleClass ?? "");
+        bw.Write(Gameplay.Loadouts.Join(p.Loadout));
         bw.Write(p.Items.Count);
         foreach (var (item, count) in p.Items)
         {
@@ -99,6 +100,7 @@ internal static class NetPlayerState
         p.Streak = br.ReadInt32();
         p.Disguise = NullIfEmpty(br.ReadString());
         p.RoleClass = NullIfEmpty(br.ReadString());
+        p.Loadout = Gameplay.Loadouts.Split(br.ReadString()) is { Length: > 0 } picks ? picks : null;
         for (int i = br.ReadInt32(); i > 0; i--)
             p.Items[br.ReadString()] = br.ReadInt32();
         p.ThrustSpeed = br.ReadInt32();

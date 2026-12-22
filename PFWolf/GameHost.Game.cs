@@ -464,6 +464,7 @@ internal static partial class GameHost
         TimedSwitches = TimedSwitches,
         PuzzleSwitches = PuzzleSwitches,
         Puzzles = Puzzles,
+        Loadouts = Loadouts,
     };
 
     static bool AutosavePending { get => gameSaves.AutosavePending; set => gameSaves.AutosavePending = value; }
@@ -577,6 +578,34 @@ internal static partial class GameHost
                 Session.FizzleIn = true;
                 Session.FizzleInStyle = style;
                 Session.FizzleInTics = tics;
+            },
+            TakeInHand = (pawn, weapon) =>
+            {
+                using var _ = Session.ActAs(pawn.State);
+                if (InventoryManager.FindClass(weapon, "Weapon") == null || !InventoryManager.Has(weapon))
+                    return false;
+                playerWeapons.TakeInHand(weapon);
+                return true;
+            },
+            HeldWeapons = pawn =>
+            {
+                using var _ = Session.ActAs(pawn.State);
+                return playerWeapons.OwnedWeapons();
+            },
+            CountItem = (pawn, item) =>
+            {
+                using var _ = Session.ActAs(pawn.State);
+                return InventoryManager.GetCount(item);
+            },
+            TakeItem = (pawn, item, amount) =>
+            {
+                using var _ = Session.ActAs(pawn.State);
+                return playerWeapons.TakeItem(item, amount);
+            },
+            DropWeapon = pawn =>
+            {
+                using var _ = Session.ActAs(pawn.State);
+                return pickups.DropWeapon(whateverTheLimit: true);
             },
             MovePlayer = (pawn, dx, dy) =>
             {

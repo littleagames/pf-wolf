@@ -42,6 +42,14 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
             ? BasePlayerClass
             : inventory.FindClass(name, BasePlayerClass);
 
+    /// <summary>
+    /// Whether anyone in this game can only carry so many weapons: game-info's weapon-limit has a
+    /// count, or a class to play as has a `player.weaponlimit`
+    /// </summary>
+    internal bool AnyWeaponLimit =>
+        engine.GetGameInfo().WeaponLimit.Count > 0
+        || PlayerClasses().Any(playerClass => inventory.GetIntProperty(playerClass, "player.weaponlimit", 0) > 0);
+
     /// <summary>A factor from the player class (e.g. `player.damagedealt`), 1 when left out; never below 0</summary>
     internal double PlayerFactor(string key) =>
         inventory.GetProperty(PlayerClass, key) is { } value
@@ -88,9 +96,12 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
     /// weapons in it (or descended from them) and the ammo they use. Anything else, and every
     /// item for a class without the list, may be. A part in the mode (PlayerState.RoleClass) has its own list.
     /// </summary>
-    internal bool PlayerClassUsesItem(string item)
+    internal bool PlayerClassUsesItem(string item) => PlayerClassUsesItem(item, session.PlayerState.RoleClass ?? PlayerClass);
+
+    /// <summary>The same, of any player class</summary>
+    internal bool PlayerClassUsesItem(string item, string playerClass)
     {
-        if (inventory.GetProperty(session.PlayerState.RoleClass ?? PlayerClass, "player.weapons") is not { } property)
+        if (inventory.GetProperty(playerClass, "player.weapons") is not { } property)
             return true;
         string[] weapons = property switch
         {
@@ -115,7 +126,14 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
     /// weapon or ammo outside the class's `player.weapons`. A class counts as in a list that names
     /// it or a class it descends from.
     /// </summary>
-    internal bool PlayerClassCanPickUp(string item)
+    internal bool PlayerClassCanPickUp(string item) =>
+        PlayerClassCanPickUp(item, PlayerClass, session.PlayerState.RoleClass ?? PlayerClass);
+
+    /// <summary>The same, of any player class</summary>
+    internal bool PlayerClassCanPickUp(string item, string playerClass) => PlayerClassCanPickUp(item, playerClass, playerClass);
+
+    // With weaponsOf the class whose player.weapons counts
+    bool PlayerClassCanPickUp(string item, string playerClass, string weaponsOf)
     {
         // A list of classes, or one class on its own; null when the item doesn't say
         string[]? Classes(string key) => inventory.GetProperty(item, key) switch
@@ -124,11 +142,11 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
             IEnumerable<object> list => list.Select(c => c.ToString() ?? "").ToArray(),
             _ => null,
         };
-        bool In(string[] classes) => inventory.FindClass(PlayerClass, classes) != null;
+        bool In(string[] classes) => inventory.FindClass(playerClass, classes) != null;
 
         if (Classes("inventory.forbiddento") is { } forbidden && In(forbidden))
             return false;
-        if (!PlayerClassUsesItem(item))
+        if (!PlayerClassUsesItem(item, weaponsOf))
             return false;
         return Classes("inventory.restrictedto") is not { } restricted || In(restricted);
     }

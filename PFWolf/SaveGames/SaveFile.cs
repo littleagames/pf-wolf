@@ -82,7 +82,9 @@ internal static class SaveFile
     // 47: the things switched from other floors (Blake Stone's barrier table: a count, then each
     //     one's map, x, y and on), at the end of the body and of the hub state's level start. A
     //     46 save has neither and still loads (released betas made them).
-    internal const int SaveVersion = 47;
+    // 48: the weapons the player picked to start with (game-info loadout, "A,B"), at the end of
+    //     the body. 46 and 47 saves have none and still load.
+    internal const int SaveVersion = 48;
     internal const int OldestLoadableSaveVersion = 46;
 
     // Anything claiming more than this is garbage

@@ -56,17 +56,22 @@ internal sealed class PlayerView(
             return;
 
         // Taken after the walk: GetBonus removes them from the actor list
-        if (ItemsInReach() is { } touched)
+        if (ItemsInReach(touching: true) is { } touched)
             foreach (var (item, _) in touched)
                 hooks.GetBonus(item);
     }
+
+    // How far from its tile's middle, east-west or north-south, a player steps before a weapon they
+    // dropped is picked up as any other: past where they'd touch it, whichever way they turn
+    const int DroppedReach = (int)(MapConstants.TileGlobal * 5 / 4);
 
     /// <summary>The items the player is on (as TouchItems picks up), nearest first: what a swap picks from (Pickups.SwapWeapon)</summary>
     internal IEnumerable<Inventory> ItemsAtPlayer() =>
         ItemsInReach()?.OrderBy(touched => touched.Distance).Select(touched => touched.Item) ?? [];
 
-    // The items within the player's grabbing distance and how far off each is, in the actors' order; null for none
-    List<(Inventory Item, long Distance)>? ItemsInReach()
+    // The items within the player's grabbing distance and how far off each is, in the actors' order; null for none.
+    // Touching, a weapon they dropped isn't one until they've stepped away from it (which is noted here).
+    List<(Inventory Item, long Distance)>? ItemsInReach(bool touching = false)
     {
         var player = session.Player;
         var (fromx, fromy, fromsin, fromcos) = PlayerViewOrigin();
@@ -82,6 +87,13 @@ internal sealed class PlayerView(
                 continue;
 
             int tx = (int)item.Position.X, ty = (int)item.Position.Y;
+            if (touching && item.Temp2 > 0 && item is Weapon && Gameplay.PlayerWeapons.WasDroppedBy(item, session.PlayerState))
+            {
+                if (Math.Abs((tx << MapConstants.TileShift) + 0x8000 - player.X) <= DroppedReach
+                    && Math.Abs((ty << MapConstants.TileShift) + 0x8000 - player.Y) <= DroppedReach)
+                    continue;
+                item.Temp2 = 0;
+            }
             int gx = (tx << MapConstants.TileShift) + 0x8000 - fromx;
             int gy = (ty << MapConstants.TileShift) + 0x8000 - fromy;
             int nx = MathUtils.FixedMul(gx, fromcos) - MathUtils.FixedMul(gy, fromsin);

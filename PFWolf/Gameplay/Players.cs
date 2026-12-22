@@ -17,6 +17,7 @@ namespace PFWolf.Gameplay;
 /// <param name="PlayerColor">A player's color as this machine has it: the translation, or null if there's no such one</param>
 /// <param name="Spawned">A player's been put on the level mid-game, and why: "respawn" or "join" (game.onspawn)</param>
 /// <param name="ShowKillFeed">A versus match: tells everyone who killed the acting player</param>
+/// <param name="Loadout">The weapons someone joining as a class starts with, from what they picked (Loadouts.FromText); null for the class's own</param>
 internal sealed record PlayersHooks(
     Action<string, Entities.Actors.Actor> PlaySoundAt,
     Func<Entities.Actors.PlayerPawn, (int x, int y, int angle)> DeathmatchSpot,
@@ -30,7 +31,8 @@ internal sealed record PlayersHooks(
     Func<int> DeathDropSpeed,
     Func<string, string?> PlayerColor,
     Action<Entities.Actors.PlayerPawn, string>? Spawned = null,
-    Action? ShowKillFeed = null);
+    Action? ShowKillFeed = null,
+    Func<string, string, IReadOnlyList<string>?>? Loadout = null);
 
 /// <summary>
 /// Everyone in the game coming and going: a new game's players, putting them on a level, a
@@ -313,11 +315,15 @@ internal sealed class Players(
     internal string? PlayerName(Entities.Actors.PlayerPawn pawn) =>
         session.GameMode == GameMode.Single ? null : pawn.State.Name ?? $"Player {pawn.State.Number + 1}";
 
-    /// <summary>The acting player starts the game afresh as <paramref name="playerClass"/>: their loadout, health and lives</summary>
-    internal void StartPlayer(string playerClass)
+    /// <summary>
+    /// The acting player starts the game afresh as <paramref name="playerClass"/>: what they carry,
+    /// health and lives; with the weapons they picked (<paramref name="loadout"/>, game-info loadout), if any
+    /// </summary>
+    internal void StartPlayer(string playerClass, IReadOnlyList<string>? loadout = null)
     {
         var playerstate = session.PlayerState;
         playerstate.PlayerClass = playerClass;
+        playerstate.Loadout = loadout;
         stats.GiveStartingInventory();
 
         playerstate.Health = classes.StartingHealth;
@@ -348,7 +354,8 @@ internal sealed class Players(
         Entities.Actors.PlayerPawn pawn;
         using (session.ActAs(p))
         {
-            StartPlayer(classes.FindPlayerClass(join.PlayerClass) ?? classes.DefaultPlayerClass);
+            var playerClass = classes.FindPlayerClass(join.PlayerClass) ?? classes.DefaultPlayerClass;
+            StartPlayer(playerClass, hooks.Loadout?.Invoke(playerClass, join.Loadout));
             pawn = map.CreatePlayer(p);
             if (session.IsVersus)
             {

@@ -583,6 +583,30 @@ internal sealed class StatusBarDrawing(
         DrawWeaponCorner();
     }
 
+    /// <summary>
+    /// The weapons carried besides the one in hand (statusbar.yaml other-weapons), of
+    /// <paramref name="carried"/>, those that take up a weapon-limit's places: each its picture, in
+    /// weapon-pics or else its inventory.icon, shrunk if it says so; up to count of them, spacing
+    /// down and spacing-x across apart (just one with neither)
+    /// </summary>
+    internal void DrawOtherWeapons(IReadOnlyList<string> carried)
+    {
+        if (StatusBarHidden || StatusBar.Get("other-weapons") is not { } element)
+            return;
+        ClearBox(element);
+        int shown = element.Spacing == 0 && element.SpacingX == 0 ? 1 : Math.Max(element.Count, 1);
+        int x = element.X, y = StatusBarTop(element) + element.Y;
+        using var _ = StatusBarOrigin(element);
+        foreach (var weapon in carried.Where(w => !string.Equals(w, session.PlayerState.Weapon, StringComparison.OrdinalIgnoreCase)).Take(shown))
+        {
+            var pic = element.WeaponPics.GetValueOrDefault(weapon) ?? inventory.GetStringProperty(weapon, "inventory.icon");
+            if (!string.IsNullOrEmpty(pic))
+                graphics.DrawPicShrunk(pic, x, y, element.Shrink);
+            x += element.SpacingX;
+            y += element.Spacing;
+        }
+    }
+
     // Draws the bottom bar's own picture over where a weapon picture is (or was); false when there's
     // no such picture or bar to put back (an overlay or top bar, which redraw under their parts)
     bool RestoreBarUnderWeapon(Assets.StatusBarElement element, string? pic)

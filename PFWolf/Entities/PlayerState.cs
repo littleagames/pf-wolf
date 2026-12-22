@@ -74,6 +74,12 @@ internal sealed class PlayerState
     /// </summary>
     public string? RoleClass;
 
+    /// <summary>
+    /// The weapons picked to start with (game-info loadout, Gameplay/Loadouts.cs), which they come back
+    /// with after dying; null for their class's own player.startitem
+    /// </summary>
+    public IReadOnlyList<string>? Loadout;
+
     /// <summary>Held item counts, keyed by item type (InventoryManager reads the acting player's)</summary>
     public readonly Dictionary<string, int> Items = new(StringComparer.OrdinalIgnoreCase);
 
