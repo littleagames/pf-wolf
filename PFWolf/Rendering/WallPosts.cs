@@ -1004,6 +1004,42 @@ internal sealed class WallPosts(
         {
             byte* dest = (byte*)render.VbufPtr + render.ScreenOfs + x;
             byte col = 0;
+
+            //
+            // Nearly every wall: no ceiling to ask about row by row, and textures a power of two
+            // high, so a row wraps with a mask (right below 0 too) where Wrap divides. The same
+            // pixels as the loop under it, in about half the time; this is most of a frame.
+            //
+            if (above == int.MinValue && int.IsPow2(lowerheight) && int.IsPow2(upperheight))
+            {
+                int lowerend = lowercolumn + lowerheight - 1, upperend = uppercolumn + upperheight - 1;
+                byte* pixel = dest + (long)y * pitch;
+                long colrow = long.MinValue;    // the texel row col is for, and whose texture it's from
+                bool collower = false;
+                for (; y >= top; y--, pixel -= pitch)
+                {
+                    bool islower = (ulong)t < GameConstants.StoryFine;
+                    long row = TexelRow(t + zbase, islower ? lowerstory : upperstory);
+                    if (row != colrow || islower != collower)
+                    {
+                        colrow = row;
+                        collower = islower;
+                        col = shade[shadeofs + (islower
+                            ? lowerdata[lowerend - ((int)row & (lowerheight - 1))]
+                            : upperdata[upperend - ((int)row & (upperheight - 1))])];
+                    }
+                    *pixel = col;
+
+                    rem += RowStep;
+                    while (rem >= half)
+                    {
+                        rem -= half;
+                        t++;
+                    }
+                }
+                return;
+            }
+
             long colt = long.MinValue;  // the t col is for
             for (; y >= top; y--)
             {

@@ -8,6 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Off: its profiling code slows the renderer as a game starts (frames over 14 ms), and what it
+         makes of the drawing loops afterwards is about 8% slower a frame, measured at 1920x1080 -->
+    <TieredPGO>false</TieredPGO>
     <Platforms>AnyCPU;x64</Platforms>
 	<PublishSelfContained>true</PublishSelfContained>
 	<FileVersion>0.9.5.0</FileVersion>

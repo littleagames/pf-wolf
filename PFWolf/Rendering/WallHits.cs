@@ -42,7 +42,7 @@ internal sealed class WallHits(
         }
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
-        var mapDefs = map.GetMapData();
+        var mapDefs = MapDefs;
         var face = posts.SeenFace(vertical: true);
         bool jamb = false;
         MapTextureTranslation? mapTexture = MapTextureTranslation.None;
@@ -139,7 +139,7 @@ internal sealed class WallHits(
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
 
-        var mapDefs = map.GetMapData();
+        var mapDefs = MapDefs;
         var face = posts.SeenFace(vertical: false);
         bool jamb = false;
         MapTextureTranslation? mapTexture = MapTextureTranslation.None;
@@ -277,8 +277,39 @@ internal sealed class WallHits(
     /// every other tile)
     /// </summary>
     internal TextureAsset? WorldTexture(string name, int tilex, int tiley)
-        => assets.Find<TextureAsset>(map.ChangedTexture(tilex, tiley, name), session.GameState.TimeCount,
+    {
+        if (tracing && ReferenceEquals(name, lastname) && tilex == lasttilex && tiley == lasttiley)
+            return lasttexture;
+
+        var texture = assets.Find<TextureAsset>(map.ChangedTexture(tilex, tiley, name), session.GameState.TimeCount,
             map.AnimStart[map.TileIndex(tilex, tiley)]);
+        (lastname, lasttilex, lasttiley, lasttexture) = (name, tilex, tiley, texture);
+        return texture;
+    }
+
+    //
+    // While the walls are traced (RayTrace.WallRefresh) nothing in the level changes, so what's
+    // looked up for one column is kept for the next, which mostly shows the same tile: the mapdefs,
+    // and the last texture. Only then: between traces a script or the console can change either,
+    // even with the level's clock stopped.
+    //
+    bool tracing;
+    MapObjectTranslationAsset? tracedefs;
+    string? lastname;
+    int lasttilex, lasttiley;
+    TextureAsset? lasttexture;
+
+    MapObjectTranslationAsset MapDefs => tracing ? tracedefs ??= map.GetMapData() : map.GetMapData();
+
+    /// <summary>The walls are about to be traced: lookups are kept from here to <see cref="EndTrace"/></summary>
+    internal void StartTrace()
+    {
+        tracing = true;
+        tracedefs = null;
+        lastname = null;
+    }
+
+    internal void EndTrace() => tracing = false;
 
 
     /// <summary>
@@ -295,7 +326,7 @@ internal sealed class WallHits(
             (tilex, tiley) = (pushWalls.PWall.X, pushWalls.PWall.Y);
 
         int id = map.GetPatch(tilex, tiley);
-        if (id == 0 || map.GetMapData()?.Patches.TryGetValue(id, out var patch) != true || !patch!.IsOn(face))
+        if (id == 0 || MapDefs?.Patches.TryGetValue(id, out var patch) != true || !patch!.IsOn(face))
             return;
         render.PatchSource = WorldTexture(patch.TextureFor(face), tilex, tiley);
         render.PatchStory = patch.Story;
@@ -352,7 +383,7 @@ internal sealed class WallHits(
             return map.BlockSideTexture(tilex, tiley) is { } blockSide ? WorldTexture(blockSide, tilex, tiley) : null;
 
         MapTextureTranslation? mapTexture = null;
-        if (map.GetMapData()?.Walls.TryGetValue(id, out mapTexture) != true || mapTexture == null)
+        if (MapDefs?.Walls.TryGetValue(id, out mapTexture) != true || mapTexture == null)
             return null;
         mirrored = mapTexture.IsFlipped(face);
         return WorldTexture(mapTexture.WallFace(face), tilex, tiley);
@@ -464,7 +495,7 @@ internal sealed class WallHits(
         if (string.IsNullOrEmpty(wallpic))
         {
             MapTextureTranslation? mapTexture = MapTextureTranslation.None;
-            map.GetMapData()?.Walls.TryGetValue(render.TileHit & ~GameConstants.BitWall, out mapTexture);
+            MapDefs?.Walls.TryGetValue(render.TileHit & ~GameConstants.BitWall, out mapTexture);
             wallpic = (mapTexture ?? MapTextureTranslation.None).North;
         }
 

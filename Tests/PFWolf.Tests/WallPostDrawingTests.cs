@@ -136,6 +136,34 @@ public class WallPostDrawingTests
         Assert.That(Upward(1), Is.EqualTo(once.Concat(once).ToArray()));
     }
 
+    // A texture a power of two high is drawn by a loop of its own; the same picture three times over
+    // (192 or 384 high, which isn't one) goes through the other, and must come out the same
+    [Test]
+    public void Power_Of_Two_Textures_Draw_The_Same_Pixels_As_Others(
+        [Values(64, 128)] int size, [Values(-2, 0)] int firststory, [Values(0, -5, 37)] int scrollrow, [Values(1, 2)] int story,
+        [Values(3 * Pixel, 21 * Pixel + 97, 64 * Pixel, 300 * Pixel + 5)] int half)
+    {
+        // Arrange: a jamb below and another wall above it, seen from a story up
+        _render.FineRows = true;
+        _render.CenterY = Height / 2;
+        _render.ZBase = (story - 1) * GameConstants.TextureSize;
+        TextureAsset Thrice(TextureAsset once) => new()
+        {
+            Width = size, Height = size * 3,
+            RawData = Enumerable.Range(0, size).SelectMany(x => Enumerable.Repeat(once.RawData.Skip(x * size).Take(size), 3).SelectMany(c => c)).ToArray(),
+        };
+        var lower = Rows(size, size, first: 1);
+        var upper = Rows(size, size, first: 120);
+
+        // Act
+        _posts.DrawPost(1, half, firststory, 3, lower, 700, upper, 900, Unshaded, 0, scrollrow, 2, Height - 3);
+        _posts.DrawPost(2, half, firststory, 3, Thrice(lower), 700, Thrice(upper), 900, Unshaded, 0, scrollrow, 2, Height - 3);
+
+        // Assert
+        Assert.That(Column(1).Any(pixel => pixel != 0), Is.True);
+        Assert.That(Column(1), Is.EqualTo(Column(2)));
+    }
+
     [Test]
     public void A_Patch_128_Wide_Covers_One_Story_A_Texel_A_Row()
     {

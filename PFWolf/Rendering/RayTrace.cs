@@ -27,6 +27,7 @@ internal sealed class RayTrace(
         render.SizeCovers(render.ViewWidth);
         render.AnySeeThrough = false;
         posts.StartFrame();
+        hits.StartTrace();
 
         for (render.PixX = 0; render.PixX < render.ViewWidth; render.PixX++)
         {
@@ -224,6 +225,7 @@ internal sealed class RayTrace(
             posts.FinishColumn();
             posts.DrawPosts();
         }
+        hits.EndTrace();
     }
 
     bool VertEntry(int ystep, int xstep,int yinttemp, ref int pwallposnorm, ref int pwallposinv, ref int pwallposi)
