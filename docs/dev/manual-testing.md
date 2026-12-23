@@ -1566,6 +1566,8 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       (the script marks them again in game.onlevel), co-op, a level with patch switches.
 - [ ] Prop Hunt on PH01: disguise with Use, hide timer, hunt, decoy penalty, snap when still,
       taunts, lamp light, chase cam, lobby hide/hunt times.
+- [ ] Prop Hunt on PH02 (The Prison): **(never tried)** a full round with real players, its light by
+      eye (cells dark, failing lamps flickering), deathmatch on it.
 - [ ] Play as enemies: lobby class pick, dog bite **(never tried: damage)**, enemy class faces on
       the status bar; **(never tried)** class menu in single player with the mod.
 - [ ] Player colors in a real netgame and after a mid-game join.

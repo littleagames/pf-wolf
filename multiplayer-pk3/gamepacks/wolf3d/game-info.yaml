@@ -98,3 +98,18 @@ maps:
     floor-number: 6
     music: CORNER
     cluster: 1
+  # Drawn in the editor (maps/wolf3d/PH02.wad is its only source): cells, bunk rooms and a kitchen
+  PH02:
+    name: "The Prison"
+    deathmatch: true
+    modes: [prop-hunt, deathmatch, team-deathmatch]
+    floor-number: 7
+    music: SUSPENSE
+    cluster: 1
+    # Numbered as Four Corners' (DM01) are
+    zones:
+      5: { light: 110 }                                 # rooms' unlit floors
+      7: { light: 48 }                                  # cells and the dark halls
+      8: { light: 150, effect: flicker, low: 70 }       # under the failing lamps
+      9: { light: 130 }                                 # corridors
+      10: { light: 255 }                                # under the lamps

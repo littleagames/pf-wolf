@@ -296,6 +296,9 @@ public class Pk3ContentTests
         foreach (var name in arenas)
         {
             var map = loader.Load<MapAsset>(name);
+            // An arena saved as UWMF (PH02) is turned into planes as the game does once all's loaded
+            if (map.NeedsTranslation)
+                map = PFWolf.Loaders.Uwmf.UwmfTranslator.ToMapAsset(map.Uwmf!, mapdefs, warning => problems.Add($"{name}: {warning}"));
             var objects = map.MapData[1];
             int deathmatchStarts = objects.Count(o => mapdefs.PlayerStarts.TryGetValue(o, out var s) && s.Deathmatch);
             int StartsOf(string team) => objects.Count(o => mapdefs.PlayerStarts.TryGetValue(o, out var s) && s.Team == team);
@@ -315,9 +318,9 @@ public class Pk3ContentTests
         Assert.That(problems, Is.Empty);
     }
 
-    [TestCase("wolf3d", "wolf3d", new[] { "DM01", "DM02", "DM03", "DM04", "HE01", "PH01" })]
-    [TestCase("wolf3d-shareware", "wolf3d-shareware", new[] { "HE01", "PH01" })]
-    [TestCase("wolf3d-apogee", "wolf3d-apogee", new[] { "DM01", "DM02", "DM03", "DM04", "HE01", "PH01" })]
+    [TestCase("wolf3d", "wolf3d", new[] { "DM01", "DM02", "DM03", "DM04", "HE01", "PH01", "PH02" })]
+    [TestCase("wolf3d-shareware", "wolf3d-shareware", new[] { "HE01", "PH01", "PH02" })]
+    [TestCase("wolf3d-apogee", "wolf3d-apogee", new[] { "DM01", "DM02", "DM03", "DM04", "HE01", "PH01", "PH02" })]
     [TestCase("spear", "spear", new string[0])]
     [TestCase("spear-demo", "spear-demo", new string[0])]
     public void Wolf3ds_Arenas_Come_With_The_Multiplayer_Mod_Only(string pack, string release, string[] withMod)
