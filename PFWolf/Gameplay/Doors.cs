@@ -525,6 +525,18 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
     internal List<string>? ItemsToOpen(DoorObject door, out string missing) =>
         ItemsToOpen(inventory, door.Lock, door.MapLocks, door.LocksRequired, out missing);
 
+    /// <summary>Whether any player in the game carries what a locked door opens with (a NEEDSPLAYERKEY enemy goes through it then)</summary>
+    internal bool APlayerCanUnlock(DoorObject door)
+    {
+        foreach (var pawn in map.Players)
+        {
+            using var _ = session.ActAs(pawn.State);        // the inventory is the acting player's
+            if (ItemsToOpen(door, out string _) != null)
+                return true;
+        }
+        return false;
+    }
+
     /// <summary>
     /// The items the player opens a lock with from what they carry (a door's, or a switch's):
     /// <paramref name="lockItem"/> if any, and the first <paramref name="required"/> of

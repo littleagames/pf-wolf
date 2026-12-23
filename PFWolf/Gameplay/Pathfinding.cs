@@ -11,7 +11,8 @@ straight step costs 10 and a diagonal 14, and a diagonal step needs the tile it 
 tiles beside it open the stricter way (no door), as an enemy's own diagonal walk does (TryWalk).
 
 What's open is the walker's to say (Monster.CanPassTile): walls, solid things and monster
-blockers are shut; other actors aren't counted, as they move on. The goal itself is always open
+blockers are shut; other actors aren't counted, as they move on, but for those that never do
+(speed 0 or STATIONARY: a tree that can be shot down). The goal itself is always open
 (someone stands there).
 
 It comes out the same on every machine and demo run: ties go to the way first in a fixed order,

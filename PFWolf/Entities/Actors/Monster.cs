@@ -242,20 +242,34 @@ internal partial record Monster : Actor
 
     /// <summary>
     /// Whether it could walk onto a tile by its own rules: not a wall, a solid thing or a monster
-    /// blocker it's kept off; a door it can open or drift through (not a locked one for a
-    /// NOLOCKEDDOORS actor, none for NODOORS). Other actors don't count: they move on.
+    /// blocker it's kept off; a door it can open or drift through (CantOpen). Other actors don't
+    /// count, as they move on, unless they never will (StandsForGood).
     /// </summary>
     internal bool CanPassTile(int x, int y) => InMap(x, y) && !Blocked(x, y) && TileEntry(x, y) switch
     {
-        null or ActorMark => true,
+        null => true,
+        ActorMark mark => !StandsForGood(mark.Who),
         Wall or BlockingActor => false,
-        Door door => HasFlag("PHASEDOORS")
-            || !(HasFlag("NODOORS") || HasFlag("NOLOCKEDDOORS") && DoorObjects[door.DoorNumber].IsLocked),
+        Door door => HasFlag("PHASEDOORS") || !CantOpen(door.DoorNumber),
         _ => true,
     };
 
     /// <summary>Whether it could step onto (or past) a tile diagonally: open floor, as its diagonal walk needs (no door)</summary>
-    internal bool CanPassDiagonally(int x, int y) => InMap(x, y) && !Blocked(x, y) && TileEntry(x, y) is null or ActorMark;
+    internal bool CanPassDiagonally(int x, int y) => InMap(x, y) && !Blocked(x, y)
+        && TileEntry(x, y) is var there && (there is null || there is ActorMark mark && !StandsForGood(mark.Who));
+
+    // Something solid that will never step aside: a living actor of speed 0 (Midnight Assault's
+    // trees and barrels, a gunner in his nest) or a STATIONARY one (Blake Stone's crates). Broken
+    // or killed, it's no longer solid, and the way's open.
+    private static bool StandsForGood(Monster who) =>
+        MapManager.IsSolidActor(who) && (who.PropertyInt("speed", 1) == 0 || who.HasFlag("STATIONARY"));
+
+    /// <summary>
+    /// Whether a door is one it won't open: any for a NODOORS actor, a locked one for a
+    /// NOLOCKEDDOORS actor, and for a NEEDSPLAYERKEY one, a locked one no player has the key to
+    /// </summary>
+    private bool CantOpen(int door) => HasFlag("NODOORS") || DoorObjects[door].IsLocked
+        && (HasFlag("NOLOCKEDDOORS") || HasFlag("NEEDSPLAYERKEY") && !World.Doors.APlayerCanUnlock(DoorObjects[door]));
 
     Func<int, int, bool>? _canPass, _canPassDiagonally;
 
@@ -522,9 +536,10 @@ internal partial record Monster : Actor
                 if (HasFlag("PHASEDOORS"))
                     return 2;
 
-                // NOLOCKEDDOORS actors (Blake Stone's) don't open a door that needs a key, and
-                // NODOORS ones (its liquid alien and electro-spheres) none at all
-                if (HasFlag("NODOORS") || HasFlag("NOLOCKEDDOORS") && DoorObjects[door.DoorNumber].IsLocked)
+                // NOLOCKEDDOORS actors (Blake Stone's) don't open a door that needs a key,
+                // NEEDSPLAYERKEY ones (Midnight Assault's) only once a player has it, and NODOORS
+                // ones (Blake Stone's liquid alien and electro-spheres) none at all
+                if (CantOpen(door.DoorNumber))
                     return 0;
 
                 doornumtile = door.DoorNumber;

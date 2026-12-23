@@ -32,6 +32,7 @@ public static class ActorFlags
         new("INVENTORY.ALWAYSPICKUP", "Picked up even when it gives the player nothing (health at full, a key already held), rather than left on the floor"),
         new("KEEPSOLID", "Dead, it still blocks its tile as it did alive, wherever its body goes (Blake Stone's broken alien canisters and empty gurneys)"),
         new("KEEPTILEONDEATH", "Dying between two tiles, it counts as on the one it was walking to rather than the one it's over (Mecha Hitler, so the Hitler it becomes doesn't jump a tile). It doesn't make the body block: that's KEEPSOLID"),
+        new("NEEDSPLAYERKEY", "Opens a locked door only once a player carries what it needs (Midnight Assault's soldiers: never a door only a switch opens)"),
         new("NODISGUISE", "A decoration no Prop Hunt prop can look like (a puddle flat on the floor)"),
         new("NODOORS", "Never opens doors (Wolf3D's dogs and fake Hitlers, Blake Stone's liquid alien)"),
         new("NOKNOCKBACK", "Never shoved by a hit (knockback, weapon.knockback): a tree, a lamp post. Wall sprites and STATIONARY actors never are"),

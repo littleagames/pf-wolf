@@ -1002,7 +1002,7 @@ the keypad's note and code open its closet)
       top centre) and how it looks; a `game.command` typed in the console.
 - [ ] **(never tried)** A* chasing in real levels (`game.onchasedir` returning `monster:pathto(target)`;
       ScriptHookGameTests covers one guard round one wall): many enemies at once (frame time with
-      `perf`), locked doors and NOLOCKEDDOORS/NODOORS enemies, dogs (they dodge), Blake Stone's
+      `perf`), locked doors and NOLOCKEDDOORS/NEEDSPLAYERKEY/NODOORS enemies, dogs (they dodge), Blake Stone's
       enemies, a 256x256 UWMF level, a pushwall moving across a path, and a netgame staying in step.
 - [ ] **(never tried)** `actor:move(dx, dy)` in play (ScriptMoveGameTests covers the player against
       walls and a living guard's 3/8-tile limit): a dead body sliding (and staying on the tile it
