@@ -215,6 +215,24 @@ public class StoriesTests
         Assert.That(_map.MapSpot(10, 10, 0), Is.EqualTo(WallId));      // plane 0 keeps the wall either way
     }
 
+    [TestCase(0, 0, false, true)]       // a room's ceiling
+    [TestCase(3, 5, false, false)]      // a tunnel: its rock rests on the ceiling, which is 2 stories up here
+    [TestCase(4, 5, false, true)]       // rock higher than the ceiling leaves it in view
+    [TestCase(3, 5, true, true)]        // a wall's tile isn't a tunnel
+    public void A_Ceiling_Counts_As_In_View_Unless_A_Block_Rests_On_It(int start, int stop, bool wall, bool inview)
+    {
+        // Arrange
+        Assert.That(_map.AnyCeilingInView(), Is.False);
+        _map.CeilingFlat[_map.TileIndex(10, 10)] = new TextureAsset();
+        _map.HasCeilingFlats = true;
+        (_map.BlockStarts[10, 10], _map.BlockStops[10, 10]) = ((byte)start, (byte)stop);
+        if (wall)
+            Wall(10, 10);
+
+        // Act / Assert
+        Assert.That(_map.AnyCeilingInView(), Is.EqualTo(inview));
+    }
+
     [Test]
     public void A_Wall_On_The_Maps_Edge_Stays_Solid_On_Any_Story()
     {

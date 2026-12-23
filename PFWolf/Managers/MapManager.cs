@@ -1278,6 +1278,24 @@ internal class MapManager
         && !(BlockStarts[x, y] <= LevelWallStories && LevelWallStories <= BlockStops[x, y])
         && !(UpperStops[x, y] != 0 && UpperStarts[x, y] <= LevelWallStories && LevelWallStories <= UpperStops[x, y]);
 
+    /// <summary>
+    /// Whether any tile's ceiling flat can hide walls above the level's ceiling. An open tile whose
+    /// block rests on the ceiling (a tunnel's rock, starting the story over the level's walls)
+    /// doesn't count: the block's underside is in the same place and hides them itself. Worked out
+    /// afresh, as blocks change while a level's played; it stops at the first it finds.
+    /// </summary>
+    internal bool AnyCeilingInView()
+    {
+        if (!HasCeilingFlats)
+            return false;
+        for (int y = 0; y < MapHeight; y++)
+            for (int x = 0; x < MapWidth; x++)
+                if (CeilingFlat[TileIndex(x, y)] != null
+                    && !(TileMap[x, y] == 0 && BlockStops[x, y] != 0 && BlockStarts[x, y] == LevelWallStories + 1))
+                    return true;
+        return false;
+    }
+
     /// <summary>The story a tile's (first) block starts at: 1 unless the height plane says otherwise</summary>
     internal int BlockStart(int x, int y) => BlockStops[x, y] != 0 ? BlockStarts[x, y] : 1;
 

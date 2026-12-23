@@ -586,7 +586,7 @@ internal sealed partial class SkyAndFlats(
         if (render.OpaqueCeiling || CeilingStories * GameConstants.TextureSize <= render.ViewEyeZ)
             return;                     // clipped whole (WallPosts), or never seen
         bool showCeilings = ShowCeilings();
-        if (skyBehind && !(map.HasCeilingFlats && showCeilings))
+        if (skyBehind && !(showCeilings && map.AnyCeilingInView()))
             return;                     // nothing but sky over the walls
         clipFlats = showCeilings ? map.CeilingFlat : NoFlats(map.CeilingFlat.Length);
         clipNumerator = render.HeightNumerator * 32.0 * CeilingHalves;

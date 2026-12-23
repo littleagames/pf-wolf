@@ -377,6 +377,21 @@ internal sealed class WallPosts(
             AddCellFloor(render.GroundStory, firsts[0]);
     }
 
+    /// <summary>
+    /// Whether the wall the trace has just hit (HitFirst to HitStories, at PostHeight) is past the
+    /// nearest wall and has no open row to show in: it'd draw nothing and close no rows, so there's
+    /// no need for its texture, its light or a post. Most of the tiles inside a thick tall wall are.
+    /// </summary>
+    internal bool HiddenBehindWall()
+    {
+        if (!render.ColumnHit)
+            return false;
+        FlushPlain();           // as QueuePost does first: they close rows
+        FlushRun();
+        int top = render.OpaqueCeiling ? Math.Min(render.HitStories, render.CeilingStory) : render.HitStories;
+        return !FaceCanShow(render.PostHeight, render.HitFirst, Math.Max(top, render.HitFirst));
+    }
+
     // Whether a block's face from story first up to story top (from the player's floor), height entry
     // where the trace enters its tile, has any of the column's open rows to show in
     bool FaceCanShow(int entry, int first, int top) =>

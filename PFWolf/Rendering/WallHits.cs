@@ -42,6 +42,8 @@ internal sealed class WallHits(
         }
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
+        if (posts.HiddenBehindWall())
+            return;
         var mapDefs = MapDefs;
         var face = posts.SeenFace(vertical: true);
         bool jamb = false;
@@ -138,6 +140,8 @@ internal sealed class WallHits(
 
         render.PostHeight = posts.CalcHeight();
         render.PostX = render.PixX;
+        if (posts.HiddenBehindWall())
+            return;
 
         var mapDefs = MapDefs;
         var face = posts.SeenFace(vertical: false);

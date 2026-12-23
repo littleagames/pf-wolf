@@ -207,6 +207,27 @@ public class WallPostsTests
     }
 
     [Test]
+    public void A_Wall_Past_The_Nearest_Is_Hidden_Unless_It_Stands_Over_Whats_Covered()
+    {
+        // Arrange: a one-story wall two tiles off, and the rows from its top down covered by a nearer one
+        _render.ViewHeight = 160;
+        _render.HeightNumerator = 0x10000;
+        _posts.StartColumn();
+        _render.PostHeight = _posts.HeightAt(12 * Tile, 10 * Tile + Tile / 2);
+        (_render.HitFirst, _render.HitStories) = (0, 1);
+        _posts.Occlude(_posts.RowAt(_render.PostHeight, 1), 159);
+
+        // Act / Assert
+        Assert.That(_posts.HiddenBehindWall(), Is.False);       // the nearest wall is always drawn
+        _render.ColumnHit = true;
+        Assert.That(_posts.HiddenBehindWall(), Is.True);
+        _render.HitStories = 2;
+        Assert.That(_posts.HiddenBehindWall(), Is.False);       // its second story shows over the nearer one
+        (_render.OpaqueCeiling, _render.CeilingStory) = (true, 1);
+        Assert.That(_posts.HiddenBehindWall(), Is.True);        // but not above the level's ceiling
+    }
+
+    [Test]
     public void A_Walls_Stories_Are_Counted_From_The_Players_Floor()
     {
         _map.LevelWallStories = 8;
