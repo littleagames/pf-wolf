@@ -37,7 +37,8 @@ public class ScriptHookGameTests
         }
     }
 
-    private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500;
+    private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500,
+        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502;
 
     // Prints each hook as it's called, and the player's health each second
     private const string HookScript = """
@@ -203,6 +204,58 @@ public class ScriptHookGameTests
         Assert.That(guard, Has.Some.Matches<(int X, int Y)>(at => at.X < 16), "it never got past the wall");
     }
 
+    // Sets the first enemy off after the player three seconds in (actor:alert), and prints what it came to
+    private const string AlertScript = """
+        game.onsight(function(monster, target) print("HOOK sight " .. monster.name .. " " .. (game.time() >= 210 and "told" or "early")) end)
+        game.ondamage(function(victim) if victim.isplayer then return 0 end end)
+        local done = false
+        game.ontick(function()
+          if done or game.time() < 210 then return end
+          done = true
+          local player = game.players()[1]
+          for _, actor in ipairs(game.actors()) do
+            if not actor.isplayer and actor.health > 0 then
+              print("HOOK before " .. actor.state .. " " .. tostring(actor.alerted) .. " " .. tostring(actor:canhear()))
+              local speed = actor.speed
+              print("HOOK alert " .. tostring(actor:alert()) .. " " .. actor.state .. " " .. tostring(actor.alerted) .. " " .. tostring(actor.speed > speed))
+              print("HOOK again " .. tostring(actor:alert()) .. " player " .. tostring(player:alert()) .. " " .. tostring(player.alerted))
+              return
+            end
+          end
+        end)
+        """;
+
+    [TestCase(GuardFacingEast, "Guard")]
+    [TestCase(WaitingGuardFacingEast, "WaitingGuard")]      // in ambush
+    public void An_Enemy_Told_Of_The_Player_By_A_Script_Goes_After_Them(int thing, string name)
+    {
+        // Arrange: a wall right across the room between them, so it never sees the player for itself
+        (int, int)[] wall = [(14, 30), (14, 31), (14, 32), (14, 33), (14, 34)];
+        var mod = WriteArena(AlertScript, wall, (11, PlayerFacingEast), (16, thing));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 350));
+
+        // Assert: once, and only an enemy
+        Assert.That(lines, Is.EqualTo(new[]
+        {
+            "HOOK before Spawn false true", $"HOOK sight {name} told", "HOOK alert true Chase true true", "HOOK again false player false false",
+        }));
+    }
+
+    [Test]
+    public void A_Blind_Enemy_Cannot_Be_Told_Of_The_Player()
+    {
+        // Arrange
+        var mod = WriteArena(AlertScript, (11, PlayerFacingEast), (16, BlindGuardFacingEast));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 350));
+
+        // Assert
+        Assert.That(lines, Is.EqualTo(new[] { "HOOK before Spawn false true", "HOOK alert false Spawn false false", "HOOK again false player false false" }));
+    }
+
     /// <summary>
     /// A mod in the work folder: MAP01 as one room (x 10-22, y 30-34) with the things given along
     /// its middle row (y 32), at their x, and the hook script
@@ -236,10 +289,14 @@ public class ScriptHookGameTests
               parent: Guard
               properties:
                 health: 30000
+            WaitingGuard: { parent: Guard, flags: [AMBUSH] }
+            BlindGuard: { parent: Guard, flags: [BLIND] }
             """);
         File.WriteAllText(Path.Combine(mod, "mapdefs", "arena.yaml"), $$"""
             things:
               {{ToughGuardFacingWest}}: { class: ToughGuard, angles: 180 }
+              {{WaitingGuardFacingEast}}: { class: WaitingGuard, angles: 0 }
+              {{BlindGuardFacingEast}}: { class: BlindGuard, angles: 0 }
             """);
         File.WriteAllText(Path.Combine(mod, "scripts", "hooks.lua"), script);
         return mod;

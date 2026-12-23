@@ -1495,6 +1495,30 @@ internal partial record Monster : Actor
         World?.Scripts?.RunSightHooks(this, TargetIfAny);     // game.onsight (Scripting/GameScripts.cs)
     }
 
+    /// <summary>Whether it's alive and after someone (AttackMode, which a corpse keeps from its life)</summary>
+    internal bool IsAlerted => RuntimeFlags.Has(ObjFlags.AttackMode) && Hitpoints > 0;
+
+    /// <summary>
+    /// Told of the players by someone else (the scripts' actor:alert, as Midnight Assault's
+    /// AlertVisibleEnemies): it's after them at once as if it had seen them, waiting in ambush or
+    /// asleep out of reach as it may have been. False for one that wouldn't: dead, after someone
+    /// already, busy, BLIND, or with no one to go after (its own side, `notarget`).
+    /// </summary>
+    internal bool Alert()
+    {
+        if (IsRemoved || !RuntimeFlags.Has(ObjFlags.Shootable) || RuntimeFlags.Has(ObjFlags.AttackMode)
+            || HasFlag("BLIND") || Retreating || IsBusyReviving || !ResolvedStates.ContainsKey("Chase")
+            || World.Session.NoTarget || !HasFoe)
+            return false;
+
+        RuntimeFlags &= ~(ObjFlags.Ambush | ObjFlags.Friendly);
+        Temp2 = 0;      // it may have been about to notice them itself (SightPlayer's countdown)
+        if (Active == ActiveType.No)
+            Active = ActiveType.Yes;
+        FirstSighting();
+        return IsAlerted;
+    }
+
     /// <summary>
     /// After the player from now on, as one that's seen them (FirstSighting, without its sound):
     /// the Chase state, the chase speed, and attacking. A_SpawnEnemy's "alert" spawns them so.

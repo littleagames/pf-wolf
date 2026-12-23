@@ -208,6 +208,14 @@ internal sealed partial class GameScripts(
                 long reach = Arg(c, 2).Type == LuaValueType.Number ? (long)(NumberArg(c, 2, 0) * MapConstants.TileGlobal) : long.MaxValue;
                 return c.Return(ActorArg(c, 1) is Entities.Actors.PlayerPawn pawn && session.IsTargetable(pawn) && projectileActions.CanSee(self, pawn, reach));
             }),
+            // As SightPlayer asks of a noise: its area joined to a player's by open doors
+            ["canhear"] = Method("canhear", (c, self) =>
+                c.Return(self.AreaNumber >= map.Floors.NumAreas || session.Areas.AreaByPlayer[self.AreaNumber] != 0)),
+            ["alert"] = Method("alert", (c, self) =>
+            {
+                ChangesTheGame(c, "actor:alert");
+                return c.Return(self is Entities.Actors.Monster monster && monster.Alert());
+            }),
             ["nearestplayer"] = Method("nearestplayer", (c, self) =>
             {
                 var (x, y) = projectileActions.LookoutPoint(self);
@@ -295,6 +303,7 @@ internal sealed partial class GameScripts(
                 "inwall" => c.Return(projectileActions.IsInWall(self)),
                 "removed" => c.Return(self.IsRemoved),
                 "isplayer" => c.Return(self is Entities.Actors.PlayerPawn),
+                "alerted" => c.Return(self is Entities.Actors.Monster { IsAlerted: true }),
                 "vehicle" => c.Return(self is Entities.Actors.PlayerPawn { State.Vehicle: { } vehicle } ? vehicle : LuaValue.Nil),
                 "weapon" => c.Return(self is Entities.Actors.PlayerPawn { State.Weapon: { } weapon } ? weapon : LuaValue.Nil),
                 "shooter" => c.Return(LuaActor.Of(self.Shooter)),

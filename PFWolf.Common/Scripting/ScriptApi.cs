@@ -172,6 +172,7 @@ public static class ScriptApi
         Field("inwall", "Whether it stands inside a wall (mapdefs in-wall: true)"),
         Field("removed", "Whether it's gone from the level"),
         Field("isplayer", "Whether it's a player"),
+        Field("alerted", "Whether it's a living enemy that's after someone (actor:alert sets one off)"),
         Field("vehicle", "For a player riding a vehicle (Gameplay/Vehicles.cs), the class of what they boarded; nil when they're on foot, and for anything else"),
         Field("weapon", "For a player, the class of the weapon in hand (nil with none, and for anything else); set it to one they hold to take that up", settable: true),
         Field("shooter", "For a projectile, the actor that fired it"),
@@ -195,6 +196,10 @@ public static class ScriptApi
         Method("distanceto", "actor:distanceto(other)", "How far another actor is, in tiles"),
         Method("angleto", "actor:angleto(other)", "The angle to another actor, in degrees, from where it looks out (a wall's face)"),
         Method("cansee", "actor:cansee(player[, tiles])", "Whether there's a clear line to a player (within that many tiles); one in a wall sees only out of its face"),
+        Method("canhear", "actor:canhear()", "Whether a noise a player makes would reach it: its area is joined to a player's by open doors"),
+        Method("alert", "actor:alert()",
+            "Sets an enemy off after the players as if it had seen them (its sight sound, game.onsight, its chasing speed), even one waiting in ambush; true if it did. "
+            + "Not one that's dead or after someone already, BLIND, or with no one to go after"),
         Method("nearestplayer", "actor:nearestplayer()", "The nearest player who can be aimed at, or nil"),
         Method("weapons", "player:weapons()", "The weapons a player holds, as a list of classes in slot order (empty for anything else)"),
         Method("count", "player:count(item)", "How many of an item (a weapon, ammo, a key...) a player holds; 0 for anything else"),
