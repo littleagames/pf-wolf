@@ -4,7 +4,9 @@
 #   SecretDocuments    the documents: an item to pick up; scripts/mission.lua completes the
 #                      "documents" objective as it's taken
 #   MissionExitMarker  nothing to see: marks the exit, for the HUD's compass to point at
-#   ReinforcementSpot  nothing to see: where the script brings SS in when time runs out
+#   ReinforcementSpot  nothing to see: where SS come in when time runs out. The script sends it to
+#                      its Reinforce state, whose A_SpawnEnemy puts one there as if the map had,
+#                      then sets it off. BlakeMonster is the class that has A_SpawnEnemy, for any game
 TargetOfficer:
   parent: Officer
   properties:
@@ -26,6 +28,10 @@ MissionExitMarker:
       - TNT1 A -1
 
 ReinforcementSpot:
+  parent: BlakeMonster
   states:
     Spawn:
+      - TNT1 A -1
+    Reinforce:
+      - { frame: TNT1 A 0, action: A_SpawnEnemy("SS") }
       - TNT1 A -1

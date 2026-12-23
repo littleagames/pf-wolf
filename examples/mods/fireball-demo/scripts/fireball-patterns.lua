@@ -16,7 +16,7 @@ game.onlevel(function(reason, map)
   end
 end)
 
--- Every 12 seconds of the level's time, each skull pile and bone pile with a player within 6
+-- Every 12 seconds of the level's time, each skeleton and bone pile with a player within 6
 -- tiles of it erupts: a ring of 12 fireballs at once, besides its usual pattern. Whether it's
 -- time is worked out from game.time() alone, which saved games keep, so nothing has to be
 -- remembered in Lua. game.time() is the level's time as this tic began; tics are about to pass.

@@ -10,3 +10,11 @@ Player:
       Pistol: 1
       GatlingGun: 1
       Clip: 999
+
+# The fort's ammo boxes: Wolf3D has no picture for one (it's Spear of Destiny's), so they look like
+# its clips, but still give 25 bullets
+ClipBox:
+  extend: true
+  states:
+    Spawn:
+      - CLIP A -1

@@ -93,20 +93,20 @@ SpiralFireball:
   properties:
     speed: 3072
 
-# A pile of skulls that, with a player within 4 tiles, sprays a two-armed spiral: a pair of
+# A skeleton on the floor that, with a player within 4 tiles, sprays a two-armed spiral: a pair of
 # fireballs every 8 tics, each pair turned 20 degrees on (A_FireSpiral). Once the player is
 # out of reach it rests for half a second before looking again.
 FireballSpiral:
   states:
     Spawn:
-      - frame: SKPI A 10
+      - frame: SKEL A 10
         action: A_JumpIfPlayerWithin(4, "Fire")
     Fire:
-      - frame: SKPI A 8
+      - frame: SKEL A 8
         action: A_FireSpiral("SpiralFireball", 20, 2)
-      - frame: SKPI A 0
+      - frame: SKEL A 0
         action: A_JumpIfPlayerWithin(4, "Fire")
-      - frame: SKPI A 35
+      - frame: SKEL A 35
         next-state: Spawn
 
 # At the player, a quick burst of two, then a rest; now and then (64 in 256) a third

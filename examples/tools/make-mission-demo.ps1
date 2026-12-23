@@ -21,10 +21,10 @@ $modDir = Get-ModDir 'mission-demo'
 $ma = Open-MidnightAssault $MidnightAssault
 
 # The radio set: Midnight Assault's comms console, a wall of grilles, dials and switches
-Copy-MAPicture $ma 'Wall-095.bmp' "$modDir\textures\MDRADIO.png"
+Copy-MAPicture $ma 'CommsPanel.bmp' "$modDir\textures\MDRADIO.png"
 
 # Shot up: the same console, scorched round a smashed hole in its middle with wires hanging out
-$wreck = Read-MAPicture $ma 'Wall-095.bmp'
+$wreck = Read-MAPicture $ma 'CommsPanel.bmp'
 for ($y = 0; $y -lt 64; $y++) {
     for ($x = 0; $x -lt 64; $x++) {
         $d = [Math]::Sqrt(($x - 28) * ($x - 28) + ($y - 34) * ($y - 34) * 1.4)
@@ -46,7 +46,7 @@ Add-Rect $g @(200, 40, 30) 38 36 1 7
 $g.Dispose()
 $wreck.Save("$modDir\textures\MDRADIOX.png", [Drawing.Imaging.ImageFormat]::Png)
 $wreck.Dispose()
-"Wrote $modDir\textures\MDRADIOX.png (Midnight Assault's Wall-095.bmp, wrecked)"
+"Wrote $modDir\textures\MDRADIOX.png (Midnight Assault's CommsPanel.bmp, wrecked)"
 
 # The documents: Midnight Assault's papers, spread on the floor, and the sound of taking them
 Copy-MAPicture $ma 'LOGBB0.bmp' "$modDir\sprites\MDDOA0.png"

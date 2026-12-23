@@ -1,8 +1,8 @@
 -- The Mission Demo's script, showing the event hooks working together:
 --   game.onhud        the objectives panel, the time left and a compass to the exit, drawn over
 --                     the view every frame (game.drawpic, game.drawtext, game.viewsize)
---   game.onlevel      the documents objective added to the level (A_AddObjective)
---   game.onpickup     taking the documents completes it (A_CompleteObjective)
+--   game.onlevel      the documents objective added to the level (game.addobjective)
+--   game.onpickup     taking the documents completes it (game.completeobjective)
 --   game.onobjective  word once everything the exit needs is done
 --   game.ontimeup     reinforcements when the clock runs out, instead of the player dying
 --   game.ontally      a line on the level's tally saying how the mission went
@@ -51,7 +51,7 @@ game.onlevel(function(reason, map)
   end
   if map ~= MAP then return end
   if reason == "new" or reason == "restarted" then
-    game.trigger(0, "A_AddObjective", "documents")
+    game.addobjective("documents")
   end
   if reason == "new" then
     game.message("Get the documents and wreck the radios, then get out. Four minutes.")
@@ -61,7 +61,7 @@ end)
 
 game.onpickup(function(player, item, amount)
   if item.name == "SecretDocuments" then
-    game.trigger(0, "A_CompleteObjective", "documents")
+    game.completeobjective("documents")
   end
 end)
 
@@ -74,13 +74,15 @@ game.onobjective(function(name, done, total)
   end
 end)
 
--- Time's up: SS come in at each of the level's reinforcement spots and go straight for you.
+-- Time's up: SS come in at each of the level's reinforcement spots and go straight for you
+-- (the spot's Reinforce state, in actordefs/mission.yaml, brings one in with A_SpawnEnemy.
+-- actor:alert then sets it off as if it had seen you, however many shut doors are in between).
 -- Returning true says the script has seen to it, so nobody dies of it.
 game.ontimeup(function()
   for _, spot in ipairs(game.actors("ReinforcementSpot")) do
-    local ss = spot:spawn("SS")
-    if ss then ss:jump("Chase") end
+    spot:jump("Reinforce")
   end
+  for _, ss in ipairs(game.actors("SS")) do ss:alert() end
   game.message("Out of time: reinforcements!")
   return true
 end)

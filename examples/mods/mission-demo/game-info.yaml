@@ -6,7 +6,7 @@ setting-defaults:
 
 # Level objectives, by name: what counts toward each is in the level's definitions (the radios'
 # destructible blocks, the officers' `objective` property; the documents, the script's
-# A_CompleteObjective). Messages fill in each %d in turn. blocks-exit keeps the elevator shut
+# game.completeobjective). Messages fill in each %d in turn. blocks-exit keeps the elevator shut
 # until that one's done. marker marks each one still to do over the view (through walls) and on
 # the automap, with marker-label under it in marker-color; the documents and the exit, which the
 # level doesn't count itself, the script marks (game.marker). Options -> Game Options ->

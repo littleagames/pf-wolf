@@ -40,7 +40,7 @@ $Layout = @(
     '##...........##'   #      the pattern hall (the scripts' patterns)
     '##...........##'
     '#>...........<#'   #      sweepers either side, fanning back and forth
-    '##.....*.....##'   # y=44 the skull pile's spiral
+    '##.....*.....##'   # y=44 the skeleton's spiral
     '#>...........<#'
     '##...........##'
     '##...........##'

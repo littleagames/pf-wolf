@@ -655,7 +655,7 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
 Work north from the start to the exit. The trap shooters sit inside eagle walls and fire out
 of their faces once they see you:
 
-- **The pattern hall,** where you start, shows the script's patterns: the skull pile in the
+- **The pattern hall,** where you start, shows the script's patterns: the skeleton in the
   middle sprays a two-armed spiral while you're within 4 tiles, the walls either side sweep
   their fire back and forth across the hall, and the wall by the start launches homing
   fireballs that steer after you for a while, then fly straight on.
@@ -757,7 +757,7 @@ Hooks are functions the game calls itself, not from a state. Add them when the s
   time as they began.
 
 A hook that errors three times is switched off. The demo's script uses both: a word for the
-player as a level starts, and an eruption of fireballs from the bone and skull piles every 12
+player as a level starts, and an eruption of fireballs from the bone pile and the skeleton every 12
 seconds, worked out from `game.time()` alone so that nothing needs saving.
 
 So that demos, network games and saved games come out the same everywhere, a script works only
@@ -1543,8 +1543,8 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
 - `mapdefs/triggers.yaml`: object 840, the nook's floor trigger: `activation: walk`, `secret:
   true`, and its action `A_SpawnItem("ExtraLife")`.
 - `scripts/secrets-demo.lua`: `game.onsecret`, called for every secret found (pushwalls and
-  secret triggers alike), counting them on the player's `temp1` (kept in saved games) and saying
-  how many of the level's there are.
+  secret triggers alike), saying how many have been found and how many the level has
+  (`game.stat("secret")`, the game's own count, which saved games keep).
 - `game-info.yaml`: turns messages over the view on, for the script's.
 
 The levels are made by `tools/make-secrets-demo.ps1` (ASCII layouts). Edit it and run it again:
@@ -1710,11 +1710,12 @@ It replaces Floors 1 and 2, so switch on only one of the level demos at a time.
     of each are done, `game.time()` for the clock and the player's and the exit marker's places
     and the player's `angle` for the compass.
   - `game.onlevel` and `game.onpickup`: the documents are an item the level doesn't count by
-    itself, so the script adds one to do (`game.trigger(0, "A_AddObjective", "documents")`) and
-    completes it when they're taken (`A_CompleteObjective`).
+    itself, so the script adds one to do (`game.addobjective("documents")`) and
+    completes it when they're taken (`game.completeobjective`).
   - `game.onobjective`: word once everything the exit needs is done.
-  - `game.ontimeup`: returning true sees to the time running out itself; it spawns SS at the
-    markers (`actor:spawn`) and sends them chasing (`actor:jump("Chase")`).
+  - `game.ontimeup`: returning true sees to the time running out itself; it sends
+    each reinforcement marker to its `Reinforce` state (`actor:jump`), whose
+    `A_SpawnEnemy("SS")` brings in an SS, then sets them all after you (`actor:alert`).
   - `game.ontally`: text for the tally (intermission.yaml's `script` place).
   - `game.command`: the `objectives` console command.
   - `game.marker`: a marker on the documents (one on an actor goes when it's taken), and on the
@@ -2154,7 +2155,7 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
 - `scripts/music.lua`:
   - `game.onmusic(function(map, song) ... end)`, asked as a level's song is about to start (or
     start again after the menu), on this machine alone: the song it returns plays instead.
-  - `game.ontick`, each tic: whether anything's chasing you (its `state`), and `game.music(song)`
+  - `game.ontick`, each tic: whether anything's after you (`actor.alerted`), and `game.music(song)`
     to change the song for the rest of the level.
   - `game.ambient(sound)`: a sound looped as the ambience (nil stops it; asking for the one
     playing changes nothing, so it's asked each tic): the hum, while you stand on a tile with tag
@@ -2891,7 +2892,8 @@ on for `god`: `--cheats`).
   20,000 of them still make Floor 3 a 3 MB file.
 - `actordefs/swarm.yaml`: `Player` with `extend: true`, so only the properties given change: the
   chain gun and 999 bullets at the start (`player.startitem`), and room for them
-  (`player.maxamount`).
+  (`player.maxamount`). `ClipBox` too, for its picture: the ammo box's own is Spear of Destiny's,
+  so in Wolf3D it's drawn as a clip.
 - `statusbar.yaml`: the ammo number, three digits wide and a digit further left.
 - `game-info.yaml`: the floor and ceiling colors, and longer par times.
 

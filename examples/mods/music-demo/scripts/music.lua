@@ -16,11 +16,10 @@ local HUM_TAG = 1
 local fighting = false
 local quietsince = 0
 
-local CHASING = { Chase = true, Attack = true, Pain = true, Pain1 = true }
-
+-- actor.alerted: a living enemy that's after someone, whatever it's doing about it just now
 local function hunted()
   for _, a in ipairs(game.actors()) do
-    if not a.isplayer and a.health > 0 and CHASING[a.state] then return true end
+    if a.alerted then return true end
   end
   return false
 end
