@@ -1957,6 +1957,10 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       (raw-data-map.yaml and mapdefs walls follow); a level using an unnamed wall gets the F7
       check warning.
 
+- [ ] **(never tried)** The level tutorials (docs/manual/tutorials: first-level, doors-keys-tags,
+  your-own-episode, textures-and-sounds), followed by hand in the editor from an empty folder. Their
+  finished mod was generated and played by a script; the clicks weren't.
+
 ## 2.18 Fonts (Ctrl+Shift+F)
 
 - [ ] Wolf3D: every font listed, previews and character grids look as in the game; text,

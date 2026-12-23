@@ -100,6 +100,7 @@ level of its own would give its switch a new wall id, used only where it's place
 
 ## Where next
 
+- [Doors, keys and tags](./doors-keys-tags) draws a level with a lever that opens a tagged door.
 - The [Switch Demo](../../../examples/mods/switch-demo) has nine switch stations on tagged tiles:
   a door, lights, a wall pushed into a secret room, flags hung and taken down, light zones and
   scrolling walls.

@@ -10,8 +10,10 @@ textures and sprites, sounds, palettes, fonts, texts, scripts and the definition
 the way PFWolf does, pfwolf.pk3 with your mods laid over it, and it saves into a mod, a folder or
 a `.pk3`, never into pfwolf.pk3 or the original data files.
 
-It opens Wolfenstein 3D (retail, Apogee and shareware), Spear of Destiny and its demo, and the
-stand-alone games mods add. Blake Stone's games aren't in it yet.
+It opens Wolfenstein 3D (retail, Apogee and shareware), Spear of Destiny and its demo, Blake
+Stone's Aliens of Gold (and its shareware) and Planet Strike, and the stand-alone games mods add.
+
+New to it? [Your first level](../tutorials/first-level) draws a small level from start to finish.
 
 | Page | What it's for |
 | --- | --- |
