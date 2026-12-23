@@ -38,7 +38,7 @@ public class ScriptHookGameTests
     }
 
     private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500,
-        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502, SleepingGuardFacingWest = 503, PlayerFacingWest = 22;
+        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502, SleepingGuardFacingWest = 503, PlayerFacingWest = 22, SpawnSpot = 504;
 
     // Prints each hook as it's called, and the player's health each second
     private const string HookScript = """
@@ -271,6 +271,68 @@ public class ScriptHookGameTests
         Assert.That(lines, Is.EqualTo(new[] { "HOOK before Spawn false true", "HOOK alert false Spawn false false", "HOOK again false player false false" }));
     }
 
+    // Three seconds in, an unseen spot brings in a guard (actor:spawn), behind a wall from the player, and
+    // sets it off a second later; it's followed from there, and as it dies
+    private const string SpawnScript = """
+        game.ondamage(function(victim) if victim.isplayer then return 0 end end)
+        game.onkill(function(victim) print("HOOK kill " .. victim.name .. " " .. tostring(victim.alerted)) end)
+        game.onactorspawn(function(actor) if actor.name == "Guard" or actor.name == "Smoke" then print("HOOK actorspawn " .. actor.name) end end)
+        local guard, x, y, alerted, moved, dead
+        game.ontick(function()
+          if not guard and game.time() >= 210 then
+            local spot = game.actors("SpawnSpot")[1]
+            guard = spot:spawn("Guard")
+            x, y = guard.x, guard.y
+            print("HOOK guard " .. guard.state .. " " .. tostring(guard.health > 0) .. " " .. tostring(guard.speed > 0)
+              .. " " .. tostring(x == spot.x and y == spot.y) .. " " .. guard.faction .. " " .. tostring(guard.alerted))
+            local puff = spot:spawn("Smoke")
+            print("HOOK smoke " .. puff.health .. " " .. puff.speed)
+            local friend = game.players()[1]:spawn("Guard")
+            print("HOOK friend " .. friend.faction)
+            friend:remove()
+            print("HOOK none " .. tostring(spot:spawn("NoSuchThing")))
+          end
+          if guard and not alerted and game.time() >= 280 then
+            alerted = true
+            print("HOOK alert " .. tostring(guard.x == x and guard.y == y) .. " " .. tostring(guard:alert()) .. " " .. guard.state .. " " .. tostring(guard.alerted))
+          end
+          if alerted and not moved and (guard.x ~= x or guard.y ~= y) then
+            moved = true
+            print("HOOK moved")
+          end
+          if moved and not dead and guard.state == "Death" then
+            dead = true
+            print("HOOK corpse " .. tostring(guard.health > 0) .. " " .. tostring(guard.alerted) .. " " .. tostring(guard:alert()))
+          end
+        end)
+        """;
+
+    [Test]
+    public void An_Enemy_A_Script_Spawns_Is_Alive_And_No_Longer_Alerted_Once_Killed()
+    {
+        // Arrange: a wall right across the room between the player and the spot, so it never sees them
+        (int, int)[] wall = [(14, 30), (14, 31), (14, 32), (14, 33), (14, 34)];
+        var mod = WriteArena(SpawnScript, wall, (11, PlayerFacingEast), (18, SpawnSpot));
+
+        // Act: killed by the cheat, which leaves its health as it was
+        var (exitCode, output) = HeadlessGame.Run(_workFolder, "wolf3d", "wait 600; count; killall; wait 100; count; quit", Timeout,
+            ["--warp", "MAP01", "--cheats"], mod);
+
+        // Assert
+        var log = string.Join(Environment.NewLine, output.TakeLast(40));
+        TestContext.Out.WriteLine(log);
+        Assert.That(exitCode, Is.Zero, log);
+        Assert.That(output, Has.None.Contains("Exception").And.None.StartsWith("Script game."), log);
+        Assert.That(output.Where(line => line.StartsWith("HOOK ")), Is.EqualTo(new[]
+        {
+            "HOOK guard Spawn true true true axis false", "HOOK smoke 0 0", "HOOK friend allies", "HOOK none nil",
+            "HOOK actorspawn Guard", "HOOK actorspawn Smoke",
+            "HOOK alert true true Chase true", "HOOK moved",
+            "HOOK kill Guard false", "HOOK corpse true false false",
+        }), log);
+        Assert.That(output, Has.Some.EqualTo("Killed 1 enemies"), log);
+    }
+
     /// <summary>
     /// A mod in the work folder: MAP01 as one room (x 10-22, y 30-34) with the things given along
     /// its middle row (y 32), at their x, and the hook script
@@ -306,6 +368,7 @@ public class ScriptHookGameTests
                 health: 30000
             WaitingGuard: { parent: Guard, flags: [AMBUSH] }
             BlindGuard: { parent: Guard, flags: [BLIND] }
+            SpawnSpot: { states: { Spawn: [TNT1 A -1] } }
             SleepingGuard:
               parent: Guard
               states:
@@ -317,6 +380,7 @@ public class ScriptHookGameTests
               {{WaitingGuardFacingEast}}: { class: WaitingGuard, angles: 0 }
               {{BlindGuardFacingEast}}: { class: BlindGuard, angles: 0 }
               {{SleepingGuardFacingWest}}: { class: SleepingGuard, angles: 180 }
+              {{SpawnSpot}}: { class: SpawnSpot }
             """);
         File.WriteAllText(Path.Combine(mod, "scripts", "hooks.lua"), script);
         return mod;

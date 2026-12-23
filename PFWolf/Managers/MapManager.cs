@@ -2530,6 +2530,58 @@ internal class MapManager
     }
 
     /// <summary>
+    /// A script's actor:spawn: an enemy (<see cref="IsEnemyClass"/>) comes in alive, anything else
+    /// (a projectile, an effect, an item) as <see cref="SpawnAtActor"/> makes it
+    /// </summary>
+    internal Entities.Actors.Actor? SpawnFromScript(string className, Entities.Actors.Actor source) =>
+        IsEnemyClass(className) ? SpawnEnemyAtActor(className, source) : SpawnAtActor(className, source);
+
+    // A live enemy where another actor is, as A_SpawnEnemy brings one in: as if placed by the map
+    // (its health, speed and mark on its tile), but not added to the kill total; at the source's
+    // exact position, on its story, in its area and on its side, facing the way it does
+    private Entities.Actors.Actor? SpawnEnemyAtActor(string className, Entities.Actors.Actor source)
+    {
+        // One walking looks all round while it has no way to go; a player or a missile has only its angle
+        int angles = source.Dir == ObjDir.NoDir && source is Entities.Actors.Monster ? -1
+            : (Gameplay.ProjectileActions.FacingAngle(source) + 22) / 45 * 45;
+
+        // On the tile it's over, not the one a walking source is on its way to, or its first
+        // step would jump it there
+        var spawned = SpawnThing(source.X >> MapConstants.TileShift, source.Y >> MapConstants.TileShift,
+            new MapActorTranslation { Class = className, Angles = angles }, countKill: false,
+            story: source is Entities.Actors.PlayerPawn ? Story : StoryOf(source));
+        if (spawned == null)
+            return null;
+
+        spawned.X = source.X;
+        spawned.Y = source.Y;
+        // (a projectile or an effect has no area of its own: its tile's is right)
+        if (source is Entities.Actors.PlayerPawn || !source.RuntimeFlags.Has(ObjFlags.NeverMark))
+            spawned.AreaNumber = source.AreaNumber;
+        spawned.Faction = factionManager.Value.InheritedFaction(spawned, source);
+        return spawned;
+    }
+
+    // Whether each class asked about is an enemy: finding out takes making one
+    private readonly Dictionary<string, bool> _enemyClasses = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether an actordefs class is an enemy: a monster with a Chase state (<see cref="IsEnemy"/>),
+    /// or a random spawner (`spawn.random`) of any
+    /// </summary>
+    internal bool IsEnemyClass(string className)
+    {
+        if (_enemyClasses.TryGetValue(className, out var known))
+            return known;
+
+        bool Chases(string name) => RuntimeActorMetadata.Actors.TryGetValue(name, out var data)
+            && RuntimeActorMetadata.CreateActor(name, data) is Entities.Actors.Monster monster && IsEnemy(monster);
+        return _enemyClasses[className] = Chases(className)
+            || RuntimeActorMetadata.Actors.TryGetValue(className, out var spawner)
+                && RuntimeActorMetadata.CreateActor(className, spawner).PropertyStrings("spawn.random").Any(Chases);
+    }
+
+    /// <summary>
     /// An effect of the class at a point (global coordinates), as SpawnAtActor puts one at an
     /// actor (a shot's puff where it struck), taking its side from that actor; null if there's no
     /// such class

@@ -189,7 +189,9 @@ public static class ScriptApi
         Method("jump", "actor:jump(state)", "Goes to a state of its actordefs class, on its first frame; false if it hasn't got one. From inside one of its own actions, it goes there once the action is done"),
         Method("spawnprojectile", "actor:spawnprojectile(class[, angle[, \"relative\"|\"absolute\"|\"aim\"]])",
             "Fires a projectile, returning it (nil if there's no such class), at the angle in degrees, positive turning left: relative to its facing (the default), absolute from east, or aimed at the nearest player and turned by the angle (A_SpawnProjectile)"),
-        Method("spawn", "actor:spawn(class)", "Spawns an actor where it is, returning it (nil if there's no such class)"),
+        Method("spawn", "actor:spawn(class)",
+            "Spawns an actor where it is, returning it (nil if there's no such class). An enemy comes in alive, standing there on the side of whoever spawned it, and isn't added to the kill total; actor:alert sends it after the players. "
+            + "Nil too for an enemy in a deathmatch without monsters"),
         Method("playsound", "actor:playsound(sound[, positional])", "Plays a sound from where it is (positional false: not placed in the world)"),
         Method("property", "actor:property(key)", "An actordefs property: numbers as numbers, lists as tables, nil if it hasn't got it"),
         Method("hasflag", "actor:hasflag(flag)", "Whether its class has an actordefs flag"),

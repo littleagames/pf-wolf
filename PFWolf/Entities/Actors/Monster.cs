@@ -1502,8 +1502,14 @@ internal partial record Monster : Actor
         World?.Scripts?.RunSightHooks(this, TargetIfAny);     // game.onsight (Scripting/GameScripts.cs)
     }
 
-    /// <summary>Whether it's alive and after someone (AttackMode, which a corpse keeps from its life)</summary>
-    internal bool IsAlerted => RuntimeFlags.Has(ObjFlags.AttackMode) && Hitpoints > 0;
+    /// <summary>
+    /// Whether it's alive and after someone (AttackMode, which a corpse keeps from its life, as
+    /// one that wasn't shot dead, by `killall` say, keeps its health)
+    /// </summary>
+    internal bool IsAlerted => RuntimeFlags.Has(ObjFlags.AttackMode) && Hitpoints > 0 && !IsKilled;
+
+    // Whether Kill has had it: NonMark, which only something latched onto a player has alive
+    private bool IsKilled => RuntimeFlags.Has(ObjFlags.NonMark) && CurrentState?.StateName != Gameplay.Latching.LatchedState;
 
     /// <summary>
     /// Told of the players by someone else (the scripts' actor:alert, as Midnight Assault's

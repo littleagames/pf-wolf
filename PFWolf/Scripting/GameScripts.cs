@@ -178,7 +178,7 @@ internal sealed partial class GameScripts(
             }),
             ["spawnprojectile"] = Method("spawnprojectile", (c, self) => ChangesTheGame(c, "actor:spawnprojectile") + c.Return(LuaActor.Of(
                 projectileActions.SpawnProjectile(self, StringArg(c, 1), (int)Math.Round(NumberArg(c, 2, 0)), OptionalString(c, 3) ?? "relative")))),
-            ["spawn"] = Method("spawn", (c, self) => ChangesTheGame(c, "actor:spawn") + c.Return(LuaActor.Of(map.SpawnAtActor(StringArg(c, 1), self)))),
+            ["spawn"] = Method("spawn", (c, self) => ChangesTheGame(c, "actor:spawn") + c.Return(LuaActor.Of(map.SpawnFromScript(StringArg(c, 1), self)))),
             ["playsound"] = Method("playsound", (c, self) =>
             {
                 var sound = StringArg(c, 1);
