@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PFWolf work list</title>
+<meta name="claude:search" content="A tickable to-do list and test plan for the PFWolf game engine and two games being ported to it, End of Destiny and Midnight Assault. Four tabs hold sections in working order; each item can be marked done, broken or skipped and given a note, and filtered or searched. A QA checklist and bug tracker with a dark red header.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@80,600;80,700&family=Archivo:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f1ee,#17130f);--sheet:light-dark(#fff,#211c18);--ink:light-dark(#1d1714,#f0e9e2);--soft:light-dark(#655c56,#b0a59c);--rule:light-dark(#dcd6d0,#3b332d);
+  --head:light-dark(#7d0a0a,#5c0808);--head2:light-dark(#5f0606,#430505);--gold:#ffe07a;
+  --link:light-dark(#9c1010,#ff9c8c);
+  --ok:light-dark(#1c7040,#6fd198);--bad:light-dark(#b3261e,#ff8a7d);--skip:light-dark(#7a5b06,#e2bf5c);--new:light-dark(#0c5a86,#83cbf5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main :focus-visible,.tools :focus-visible{outline-color:var(--link)}
+code{font:.88em ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.05em .3em;border-radius:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+header{background:var(--head);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding-block:22px 14px}
+h1{font-weight:700;font-stretch:80%;font-size:clamp(32px,4.5vw,46px);line-height:1.05;margin:0;color:var(--gold)}
+#save{margin-left:auto;font-size:14px}
+#save.warn{background:#fff;color:#7d0a0a;padding:2px 8px;border-radius:4px}
+#tabs{background:var(--head2)}
+#tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+#tabs button{border:0;background:none;color:#fff;text-align:left;padding:12px 14px 14px;min-height:44px}
+#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+#tabs b{display:block;font-weight:700;font-stretch:80%;font-size:19px;line-height:1.15}
+#tabs span{font-size:14px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,currentColor 22%,transparent);margin-top:8px}
+.bar i{display:block;height:100%}.bar .p{background:#3aa96b}.bar .f{background:#ff6a5b}.bar .s{background:#d9ab2e}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 14px;align-items:center}
+.tools button,.tools input{min-height:44px;border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:6px 14px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 220px}
+.cols{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding-bottom:80px}
+nav{align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+nav button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 8px;font-size:15px;line-height:1.25}
+nav button:hover{background:var(--sheet)}
+nav small{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+nav .bar{grid-column:1/-1;height:4px;margin-top:3px}
+nav .full small{color:var(--ok);font-weight:600}
+#jump{display:none}
+section{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;margin-bottom:18px}
+.sh{display:flex;gap:14px;align-items:baseline;width:100%;background:none;border:0;text-align:left;padding:14px 18px 12px}
+h2{flex:1;font-weight:700;font-stretch:80%;font-size:23px;line-height:1.15;margin:0}
+.sh small{color:var(--soft);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sh::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}
+.shut .sh::after{transform:rotate(-45deg)}
+.shut .body{display:none}
+.hint{margin:0;padding:0 18px 12px;color:var(--soft);max-width:78ch;font-size:15px}
+h3{font-size:14px;font-weight:600;color:var(--soft);margin:0;padding:12px 18px 4px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:10px 18px;border-top:1px solid var(--rule)}
+h3+.row{border-top:0}
+.marks{display:flex;gap:5px}
+.marks button{height:36px;min-width:44px;border:1px solid var(--rule);background:none;border-radius:6px;font-size:13px;font-weight:600;padding:0 8px;color:var(--soft)}
+.marks button:hover{border-color:var(--ink);color:var(--ink)}
+.marks [aria-pressed=true]{color:var(--sheet)!important}
+.marks .pass[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.marks .fail[aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.marks .skip[aria-pressed=true]{background:var(--skip);border-color:var(--skip)}
+.txt{overflow-wrap:anywhere;max-width:78ch;padding-top:5px}
+.row.pass .txt>div,.row.skip .txt>div{color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;margin-top:2px}
+.meta .nv{color:var(--bad);font-weight:600}.meta .nw{color:var(--new);font-weight:600}
+.meta button{border:0;background:none;color:var(--link);padding:4px 0;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--rule);background:var(--bg);border-radius:6px;padding:8px 10px;margin-top:6px}
+#none{padding:48px 0;text-align:center;color:var(--soft)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}nav{display:none}#jump{display:block;width:100%;min-height:44px;border:1px solid var(--rule);background:var(--sheet);border-radius:6px;padding:6px 10px}}
+@media(max-width:640px){#tabs .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}#save{margin-left:0;width:100%}.row{grid-template-columns:minmax(0,1fr)}.marks button{flex:1;height:44px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top"><h1>PFWolf work list</h1><span id="save" role="status">Loading…</span></div>
+  <div id="tabs"><div class="wrap" role="tablist" aria-label="Lists"></div></div>
+</header>
+<div class="wrap">
+  <div class="tools">
+    <button data-f="open">Open</button><button data-f="new">New since 0.9.5</button><button data-f="never">Never tried</button><button data-f="fail">Broken</button><button data-f="all">All</button>
+    <input id="q" type="search" placeholder="Search this list" aria-label="Search this list">
+    <button id="copy">Copy broken items</button>
+    <select id="jump" aria-label="Go to section"></select>
+  </div>
+  <div class="cols"><nav id="nav" aria-label="Sections"></nav><main id="main"></main></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1');
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('wl-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wl-'+k,JSON.stringify(v))}catch{}}};
+let tabs=[],tab,filter=mem.get('filter','open'),query='',coll=null;
+const shut=new Set(mem.get('shut',[])),items=new Map(),res=new Map(),els=new Map(),draft=new Map(),busy=new Map();
+const LABELS={task:{pass:'Done',skip:'Drop'},test:{pass:'Works',fail:'Broken',skip:'Skip'}};
+const say=(t,w)=>{$('save').textContent=t;$('save').classList.toggle('warn',!!w)};
+const state=it=>{const r=res.get(it.id);return r?r.status:it.done?'pass':'open'};
+const note=id=>draft.has(id)?draft.get(id):res.get(id)?.note||'';
+const count=list=>{const c={pass:0,fail:0,skip:0,open:0,n:list.length};list.forEach(i=>c[state(i)]++);return c};
+const bar=c=>`<div class="bar"><i class="p" style="width:${c.pass/c.n*100}%"></i><i class="f" style="width:${c.fail/c.n*100}%"></i><i class="s" style="width:${c.skip/c.n*100}%"></i></div>`;
+const left=c=>c.open+c.fail?`${c.open+c.fail} left`:'All done';
+const all=t=>t.sections.flatMap(s=>s.items);
+const shows=(it,s)=>{const st=state(it);
+  if(filter==='open'&&st!=='open'&&st!=='fail')return false;
+  if(filter==='new'&&(!it.new||st==='pass'||st==='skip'))return false;
+  if(filter==='never'&&(!it.never||st==='pass'||st==='skip'))return false;
+  if(filter==='fail'&&st!=='fail')return false;
+  const hay=(it.text+' '+it.group+' '+s.title+' '+note(it.id)).toLowerCase();
+  return query.split(/\s+/).every(w=>hay.includes(w))};
+
+function paintTabs(){
+  $('tabs').firstElementChild.innerHTML=tabs.map(t=>{const c=count(all(t));return `<button role="tab" id="tab-${esc(t.id)}" data-t="${esc(t.id)}" aria-selected="${t===tab}"><b>${esc(t.title)}</b><span>${left(c)} of ${c.n}${c.fail?`, ${c.fail} broken`:''}</span>${bar(c)}</button>`}).join('')}
+
+function build(){
+  els.clear();
+  $('main').innerHTML=tab.sections.map(s=>{let g='';return `<section id="${esc(s.key)}" class="${shut.has(s.key)?'shut':''}"><button class="sh" aria-expanded="${!shut.has(s.key)}"><h2>${md(s.title)}</h2><small></small></button><div class="body">${s.hint?`<p class="hint">${md(s.hint)}</p>`:''}${s.items.map(it=>{
+    const head=it.group&&it.group!==g?`<h3>${md(it.group)}</h3>`:'';g=it.group;
+    return head+`<div class="row" data-i="${esc(it.id)}"><div class="marks">${Object.entries(LABELS[s.kind]).map(([k,l])=>`<button class="${k}" data-m="${k}">${l}</button>`).join('')}</div><div class="txt"><div>${md(it.text)}</div><div class="meta">${it.new?'<span class="nw">New since 0.9.5</span>':''}${it.never?'<span class="nv">Never tried</span>':''}<button data-n>Add a note</button></div><textarea id="note-${esc(it.id)}" aria-label="Note" placeholder="${s.kind==='test'?'What went wrong, where, and on which map':'Note'}" hidden></textarea></div></div>`}).join('')}</div></section>`}).join('')+'<p id="none" hidden>Nothing here matches. Try All, or clear the search.</p>';
+  $('main').querySelectorAll('.row').forEach(r=>els.set(r.dataset.i,r));
+  $('nav').innerHTML=tab.sections.map(s=>`<button data-s="${esc(s.key)}"></button>`).join('');
+  $('jump').innerHTML='<option value="">Go to section…</option>'+tab.sections.map(s=>`<option value="${esc(s.key)}">${esc(s.title)}</option>`).join('');
+  document.querySelector('[data-f=new]').hidden=!all(tab).some(i=>i.new);
+  document.querySelector('[data-f=never]').hidden=!all(tab).some(i=>i.never);
+  $('copy').hidden=!tab.sections.some(s=>s.kind==='test');
+  if(document.querySelector(`[data-f="${filter}"]`)?.hidden!==false)filter='open';
+  tab.sections.forEach(s=>s.items.forEach(paintRow));refresh()}
+
+function paintRow(it){const r=els.get(it.id);if(!r)return;const st=state(it),t=r.querySelector('textarea'),n=note(it.id);
+  r.className='row '+st;r.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st));
+  if(document.activeElement!==t&&t.value!==n)t.value=n;
+  if(n||st==='fail')t.hidden=false;
+  r.querySelector('[data-n]').hidden=!t.hidden}
+
+function refresh(){let any=false;paintTabs();
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+  tab.sections.forEach((s,i)=>{const el=$(s.key),c=count(s.items);let n=0;
+    s.items.forEach(it=>{const v=shows(it,s)||document.activeElement===els.get(it.id).querySelector('textarea');els.get(it.id).hidden=!v;n+=v});
+    el.querySelectorAll('h3').forEach(h=>{let e=h.nextElementSibling,v=false;while(e&&e.matches('.row')){v||=!e.hidden;e=e.nextElementSibling}h.hidden=!v});
+    el.hidden=!n;any||=n>0;el.querySelector('small').textContent=left(c);
+    const b=$('nav').children[i];b.className=c.open+c.fail?'':'full';b.innerHTML=`<span>${md(s.title)}</span><small>${left(c)}</small>${bar(c)}`});
+  $('none').hidden=any}
+
+// One write at a time for each item; the latest state wins
+async function save(id,body){
+  body?res.set(id,body):res.delete(id);paintRow(items.get(id));refresh();
+  if(!coll){say('Not saved: open this page on claude.ai, signed in',true);return}
+  if(busy.has(id)){busy.set(id,true);return}
+  busy.set(id,false);say('Saving…');
+  try{do{busy.set(id,false);const r=res.get(id);r?await coll.doc(id).set(r):await coll.doc(id).delete()}while(busy.get(id));say('All changes saved')}
+  catch(e){say('Could not save the last change. Try it again.',true)}
+  finally{busy.delete(id)}}
+function put(it,status){const n=note(it.id).trim();draft.delete(it.id);
+  save(it.id,status==='open'&&!n&&!it.done?null:{status,note:n,at:Date.now()})}
+
+function pick(id){tab=tabs.find(t=>t.id===id)||tabs[0];mem.set('tab',tab.id);$('q').value=query='';build()}
+function go(key){const el=$(key);if(!el)return;if(el.hidden){filter='all';$('q').value=query='';refresh()}
+  shut.delete(key);el.classList.remove('shut');el.querySelector('.sh').setAttribute('aria-expanded',true);mem.set('shut',[...shut]);el.scrollIntoView({block:'start'})}
+
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){pick(b.dataset.t);history.replaceState(null,'','#'+tab.id);$('tab-'+tab.id).focus()}};
+$('nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)};
+$('jump').onchange=e=>{go(e.target.value);e.target.value=''};
+document.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;mem.set('filter',filter);refresh()}};
+$('q').oninput=e=>{query=e.target.value.trim().toLowerCase();refresh()};
+$('copy').onclick=async()=>{const t=tab.sections.flatMap(s=>s.items.filter(i=>state(i)==='fail').map(i=>`- [ ] ${i.text}\n      ${s.title}${note(i.id)?': '+note(i.id):''}`));
+  let m=t.length?`Copied ${t.length}`:'None broken';if(t.length)try{await navigator.clipboard.writeText(t.join('\n'))}catch{m='Copying was refused'}
+  $('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy broken items',2000)};
+$('main').onclick=e=>{const h=e.target.closest('.sh');
+  if(h){const s=h.parentElement,c=s.classList.toggle('shut');h.setAttribute('aria-expanded',!c);c?shut.add(s.id):shut.delete(s.id);mem.set('shut',[...shut]);return}
+  const r=e.target.closest('.row');if(!r)return;const it=items.get(r.dataset.i),t=r.querySelector('textarea');
+  const m=e.target.closest('[data-m]');if(m){const s=state(it)===m.dataset.m?'open':m.dataset.m;put(it,s);if(s==='fail')t.focus()}
+  else if(e.target.closest('[data-n]')){t.hidden=false;e.target.hidden=true;t.focus()}};
+let timer;
+$('main').addEventListener('input',e=>{const id=e.target.closest('.row')?.dataset.i;if(!id)return;draft.set(id,e.target.value);clearTimeout(timer);timer=setTimeout(flush,900)});
+$('main').addEventListener('focusout',e=>{if(e.target.matches('textarea'))flush()});
+function flush(){clearTimeout(timer);for(const id of [...draft.keys()]){const it=items.get(id);if(draft.get(id).trim()===(res.get(id)?.note||''))draft.delete(id);else put(it,state(it))}}
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(tabs.some(t=>t.id===id)&&id!==tab.id)pick(id)});
+
+async function connect(){
+  const wait=setTimeout(()=>say('Still loading your ticks…',true),10000);
+  const db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(wait);say('Not saving: open this page on claude.ai, signed in',true);return}
+  const c=db.collection('results');
+  c.onSnapshot(snap=>{clearTimeout(wait);const seen=new Set();
+    snap.docs.forEach(d=>{seen.add(d.id);if(items.has(d.id)&&!busy.has(d.id))res.set(d.id,{...d.data()})});
+    for(const id of [...res.keys()])if(!seen.has(id)&&!busy.has(id))res.delete(id);
+    if(!snap.metadata.fromCache){coll=c;say('All changes saved')}
+    all(tab).forEach(paintRow);refresh()},()=>{clearTimeout(wait);say('Lost touch with your saved ticks. Reload the page.',true)})}
+
+fetch('items.json').then(r=>r.json()).then(d=>{tabs=d;tabs.forEach(t=>all(t).forEach(i=>items.set(i.id,i)));
+  const h=location.hash.slice(1);tab=tabs.find(t=>t.id===h)||tabs.find(t=>t.id===mem.get('tab'))||tabs[0];build();connect()})
+  .catch(()=>say('The list could not be loaded. Reload the page.',true));
+}
+</script>
+</body>
+</html>

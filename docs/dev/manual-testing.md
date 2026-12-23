@@ -3,8 +3,8 @@
 A by-hand pass over PFWolf and the editor, for the things the unit tests, `demotest` and headless
 runs can't see: how it looks, how it sounds, how it feels to play, real dialogs, real networks
 and real controllers. Items marked **(never tried)** have only been covered by tests or not at
-all; start with those. Tick an item off once it has been seen working; write what went wrong
-under it otherwise.
+all; start with those. [test-plan.md](test-plan.md) gives the order to work through them. Tick an
+item off once it has been seen working; write what went wrong under it otherwise.
 
 Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d-apogee`,
 **SW** = `wolf3d-shareware`, **S** = `spear`, **SD** = `spear-demo`, **B** = `blake`,
@@ -12,14 +12,14 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 
 ## Before starting
 
-- [ ] Build x64 (`-p:Platform=x64`) so the exe sits beside the game data; build the editor too.
-- [ ] Back up `%APPDATA%\PFWolf` (configs, `controls.cfg`, `mods.cfg`, saves) and
+- [x] Build x64 (`-p:Platform=x64`) so the exe sits beside the game data; build the editor too.
+- [x] Back up `%APPDATA%\PFWolf` (configs, `controls.cfg`, `mods.cfg`, saves) and
       `%APPDATA%\PFWolf\Editor\editor.json`: several tests below change them.
-- [ ] Have the data files for every pack you can (shareware WL1 and Spear demo SDM files were not
+- [x] Have the data files for every pack you can (shareware WL1 and Spear demo SDM files were not
       on disk last time, so those packs have never been run by hand).
-- [ ] Have a game controller, a second PC on the LAN and, for internet play, a friend outside
+- [x] Have a game controller, a second PC on the LAN and, for internet play, a friend outside
       the network, for the sections that need them.
-- [ ] Keep a scratch mod folder for test edits, not `examples/mods/*` (the editor auto-loads
+- [x] Keep a scratch mod folder for test edits, not `examples/mods/*` (the editor auto-loads
       `standalone-demo`, so don't save into it by accident).
 
 ---
@@ -28,17 +28,17 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 
 ## 1.1 Startup and game choice
 
-- [ ] With no `--game`, the game is picked from the data files present (try with only WL6, only
+- [x] With no `--game`, the game is picked from the data files present (try with only WL6, only
       SOD, only Blake files in the folder).
-- [ ] `--game` boots each pack: W, A, SW, S, SD, B, PS. Each reaches its title without warnings
+- [x] `--game` boots each pack: W, A, SW, S, SD, B, PS. Each reaches its title without warnings
       on the signon screen.
-- [ ] **(never tried)** `--game spear` with only the SDM files present falls back to the demo.
-- [ ] **(never tried)** No `--game` with only SDM files picks `spear-demo`.
-- [ ] **(never tried)** The Wolf3D GT files are picked as `wolf3d`, the Apogee ones as
+- [x] `--game spear` with only the SDM files present falls back to the demo.
+- [x] No `--game` with only SDM files picks `spear-demo`.
+- [x] The Wolf3D GT files are picked as `wolf3d`, the Apogee ones as
       `wolf3d-apogee` (md5 picking of same-named files).
-- [ ] Signon screen (W, S): engine version + commit, game, mods, video, input, sound, content
+- [x] Signon screen (W, S): engine version + commit, game, mods, video, input, sound, content
       lines read right; a warning shows on the warning line and the rest are counted.
-- [ ] Window title is the release's title for each pack.
+- [x] Window title is the release's title for each pack.
 - [ ] The window opens straight away with the Little A Games logo over the PFWolf icon and a red
       progress bar on black (no blank white window first), the bar fills while the assets load,
       then the signon shows in the same window and the title changes from "PFWolf" to the game's.
@@ -52,9 +52,9 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
       shows and the game quits.
 - [ ] **(never tried)** Clicking the window's close button during the loading bar quits once the
       signon is up (the click waits in SDL's queue).
-- [ ] **(never tried)** Drag a `.pk3` onto `PFWolf.exe` in Explorer: the game starts with that
+- [x] Drag a `.pk3` onto `PFWolf.exe` in Explorer: the game starts with that
       mod (and finds `pfwolf.pk3` though the working folder is elsewhere).
-- [ ] Quitting during startup doesn't overwrite `controls.cfg` / `binds.cfg`.
+- [x] Quitting during startup doesn't overwrite `controls.cfg` / `binds.cfg`.
 
 ## 1.2 Title sequence and menus
 
@@ -62,7 +62,7 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] S: the same with Spear's screens and palettes.
 - [ ] **(never tried)** SW and SD title sequences.
 - [ ] **(never tried)** B: Blake's intro (JAM movie), title loop, `on-key` actions; a key skips.
-- [ ] PS: title fizzle and loop.
+- [x] PS: title fizzle and loop.
 - [ ] **(never tried)** `on-key: ignore` on a movie really ignores keys.
 - [ ] Each main-menu item opens and returns (New Game, Sound, Control, Load, Save, Options, Read
       This / View Scores / Back to Demo / Quit) in W, S, B.
