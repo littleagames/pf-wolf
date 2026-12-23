@@ -1261,9 +1261,12 @@ can reach), not played by hand.
       belts carrying a player and the mech; the molten metal's damage; a flag brought home, the hill
       held, all four modes starting; a save made on a belt in the mech loading; dying alone in the
       jeep, tank or mech starting the level again on foot (it used to leave you "in" it: Vehicles
-      Demo too). **(never tried)**: walking the mech by hand (feel, its view height in the
-      galleries' doorways, its stomp); a whole king of the hill match; the mech and belts in a
-      real netgame, and for someone joining mid-match (no desync); the hall's echo by ear; the
+      Demo too). Seen over loopback, three machines with scripted controls, every check matching:
+      the mech boarded, walked, firing, killing and killed, a belt, the gate, and someone joining
+      while it fires and while its rider stands in the metal (that one went out of sync until
+      damaging floors stopped remembering the last frame's clock). **(never tried)**: walking the
+      mech by hand (feel, its view height in the hall, its stomp); a whole king of the hill match;
+      a netgame between two real computers; the hall's echo by ear; the
       frame rate full screen on a slower machine (its walls take up to 14 ms a frame at 1920x1200
       here, against Canyon Run's 10).
 - [ ] **(never tried)** Weather Demo (`--file weather-demo`), Floors 1-3 by hand: no rain under

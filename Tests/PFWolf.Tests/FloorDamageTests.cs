@@ -32,12 +32,14 @@ public class FloorDamageTests
         _textures = new() { [(10, 10)] = "WATER_ELECTRIC", [(12, 10)] = "WATER_ELECTRIC", [(14, 10)] = "WATER_DARK" };
         _flats = PFWolf.Loaders.YamlDataEntryLoader.Deserialize<MapFlatsTranslation>("damage:\n  water_electric: { amount: 25, tics: 20 }\n");
         _hurt = [];
-        _floors = new FloorDamage(_map, _session, new FloorDamageHooks(
-            (pawn, points) => _hurt.Add((pawn, points)),
-            (monster, points) => _hurt.Add((monster, points)),
-            () => _flats,
-            (x, y) => _textures.GetValueOrDefault((x, y))));
+        _floors = MakeFloors();
     }
+
+    private FloorDamage MakeFloors() => new(_map, _session, new FloorDamageHooks(
+        (pawn, points) => _hurt.Add((pawn, points)),
+        (monster, points) => _hurt.Add((monster, points)),
+        () => _flats,
+        (x, y) => _textures.GetValueOrDefault((x, y))));
 
     private Monster Enemy(int x, int y)
     {
@@ -48,10 +50,11 @@ public class FloorDamageTests
         return enemy;
     }
 
+    // A frame that takes the level's clock on to time, as the level loop does it: the clock moves last
     private void RunTo(int time)
     {
+        _floors.Tick(time - _session.GameState.TimeCount);
         _session.GameState.TimeCount = time;
-        _floors.Tick();
     }
 
     [Test]
@@ -105,10 +108,37 @@ public class FloorDamageTests
     {
         RunTo(500);
         _hurt.Clear();
-        RunTo(1);           // the next level
+        _session.GameState.TimeCount = 0;       // the next level
+        RunTo(1);
         RunTo(19);
         Assert.That(_hurt, Is.Empty);
         RunTo(20);
         Assert.That(_hurt, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void Taking_The_Game_Up_Partway_Doesnt_Hurt_Early()
+    {
+        // Arrange: a machine that joins, or loads a save, at 507 tics, with someone on the floor
+        _session.GameState.TimeCount = 507;
+        _floors = MakeFloors();
+
+        // Act / Assert: hurt at 520 and not before
+        RunTo(509); RunTo(519);
+        Assert.That(_hurt, Is.Empty);
+        RunTo(521);
+        Assert.That(_hurt, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public void A_World_Standing_Still_Doesnt_Hurt()
+    {
+        // Act: the clock held at 20 (a power-up that stops the world)
+        RunTo(19); RunTo(20);
+        _hurt.Clear();
+        RunTo(20); RunTo(20);
+
+        // Assert
+        Assert.That(_hurt, Is.Empty);
     }
 }

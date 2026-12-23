@@ -192,7 +192,7 @@ internal sealed class LevelLoop(
                 WorldTics = Powerups.WorldTics(session.Tics, hooks.TimeScale256?.Invoke() ?? 256, ref worldTicCarry);
                 map.DoActors(session.Tics, worldTics: WorldTics);
                 FrameProfiler.Mark(FrameProfiler.Section.Actors);
-                floorDamage.Tick();                     // floors that hurt (Gameplay/FloorDamage.cs)
+                floorDamage.Tick((int)WorldTics);       // floors that hurt (Gameplay/FloorDamage.cs)
                 hooks.TickLevelTimer?.Invoke();         // a level against the clock (Gameplay/LevelTimer.cs)
                 foreach (var p in session.Players)    // pickups each player walked onto (Rendering/PlayerView.cs)
                 {

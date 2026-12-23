@@ -15,17 +15,17 @@ internal sealed record FloorDamageHooks(Action<Entities.Actors.PlayerPawn, int> 
 /// water, CheckDamagingFloors): every so many tics of the level clock, each living player and
 /// (unless the floor says not) each shootable enemy standing on one takes its damage. A switch
 /// turns one on or off by changing the floor's texture (A_ChangeTexture).
+/// It goes by the clock alone and remembers nothing, so someone joining a game partway, and a
+/// loaded save, are hurt just when everyone else would be.
 /// </summary>
 internal sealed class FloorDamage(MapManager map, GameSession session, FloorDamageHooks hooks)
 {
-    int lastTime;
-
-    /// <summary>Each tic, after everyone's moved</summary>
-    internal void Tick()
+    /// <summary>Each frame, after everyone's moved</summary>
+    /// <param name="tics">How far the level's clock goes on at the end of the frame (the level loop's WorldTics)</param>
+    internal void Tick(int tics)
     {
-        int now = session.GameState.TimeCount;
-        int before = now < lastTime ? now : lastTime;     // a new level's clock starts over
-        lastTime = now;
+        int before = session.GameState.TimeCount;
+        int now = before + tics;
         var flats = hooks.Flats();
         if (flats.Damage.Count == 0 || now == before)
             return;
@@ -44,7 +44,7 @@ internal sealed class FloorDamage(MapManager map, GameSession session, FloorDama
         }
     }
 
-    // The tile's floor's damage, if it hurts and its interval came round since the last tic
+    // The tile's floor's damage, if it hurts and its interval comes round this frame
     Assets.MapFloorDamage? DamageAt(Assets.MapFlatsTranslation flats, int x, int y, int before, int now)
     {
         if (!map.InMap(x, y))
