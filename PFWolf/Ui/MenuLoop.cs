@@ -76,7 +76,7 @@ internal sealed class MenuLoop(MenuDrawing draw, MenuInput menuInput, GraphicMan
         video.Update();
 
         shape = "c_cursor1";
-        timer = bar ? item_i.Cursor!.FlashTics : 8;
+        timer = !bar ? 8 : item_i.Cursor!.FlashTics > 0 ? item_i.Cursor.FlashTics : int.MaxValue;
         exit = 0;
         lastBlinkTime = (int)GameEngineManager.GetTimeCount();
         input.ClearKeysDown();

@@ -12,6 +12,17 @@ namespace PFWolf.Editor.Rendering;
 /// </summary>
 public static class MenuSamples
 {
+    private const string SampleDescription = "A sample mod's description, as its modinfo.yaml has it, long enough to go on to a second line.";
+
+    /// <summary>What the Mods screens' labels have filled in ({NUMBER}, {NAME}...), made up</summary>
+    public static string Filled(string text, int cursor, int rows) => text
+        .Replace("{NUMBER}", (cursor + 1).ToString()).Replace("{COUNT}", rows.ToString())
+        .Replace("{NAME}", "Sample mod").Replace("{INFO}", "Version 1.0 by its author");
+
+    /// <summary>The item whose description a menu without rows shows: the Mods screen's details page's sample mod</summary>
+    public static ControlPanelItem? DescribedItem(string name)
+        => name.Equals("mod-details", StringComparison.OrdinalIgnoreCase) ? new ControlPanelItem(1, "", null) { Description = SampleDescription } : null;
+
     /// <summary>The rows an items-source builds, as the game builds them from the loaded game's data</summary>
     /// <param name="count">How many to make up in place of the game's (to try fit-items), or null for the game's</param>
     public static ControlPanelItem[] SourceRows(GameContent content, MenuMetadata menu, string source, int? count)
@@ -26,7 +37,7 @@ public static class MenuSamples
             "player-classes" => [.. PlayerClasses(content).Select(pair =>
                 new ControlPanelItem(1, Text(pair.Value?.Name ?? pair.Key), null, pair.Value ?? new PlayerClassInfo()))],
             "loadout" => Loadout(content),
-            "mods" => [.. Enumerable.Range(1, 6).Select(i => new ControlPanelItem(1, $"Sample mod {i}", null))],
+            "mods" => [.. Enumerable.Range(1, 6).Select(i => new ControlPanelItem(1, $"Sample mod {i}", null) { Description = SampleDescription })],
             "lan-games" => [.. Enumerable.Range(1, 3).Select(i => new ControlPanelItem(1, $"Sample game {i} (1/4)", null))],
             _ => [],
         };

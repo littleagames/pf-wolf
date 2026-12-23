@@ -1,0 +1,33 @@
+# The Mods screen's page about one mod (F1 or Y on it). Its name goes in the name label (on two
+# lines when it's long, moving what's under it down), its version, author and the mods it needs in
+# the info label, and its description in the description-line, scrolling when it doesn't fit.
+# checkbox-offset is from the name.
+type: "wolf3d-menu"
+checkbox-offset: { x: -24, y: 3 }
+scroll-marks: { x: 306 }
+description-line: { x: 16, y: 42, width: 284, height: 121, lines: 12, font: "SmallFont", color: "READCOLOR" }
+components:
+  -
+    id: "background"
+    type: "Background"
+    params: { color: "BORDCOLOR" }
+  -
+    id: "legend"
+    type: "Graphic"
+    params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
+  -
+    id: "window"
+    type: "Window"
+    params: { x: 8, y: 8, width: 304, height: 158 }
+  -
+    id: "name"
+    type: "Label"
+    params: { text: "{NAME}", x: 40, y: 12, width: 266, color: "READHCOLOR" }
+  -
+    id: "info"
+    type: "Label"
+    params: { text: "{INFO}", font: "SmallFont", x: 16, y: 28, width: 290, color: "TEXTCOLOR" }
+  -
+    id: "keys"
+    type: "Label"
+    params: { text: "$STR_MODS_DETAILS_KEYS", font: "SmallFont", horizontal-orientation: "center", y: 170, color: "READCOLOR" }

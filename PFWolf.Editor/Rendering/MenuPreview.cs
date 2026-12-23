@@ -126,7 +126,7 @@ public sealed class MenuPreview
             if (!InPack(entry.GamePacks))
                 continue;
             var component = MenuFitting.Fitted(entry, menu.FitItems, fit);
-            painter.DrawComponent(component, Text);
+            painter.DrawComponent(component, text => MenuSamples.Filled(Text(text), info.CurPos, rows.Length));
             if (Bounds(canvas, component) is { } box)
                 parts.Add(new MenuPart(MenuPartKind.Component, i, box.X, box.Y, box.W, box.H, Describe(component)));
         }
@@ -166,7 +166,7 @@ public sealed class MenuPreview
         // The highlighted row's description, on the menu's description-line (as Ui/MenuLoop.cs draws it)
         if (info.DescriptionLine is { } line)
         {
-            painter.DrawDescription(info, info.CurPos >= 0 && info.CurPos < rows.Length ? rows[info.CurPos] : null);
+            painter.DrawDescription(info, info.CurPos >= 0 && info.CurPos < rows.Length ? rows[info.CurPos] : MenuSamples.DescribedItem(name));
             parts.Add(new MenuPart(MenuPartKind.Picture, info.CurPos, line.X, line.Y, line.Width, line.Height, "The highlighted row's description"));
         }
 

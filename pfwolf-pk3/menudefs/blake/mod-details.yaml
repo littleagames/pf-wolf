@@ -1,0 +1,11 @@
+# Blake Stone's look, in place of menudefs/mod-details.yaml (which says what goes where)
+type: "blake-menu"
+checkbox-offset: { x: -24, y: 3 }
+scroll-marks: { x: 270 }
+description-line: { x: 40, y: 58, width: 224, height: 98, lines: 14, font: "BlakeSmall", color: "TEXTCOLOR", shadow-color: "1" }
+components:
+  - { type: "Background", params: [ { color: "MENUBACK" } ] }
+  - { type: "Fill", params: [ { x: 32 }, { y: 28 }, { width: 244 }, { height: 132 }, { color: "MENUBACK" } ] }
+  - { id: "name", type: "Label", params: [ { text: "{NAME}" }, { font: "SmallFont" }, { x: 64 }, { y: 33 }, { width: 200 }, { color: "HIGHLIGHT" }, { shadow-color: "1" } ] }
+  - { id: "info", type: "Label", params: [ { text: "{INFO}" }, { font: "BlakeSmall" }, { x: 40 }, { y: 47 }, { width: 224 }, { color: "83" }, { shadow-color: "1" } ] }
+  - { id: "keys", type: "Label", params: [ { text: "ENTER SWITCHES ON/OFF - ESC EXITS" }, { font: "BlakeSmall" }, { horizontal-orientation: "center" }, { x: 47 }, { width: 236 }, { y: 163 }, { color: "83" }, { shadow-color: "1" } ] }

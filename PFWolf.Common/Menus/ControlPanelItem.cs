@@ -64,8 +64,11 @@ public class ControlPanelMenuInfo
     /// </summary>
     public int LayoutY;
 
-    /// <summary>Where a scrolling menu's marks go, when its menudef says (fit-items' grown window); null for the screen's own</summary>
+    /// <summary>Where a scrolling menu's marks go, when its menudef says (scroll-marks, or fit-items' grown window); null for the screen's own</summary>
     public int? ScrollMarkX;
+
+    /// <summary>Whether the marks say how many items are out of view (menudef scroll-marks)</summary>
+    public bool ScrollMarkCounts = true;
 
     /// <summary>The first item shown, when the menu scrolls (VisibleRows)</summary>
     public int TopRow;

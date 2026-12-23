@@ -1,15 +1,20 @@
 music: "WONDERIN"
 type: "wolf3d-menu"
-# Indented enough for each mod's checkbox between the cursor and its name
-position:
-  x: 24
-  y: 51
-indent: 48
 # One row per pk3, zip or folder in the mods folder, checked when mods.cfg switches it on; past 8
-# they scroll. Tab (or X) opens the mod catalog in a browser, as the catalog-hint label says
-# (left out in a build with no catalog)
+# they scroll. The names are in the small font, with a highlight bar for the gun (which is taller
+# than the rows), so long ones fit. The highlighted mod's description is under them.
+# F1 (or Y) opens a page about it (mod-details.yaml) and Tab (or X) the mod catalog in a browser,
+# as the details-hint and catalog-hint labels say (the second left out in a build with no catalog)
+position: { x: 10, y: 25 }
+indent: 28
+row-height: 11
+font: "SmallFont"
+checkbox-offset: { x: -24, y: 0 }
+cursor: { x: 10, y-offset: -1, width: 290, height: 11, color: "BORDCOLOR", erase-color: "BKGDCOLOR", flash-tics: 0 }
 items-source: "mods"
 visible-rows: 8
+scroll-marks: { x: 306, counts: false }
+description-line: { x: 14, y: 121, width: 292, height: 42, lines: 4, font: "SmallFont", color: "READCOLOR", background: "BKGDCOLOR" }
 components:
   -
     id: "background"
@@ -20,18 +25,28 @@ components:
     type: "Graphic"
     params: { name: "c_mouselback", horizontal-orientation: "center", y: 184 }
   -
+    id: "title"
     type: "Label"
-    params: { text: "$MENU_MODS", horizontal-orientation: "center", y: 30, color: "READHCOLOR" }
-  # Window fits 8 rows (13 per row) and the catalog's key under them
+    params: { text: "$MENU_MODS", horizontal-orientation: "center", y: 6, color: "READHCOLOR" }
+  # Which mod of how many: {NUMBER} and {COUNT} are filled in as the cursor moves
   -
+    id: "position"
+    type: "Label"
+    params: { text: "$STR_MODS_POSITION", font: "SmallFont", horizontal-orientation: "center", x: 244, width: 68, y: 9, color: "READCOLOR" }
+  # The list's window fits 8 rows (11 per row), the description's 4 lines
+  -
+    id: "list-window"
     type: "Window"
-    params: { x: 16, y: 48, width: 288, height: 123 }
+    params: { x: 8, y: 22, width: 304, height: 92 }
+  -
+    id: "description-window"
+    type: "Window"
+    params: { x: 8, y: 118, width: 304, height: 48 }
+  -
+    id: "details-hint"
+    type: "Label"
+    params: { text: "$STR_MODS_DETAILS", font: "SmallFont", x: 12, y: 170, color: "READCOLOR" }
   -
     id: "catalog-hint"
     type: "Label"
-    params:
-      text: "$STR_MODS_CATALOG"
-      font: "SmallFont"
-      horizontal-orientation: "center"
-      y: 159
-      color: "READCOLOR"
+    params: { text: "$STR_MODS_CATALOG", font: "SmallFont", x: 122, y: 170, color: "READCOLOR" }

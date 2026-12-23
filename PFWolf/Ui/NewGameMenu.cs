@@ -362,7 +362,7 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
                     graphics.DrawPic(episode.PicName, NewEitems.X + 32, MenuDrawing.MenuItemY(NewEitems, i));
             }
         }
-        draw.DrawMenuScrollMarks(NewEitems, NewEmenu, ScrollMarkX);
+        draw.DrawMenuScrollMarks(NewEitems, NewEmenu, NewEitems.ScrollMarkX ?? ScrollMarkX);
         DrawStats("new-episode", NewEitems.CurPos, EpisodeStats);
 
         video.Update();
@@ -406,7 +406,7 @@ internal sealed class NewGameMenu(GameEngineManager engine, AssetManager assets,
     {
         defs.DrawMenuComponents("new-level");
         draw.DrawMenu(LevelItems!, LevelMenu);
-        draw.DrawMenuScrollMarks(LevelItems!, LevelMenu, ScrollMarkX);
+        draw.DrawMenuScrollMarks(LevelItems!, LevelMenu, LevelItems!.ScrollMarkX ?? ScrollMarkX);
         DrawStats("new-level", LevelItems!.CurPos, LevelStatsAt);
         video.Update();
         if (!fade)

@@ -126,6 +126,9 @@ public record MenuAsset : Asset
     /// <summary>How many items are shown at once (visible-rows); the rest scroll into view with the cursor. Unset, all of them.</summary>
     public int? VisibleRows { get; init; }
 
+    /// <summary>Where a scrolling menu's marks go, and whether they say how many items are out of view (the lobby has its own)</summary>
+    public MenuScrollMarks? ScrollMarks { get; init; }
+
     /// <summary>The items' font (default the menu font, LargeFont)</summary>
     public string? Font { get; init; }
 
@@ -482,7 +485,7 @@ public record MenuCursorInfo
     /// <summary>What the bar is erased to: the menu's background</summary>
     public string EraseColor { get; init; } = "BKGDCOLOR";
 
-    /// <summary>Tics the bar stays on, and then off, as it flashes</summary>
+    /// <summary>Tics the bar stays on, and then off, as it flashes; 0 for one that stays on</summary>
     public int FlashTics { get; init; } = 40;
 }
 
@@ -514,9 +517,21 @@ public record MenuSelectionPic : MenuPoint
 }
 
 /// <summary>
+/// "scroll-marks": the arrows by the first and last items shown, saying there are more above or below
+/// </summary>
+public record MenuScrollMarks
+{
+    /// <summary>The arrows' middle, across (default the menu's own place for them)</summary>
+    public int? X { get; init; }
+
+    /// <summary>Whether each has how many items are that way ("4 more") to its left (default true)</summary>
+    public bool Counts { get; init; } = true;
+}
+
+/// <summary>
 /// "description-line": the line the highlighted item's description goes on, centered between x
 /// and x + width with y its top; the box (width by height) is cleared first when it has a
-/// background
+/// background. With more than one of `lines`, the text is wrapped to the width and starts at x.
 /// </summary>
 public record MenuDescriptionLine : MenuPoint
 {
@@ -525,6 +540,9 @@ public record MenuDescriptionLine : MenuPoint
 
     /// <summary>The cleared box's height, from y (default 8)</summary>
     public int Height { get; init; } = 8;
+
+    /// <summary>How many lines it has room for (default 1, not wrapped); a longer description ends in "..."</summary>
+    public int Lines { get; init; } = 1;
 
     /// <summary>The font (default the menu's own, or LargeFont)</summary>
     public string? Font { get; init; }

@@ -264,7 +264,7 @@ public class MenuJumpKeyTests
 
 public class ModsMenuTests
 {
-    // Wolf3D's menudefs/mods.yaml: text from 72, 8 rows; the window's edge at 300, the scroll marks' text left of 262
+    // A menu with the gun, as menudefs/mods.yaml had it: text from 72, 8 rows; the window's edge at 300, the scroll marks' text left of 262
     private static MenuMetadata WolfMods() => new() { Position = new(24, 51), Indent = 48, VisibleRows = 8 };
 
     [TestCase(0, 224)]
@@ -278,7 +278,7 @@ public class ModsMenuTests
     [Test]
     public void Under_A_Highlight_Bar_Names_Stop_At_The_Bar()
     {
-        // Arrange: Blake Stone's menudefs/blake/mods.yaml
+        // Arrange
         var menu = new MenuMetadata
         {
             Position = new(40, 51), Indent = 32, VisibleRows = 9,
@@ -288,6 +288,78 @@ public class ModsMenuTests
         // Act / Assert: the marks go right of the bar, so it's the bar's edge either way
         Assert.That(ModsMenu.ModNameWidth(menu, 4), Is.EqualTo(156));
         Assert.That(ModsMenu.ModNameWidth(menu, 20), Is.EqualTo(156));
+    }
+
+    [Test]
+    public void Arrows_Without_Counts_Leave_The_Names_More_Room()
+    {
+        // Arrange: the marks inside the bar's right edge
+        var menu = new MenuMetadata
+        {
+            Position = new(10, 25), Indent = 28, VisibleRows = 8,
+            Cursor = new Assets.MenuCursorInfo { X = 10, Width = 290 },
+            ScrollMarks = new Assets.MenuScrollMarks { X = 300, Counts = false },
+        };
+
+        // Act / Assert: to the bar's edge (298), clear of the arrow (292), and of "N more" (262)
+        Assert.That(ModsMenu.ModNameWidth(menu, 8), Is.EqualTo(260));
+        Assert.That(ModsMenu.ModNameWidth(menu, 9), Is.EqualTo(254));
+        menu.ScrollMarks = new Assets.MenuScrollMarks { X = 300 };
+        Assert.That(ModsMenu.ModNameWidth(menu, 9), Is.EqualTo(224));
+    }
+
+    [TestCase("mods", 8, 260)]
+    [TestCase("blake/mods", 6, 190)]
+    [Category("Content")]
+    public void The_Mods_Menu_Has_Room_For_Long_Names_And_A_Description(string name, int rows, int nameWidth)
+    {
+        // Arrange
+        var pack = name.Contains('/') ? "blake" : "wolf3d";
+        var menu = MenuMetadata.BuildFromAsset(new PFWolf.Loaders.PfWolfPk3Loader(
+            [new PFWolf.Loaders.DirectoryAssetSource(TestPaths.Pk3SourceFolder())], pack, pack).Load<Assets.MenuAsset>(name), _ => { })!;
+
+        // Act
+        var (info, _) = MenuRows.Layout(name, menu, [.. Enumerable.Range(0, 20).Select(i => new ControlPanelItem(1, $"Mod {i}", null))], 0, false, _ => { });
+
+        // Assert
+        Assert.That(info.VisibleRows, Is.EqualTo(rows));
+        Assert.That(ModsMenu.ModNameWidth(menu, 20), Is.EqualTo(nameWidth));
+        Assert.That(info.ScrollMarkCounts, Is.False);
+        Assert.That(info.DescriptionLine!.Lines, Is.GreaterThan(1));
+        Assert.That(info.RowY(rows - 1) + info.RowHeight, Is.LessThanOrEqualTo(info.DescriptionLine.Y), "the last row shown ends above the description");
+        Assert.That(menu.Components.Select(c => c.Id), Does.Contain(ModsMenu.PositionId).And.Contain(ModsMenu.DetailsHintId).And.Contain(ModsMenu.CatalogHintId));
+    }
+
+    [TestCase(0, ScanCodes.UpArrow, 0)]
+    [TestCase(0, ScanCodes.DownArrow, 1)]
+    [TestCase(8, ScanCodes.DownArrow, 8)]       // the last line's already shown
+    [TestCase(0, ScanCodes.PgDn, 8)]            // a page is 11 lines, but there are only 8 more
+    [TestCase(8, ScanCodes.PgUp, 0)]
+    [TestCase(3, ScanCodes.Home, 0)]
+    [TestCase(3, ScanCodes.End, 8)]
+    [TestCase(3, null, 3)]
+    public void A_Mods_Details_Scroll_No_Further_Than_Their_Ends(int top, ScanCodes? key, int to)
+    {
+        // Act / Assert: 20 lines, 12 shown
+        Assert.That(ModDetailsPage.ScrollTarget(top, 12, 20, key), Is.EqualTo(to));
+        Assert.That(ModDetailsPage.ScrollTarget(0, 12, 5, key), Is.Zero, "they all fit");
+    }
+
+    [Test]
+    public void A_Mods_Details_Say_What_Its_Modinfo_Gives()
+    {
+        // Arrange
+        static string Text(string key) => key switch
+        {
+            "$STR_MODS_VERSION" => "Version {VERSION}", "$STR_MODS_AUTHOR" => "by {AUTHOR}", "$STR_MODS_NEEDS" => "Needs: {MODS}", _ => key,
+        };
+
+        // Act / Assert
+        Assert.That(ModDetailsPage.InfoLines(new() { Version = "1.0", Author = "Ann", Dependencies = ["a", "b"] }, Text),
+            Is.EqualTo(new[] { "Version 1.0 by Ann", "Needs: a, b" }));
+        Assert.That(ModDetailsPage.InfoLines(new() { Author = "Ann" }, Text), Is.EqualTo(new[] { "by Ann" }));
+        Assert.That(ModDetailsPage.InfoLines(new(), Text), Is.Empty);
+        Assert.That(ModDetailsPage.InfoLines(null, Text), Is.Empty);
     }
 
     [Test]

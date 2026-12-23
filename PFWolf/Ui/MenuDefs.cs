@@ -167,6 +167,19 @@ internal sealed class MenuDefs(AssetManager assets, GameEngineManager engine, Gr
     }
 
     /// <summary>
+    /// Draws a menu's component by its id, changed for what the screen has to say (the Mods
+    /// screen's "4 of 52"); nothing when the menu, as a mod may have it, has no such component
+    /// </summary>
+    internal void DrawComponent<T>(string name, string id, Func<T, T> change) where T : MenuComponent
+    {
+        var menu = assets.GetMenu(name);
+        var language = assets.GetText("en-us");
+        foreach (var component in (menu?.Components ?? []).OfType<T>())
+            if (string.Equals(component.Id, id, StringComparison.OrdinalIgnoreCase) && InCurrentGamePack(component.GamePacks))
+                graphics.Menus.DrawComponent(change(component), text => text.ToLanguageText(language));
+    }
+
+    /// <summary>
     /// Whether a menu item or component with this game-packs list belongs in the running game pack
     /// (by its own, its base packs' and its menus-like pack's names)
     /// </summary>

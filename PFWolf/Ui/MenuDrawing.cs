@@ -56,6 +56,11 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
     /// <summary>The highlighted item's description on the menu's description-line (MenuPainter.DrawDescription)</summary>
     internal void DrawDescription(ControlPanelMenuInfo item_i, ControlPanelItem? item) => Painter.DrawDescription(item_i, item);
 
+    /// <summary>A wrapped description to scroll through (the Mods screen's details page), as MenuPainter draws one</summary>
+    internal List<string> WrapDescription(Assets.MenuDescriptionLine line, string? font, string text) => Painter.WrapDescription(line, font, text);
+    internal void DrawDescriptionLines(Assets.MenuDescriptionLine line, string? font, IEnumerable<string> lines, int down)
+        => Painter.DrawDescriptionLines(line, font, lines, down);
+
     internal static string MenuItemColor(ControlPanelItem item, bool hlight) => MenuPainter.MenuItemColor(item, hlight);
 
     internal const int MenuSliderWidth = MenuPainter.MenuSliderWidth;
@@ -81,6 +86,9 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
     /// <param name="highlighted">Under a highlight bar: the pack's c_selected_hi / c_notselected_hi, when it has them</param>
     internal void DrawMenuCheckbox(ControlPanelMenuInfo iteminfo, int index, bool on, bool highlighted = false)
         => Painter.DrawMenuCheckbox(iteminfo, index, on, highlighted);
+
+    /// <summary>A checkbox on its own, not a menu row's</summary>
+    internal void DrawCheckbox(int x, int y, bool on) => graphics.DrawPic(on ? "c_selected" : "c_notselected", x, y);
 
     internal void DrawMenuGun(ControlPanelMenuInfo iteminfo) => Painter.DrawMenuGun(iteminfo, settings().MenuGun);
 

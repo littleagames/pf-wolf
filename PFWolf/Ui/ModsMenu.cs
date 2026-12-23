@@ -1,5 +1,6 @@
 using PFWolf.Configuration;
 using PFWolf.Extensions;
+using PFWolf.Fonts;
 using PFWolf.Loaders;
 using PFWolf.Menus;
 
@@ -7,9 +8,11 @@ namespace PFWolf.Ui;
 
 /// <summary>
 /// The Mods screen: a CheckBox for each pk3, zip and folder in the mods folder, in a list that
-/// scrolls (the menudef's visible-rows). The ones switched on are saved to mods.cfg on the way
-/// out, and as they only load when the game starts, it offers to restart. Tab (or X) opens the
-/// mod catalog (ModCatalog) in a browser, and with no mods to switch on it offers to.
+/// scrolls (the menudef's visible-rows), with the highlighted one's description under it, and all
+/// there is to say about it on a page of its own (F1 or Y, ModDetailsPage). The ones switched on
+/// are saved to mods.cfg on the way out, and as they only load when the game starts, it offers to
+/// restart. Tab (or X) opens the mod catalog (ModCatalog) in a browser, and with no mods to
+/// switch on it offers to.
 /// </summary>
 internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, InputManager input, AudioManager audio, VideoManager video,
     MenuDrawing draw, MenuLoop loop, MenuInput menuInput, MenuDefs defs, UiText ui, GameSession session)
@@ -35,10 +38,19 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
     // The menudef's component that says which key opens the catalog: left out when there's none
     internal const string CatalogHintId = "catalog-hint";
 
-    // Where the scroll marks go: the window's right edge, or past a highlight bar's (Blake Stone's)
+    // The one that says which key opens the details page: left out with no mods to show
+    internal const string DetailsHintId = "details-hint";
+
+    // The menudef's component that says which mod of how many the cursor's on ("4 of 52")
+    internal const string PositionId = "position";
+
+    // Where the scroll marks go, unless the menudef's scroll-marks says: the window's right edge,
+    // or past a highlight bar's
     private const int ScrollMarkX = 300, BarScrollMarkGap = 38;
-    // Room the scroll marks' "N more" takes, left of them
-    private const int ScrollMarkRoom = 38;
+    // Room the scroll marks' "N more" takes, left of them, and what the arrows take without it
+    private const int ScrollMarkRoom = 38, ScrollArrowRoom = 8;
+
+    private readonly ModDetailsPage details = new(assets, input, audio, video, draw, loop, menuInput, defs, ui);
 
     private List<ModMenuEntry> modMenuEntries = [];
     internal ControlPanelItem[] Items = [];
@@ -56,7 +68,7 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
         if (!modMenuEntries.Any(entry => entry.Loadable))
         {
             var none = (modMenuEntries.Count == 0 ? "$STR_MODS_NONE" : "$STR_MODS_NONEFORGAME").ToLanguageText(language);
-            defs.DrawMenuComponents("mods", CatalogHintId);
+            defs.DrawMenuComponents("mods", CatalogHintId, PositionId, DetailsHintId);
             if (ModCatalog.Url == null)
             {
                 draw.Message(none);
@@ -81,24 +93,35 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
         menuInput.WaitKeyUp();
 
         // Tab, or the middle mouse button or X, opens the catalog (as Tab/X sorts the load and save lists)
-        bool findOnline = false;
-        bool CatalogKey(ControlInfo ci)
-            => findOnline = ModCatalog.Url != null && (ci.Button2 || input.IsKeyDown(ScanCodes.Tab));
+        // and F1, or Y, the details page
+        bool findOnline = false, showDetails = false;
+        bool OwnKeys(ControlInfo ci)
+        {
+            findOnline = ModCatalog.Url != null && (ci.Button2 || input.IsKeyDown(ScanCodes.Tab));
+            showDetails = !findOnline && (ci.Button3 || input.IsKeyDown(ScanCodes.F1));
+            return findOnline || showDetails;
+        }
 
         int which;
         do
         {
-            which = loop.HandleMenu(Info, Items, null, keys: CatalogKey);
+            which = loop.HandleMenu(Info, Items, MovedTo, keys: OwnKeys);
             if (which == -1)
                 break;
 
-            if (which == -2)    // scrolled, or the catalog's key
+            if (which == -2)    // scrolled, or one of its own keys
             {
                 if (findOnline)
                 {
                     findOnline = false;
                     loop.ShootSnd();
                     OpenCatalog();
+                }
+                else if (showDetails && Items[Info.CurPos].Data is ModMenuEntry about)
+                {
+                    showDetails = false;
+                    loop.ShootSnd();
+                    details.Run(about);
                 }
                 DrawModsMenu();
             }
@@ -183,8 +206,13 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
         var menu = assets.GetMenu("mods");
         int nameWidth = menu == null ? 224 : ModNameWidth(menu, modMenuEntries.Count);
         var font = menu?.Font ?? UiFonts.MenuFont;
+        var none = "$STR_MODS_NODESCRIPTION".ToLanguageText(assets.GetText("en-us"));
         return modMenuEntries
-            .Select(entry => new ControlPanelItem((short)(entry.Loadable ? 1 : 0), ui.FitText(entry.Text, nameWidth, font), null, entry))
+            .Select(entry => new ControlPanelItem((short)(entry.Loadable ? 1 : 0),
+                TextWrap.Shorten(entry.Text, nameWidth, text => ui.TextWidth(text, font)), null, entry)
+            {
+                Description = string.IsNullOrWhiteSpace(entry.Mod?.Info.Description) ? none : entry.Mod.Info.Description,
+            })
             .ToArray();
     }
 
@@ -200,7 +228,7 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
         int left = (int)menu.Position.X + menu.Indent;
         int right = menu.Cursor is { } bar ? bar.X + bar.Width - 2 : ScrollMarkX - 4;
         if (menu.VisibleRows is int rows && count > rows)
-            right = Math.Min(right, MarkX(menu.Cursor) - ScrollMarkRoom);
+            right = Math.Min(right, (menu.ScrollMarks?.X ?? MarkX(menu.Cursor)) - (menu.ScrollMarks?.Counts == false ? ScrollArrowRoom : ScrollMarkRoom));
         return Math.Max(right - left, 16);
     }
 
@@ -219,12 +247,29 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
         input.Ack();
     }
 
-    private void DrawModsMenu()
+    // The row the screen was last drawn for
+    private int drawnFor = -1;
+
+    // The cursor's on another mod: the whole screen again, as "4 of 52" has no box of its own to
+    // clear and there may be a backdrop behind it
+    private void MovedTo(int which)
     {
-        if (ModCatalog.Url == null)
-            defs.DrawMenuComponents("mods", CatalogHintId);
-        else
-            defs.DrawMenuComponents("mods");
+        if (which == drawnFor || which < 0 || which >= Items.Length)
+            return;
+        Info.CurPos = (short)which;
+        DrawModsMenu(update: false);    // the menu loop shows it
+    }
+
+    private void DrawModsMenu(bool update = true)
+    {
+        drawnFor = Info.CurPos;
+        string[] leaveOut = ModCatalog.Url == null ? [PositionId, CatalogHintId] : [PositionId];
+        defs.DrawMenuComponents("mods", leaveOut);
+        defs.DrawComponent<Label>("mods", PositionId, label => label with
+        {
+            Text = label.Text.ToLanguageText(assets.GetText("en-us"))
+                .Replace("{NUMBER}", (Info.CurPos + 1).ToString()).Replace("{COUNT}", Items.Length.ToString()),
+        });
         draw.DrawMenu(Info, Items);
         for (var i = 0; i < Items.Length; i++)
         {
@@ -234,8 +279,13 @@ internal sealed class ModsMenu(GameEngineManager engine, AssetManager assets, In
                 draw.DrawMenuCheckbox(Info, i, entry.On);
             }
         }
-        draw.DrawMenuScrollMarks(Info, Items, MarkX(Info.Cursor));
-        draw.DrawMenuGun(Info);
-        video.Update();
+        draw.DrawMenuScrollMarks(Info, Items, Info.ScrollMarkX ?? MarkX(Info.Cursor));
+        if (Info.Cursor != null)
+            draw.DrawMenuBar(Info, Items, Info.CurPos, true);
+        else
+            draw.DrawMenuGun(Info);
+        draw.DrawDescription(Info, Items[Info.CurPos]);
+        if (update)
+            video.Update();
     }
 }

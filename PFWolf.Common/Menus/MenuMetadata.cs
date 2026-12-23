@@ -45,6 +45,9 @@ public class MenuMetadata
     /// <summary>How many items are shown at once; the rest scroll into view with the cursor (default all)</summary>
     public int? VisibleRows { get; set; }
 
+    /// <summary>Where a scrolling menu's marks go, and whether they have counts; null for the menu's own place</summary>
+    public Assets.MenuScrollMarks? ScrollMarks { get; set; }
+
     /// <summary>The items' font (default the menu font, LargeFont)</summary>
     public string? Font { get; set; }
 

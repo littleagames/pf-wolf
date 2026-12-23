@@ -190,8 +190,27 @@ public sealed class MenuPainter(IMenuCanvas canvas)
             canvas.Bar(line.X, line.Y, line.Width, line.Height, line.Background);
         if (string.IsNullOrEmpty(item?.Description))
             return;
+        if (line.Lines > 1)
+        {
+            var font = DescriptionFont(line, info.Font);
+            DrawDescriptionLines(line, info.Font, TextWrap.Cut(WrapDescription(line, info.Font, item.Description), line.Lines, line.Width, text => TextWidth(text, font)), 0);
+            return;
+        }
         DrawLabel(DescriptionLabel(line, info.Font, item.Description), text => text);
     }
+
+    private static string DescriptionFont(Assets.MenuDescriptionLine line, string? menuFont) => line.Font ?? menuFont ?? DefaultMenuFont;
+
+    /// <summary>A description in lines as wide as the description-line</summary>
+    public List<string> WrapDescription(Assets.MenuDescriptionLine line, string? menuFont, string text)
+        => TextWrap.Lines(text, line.Width, piece => TextWidth(piece, DescriptionFont(line, menuFont)));
+
+    /// <summary>A wrapped description's lines from the description-line's x, the first <paramref name="down"/> pixels below its top</summary>
+    public void DrawDescriptionLines(Assets.MenuDescriptionLine line, string? menuFont, IEnumerable<string> lines, int down)
+        => DrawLabel(DescriptionLabel(line, menuFont, string.Join('\n', lines)) with
+        {
+            Y = line.Y + down, HorizontalOrientation = HorizontalOrientation.Left,
+        }, text => text);
 
     /// <summary>A description as the label it's drawn as</summary>
     public static Label DescriptionLabel(Assets.MenuDescriptionLine line, string? menuFont, string text) => new()
@@ -201,7 +220,7 @@ public sealed class MenuPainter(IMenuCanvas canvas)
         Y = line.Y,
         Width = line.Width,
         HorizontalOrientation = HorizontalOrientation.Center,
-        Font = line.Font ?? menuFont ?? DefaultMenuFont,
+        Font = DescriptionFont(line, menuFont),
         Color = line.Color,
         ShadowColor = line.ShadowColor,
         Shadow = line.ShadowColor != null ? true : null,
@@ -283,7 +302,7 @@ public sealed class MenuPainter(IMenuCanvas canvas)
     /// <summary>
     /// A scrolling menu's marks at its right edge (x): an arrow up by the first row shown and
     /// one down by the last while there are items above or below, each with how many (not
-    /// counting blank rows: the episode menu's spacers)
+    /// counting blank rows: the episode menu's spacers) unless scroll-marks says not to
     /// </summary>
     public void DrawMenuScrollMarks(ControlPanelMenuInfo item_i, ControlPanelItem[] items, int x)
     {
@@ -297,17 +316,20 @@ public sealed class MenuPainter(IMenuCanvas canvas)
         {
             int y = item_i.RowY(item_i.TopRow) + 2;
             DrawCustomArrow(x, y, up: true);
-            TextWindow.At(canvas, x - 6 - TextWidth($"{above} more", FontNames.Small), y - 3, style).Print($"{above} more");
+            if (item_i.ScrollMarkCounts)
+                TextWindow.At(canvas, x - 6 - TextWidth($"{above} more", FontNames.Small), y - 3, style).Print($"{above} more");
         }
         if (below > 0)
         {
             int y = item_i.RowY(item_i.TopRow + item_i.VisibleRows - 1) + 5;
             DrawCustomArrow(x, y, up: false);
-            TextWindow.At(canvas, x - 6 - TextWidth($"{below} more", FontNames.Small), y - 3, style).Print($"{below} more");
+            if (item_i.ScrollMarkCounts)
+                TextWindow.At(canvas, x - 6 - TextWidth($"{below} more", FontNames.Small), y - 3, style).Print($"{below} more");
         }
     }
 
-    private int TextWidth(string text, string font)
+    /// <summary>How wide text is in a font (0 when there's no such font)</summary>
+    public int TextWidth(string text, string font)
     {
         canvas.MeasureText(text, font, out int width, out _);
         return width;

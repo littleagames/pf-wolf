@@ -1,6 +1,8 @@
 # Blake Stone's look (bstone's 3d_menu.cpp), in place of menudefs/mods.yaml
-# One row per mod, its checkbox before its name; past 9 they scroll, the marks right of the bar.
-# Tab (or X) opens the mod catalog, as catalog-hint says (left out in a build with no catalog)
+# One row per mod, its checkbox before its name; past 6 they scroll, the marks right of the bar.
+# The highlighted mod's description is under them. F1 (or Y) opens a page about it
+# (mod-details.yaml) and Tab (or X) the mod catalog, as details-hint and catalog-hint say (the
+# second left out in a build with no catalog)
 music: "MEETINGA"
 type: "blake-menu"
 position: { x: 40, y: 51 }
@@ -8,13 +10,17 @@ indent: 32
 row-height: 11
 font: "SmallFont"
 item-shadow: "1"
-cursor: { x: 34, y-offset: 0, width: 196, height: 11, color: "82", erase-color: "MENUBACK", flash-tics: 40 }
+cursor: { x: 34, y-offset: 0, width: 230, height: 11, color: "82", erase-color: "MENUBACK", flash-tics: 40 }
 items-source: "mods"
-visible-rows: 9
+visible-rows: 6
+scroll-marks: { x: 270, counts: false }
+description-line: { x: 40, y: 119, width: 230, height: 35, lines: 5, font: "BlakeSmall", color: "TEXTCOLOR", shadow-color: "1", background: "MENUBACK" }
 components:
   # The LINC screen (game-info menu.backdrop) with its terminal cleared
   - { type: "Background", params: [ { color: "MENUBACK" } ] }
   - { type: "Fill", params: [ { x: 32 }, { y: 28 }, { width: 244 }, { height: 132 }, { color: "MENUBACK" } ] }
   - { type: "Label", params: [ { text: "MODS" }, { font: "BlakeTitle" }, { horizontal-orientation: "center" }, { x: 31 }, { width: 244 }, { y: 31 }, { color: "86" }, { shadow-color: "1" } ] }
-  - { id: "catalog-hint", type: "Label", params: [ { text: "TAB FINDS MORE MODS ONLINE" }, { font: "BlakeSmall" }, { horizontal-orientation: "center" }, { x: 47 }, { width: 236 }, { y: 152 }, { color: "83" }, { shadow-color: "1" } ] }
+  - { id: "position", type: "Label", params: [ { text: "{NUMBER} OF {COUNT}" }, { font: "BlakeSmall" }, { x: 40 }, { y: 38 }, { color: "83" }, { shadow-color: "1" } ] }
+  - { id: "details-hint", type: "Label", params: [ { text: "F1 DETAILS" }, { font: "BlakeSmall" }, { x: 47 }, { y: 155 }, { color: "83" }, { shadow-color: "1" } ] }
+  - { id: "catalog-hint", type: "Label", params: [ { text: "TAB FINDS MORE MODS ONLINE" }, { font: "BlakeSmall" }, { x: 130 }, { y: 155 }, { color: "83" }, { shadow-color: "1" } ] }
   - { type: "Label", params: [ { text: "UP/DN SELECTS - ENTER CHOOSES - ESC EXITS" }, { font: "BlakeSmall" }, { horizontal-orientation: "center" }, { x: 47 }, { width: 236 }, { y: 163 }, { color: "83" }, { shadow-color: "1" } ] }
