@@ -8,8 +8,8 @@ namespace PFWolf.Gameplay;
 = ViewBob
 =
 = The view dipping with each step of a vehicle that walks (a mech): its class's
-= `vehicle.eyebob`, in texels, as deep as it goes. It keeps time with the RideSee state its
-= body plays (Gameplay/PlayerBodies.cs): lowest as a frame with an action ends, which is where
+= `vehicle.eyebob`, in texels, as deep as it goes. It keeps time with the RideSee state (or
+= RideSeeMissile, firing) its body plays (Gameplay/PlayerBodies.cs): lowest as a frame with an action ends, which is where
 = a footfall's sound is, and level half way between one and the next. A RideSee with no actions
 = dips once each time round. Standing still, or out of the vehicle, the view settles level.
 =
@@ -36,7 +36,8 @@ internal sealed class ViewBob(InventoryManager inventory, GameSession session, F
         int bob = enabled() && player is { Vehicle: { } vehicle, Health: > 0 }
             ? Math.Clamp(inventory.GetIntProperty(vehicle, "vehicle.eyebob", 0), 0, GameConstants.MaxEye) : 0;
         if (bob > 0 && player.Body is { CurrentState.StateName: { } state } body
-            && state.Equals("RideSee", StringComparison.OrdinalIgnoreCase) && StepDepth(body) is { } share)
+            && (state.Equals("RideSee", StringComparison.OrdinalIgnoreCase) || state.Equals(PlayerBodies.RideFiring, StringComparison.OrdinalIgnoreCase))
+            && StepDepth(body, state) is { } share)
         {
             // Quick to catch up, so setting off part way down a step isn't a jolt
             depth = bob;
@@ -46,15 +47,15 @@ internal sealed class ViewBob(InventoryManager inventory, GameSession session, F
         dip = Math.Max(dip - depth / SettleTics * tics, 0);
     }
 
-    // The steps of a RideSee state, by its first frame: when each frame starts, when the feet
+    // The steps of a RideSee (or RideSeeMissile) state, by its first frame: when each frame starts, when the feet
     // land, and how long once round is; null for one that never comes round
     sealed record Steps(Dictionary<ActorStateFrame, int> Starts, List<int> Landings, int Length);
     readonly Dictionary<ActorStateFrame, Steps?> stepsOf = new(ReferenceEqualityComparer.Instance);
 
     // How far down its step a body is, 0 (level) to 1 (the foot landing); null when it has no steps
-    double? StepDepth(Entities.Actors.Actor body)
+    double? StepDepth(Entities.Actors.Actor body, string state)
     {
-        if (!body.ResolvedStates.TryGetValue("RideSee", out var first))
+        if (!body.ResolvedStates.TryGetValue(state, out var first))
             return null;
         if (!stepsOf.TryGetValue(first, out var steps))
             stepsOf[first] = steps = FindSteps(first);

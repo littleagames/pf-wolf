@@ -1280,9 +1280,11 @@ internal class MapManager
 
     /// <summary>
     /// Whether any tile's ceiling flat can hide walls above the level's ceiling. An open tile whose
-    /// block rests on the ceiling (a tunnel's rock, starting the story over the level's walls)
-    /// doesn't count: the block's underside is in the same place and hides them itself. Worked out
-    /// afresh, as blocks change while a level's played; it stops at the first it finds.
+    /// block rests on the ceiling (a tunnel's rock, starting the story over the level's walls) or
+    /// goes through it (a side room lower than the hall it's off) doesn't count: the block is where
+    /// the ceiling would be and hides them itself. Nor does any tile whose second block does, over
+    /// a lower wall. Worked out afresh, as blocks change while a level's played; it stops at the
+    /// first it finds.
     /// </summary>
     internal bool AnyCeilingInView()
     {
@@ -1291,10 +1293,14 @@ internal class MapManager
         for (int y = 0; y < MapHeight; y++)
             for (int x = 0; x < MapWidth; x++)
                 if (CeilingFlat[TileIndex(x, y)] != null
-                    && !(TileMap[x, y] == 0 && BlockStops[x, y] != 0 && BlockStarts[x, y] == LevelWallStories + 1))
+                    && !(TileMap[x, y] == 0 && AtCeiling(BlockStarts[x, y], BlockStops[x, y]))
+                    && !AtCeiling(UpperStarts[x, y], UpperStops[x, y]))
                     return true;
         return false;
     }
+
+    // Whether a block (a stop of 0: none) rests on the level's ceiling or goes through it
+    bool AtCeiling(int start, int stop) => stop != 0 && start <= LevelWallStories + 1 && stop >= LevelWallStories;
 
     /// <summary>The story a tile's (first) block starts at: 1 unless the height plane says otherwise</summary>
     internal int BlockStart(int x, int y) => BlockStops[x, y] != 0 ? BlockStarts[x, y] : 1;

@@ -38,8 +38,13 @@ internal sealed class PlayerBodies(
     =
     = A player riding a vehicle (PlayerState.Vehicle, Gameplay/Vehicles.cs) is drawn as the
     = vehicle, through its riding states: Ride still, RideSee moving, RideMissile while its
-    = weapon fires and RidePain hurt, each where the vehicle's class has it, else Ride, else
-    = its parked Spawn look.
+    = weapon fires, RideSeeMissile while it fires on the move and RidePain hurt, each where the
+    = vehicle's class has it (RideMissile for no RideSeeMissile), else Ride, else its parked
+    = Spawn look. Between RideSee and RideSeeMissile it keeps its place, so a mech that starts
+    = firing goes on with the step it's in.
+    =
+    = Moving is by their own steps: carried along by a script (actor:move: a conveyor, a slide
+    = on ice), they stand.
     =
     = Who's riding can show: the vehicle's `vehicle.ridersprites` (rider class: sprite) gives a
     = sprite drawn in place of the vehicle's Spawn sprite while that class rides it, the way
@@ -54,6 +59,55 @@ internal sealed class PlayerBodies(
 
     // A body state, as a vehicle being ridden has it (Spawn → Ride, See → RideSee, ...)
     static string RideState(string state) => state == "Spawn" ? "Ride" : "Ride" + state;
+
+    // Riding, firing on the move
+    internal const string RideFiring = "RideSeeMissile";
+
+    /// <summary>
+    /// Between a vehicle's RideSee and RideSeeMissile states: goes to the frame as far into the
+    /// new one as it was into the old, with as much of it left, running no actions. False (doing
+    /// nothing) between any others, or when either has a frame that holds forever.
+    /// </summary>
+    internal static bool KeepStep(Entities.Actors.Actor body, string want)
+    {
+        static bool Steps(string? state) => string.Equals(state, "RideSee", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(state, RideFiring, StringComparison.OrdinalIgnoreCase);
+        if (body.CurrentState is not { } now || !Steps(now.StateName) || !Steps(want)
+            || !body.ResolvedStates.TryGetValue(now.StateName!, out var from) || !body.ResolvedStates.TryGetValue(want, out var to))
+            return false;
+
+        // How long one time round a state is, and how far in a frame of it starts; -1 for never
+        static (int Length, int Start) Round(Entities.Actors.ActorStateFrame first, Entities.Actors.ActorStateFrame? find)
+        {
+            int time = 0, start = -1;
+            var frame = first;
+            for (int n = 0; n < 256 && frame != null && !frame.HoldsForever; n++)
+            {
+                if (ReferenceEquals(frame, find))
+                    start = time;
+                time += frame.TicTime;
+                frame = frame.Next;
+                if (ReferenceEquals(frame, first))
+                    return (time, start);
+            }
+            return (-1, -1);
+        }
+
+        var (length, begun) = Round(from, now);
+        var (round, _) = Round(to, null);
+        if (length <= 0 || begun < 0 || round <= 0)
+            return false;
+        int into = (begun + Math.Clamp(now.TicTime - body.TicCount, 0, now.TicTime)) % round;
+        var at = to;
+        while (into >= at.TicTime)
+        {
+            into -= at.TicTime;
+            at = at.Next!;
+        }
+        body.ArmState(at);
+        body.TicCount = (short)(at.TicTime - into);
+        return true;
+    }
 
     /// <summary>How long a disguised prop stands still before it's drawn in its tile's middle (a second)</summary>
     internal const int SettleTics = 70;
@@ -87,16 +141,20 @@ internal sealed class PlayerBodies(
         if (p.Body is not { } body)
             return;
 
-        bool moving = pawn.X != p.BodyLastX || pawn.Y != p.BodyLastY;
+        bool moved = pawn.X != p.BodyLastX || pawn.Y != p.BodyLastY;
+        bool moving = pawn.X - p.BodyCarriedX != p.BodyLastX || pawn.Y - p.BodyCarriedY != p.BodyLastY;
         (p.BodyLastX, p.BodyLastY) = (pawn.X, pawn.Y);
-        p.StillTics = moving ? 0 : Math.Min(p.StillTics + (int)tics, SettleTics);
+        (p.BodyCarriedX, p.BodyCarriedY) = (0, 0);
+        p.StillTics = moved ? 0 : Math.Min(p.StillTics + (int)tics, SettleTics);
         bool attacking = p.WeaponSprite?.CurrentState is { } weaponState && weaponState.StateName != WeaponInHand.WeaponReadyState;
         p.PainTics = Math.Max(p.PainTics - (int)tics, 0);
 
         string want;
         if (riding)
         {
-            want = RideState(p.PainTics > 0 ? "Pain" : attacking ? "Missile" : moving ? "See" : "Spawn");
+            want = RideState(p.PainTics > 0 ? "Pain"
+                : attacking ? (moving && body.ResolvedStates.ContainsKey(RideFiring) ? "SeeMissile" : "Missile")
+                : moving ? "See" : "Spawn");
             if (!body.ResolvedStates.ContainsKey(want))
                 want = moving && body.ResolvedStates.ContainsKey("RideSee") ? "RideSee"
                     : body.ResolvedStates.ContainsKey("Ride") ? "Ride" : "Spawn";
@@ -112,7 +170,7 @@ internal sealed class PlayerBodies(
             if (!body.ResolvedStates.ContainsKey(want))
                 want = moving && body.ResolvedStates.ContainsKey("See") ? "See" : "Spawn";
         }
-        if (!InStateGroup(body, want))
+        if (!InStateGroup(body, want) && !(riding && KeepStep(body, want)))
             body.SetState(want);
 
         bool settled = p.Disguise != null && p.StillTics >= SettleTics;

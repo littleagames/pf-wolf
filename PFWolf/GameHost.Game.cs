@@ -205,7 +205,7 @@ internal static partial class GameHost
     static PlayerDeath MakePlayerDeath() => new(AssetManager, GameEngineManager, _videoManager, _inputManager, AudioManager,
         InventoryManager, HudMessageManager, MapManager, ui, frameRefresh, Render, playerClassRules, playerStats, playerWeapons,
         statusBarDrawing, pushWalls, projectiles, playScreen, intermissionScreen, Session, playArea,
-        Settings, new PlayerDeathHooks(() => gameInfoSettings, ShowObituary, DrawHudMessages, RestoreLevelStart, () => levelEntry.LevelStartItems()));
+        Settings, new PlayerDeathHooks(() => gameInfoSettings, ShowObituary, DrawHudMessages, RestoreLevelStart, () => levelEntry.LevelStartItems(), () => Vehicles.Tick()));
 
     internal static void StartDeathCam(Entities.Actors.Actor ob) => playerDeath.StartDeathCam(ob);
     internal static void ThinkDeathCam(Entities.Actors.Actor ob) => playerDeath.ThinkDeathCam(ob);
@@ -613,6 +613,8 @@ internal static partial class GameHost
                 using var _ = Session.ActAs(pawn.State);
                 var (fromX, fromY) = (pawn.TileX, pawn.TileY);
                 var moved = playerMovement.MoveBy(dx, dy);
+                pawn.State.BodyCarriedX += moved.X;
+                pawn.State.BodyCarriedY += moved.Y;
                 if (pawn.TileX != fromX || pawn.TileY != fromY)
                     gameScripts.RunEnterHooks(pawn, pawn.TileX, pawn.TileY);
                 return moved;

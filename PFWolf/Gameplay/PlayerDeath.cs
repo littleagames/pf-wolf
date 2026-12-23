@@ -10,12 +10,14 @@ namespace PFWolf.Gameplay;
 /// <param name="DrawHudMessages">The obituary, kept up on the red</param>
 /// <param name="RestoreLevelStart">Puts the player back as they came into the level (death.restores-level-start); false if it can't</param>
 /// <param name="LevelStartItems">The items the player had coming into the level (for death.keeps), or null</param>
+/// <param name="EndRide">Ends the ride they died on: its wreck's left, and they start again on foot (Gameplay/Vehicles.cs)</param>
 internal sealed record PlayerDeathHooks(
     Func<GameInfoSettings> Settings,
     Action ShowObituary,
     Action DrawHudMessages,
     Func<bool> RestoreLevelStart,
-    Func<IReadOnlyDictionary<string, int>?> LevelStartItems);
+    Func<IReadOnlyDictionary<string, int>?> LevelStartItems,
+    Action? EndRide = null);
 
 /// <summary>
 /// A player's death: turning to face the killer as the view drops, the fade to red, and back
@@ -59,6 +61,7 @@ internal sealed class PlayerDeath(
             video.FadeIn();
         }
 
+        hooks.EndRide?.Invoke();                               // before their weapon's taken away
         session.PlayerState.Weapon = null;                     // take away weapon
         session.PlayerState.Pitch = 0;                             // and face the attacker straight on
         session.Camera.FollowPlayer();                       // seen through their own eyes

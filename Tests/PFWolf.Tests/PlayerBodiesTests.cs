@@ -45,6 +45,27 @@ public class PlayerBodiesTests
               - sprite: JEEP
                 frames: [C, D]
                 tics-per-frame: 4
+        Mech:
+          states:
+            Spawn: [ MECH A -1 ]
+            Ride: [ MECH A -1 ]
+            RideMissile:
+              - frame: MECH E 6
+                next-state: RideMissile
+            RideSee:
+              - MECH A 14
+              - frame: MECH B 10
+                next-state: RideSee
+            RideSeeMissile:
+              - MECH G 7
+              - MECH H 7
+              - MECH I 5
+              - frame: MECH J 5
+                next-state: RideSeeMissile
+        Gun:
+          states:
+            Ready: [ GUNN A -1 ]
+            Fire: [ GUNN B -1 ]
         Boat:
           states:
             Spawn:
@@ -154,6 +175,91 @@ public class PlayerBodiesTests
         Assert.That(BodyState, Is.EqualTo("Ride"));
         _session.PlayerState.Pawn!.X += Tile / 4;
         _bodies.TickPlayerBodies(1);
+        Assert.That(BodyState, Is.EqualTo("RideSee"));
+    }
+
+    // A tic of riding, the pawn a step on or not
+    private void RideTic(bool step)
+    {
+        if (step)
+            _session.PlayerState.Pawn!.X += Tile / 32;
+        _bodies.TickPlayerBodies(1);
+    }
+
+    [Test]
+    public void A_Rider_Firing_On_The_Move_Is_Seen_To_Walk_And_Fire()
+    {
+        // Arrange: a mech standing, its gun going off
+        _session.PlayerState.Vehicle = "Mech";
+        RideTic(step: false);
+        RideTic(step: false);
+        _session.PlayerState.WeaponSprite = _inventory.CreateActor("Gun");
+        _session.PlayerState.WeaponSprite!.SetState("Fire");
+
+        // Act / Assert
+        RideTic(step: false);
+        Assert.That(BodyState, Is.EqualTo("RideMissile"));
+        RideTic(step: true);
+        Assert.That(BodyState, Is.EqualTo("RideSeeMissile"));
+
+        // One with no such state: as ever
+        _session.PlayerState.Vehicle = "Jeep";
+        RideTic(step: true);
+        Assert.That(BodyState, Is.EqualTo("RideSee"));
+    }
+
+    [Test]
+    public void Starting_To_Fire_Goes_On_With_The_Step_Its_In()
+    {
+        // Arrange: walking, 10 tics into its first frame of 14
+        _session.PlayerState.Vehicle = "Mech";
+        for (int i = 0; i < 11; i++)
+            RideTic(step: true);
+        var body = _session.PlayerState.Body!;
+        Assert.That((body.CurrentState!.FrameLetter, (int)body.TicCount), Is.EqualTo(("A", 3)));
+
+        // Act: fires
+        _session.PlayerState.WeaponSprite = _inventory.CreateActor("Gun");
+        _session.PlayerState.WeaponSprite!.SetState("Fire");
+        RideTic(step: true);
+
+        // Assert: 12 tics in, which is 5 into the second frame of 7
+        Assert.That((body.CurrentState!.FrameLetter, (int)body.TicCount), Is.EqualTo(("H", 2)));
+
+        // and back, 13 in
+        _session.PlayerState.WeaponSprite = null;
+        RideTic(step: true);
+        Assert.That((body.CurrentState!.FrameLetter, (int)body.TicCount), Is.EqualTo(("A", 1)));
+    }
+
+    [Test]
+    public void Being_Carried_Along_Isnt_Walking_But_Walking_On_A_Conveyor_Is()
+    {
+        // Arrange
+        _session.PlayerState.Vehicle = "Mech";
+        RideTic(step: false);
+        RideTic(step: false);
+        void Carry()
+        {
+            _session.PlayerState.Pawn!.X += 2000;
+            _session.PlayerState.BodyCarriedX += 2000;
+        }
+
+        // Act / Assert: standing on it
+        Carry();
+        RideTic(step: false);
+        Assert.That(BodyState, Is.EqualTo("Ride"));
+        Assert.That(_session.PlayerState.StillTics, Is.Zero, "a prop's look doesn't settle while it's carried");
+
+        // walking on it, and walking against it, getting nowhere
+        Carry();
+        RideTic(step: true);
+        Assert.That(BodyState, Is.EqualTo("RideSee"));
+        RideTic(step: false);
+        Assert.That(BodyState, Is.EqualTo("Ride"));
+        Carry();
+        _session.PlayerState.Pawn!.X -= 2000;
+        RideTic(step: false);
         Assert.That(BodyState, Is.EqualTo("RideSee"));
     }
 

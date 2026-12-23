@@ -80,4 +80,21 @@ public class RayTraceTests
         _trace.MarkSeen(4, 4, SeenFlags.NorthFace);
         Assert.That(_map.Seen[4, 4], Is.EqualTo(SeenFlags.WestFace | SeenFlags.NorthFace));
     }
+
+    // A door down tile (20, 11), its plane at x 20.5, the trace heading east into it over the edge
+    // at y 11 that it shares with the door on tile (20, 10), or north over the one at y 12
+    [TestCase(20.25, 1, 11.0, 0.5, 11.125)]     // a quarter tile short of the plane, half as steep
+    [TestCase(20.0, 1, 11.0, 1.9, 11.95)]
+    [TestCase(20.0, 1, 11.0, 2.5, null)]        // too steep: it's out of the tile before it's there
+    [TestCase(20.75, 1, 11.0, 0.5, null)]       // past the plane already (the next door let it by)
+    [TestCase(20.75, -1, 11.0, 0.5, 11.125)]    // heading west, it isn't
+    [TestCase(20.25, 1, 12.0, -0.5, 11.875)]    // heading north
+    public void A_Door_Entered_From_The_One_Beside_It_Is_Met_At_Its_Plane(double at, int tilestep, double edge, double step, double? along)
+    {
+        static int Fixed(double tiles) => (int)Math.Round(tiles * 0x10000);
+
+        var met = RayTrace.PlaneFromSide(Fixed(20.5), Fixed(at), tilestep, Fixed(edge), Fixed(step), 11);
+
+        Assert.That(met, along is { } y ? Is.EqualTo(Fixed(y)).Within(1) : Is.Null);
+    }
 }

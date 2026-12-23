@@ -265,6 +265,25 @@ internal sealed class RayTrace(
                     return false;
                 }
 
+                if (!door.Vertical && BesideDoor(hitx - render.XTileStep, hity, vertical: false))
+                {
+                    // from the next one in a row of doors running east-west: across to its plane
+                    int middley = (hity << MapConstants.TileShift) + (int)(MapConstants.TileGlobal / 2);
+                    if (PlaneFromSide(middley, render.YIntercept, render.YTileStep, posts.VertEdge, xstep, hitx) is { } x && !(door.Action != DoorAction.Closed && door.OpenAt(x)))
+                    {
+                        var face = render.YTileStep == 1 ? SeenFlags.NorthFace : SeenFlags.SouthFace;
+                        (int X, int Y) entry = (render.XIntercept, render.YIntercept);
+                        (render.XIntercept, render.YIntercept) = (x, middley);
+                        bool through = hits.HitHorizDoor();
+                        MarkSeen(hitx, hity, face);
+                        if (!through)
+                            return true;
+                        (render.XIntercept, render.YIntercept) = entry;
+                    }
+                    PassVert(ystep);
+                    return false;
+                }
+
                 //
                 // midpoint is outside tile, so it hit the side of the wall before a door
                 //
@@ -525,6 +544,25 @@ internal sealed class RayTrace(
                     return false;
                 }
 
+                if (door.Vertical && BesideDoor(hitx, hity - render.YTileStep, vertical: true))
+                {
+                    // from the next one in a row of doors running north-south: across to its plane
+                    int middlex = (hitx << MapConstants.TileShift) + (int)(MapConstants.TileGlobal / 2);
+                    if (PlaneFromSide(middlex, render.XIntercept, render.XTileStep, posts.HorizEdge, ystep, hity) is { } y && !(door.Action != DoorAction.Closed && door.OpenAt(y)))
+                    {
+                        var face = render.XTileStep == 1 ? SeenFlags.WestFace : SeenFlags.EastFace;
+                        (int X, int Y) entry = (render.XIntercept, render.YIntercept);
+                        (render.XIntercept, render.YIntercept) = (middlex, y);
+                        bool through = hits.HitVertDoor();
+                        MarkSeen(hitx, hity, face);
+                        if (!through)
+                            return true;
+                        (render.XIntercept, render.YIntercept) = entry;
+                    }
+                    PassHoriz(xstep);
+                    return false;
+                }
+
                 //
                 // midpoint is outside tile, so it hit the side of the wall before a door
                 //
@@ -740,6 +778,32 @@ internal sealed class RayTrace(
                 render.YTileStep == 1 ? 0 : MapConstants.TileGlobal, xstep, render.YTileStep * MapConstants.TileGlobal);
         PassHoriz(xstep);
         return false;
+    }
+
+    // Whether a tile's a door running the way given: the trace leaves it into another beside it
+    bool BesideDoor(int tilex, int tiley, bool vertical)
+    {
+        int tile = map.TileMap[tilex, tiley];
+        return (tile & GameConstants.BitDoor) != 0 && doors.DoorObjList[tile & ~GameConstants.BitDoor].Vertical == vertical;
+    }
+
+    /// <summary>
+    /// Where the trace meets a door it enters from the side, as it can only in a row of them side
+    /// by side (a gate): Wolf3D's doors have walls there. It comes in over the edge the row's next
+    /// door shares, at <paramref name="at"/> toward the door's plane (going <paramref name="tilestep"/>),
+    /// and goes along the door by <paramref name="step"/> for each tile it nears it. Null when it's
+    /// past the plane already, or leaves the tile first.
+    /// </summary>
+    /// <param name="plane">Where the door's plane is, on the axis across it</param>
+    /// <param name="edge">The shared edge, on the axis along it</param>
+    /// <param name="tile">The door's tile, on the axis along it</param>
+    internal static int? PlaneFromSide(int plane, int at, int tilestep, int edge, int step, int tile)
+    {
+        long togo = (long)(plane - at) * tilestep;
+        if (togo < 0)
+            return null;
+        long along = edge + (step * togo >> MapConstants.TileShift);
+        return along >> MapConstants.TileShift == tile ? (int)along : null;
     }
 
     /// <summary>

@@ -218,6 +218,9 @@ public class StoriesTests
     [TestCase(0, 0, false, true)]       // a room's ceiling
     [TestCase(3, 5, false, false)]      // a tunnel: its rock rests on the ceiling, which is 2 stories up here
     [TestCase(4, 5, false, true)]       // rock higher than the ceiling leaves it in view
+    [TestCase(2, 4, false, false)]      // a room one story tall off a hall: its rock goes through the ceiling
+    [TestCase(2, 2, false, false)]      // and one whose rock stops at it
+    [TestCase(1, 1, false, true)]       // a step up the ceiling's still over
     [TestCase(3, 5, true, true)]        // a wall's tile isn't a tunnel
     public void A_Ceiling_Counts_As_In_View_Unless_A_Block_Rests_On_It(int start, int stop, bool wall, bool inview)
     {
@@ -231,6 +234,23 @@ public class StoriesTests
 
         // Act / Assert
         Assert.That(_map.AnyCeilingInView(), Is.EqualTo(inview));
+    }
+
+    [Test]
+    public void A_Ceiling_Over_A_Low_Wall_Isnt_In_View_When_Its_Second_Block_Rests_On_It()
+    {
+        // Arrange: a stack of crates in a hall, the hall's roof carrying on over it
+        _map.CeilingFlat[_map.TileIndex(10, 10)] = new TextureAsset();
+        _map.HasCeilingFlats = true;
+        Wall(10, 10);
+        (_map.BlockStarts[10, 10], _map.BlockStops[10, 10]) = (1, 1);
+        Assert.That(_map.AnyCeilingInView(), Is.True);
+
+        // Act
+        (_map.UpperStarts[10, 10], _map.UpperStops[10, 10]) = (3, 3);
+
+        // Assert
+        Assert.That(_map.AnyCeilingInView(), Is.False);
     }
 
     [Test]

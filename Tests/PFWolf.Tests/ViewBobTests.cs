@@ -24,6 +24,11 @@ public class ViewBobTests
                 action: A_ActiveSound
               - frame: MECH D 10
                 next-state: RideSee
+            RideSeeMissile:
+              - frame: MECH E 14
+                action: A_ActiveSound
+              - frame: MECH F 10
+                next-state: RideSeeMissile
         Silent:
           properties:
             vehicle.eyebob: 4
@@ -95,6 +100,23 @@ public class ViewBobTests
     {
         Ride("Silent");
         Assert.That((DipAt(("A", 0)), DipAt(("B", 0))), Is.EqualTo((4, 0)));
+    }
+
+    [Test]
+    public void The_View_Dips_With_Its_Steps_While_It_Fires_Too()
+    {
+        // Arrange: a foot landing as it fires on the move
+        Ride("Mech");
+        var body = _session.PlayerState.Body!;
+        body.SetState(PlayerBodies.RideFiring);
+        body.ArmState(body.CurrentState!.Next!);
+
+        // Act
+        for (int i = 0; i < 10; i++)
+            _bob.Tick(1);
+
+        // Assert
+        Assert.That(_bob.Dip, Is.EqualTo(4));
     }
 
     [Test]

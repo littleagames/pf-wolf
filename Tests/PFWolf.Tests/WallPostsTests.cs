@@ -473,6 +473,28 @@ public class WallPostsTests
     }
 
     [Test]
+    public void A_Row_Of_Doors_Is_Set_Into_The_Walls_At_Its_Ends()
+    {
+        // Arrange: three doors side by side down (20, 9) to (20, 11), a wall at each end
+        var wall = new TextureAsset();
+        var asked = new List<(int, int, string)>();
+        var posts = new WallPosts(null!, _map, null!, null!, _render, null!, new GameSession(), (int x, int y, string face, out bool mirrored) =>
+        {
+            asked.Add((x, y, face));
+            mirrored = false;
+            return (_map.TileMap[x, y] & GameConstants.BitDoor) != 0 ? null : wall;
+        });
+        for (int y = 9; y <= 11; y++)
+            _map.TileMap[20, y] = (ushort)(GameConstants.BitDoor | (y - 9));
+
+        // Act / Assert: the middle one, both ways, and what's under its lintel
+        Assert.That(posts.WallBesideDoor(20, 10, 0, -1, "west", out _), Is.SameAs(wall));
+        Assert.That(posts.WallBesideDoor(20, 10, 0, 1, "west", out _), Is.SameAs(wall));
+        Assert.That(posts.DoorArchUndersideTexture(20, 10, doorVertical: true), Is.SameAs(wall));
+        Assert.That(asked, Is.EqualTo(new[] { (20, 8, "west"), (20, 12, "west"), (20, 8, "south") }));
+    }
+
+    [Test]
     public void An_Arch_Is_An_Open_Floor_Tile_With_A_Block_Of_Its_Own()
     {
         typeof(MapManager).GetField("mapsegs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!

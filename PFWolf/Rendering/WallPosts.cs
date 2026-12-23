@@ -798,7 +798,7 @@ internal sealed class WallPosts(
         // the wall on either side in line with the door
         int dx = doorVertical ? 0 : 1, dy = doorVertical ? 1 : 0;
         var face = SeenFace(vertical);
-        var texture = wallTexture(tilex - dx, tiley - dy, face, out bool mirrored) ?? wallTexture(tilex + dx, tiley + dy, face, out mirrored);
+        var texture = WallBesideDoor(tilex, tiley, -dx, -dy, face, out bool mirrored) ?? WallBesideDoor(tilex, tiley, dx, dy, face, out mirrored);
         if (texture == null)
             return;                     // set into nothing: a shut door carries on up (WallHits.SetLintelPost)
 
@@ -810,8 +810,27 @@ internal sealed class WallPosts(
     /// wall beside the door that looks into the doorway, as the wall above its jamb shows it
     /// </summary>
     internal TextureAsset? DoorArchUndersideTexture(int tilex, int tiley, bool doorVertical) => doorVertical
-        ? wallTexture(tilex, tiley - 1, "south", out _) ?? wallTexture(tilex, tiley + 1, "north", out _)
-        : wallTexture(tilex - 1, tiley, "east", out _) ?? wallTexture(tilex + 1, tiley, "west", out _);
+        ? WallBesideDoor(tilex, tiley, 0, -1, "south", out _) ?? WallBesideDoor(tilex, tiley, 0, 1, "north", out _)
+        : WallBesideDoor(tilex, tiley, -1, 0, "east", out _) ?? WallBesideDoor(tilex, tiley, 1, 0, "west", out _);
+
+    /// <summary>
+    /// The texture on face of the wall a door is set into, going (dx, dy) from it: past any more
+    /// doors side by side with it (a gate of three), which are all set into the walls at its ends
+    /// </summary>
+    internal TextureAsset? WallBesideDoor(int tilex, int tiley, int dx, int dy, string face, out bool mirrored)
+    {
+        mirrored = false;
+        do
+        {
+            tilex += dx;
+            tiley += dy;
+            if (!map.InMap(tilex, tiley))
+                return null;
+        }
+        while ((map.TileMap[tilex, tiley] & GameConstants.BitDoor) != 0);
+
+        return wallTexture(tilex, tiley, face, out mirrored);
+    }
 
     // Opens an arch on (TileX, TileY), from first stories above the floor up to stories, its face
     // texture entered across (edgex, edgey)

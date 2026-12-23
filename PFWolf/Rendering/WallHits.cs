@@ -352,15 +352,16 @@ internal sealed class WallHits(
 
     /// <summary>
     /// The texture of the wall a door is set into, from the wall tile on either side of it in
-    /// line with the door, on the face the trace sees; null if neither side is a plain wall.
+    /// line with the door (or of the row of doors it's in), on the face the trace sees; null if
+    /// neither side is a plain wall.
     /// mirrored: that wall flips the face (mapdefs walls flip).
     /// </summary>
     internal TextureAsset? LintelTexture(DoorObject door, out bool mirrored)
     {
         int dx = door.Vertical ? 0 : 1, dy = door.Vertical ? 1 : 0;
         var face = posts.SeenFace(door.Vertical);
-        return WallTexture(door.TileX - dx, door.TileY - dy, face, out mirrored)
-            ?? WallTexture(door.TileX + dx, door.TileY + dy, face, out mirrored);
+        return posts.WallBesideDoor(door.TileX, door.TileY, -dx, -dy, face, out mirrored)
+            ?? posts.WallBesideDoor(door.TileX, door.TileY, dx, dy, face, out mirrored);
     }
 
     // A wall tile's texture on face ("north", "south", "east" or "west"), and whether it flips it
