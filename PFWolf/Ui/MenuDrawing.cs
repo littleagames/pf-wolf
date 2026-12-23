@@ -92,6 +92,9 @@ internal sealed class MenuDrawing(GraphicManager graphics, VideoManager video, F
 
     internal void DrawMenuGun(ControlPanelMenuInfo iteminfo) => Painter.DrawMenuGun(iteminfo, settings().MenuGun);
 
+    /// <summary>Whether menus have the gun cursor: game-info's menu.cursor isn't none</summary>
+    internal bool MenuGun => settings().MenuGun;
+
     /// <summary>The gun cursor's shape, unless game-info's menu.cursor is none</summary>
     internal void DrawGunPic(string shape, int x, int y)
     {

@@ -311,7 +311,7 @@ internal sealed class MenuLoop(MenuDrawing draw, MenuInput menuInput, GraphicMan
             draw.DrawMenuBar(item_i, items, which, false);
         else if (LastItem != which)
         {
-            video.Bar(x - 1, y, 25, 16, "BKGDCOLOR");
+            EraseGunArea(x, y);
             draw.PrintMenuItem(item_i, items, which, MenuDrawing.MenuItemColor(items[which], true));
             RedrawItem = 1;
         }
@@ -409,10 +409,21 @@ internal sealed class MenuLoop(MenuDrawing draw, MenuInput menuInput, GraphicMan
             draw.DrawMenuBar(item_i, items, which, false);
         else
         {
-            video.Bar(x - 1, y, 25, 16, "BKGDCOLOR");
+            EraseGunArea(x, y);
             draw.PrintMenuItem(item_i, items, which, MenuDrawing.MenuItemColor(items[which], false));
         }
         video.Update();
+    }
+
+    /// <summary>
+    /// Clears where the gun cursor was, in the window's color. With no gun (menu.cursor none)
+    /// there's nothing to clear, and a menu with no window would show the bar, so it's left out
+    /// (End of Destiny's HIDEMENUSTUFF)
+    /// </summary>
+    private void EraseGunArea(int x, int y)
+    {
+        if (draw.MenuGun)
+            video.Bar(x - 1, y, 25, 16, "BKGDCOLOR");
     }
 
     //
@@ -435,7 +446,7 @@ internal sealed class MenuLoop(MenuDrawing draw, MenuInput menuInput, GraphicMan
         }
         else
         {
-            video.Bar(x - 1, y, 25, 16, "BKGDCOLOR");
+            EraseGunArea(x, y);
             y = item_i.RowY(which) - 2;
             draw.DrawGunPic("c_cursor1", x, y);
             draw.PrintMenuItem(item_i, items, which, MenuDrawing.MenuItemColor(items[which], true));
