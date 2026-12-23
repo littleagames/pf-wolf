@@ -30,6 +30,12 @@ public record SkillInfo
     /// an enemy without it, or a skill without one, uses the enemy's plain `health`
     /// </summary>
     public string? EnemyHealth { get; init; }
+
+    /// <summary>
+    /// The points between extra lives on this skill, in place of the game's extra-life-score; 0 for
+    /// never, and the game's when left out
+    /// </summary>
+    public int? ExtraLifeScore { get; init; }
 }
 
 /// <summary>A class in game-info's player-classes: how the class menu shows it</summary>

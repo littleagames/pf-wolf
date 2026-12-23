@@ -15,6 +15,7 @@ namespace PFWolf.Gameplay;
 /// <param name="Given">An item's been given to the acting player, so much of it (game.ongive)</param>
 /// <param name="Powerup">A power-up of the acting player's has started (true) or run out (game.onpowerup)</param>
 /// <param name="GiveLoadout">Gives the acting player the weapons they picked to start with (Gameplay/Loadouts.cs)</param>
+/// <param name="SkillExtraLifeScore">The skill's own score between extra lives, or null for the game's</param>
 internal sealed record PlayerStatsHooks(
     Func<double> SkillDamageTaken,
     Action PlayerDies,
@@ -25,7 +26,8 @@ internal sealed record PlayerStatsHooks(
     Action<Entities.Actors.Actor?>? Died = null,
     Action<string, int>? Given = null,
     Action<string, bool>? Powerup = null,
-    Action<IReadOnlyList<string>>? GiveLoadout = null);
+    Action<IReadOnlyList<string>>? GiveLoadout = null,
+    Func<int?>? SkillExtraLifeScore = null);
 
 /// <summary>
 /// The acting player's health, armor, lives and score: taking damage, healing, putting on
@@ -309,8 +311,8 @@ internal sealed class PlayerStats(
     ===============
     */
 
-    /// <summary>The score between extra lives (game-info extra-life-score); 0 for none</summary>
-    internal int ExtraLifeScore => Math.Max(engine.GetGameInfo().ExtraLifeScore, 0);
+    /// <summary>The score between extra lives (the skill's extra-life-score, else game-info's); 0 for none</summary>
+    internal int ExtraLifeScore => Math.Max(hooks.SkillExtraLifeScore?.Invoke() ?? engine.GetGameInfo().ExtraLifeScore, 0);
 
     internal void GivePoints(int points)
     {

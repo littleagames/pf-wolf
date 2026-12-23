@@ -87,6 +87,7 @@ public class PlayerStatsTests
         public int GodMode { get => Session.GodMode; set => Session.GodMode = (byte)value; }
         public bool Demo { get => Session.DemoPlayback; set => Session.DemoPlayback = value; }
         public double Skill = 1;
+        public int? SkillExtraLifeScore;
         public int NetDeaths;
         public Func<int, Entities.Actors.Actor?, string?, int>? DamageHook;
         public readonly List<Entities.Actors.Actor?> Killers = [];
@@ -111,7 +112,8 @@ public class PlayerStatsTests
                 new Configuration.GameSettings(), new PlayerStatsHooks(() => Skill, () => NetDeaths++, _ => { },
                     Damage: (points, attacker, type) => DamageHook?.Invoke(points, attacker, type) ?? points,
                     Died: Killers.Add,
-                    Given: (item, amount) => Given.Add((item, amount))));
+                    Given: (item, amount) => Given.Add((item, amount)),
+                    SkillExtraLifeScore: () => SkillExtraLifeScore));
         }
 
         public Entities.PlayerState Player => Session.PlayerState;
@@ -367,6 +369,24 @@ public class PlayerStatsTests
 
         // Assert
         Assert.That(rig.Player.Health, Is.EqualTo(150));
+    }
+
+    [TestCase(40000, 39999, 3)]
+    [TestCase(40000, 40000, 4)]
+    [TestCase(100000, 99999, 3)]
+    [TestCase(100000, 100000, 4)]
+    [TestCase(0, 500000, 3)]
+    public void A_Skills_Own_Score_Between_Extra_Lives_Is_The_One_Used(int between, int points, int lives)
+    {
+        // Arrange
+        var rig = new Rig { SkillExtraLifeScore = between };
+        rig.Player.NextExtra = rig.Stats.ExtraLifeScore;
+
+        // Act
+        rig.Stats.GivePoints(points);
+
+        // Assert
+        Assert.That(rig.Player.Lives, Is.EqualTo(lives));
     }
 
     [Test]

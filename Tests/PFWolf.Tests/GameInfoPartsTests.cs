@@ -45,6 +45,20 @@ public class GameInfoPartsTests
     }
 
     [Test]
+    public void A_Skill_Has_Its_Own_Extra_Life_Score_Only_Where_It_Gives_One()
+    {
+        // Act
+        var skills = GameInfo(Load(new()
+        {
+            ["gamepacks/beta/game-info.yaml"] = "extra-life-score: 2000\nskills:\n  EASY: { name: Easy, extra-life-score: 500 }\n  HARD: { name: Hard }\n",
+        })).Skills;
+
+        // Assert
+        Assert.That(skills["EASY"].ExtraLifeScore, Is.EqualTo(500));
+        Assert.That(skills["HARD"].ExtraLifeScore, Is.Null);
+    }
+
+    [Test]
     public void A_Mods_Game_Info_Parts_Load_From_Its_Root_And_Its_Games_Folder()
     {
         // Act

@@ -172,7 +172,7 @@ public record GameInfoAsset : Asset
 
     /// <summary>
     /// The player gets an extra life each time their score passes another this many points;
-    /// 0 (or unset) for never
+    /// 0 (or unset) for never. A skill's own extra-life-score goes before it.
     /// </summary>
     public int ExtraLifeScore { get; init; }
 

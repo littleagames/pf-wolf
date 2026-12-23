@@ -52,6 +52,7 @@ high-scores:
 #   blast-damage-taken: how much of a blast they take, before damage-taken (default 1; 0: blasts
 #     don't hurt them, except an A_Explode "attack")
 #   enemy-health: the actordefs property enemies take their health from (health.easy, say)
+#   extra-life-score: the points between extra lives on it, in place of the game's (0: never)
 # For example:
 #   EASY:
 #     name: "Easy"

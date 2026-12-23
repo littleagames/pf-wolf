@@ -83,7 +83,8 @@ internal static partial class GameHost
                 },
                 (item, amount) => gameScripts.RunGiveHooks(Session.Player, item, amount),
                 (powerup, started) => gameScripts.RunPowerupHooks(Session.Player, powerup, started),
-                picks => Loadouts.Give(picks)));
+                picks => Loadouts.Give(picks),
+                () => CurrentSkill.ExtraLifeScore));
 
     // The attacker's attackinfo, else game-info attack-message; %k the attacker (Blake Stone's
     // REBA "attacking:", which has its picture: an info area script, Ui/TextPresenter.cs). It's
