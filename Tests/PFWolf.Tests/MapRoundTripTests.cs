@@ -2,6 +2,7 @@ using PFWolf.Assets;
 using PFWolf.Constants;
 using PFWolf.Editor.Editing;
 using PFWolf.Loaders;
+using PFWolf.Loaders.Uwmf;
 
 namespace PFWolf.Tests;
 
@@ -29,17 +30,41 @@ public class MapRoundTripTests
     [TestCaseSource(nameof(RepositoryWads))]
     public void A_Repository_Level_Saves_And_Loads_Back_Unchanged(string wad)
     {
-        // Arrange
+        // Arrange: a level saved as UWMF is turned into planes through its mod's mapdefs, as the
+        // game and the editor do once all's loaded
         var original = EcWolfMapLoader.Load(File.ReadAllBytes(wad));
         var name = Path.GetFileNameWithoutExtension(wad);
+        var mapdefs = original.NeedsTranslation ? MapDefsFor(wad) : null;
+        var warnings = new List<string>();
+        MapAsset InPlanes(MapAsset map) => map.NeedsTranslation ? UwmfTranslator.ToMapAsset(map.Uwmf!, mapdefs!, warnings.Add) : map;
+        original = InPlanes(original);
 
         // Act
-        var saved = SaveThroughEditor(name, original);
-        var reloaded = EcWolfMapLoader.Load(saved);
+        var saved = SaveThroughEditor(name, original, mapdefs, warnings.Add);
+        var reloaded = InPlanes(EcWolfMapLoader.Load(saved));
 
         // Assert
+        Assert.That(reloaded.Format, Is.EqualTo(original.Format), "it keeps its format");
         AssertSameLevel(reloaded, original);
-        Assert.That(SaveThroughEditor(name, reloaded), Is.EqualTo(saved), "saving it again writes the same bytes");
+        Assert.That(reloaded.ExtraThings, Is.EqualTo(original.ExtraThings), "things the planes have no room for");
+        Assert.That(SaveThroughEditor(name, reloaded, mapdefs, warnings.Add), Is.EqualTo(saved), "saving it again writes the same bytes");
+        Assert.That(warnings, Is.Empty);
+    }
+
+    // The mapdefs a mod's level is read through: its game's, with the mod's own over them. The game
+    // is the one its folder is for (maps/spear/NAME.wad), or Wolf3D
+    private static MapObjectTranslationAsset MapDefsFor(string wad)
+    {
+        var folder = new DirectoryInfo(Path.GetDirectoryName(wad)!);
+        var pack = "wolf3d";
+        if (!folder.Name.Equals("maps", StringComparison.OrdinalIgnoreCase))
+        {
+            pack = folder.Name;
+            folder = folder.Parent!;
+        }
+        var loader = new PfWolfPk3Loader([new DirectoryAssetSource(TestPaths.Pk3SourceFolder())], pack, pack,
+            [new DirectoryAssetSource(folder.Parent!.FullName)]);
+        return loader.Load<MapObjectTranslationAsset>($"{pack}/mapdefs");
     }
 
     [TestCase("GAMEMAPS.WL6", "MAPHEAD.WL6")]
@@ -91,12 +116,12 @@ public class MapRoundTripTests
     }
 
     /// <summary>The bytes MapFiles.Save writes for the level</summary>
-    private static byte[] SaveThroughEditor(string name, MapAsset map)
+    private static byte[] SaveThroughEditor(string name, MapAsset map, MapObjectTranslationAsset? mapdefs = null, Action<string>? warn = null)
     {
         var folder = Path.Combine(Path.GetTempPath(), "pfwolf-roundtrip-" + Guid.NewGuid().ToString("N"));
         try
         {
-            return File.ReadAllBytes(MapFiles.Save(new MapDocument(name, map), folder));
+            return File.ReadAllBytes(MapFiles.Save(new MapDocument(name, map), folder, mapdefs, warn));
         }
         finally
         {
