@@ -62,8 +62,9 @@ That swap only happens for a class whose `Spawn` sprite is Player's own. A class
 its own (looking like a Guard, say) keeps its sprites whatever it holds. Give such a class every
 state, as one it leaves out is Player's.
 
-Riding a vehicle, a player is seen as the vehicle, through its `Ride`, `RideSee`, `RideMissile`
-and `RidePain` states. The vehicle can show which class is riding it: its
+Riding a vehicle, a player is seen as the vehicle, through its `Ride`, `RideSee`, `RideMissile`,
+`RideSeeMissile` and `RidePain` states. `RideSeeMissile` is firing on the move (a mech walking and
+shooting); without one, `RideMissile` shows then too. The vehicle can show which class is riding it: its
 `vehicle.ridersprites` maps class names to sprites, each drawn in place of the vehicle's `Spawn`
 sprite while that class rides it.
 

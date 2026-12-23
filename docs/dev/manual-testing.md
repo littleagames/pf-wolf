@@ -1246,6 +1246,26 @@ can reach), not played by hand.
       keys, 17 guards). **(never tried)**: the silver and gold doors opened with keys carried
       from the posts and towers; a key lost on a rider's death and coming back at its post; the
       vehicle barriers keeping jeeps out of the bank; a whole Heist match to 100.
+- [ ] Tall rock and speed strips with vehicles (2026-12-23; Vehicle Arenas' VA07 Canyon Run,
+      `--warp VA07`, its scripts/vehicle-arenas-boost.lua). Seen headless: a jeep pushed round
+      both diagonal bends, through the tunnel, over the bowl and under the bridge, stopping at a
+      cave mouth its rider can walk into; its rider taking blue's flag home; a strip 1.6 times as
+      fast as the sand beside it; all four modes starting; a save loading. **(never tried)**:
+      driving the roads and strips by hand (feel, the bends, a tank in the tunnel); a boost in a
+      real netgame, and for someone joining mid-match (no desync); the caves' and the canyon's
+      echoes by ear; the frame rate full screen on a slower machine.
+- [ ] A mech in multiplayer, conveyors and a three-door gate (2026-12-23; Vehicle Arenas' VA08 Iron
+      Foundry, `--warp VA08`, its scripts/vehicle-arenas-belts.lua). Seen headless: boarding the
+      mech, other players seeing its guns flash, its rider dying (one wreck, gone after 15 s, a
+      new mech after 90 s); the gate opened from the mech and from a jeep, and going through; both
+      belts carrying a player and the mech; the molten metal's damage; a flag brought home, the hill
+      held, all four modes starting; a save made on a belt in the mech loading; dying alone in the
+      jeep, tank or mech starting the level again on foot (it used to leave you "in" it: Vehicles
+      Demo too). **(never tried)**: walking the mech by hand (feel, its view height in the
+      galleries' doorways, its stomp); a whole king of the hill match; the mech and belts in a
+      real netgame, and for someone joining mid-match (no desync); the hall's echo by ear; the
+      frame rate full screen on a slower machine (its walls take up to 14 ms a frame at 1920x1200
+      here, against Canyon Run's 10).
 - [ ] **(never tried)** Weather Demo (`--file weather-demo`), Floors 1-3 by hand: no rain under
       the porch, the gallery, the arches, the doorways and the elevator room, and its splashes
       on the courtyard floor only; looking up and down in it; Floor 2's squalls thickening,
