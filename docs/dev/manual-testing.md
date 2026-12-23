@@ -1170,6 +1170,14 @@ can reach), not played by hand.
       is too much or too little; the wreck (single player starts the level again too soon to see
       it); its walking frames from another player's view; a real netgame, only the rider's view
       shaking; the view easing up and down as it's boarded and left.
+- [ ] Weapon layers and the mech's twin chainguns (2026-12-23; `A_Overlay`, `A_OverlayOffset`,
+      `A_OverlayFlags`, `A_ClearOverlays`, `A_ReFire("State")`; save version 49). Seen headless in
+      the Vehicles Demo: both guns at rest and firing in turn, the left one mirrored, at 640x400
+      and 960x540; a save and load mid-burst with the left gun still firing; the made-over mech
+      standing, its wreck's blast and scrap. **(never tried)**: by hand and by ear; the guns
+      with the weapon bob on; climbing out mid-burst; a layer behind the weapon (below 1), "nobob"
+      and "nolower" in a game; layers on a weapon with Deselect/Select states; someone joining a
+      netgame while a player fires them; the mech walking, from another player's view.
 - [ ] The mech's view bob (2026-12-22; `vehicle.eyebob`, Game Options → Vehicle View Bob,
       `vehiclebob`). Seen, frame by frame headless: the view 4 down as each foot lands and level
       between, level again once stopped, steady with `vehiclebob 0` (kept in config.cfg).

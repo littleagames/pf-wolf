@@ -77,7 +77,7 @@ internal sealed class Missiles(
             Console.WriteLine("A_FireMissile: no missile given.");
             return;
         }
-        if (!weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
+        if (WeaponInHand.LayerHoldsFire(weapon, session) || !weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
             return;
 
         var player = session.Player;

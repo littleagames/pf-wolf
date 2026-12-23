@@ -14,6 +14,9 @@ namespace PFWolf.Gameplay;
 /// Deselect state plays it first (A_Lower takes it down off the view), and one with a Select
 /// state comes in on it (A_Raise brings it up, then on to Ready). While a weapon goes down or
 /// comes up, fire does nothing and another switch waits, as in ZDoom.
+///
+/// A weapon can have layers (A_Overlay, Gameplay/WeaponLayers.cs): more pictures drawn with it,
+/// each playing one of its states on its own clock, after the weapon each tic, lowest first.
 /// </summary>
 internal sealed class WeaponInHand(
     InventoryManager inventory,
@@ -160,6 +163,8 @@ internal sealed class WeaponInHand(
     /// </summary>
     internal void Lower(Entities.Actors.Actor weapon, string[] args)
     {
+        if (IsLayer(weapon))
+            return;
         var playerstate = session.PlayerState;
         playerstate.WeaponLowered = Math.Min(playerstate.WeaponLowered + SwitchSpeed(args), LoweredFully);
     }
@@ -170,6 +175,8 @@ internal sealed class WeaponInHand(
     /// </summary>
     internal void Raise(Entities.Actors.Actor weapon, string[] args)
     {
+        if (IsLayer(weapon))
+            return;
         var playerstate = session.PlayerState;
         playerstate.WeaponLowered = Math.Max(playerstate.WeaponLowered - SwitchSpeed(args), 0);
         if (playerstate.WeaponLowered == 0)
@@ -243,11 +250,186 @@ internal sealed class WeaponInHand(
         // Blake Stone's T_Attack: one attack frame a tic (not while ready, switching or reloading)
         sprite.OneFramePerTic = session.WeaponFramePerTic && !IsWeaponReady() && !IsSwitching(sprite) && !IsReloading(sprite);
         map.DoActor(sprite, session.Tics);
+        TickLayers(sprite);
 
         // Back on Ready, time the attack still owed is dropped, as bstone's T_Attack drops it
         // going back to T_Player (and a count left on 0 would hold Ready for good)
         if (sprite.OneFramePerTic && sprite.TicCount <= 0 && IsWeaponReady() && sprite.CurrentState is { TicTime: > 0 } ready)
             sprite.TicCount = (short)ready.TicTime;
+    }
+
+    // The weapon's layers, after it, lowest first: those there as it began, less any an action
+    // has just put on a state (theirs starts next tic). A weapon just changed for another takes
+    // its layers with it.
+    void TickLayers(Entities.Actors.Actor weapon)
+    {
+        if (weapon.Layers is not { } layers)
+            return;
+        if (ReferenceEquals(weapon, WeaponSprite))
+        {
+            foreach (var layer in layers.All)
+                if (!layer.Fresh)
+                    map.DoActor(layer.Sprite, session.Tics);
+        }
+        layers.Prune();
+        foreach (var layer in layers.All)
+            layer.Fresh = false;
+    }
+
+    /// <summary>Whether an actor is one of the weapon in hand's layers, not the weapon itself</summary>
+    bool IsLayer(Entities.Actors.Actor actor) => WeaponSprite?.Layers?.Has(actor) == true;
+
+    /// <summary>
+    /// Whether a layer has to hold its fire: the weapon's being put away or brought up, or firing's
+    /// off (session.NoShots). The weapon itself leaves its attack for those; a layer plays on.
+    /// </summary>
+    internal static bool LayerHoldsFire(Entities.Actors.Actor actor, GameSession session) =>
+        session.PlayerState.WeaponSprite is { Layers: { } layers } weapon && layers.Has(actor)
+        && (session.NoShots || IsSwitching(weapon)
+            || !string.Equals(weapon.Name, session.PlayerState.Weapon, StringComparison.OrdinalIgnoreCase));
+
+    bool HoldsFire(Entities.Actors.Actor actor) => LayerHoldsFire(actor, session);
+
+    // The layer an action names, or null with a warning (once a class and action) for no number
+    static int? LayerNumber(Entities.Actors.Actor weapon, string action, string[] args, int at = 0)
+    {
+        if (args.Length > at && int.TryParse(args[at], out var number))
+            return number;
+        Warn(weapon, action, "needs a layer's number");
+        return null;
+    }
+
+    static void Warn(Entities.Actors.Actor weapon, string action, string what)
+    {
+        if (warnedLayers.Add($"{weapon.Name}:{action}:{what}"))
+            WarningLog.Write($"Weapon {weapon.Name}: {action} {what}");
+    }
+
+    static readonly HashSet<string> warnedLayers = new(StringComparer.OrdinalIgnoreCase);
+
+    static bool IsWord(string arg, string word) => arg.Trim().Equals(word, StringComparison.OrdinalIgnoreCase);
+
+    static double LayerDistance(string[] args, int at) =>
+        args.Length > at && double.TryParse(args[at], System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out var value) && double.IsFinite(value) ? value : 0;
+
+    // Only the weapon in hand (or one of its layers) has layers to work: not a pickup on the floor,
+    // nor a weapon already changed for another
+    bool WorksLayers(Entities.Actors.Actor actor) => ReferenceEquals(actor, WeaponSprite) || IsLayer(actor);
+
+    /// <summary>
+    /// A_Overlay(layer[, "State"[, "keep"]]): the layer plays that state of the weapon's, beside
+    /// the weapon and at its own pace: put on if it isn't there, else moved to the state where it is
+    /// drawn (with "keep", ZDoom's nooverride, left as it was). With no state it's taken off. Layer 1
+    /// is the weapon itself.
+    /// </summary>
+    internal void Overlay(Entities.Actors.Actor actor, string[] args)
+    {
+        if (!WorksLayers(actor) || LayerNumber(actor, "A_Overlay", args) is not { } number)
+            return;
+        var weapon = WeaponSprite!;
+        if (args.Length < 2 || string.IsNullOrWhiteSpace(args[1]))
+        {
+            if (number != WeaponLayers.Weapon)
+                weapon.Layers?.Remove(number, number);
+            return;
+        }
+
+        bool keep = args.Length > 2 && (IsWord(args[2], "keep") || IsWord(args[2], "true"));
+        var layer = weapon.Layers?.Find(number);
+        if (keep && (layer != null || number == WeaponLayers.Weapon))
+            return;
+        if (!weapon.ResolvedStates.TryGetValue(args[1], out var frame))
+        {
+            Warn(weapon, "A_Overlay", $"names a state it hasn't got, {args[1]}");
+            return;
+        }
+        if (number == WeaponLayers.Weapon)
+        {
+            weapon.JumpTo(frame);
+            return;
+        }
+
+        if (layer == null)
+        {
+            if (inventory.CreateActor(weapon.Name) is not { } made)
+                return;
+            layer = new WeaponLayer { Number = number, Sprite = made };
+            (weapon.Layers ??= new WeaponLayers()).Add(layer);
+        }
+
+        var sprite = layer.Sprite;
+        layer.Fresh = !ReferenceEquals(sprite, actor);
+        sprite.JumpTo(frame);
+
+        // The time this tic already owes the next frame comes off the layer's first too, or the two
+        // would drift apart whenever a tic's worth of time isn't a tic
+        if (layer.Fresh && actor.TicCount < 0 && sprite.TicCount > 0 && sprite.CurrentState is { HoldsForever: false, SmartAnim: false })
+        {
+            sprite.TicCount += actor.TicCount;
+            sprite.AdvanceFrames();
+        }
+    }
+
+    /// <summary>
+    /// A_OverlayOffset(layer, x[, y[, "add"]]): draws the layer (1: the weapon) x texels right and y
+    /// down of the usual place, or with "add" that much further from where it is
+    /// </summary>
+    internal void OverlayOffset(Entities.Actors.Actor actor, string[] args)
+    {
+        if (!WorksLayers(actor) || LayerNumber(actor, "A_OverlayOffset", args) is not { } number)
+            return;
+        if (Placement(number) is not { } place)
+            return;
+        double x = LayerDistance(args, 1), y = LayerDistance(args, 2);
+        bool add = args.Length > 3 && IsWord(args[3], "add");
+        (place.X, place.Y) = add ? (place.X + x, place.Y + y) : (x, y);
+    }
+
+    /// <summary>
+    /// A_OverlayFlags(layer, "mirror" | "nobob" | "nolower"[, "off"]): how the layer (1: the weapon)
+    /// is drawn: turned left to right, not bobbing, or staying put as the weapon goes down or comes up
+    /// </summary>
+    internal void OverlayFlags(Entities.Actors.Actor actor, string[] args)
+    {
+        if (!WorksLayers(actor) || LayerNumber(actor, "A_OverlayFlags", args) is not { } number)
+            return;
+        if (Placement(number) is not { } place)
+            return;
+        bool on = args.Length < 3 || !(IsWord(args[2], "off") || IsWord(args[2], "false"));
+        switch (args.Length > 1 ? args[1].Trim().ToLowerInvariant() : "")
+        {
+            case "mirror": place.Mirror = on; break;
+            case "nobob": place.NoBob = on; break;
+            case "nolower": place.NoLower = on; break;
+            default: Warn(actor, "A_OverlayFlags", "needs a flag: mirror, nobob or nolower"); break;
+        }
+    }
+
+    // Where a layer's drawn, or null for one that isn't there (as ZDoom, nothing's said)
+    LayerPlacement? Placement(int number)
+    {
+        var weapon = WeaponSprite!;
+        if (number == WeaponLayers.Weapon)
+            weapon.Layers ??= new WeaponLayers();
+        return weapon.Layers?.PlacementOf(number);
+    }
+
+    /// <summary>
+    /// A_ClearOverlays([from[, to]]): takes off the layers of those numbers: all of them with none
+    /// given, only the one with no second. The weapon itself stays.
+    /// </summary>
+    internal void ClearOverlays(Entities.Actors.Actor actor, string[] args)
+    {
+        if (!WorksLayers(actor) || WeaponSprite!.Layers is not { } layers)
+            return;
+        if (args.Length == 0)
+        {
+            layers.Remove(int.MinValue, int.MaxValue);
+            return;
+        }
+        if (LayerNumber(actor, "A_ClearOverlays", args) is { } from)
+            layers.Remove(from, args.Length > 1 ? LayerNumber(actor, "A_ClearOverlays", args, 1) ?? from : from);
     }
 
     /// <summary>
@@ -300,6 +482,10 @@ internal sealed class WeaponInHand(
         Entities.Actors.ActorActionRegistry.Register("A_Reload", Reload);
         Entities.Actors.ActorActionRegistry.Register("A_Lower", Lower);
         Entities.Actors.ActorActionRegistry.Register("A_Raise", Raise);
+        Entities.Actors.ActorActionRegistry.Register("A_Overlay", Overlay);
+        Entities.Actors.ActorActionRegistry.Register("A_OverlayOffset", OverlayOffset);
+        Entities.Actors.ActorActionRegistry.Register("A_OverlayFlags", OverlayFlags);
+        Entities.Actors.ActorActionRegistry.Register("A_ClearOverlays", ClearOverlays);
         registerMissileActions();
     }
 
@@ -314,8 +500,8 @@ internal sealed class WeaponInHand(
     internal void WeaponReady(Entities.Actors.Actor weapon)
     {
         // A weapon going down or coming up (a Deselect or Select state that runs it), or on its
-        // way out, does nothing
-        if (IsSwitching(weapon) || !IsInHand(weapon))
+        // way out, does nothing; nor does a layer, which is no weapon to be ready
+        if (IsSwitching(weapon) || !IsInHand(weapon) || IsLayer(weapon))
             return;
 
         var playerstate = session.PlayerState;
@@ -406,7 +592,7 @@ internal sealed class WeaponInHand(
     /// </summary>
     internal void FireBullet(Entities.Actors.Actor weapon, string[] args)
     {
-        if (!weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
+        if (HoldsFire(weapon) || !weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
             return;
         int min = args.Length > 0 && int.TryParse(args[0], out var a0) ? a0 : 0;
         int max = args.Length > 1 && int.TryParse(args[1], out var a1) ? a1 : min;
@@ -422,7 +608,7 @@ internal sealed class WeaponInHand(
     /// </summary>
     internal void FirePellets(Entities.Actors.Actor weapon, string[] args)
     {
-        if (!weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
+        if (HoldsFire(weapon) || !weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
             return;
         int Int(int i, int fallback) => args.Length > i && int.TryParse(args[i], out var v) ? v : fallback;
         double Number(int i, double fallback) => args.Length > i && double.TryParse(args[i], System.Globalization.NumberStyles.Float,
@@ -439,7 +625,7 @@ internal sealed class WeaponInHand(
     /// </summary>
     internal void GunAttack(Entities.Actors.Actor weapon, string[] args)
     {
-        if (!weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
+        if (HoldsFire(weapon) || !weapons.IsLoaded(session.PlayerState.Weapon) || !weapons.TakeCharge())
             return;
         int Divisor(int i, int fallback) => args.Length > i && int.TryParse(args[i], out var d) && d > 0 ? d : fallback;
         attacks.GunAttack(session.Player, Divisor(0, 4), Divisor(1, 6), Divisor(2, 6));
@@ -448,15 +634,27 @@ internal sealed class WeaponInHand(
 
     // A_CustomPunch(damage, ...): the arguments aren't read yet; KnifeAttack deals vanilla's
     // US_RndT() >> 4 (0-15), which is what weapons.yaml asks for.
-    internal void CustomPunch(Entities.Actors.Actor weapon) => attacks.KnifeAttack(session.Player);
-
-    /// <summary>Fire still held and a round ready: back to Hold (or Fire, for a weapon without one).</summary>
-    internal void ReFire(Entities.Actors.Actor weapon)
+    internal void CustomPunch(Entities.Actors.Actor weapon)
     {
-        if (!session.PlayerInput.IsPressed(ButtonType.Attack) || !weapons.IsLoaded(session.PlayerState.Weapon) || weapons.IsCharging()
+        if (!HoldsFire(weapon))
+            attacks.KnifeAttack(session.Player);
+    }
+
+    /// <summary>
+    /// A_ReFire(["State"]): fire still held and a round ready, back to the state (a layer's own
+    /// loop), or left out to Hold (or Fire, for a weapon without one).
+    /// </summary>
+    internal void ReFire(Entities.Actors.Actor weapon, string[]? args = null)
+    {
+        if (HoldsFire(weapon) || !session.PlayerInput.IsPressed(ButtonType.Attack) || !weapons.IsLoaded(session.PlayerState.Weapon) || weapons.IsCharging()
             || !ScriptsLetFire())
             return;
-        if (!JumpWeaponState(weapon, "Hold"))
+        if (args is { Length: > 0 } && !string.IsNullOrWhiteSpace(args[0]))
+        {
+            if (!JumpWeaponState(weapon, args[0]))
+                Warn(weapon, "A_ReFire", $"names a state it hasn't got, {args[0]}");
+        }
+        else if (!JumpWeaponState(weapon, "Hold"))
             JumpWeaponState(weapon, "Fire");
     }
 }

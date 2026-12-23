@@ -106,6 +106,10 @@ internal record Actor : Thinker
     // Its emitters as it goes (Rendering/Particles.cs, ActorParticles.cs)
     internal ActorParticleState? ParticleState { get; set; }
 
+    // The weapon in hand's: the pictures drawn with it, each on a state of its own (A_Overlay,
+    // Gameplay/WeaponLayers.cs); null until it's given one
+    internal Gameplay.WeaponLayers? Layers { get; set; }
+
     // Sub-tile fixed-point world position and its containing tile -- kept as separate mutable
     // fields because the movement code (MoveObj/TryWalk) updates TileX/TileY the instant a move
     // toward a new tile begins, while X/Y trail behind and approach the new tile center gradually.

@@ -8,6 +8,9 @@ public class NetPlayerStateTests
 {
     private static readonly Monster Guard = new() { Name = "Guard" };
 
+    // The weapon's layers, as the last round trip read them
+    private static SavedWeaponLayers? _layers;
+
     private static PlayerState Played()
     {
         var p = new PlayerState
@@ -61,7 +64,7 @@ public class NetPlayerStateTests
         NetPlayerState.Write(new BinaryWriter(stream), p, actor => ReferenceEquals(actor, Guard) ? 4 : -1);
         stream.Position = 0;
         var read = new PlayerState();
-        NetPlayerState.Read(new BinaryReader(stream), read, color ?? (c => c.Length == 0 ? null : c), out var lastAttacker, out var weapon);
+        NetPlayerState.Read(new BinaryReader(stream), read, color ?? (c => c.Length == 0 ? null : c), out var lastAttacker, out var weapon, out _layers);
         Assert.That(stream.Position, Is.EqualTo(stream.Length), "read all of it");
         return (read, lastAttacker, weapon);
     }
@@ -143,5 +146,22 @@ public class NetPlayerStateTests
         // Assert
         Assert.That(weapon, Is.Not.Null);
         Assert.That(weapon!.ClassName, Is.EqualTo("Pistol"));
+        Assert.That(_layers, Is.Null);
+    }
+
+    [Test]
+    public void So_Do_Its_Layers()
+    {
+        // Arrange: a second pistol, drawn 20 to the left
+        var p = Played();
+        p.WeaponSprite = new Monster { Name = "Pistol", Layers = new WeaponLayers() };
+        p.WeaponSprite.Layers.Add(new WeaponLayer { Number = 2, Sprite = new Monster { Name = "Pistol", TicCount = 3 }, X = -20, Mirror = true });
+
+        // Act
+        RoundTrip(p);
+
+        // Assert
+        var (number, at, sprite) = _layers!.Layers.Single();
+        Assert.That((number, at.X, at.Mirror, sprite.ClassName), Is.EqualTo((2, -20.0, true, "Pistol")));
     }
 }

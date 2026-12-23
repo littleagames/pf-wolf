@@ -528,18 +528,14 @@ internal sealed class SpriteDrawing(
         if (!session.Camera.OnPlayer || session.Camera.Chasing)
             return;
 
-        // The frame the weapon's states are on (Gameplay/WeaponInHand.cs), in the light of the
-        // player's tile but not faded: it's at arm's length. Scaled by game-info weapon-scale, it
-        // still stands on the view's bottom edge (less any weapon-bob, and lower while it's being
-        // put away or brought up: A_Lower, A_Raise)
+        // The frame the weapon's states are on (Gameplay/WeaponInHand.cs), between the layers
+        // behind it and those in front (Gameplay/WeaponLayers.cs)
+        var weapon = session.PlayerState.WeaponSprite;
+        var layers = session.PlayerState.Weapon != null ? weapon?.Layers : null;
+        DrawLayers(layers, behind: true);
         if (hooks.WeaponShapeName() is { } shape)
-        {
-            int height = (int)((render.ViewHeight + 1) * hooks.WeaponScale());
-            int lowered = session.PlayerState.WeaponLowered * height / Gameplay.WeaponInHand.LoweredFully;
-            scaler.SimpleScaleShape(render.ViewWidth / 2 + weaponBob.Across(render.ViewHeight), shape, height,
-                session.PlayerState.WeaponSprite != null && Lighting.IsBright(session.PlayerState.WeaponSprite) ? Lighting.NoShade : lighting.LightAt(map.TileIndexOrNone(session.Player.TileX, session.Player.TileY), session.Player.X, session.Player.Y),
-                ((render.ViewHeight + 1) >> 1) - (height >> 1) + weaponBob.Drop(render.ViewHeight) + lowered);
-        }
+            DrawInHand(shape, weapon, layers?.Main);
+        DrawLayers(layers, behind: false);
 
         hooks.DrawCrosshair?.Invoke();
 
@@ -548,4 +544,44 @@ internal sealed class SpriteDrawing(
         if ((session.DemoPlayback || session.DemoRecord) && hooks.SpriteExists(DemoSprite))
             scaler.SimpleScaleShape(render.ViewWidth / 2, DemoSprite, render.ViewHeight + 1);
     }
+
+    // The weapon in hand's layers numbered below it, or above, lowest first (TNT1: nothing to see)
+    void DrawLayers(Gameplay.WeaponLayers? layers, bool behind)
+    {
+        if (layers == null)
+            return;
+        foreach (var layer in layers.All)
+            if (layer.Number < Gameplay.WeaponLayers.Weapon == behind
+                && layer.Sprite.CurrentState is { Sprite.Length: > 0 } state && state.Sprite != "TNT1")
+                DrawInHand(state.ShapeName(0), layer.Sprite, layer);
+    }
+
+    // One picture in the player's hands, in the light of their tile but not faded: it's at arm's
+    // length. Scaled by game-info weapon-scale, it still stands on the view's bottom edge (less any
+    // weapon-bob, and lower while it's being put away or brought up: A_Lower, A_Raise), moved
+    // where its layer says.
+    void DrawInHand(string shape, Entities.Actors.Actor? sprite, Gameplay.LayerPlacement? at)
+    {
+        int height = (int)((render.ViewHeight + 1) * hooks.WeaponScale());
+        int across = render.ViewWidth / 2, down = ((render.ViewHeight + 1) >> 1) - (height >> 1);
+        if (at?.NoBob != true)
+        {
+            across += weaponBob.Across(render.ViewHeight);
+            down += weaponBob.Drop(render.ViewHeight);
+        }
+        if (at?.NoLower != true)
+            down += session.PlayerState.WeaponLowered * height / Gameplay.WeaponInHand.LoweredFully;
+        if (at != null)
+        {
+            across += LayerPixels(at.X, height);
+            down += LayerPixels(at.Y, height);
+        }
+        scaler.SimpleScaleShape(across, shape, height,
+            sprite != null && Lighting.IsBright(sprite) ? Lighting.NoShade : lighting.LightAt(map.TileIndexOrNone(session.Player.TileX, session.Player.TileY), session.Player.X, session.Player.Y),
+            down, at?.Mirror == true);
+    }
+
+    /// <summary>A layer's distance in the weapon's texels as screen pixels, for a weapon drawn so many high (64 texels)</summary>
+    internal static int LayerPixels(double texels, int height) =>
+        (int)Math.Round(Math.Clamp(texels, -4096, 4096) * height / GameConstants.TextureSize);
 }

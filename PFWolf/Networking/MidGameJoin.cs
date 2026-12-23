@@ -37,7 +37,7 @@ internal sealed class MidGameJoin(
     ===============
     */
 
-    internal const int NetStateVersion = 21;    // 21: how far each player's view is up for their vehicle, after their crouch; 20: each player's vehicle (ridden, its speed, its gun), after their buttons; 19: each player's kill streak, after their objective score; 18: the puzzle switches' fails and lockouts and each player's open puzzle, at the end (save v43); 17: each actor's emitters (A_StartEmitter, save v41); 16: the crumbling walls in the level body (save v38); 15: the damage destructible walls have taken in the level body (save v37); 14: the level's outlet and warp site waits in the level body (save v35); 13: the level's points earned and total in the game state (save v34); 12: each door's jammed flag in the level body (save v33); 11: actors' height, fall and suspicion (save v30); 10: the level's entrance in the game state (save v29); 9: the level's size in the level body (save v28); 8: the level body's scrollers (save v27); 7: Prop Hunt's hide and hunt times; 6: each player's Prop Hunt disguise and part; 5: team scores and the mode's objective; 2: a pusher per moving pushwall; 3: targets and shooters in the level body; 4: each player's color
+    internal const int NetStateVersion = 22;    // 22: the layers of each player's weapon in hand (A_Overlay, save v49), after it; 21: how far each player's view is up for their vehicle, after their crouch; 20: each player's vehicle (ridden, its speed, its gun), after their buttons; 19: each player's kill streak, after their objective score; 18: the puzzle switches' fails and lockouts and each player's open puzzle, at the end (save v43); 17: each actor's emitters (A_StartEmitter, save v41); 16: the crumbling walls in the level body (save v38); 15: the damage destructible walls have taken in the level body (save v37); 14: the level's outlet and warp site waits in the level body (save v35); 13: the level's points earned and total in the game state (save v34); 12: each door's jammed flag in the level body (save v33); 11: actors' height, fall and suspicion (save v30); 10: the level's entrance in the game state (save v29); 9: the level's size in the level body (save v28); 8: the level body's scrollers (save v27); 7: Prop Hunt's hide and hunt times; 6: each player's Prop Hunt disguise and part; 5: team scores and the mode's objective; 2: a pusher per moving pushwall; 3: targets and shooters in the level body; 4: each player's color
 
     /// <summary>
     /// Everything a player joining needs to take the game up from here: the level as a save
@@ -152,14 +152,14 @@ internal sealed class MidGameJoin(
             playersManager.ResetPlayers();
             gameSession.Players.Clear();
             var lastAttackers = new List<int>();
-            var weapons = new List<Entities.Actors.ActorSnapshot?>();
+            var weapons = new List<(Entities.Actors.ActorSnapshot? Weapon, Gameplay.SavedWeaponLayers? Layers)>();
             for (int i = br.ReadInt32(), n = 0; n < i; n++)
             {
                 var p = new Entities.PlayerState { Number = n };
-                ReadNetPlayer(br, p, out var lastAttacker, out var weapon);
+                ReadNetPlayer(br, p, out var lastAttacker, out var weapon, out var layers);
                 gameSession.Players.Add(p);
                 lastAttackers.Add(lastAttacker);
-                weapons.Add(weapon);
+                weapons.Add((weapon, layers));
             }
             session.BeginPlaying();
             gameSession.ConsolePlayer = Math.Max(0, session.LocalIndex);
@@ -204,9 +204,10 @@ internal sealed class MidGameJoin(
             {
                 var p = gameSession.Players[i];
                 p.LastAttacker = At(lastAttackers[i]);
-                if (weapons[i] is { } snapshot && inventoryManager.CreateActor(snapshot.ClassName) is { } weapon)
+                if (weapons[i].Weapon is { } snapshot && inventoryManager.CreateActor(snapshot.ClassName) is { } weapon)
                 {
                     snapshot.ApplyTo(weapon);
+                    weapons[i].Layers?.ApplyTo(weapon, inventoryManager.CreateActor);
                     p.WeaponSprite = weapon;
                 }
             }
@@ -228,6 +229,6 @@ internal sealed class MidGameJoin(
         }
     }
 
-    internal void ReadNetPlayer(BinaryReader br, Entities.PlayerState p, out int lastAttacker, out Entities.Actors.ActorSnapshot? weapon) =>
-        NetPlayerState.Read(br, p, hooks.PlayerColor, out lastAttacker, out weapon);
+    internal void ReadNetPlayer(BinaryReader br, Entities.PlayerState p, out int lastAttacker, out Entities.Actors.ActorSnapshot? weapon, out Gameplay.SavedWeaponLayers? layers) =>
+        NetPlayerState.Read(br, p, hooks.PlayerColor, out lastAttacker, out weapon, out layers);
 }

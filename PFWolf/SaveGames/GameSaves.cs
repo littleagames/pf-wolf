@@ -208,8 +208,11 @@ internal sealed class GameSaves(
         // The things switched from other floors (Gameplay/Hubs.cs): a version 46 save ends before them
         hubs.WriteSwitchedFromElsewhere(bw);
 
-        // The weapons they picked to start with (Gameplay/Loadouts.cs), last: a version 47 save ends before them
+        // The weapons they picked to start with (Gameplay/Loadouts.cs): a version 47 save ends before them
         bw.Write(Gameplay.Loadouts.Join(session.PlayerState.Loadout));
+
+        // The weapon in hand's layers (Gameplay/WeaponLayers.cs), last: a version 48 save ends before them
+        Gameplay.SavedWeaponLayers.Write(bw, weapon);
     }
 
     /// <summary>The puzzles players work (Gameplay/Puzzles.cs): one open goes into a save</summary>
@@ -236,7 +239,8 @@ internal sealed class GameSaves(
         HubState Hubs,
         PlayerSaveState Extras,
         Dictionary<Hubs.SwitchedThing, bool> SwitchedFromElsewhere,
-        string Loadout);
+        string Loadout,
+        Gameplay.SavedWeaponLayers? Layers);
 
     internal SaveGameData ReadSaveBody(BinaryReader br)
     {
@@ -261,7 +265,8 @@ internal sealed class GameSaves(
             Hubs: Hubs.ReadHubState(br),
             Extras: PlayerSaveState.Read(br),
             SwitchedFromElsewhere: br.BaseStream.Position < br.BaseStream.Length ? Hubs.ReadSwitched(br) : [],
-            Loadout: br.BaseStream.Position < br.BaseStream.Length ? br.ReadString() : "");
+            Loadout: br.BaseStream.Position < br.BaseStream.Length ? br.ReadString() : "",
+            Layers: br.BaseStream.Position < br.BaseStream.Length ? Gameplay.SavedWeaponLayers.Read(br) : null);
     }
 
     /// <summary>
@@ -348,6 +353,7 @@ internal sealed class GameSaves(
             && string.Equals(data.Weapon.ClassName, sprite.Name, StringComparison.OrdinalIgnoreCase))
         {
             data.Weapon.ApplyTo(sprite);
+            data.Layers?.ApplyTo(sprite, inventoryManager.CreateActor);
         }
         session.PlayerState.WeaponCharge = data.WeaponCharge;
 

@@ -12,9 +12,9 @@
 #               sideways too, faster with run held. You look out from up in its cockpit
 #               (vehicle.eyeheight), dipping with its steps (vehicle.eyebob),
 #               its guns are in your hands, and what it steps into at a run
-#               is trodden down. Its looks and footfall are Wolf3D's Mecha Hitler's.
+#               is trodden down. It's Wolf3D's Mecha Hitler made over (VDMC), and has its footfall.
 #   MechWreck   what's left of it when its rider's killed
-#   MechGuns    its pair of guns, firing in turn
+#   MechGuns    its pair of guns: the game's own chaingun, twice, firing in turn (A_Overlay)
 #   TankCannon  the cannon: a shell that bursts where it lands; no ammo, and only ever held in
 #               the tank (weapon.mounted)
 #   TankShell   the shell in flight
@@ -94,36 +94,42 @@ Mech:
   flags: [SOLID]
   states:
     Spawn:
-      - MECH A -1
+      - VDMC A -1
     Use:
-      - frame: MECH A 1
+      - frame: VDMC A 1
         action: 'A_Board("vehicles/out", "Walk and strafe as on foot; run to trample. Fire: the guns. Use: open a door, or climb down.")'
         next-state: Spawn
     # How others see it, and its steps, which its rider feels as well ("own": no one else's view
     # shakes). With no RideMissile state it goes on stepping while it fires.
     Ride:
-      - MECH A -1
+      - VDMC A -1
     RideSee:
-      - frame: MECH A 14
+      - frame: VDMC A 14
         action: A_ActiveSound
-      - frame: MECH A 0
+      - frame: VDMC A 0
         action: A_Quake(7, 7, "own")
-      - MECH B 10
-      - frame: MECH C 14
+      - VDMC B 10
+      - frame: VDMC C 14
         action: A_ActiveSound
-      - frame: MECH C 0
+      - frame: VDMC C 0
         action: A_Quake(7, 7, "own")
-      - frame: MECH D 10
+      - frame: VDMC D 10
         next-state: RideSee
 
+# It goes up in the tank shell's blast, and leaves its scrap
 MechWreck:
   states:
     Spawn:
-      - frame: MECH H 10
+      - frame: VDSH B 8 bright
+        light: { intensity: 255, radius: 5, color: "#FFC080" }
         action: A_PlaySound("vehicles/boom", "positional")
-      - MECH IJ 10
-      - MECH K -1
+      - VDSH CD 8 bright
+      - VDMC K -1
 
+# Two of the game's own chaingun. The weapon is the right one; the left is a layer over it
+# (A_Overlay), number 2, playing the Left states below at its own pace, turned round
+# (A_OverlayFlags). A_OverlayOffset draws each off to its side. The right gun starts the left's
+# shot halfway through its own, so there's a shot every 6 tics, a side at a time.
 MechGuns:
   parent: WolfWeapon
   properties:
@@ -134,24 +140,51 @@ MechGuns:
     weapon.ammouse1: 0
     weapon.ammogive1: 0
   states:
+    # "keep" leaves a left gun that's already there as it is, so this can run every tic
     Ready:
-      - frame: VDMG A 1
+      - frame: CHGG A 0
+        action: A_OverlayOffset(1, 20)
+      - frame: CHGG A 0
+        action: A_Overlay(2, "LeftReady", "keep")
+      - frame: CHGG A 0
+        action: A_OverlayOffset(2, -20)
+      - frame: CHGG A 0
+        action: A_OverlayFlags(2, "mirror")
+      - frame: CHGG A 1
         action: A_WeaponReady
         next-state: Ready
     Fire:
-      - frame: VDMG A 4
+      - frame: CHGG B 0
+        action: A_Overlay(2, "LeftRaise")
+      - frame: CHGG B 4
         next-state: Hold
     Hold:
-      - frame: VDMG B 6 bright
+      - frame: CHGG C 3 bright
+        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
+      - frame: CHGG D 3 bright
         light: { intensity: 200, radius: 3, color: "#FFF0D0" }
         action: A_GunAttack
-      - frame: VDMG C 6 bright
-        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
-        action: A_GunAttack
-      - frame: VDMG A 0
+      - frame: CHGG B 0
+        action: A_Overlay(2, "LeftShot")
+      - CHGG B 6
+      - frame: CHGG B 0
         action: A_ReFire
-      - frame: VDMG A 6
+      - frame: CHGG E 6
         next-state: Ready
+    LeftReady:
+      - CHGG A -1
+    LeftRaise:
+      - frame: CHGG B 20
+        next-state: LeftReady
+    LeftShot:
+      - frame: CHGG C 3 bright
+        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
+      - frame: CHGG D 3 bright
+        light: { intensity: 200, radius: 3, color: "#FFF0D0" }
+        action: A_GunAttack
+      - CHGG B 6
+      - frame: CHGG E 6
+        next-state: LeftReady
 
 TankCannon:
   parent: WolfWeapon

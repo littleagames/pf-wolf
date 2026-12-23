@@ -161,7 +161,7 @@ internal sealed class ActorLights(MapManager map, Doors doors, Lighting lighting
         {
             var (intensity, radius, color) = CurrentLight(actor);
             var state = LightStateOf(actor);
-            var where = ReferenceEquals(actor, WeaponSprite) ? "in hand" : $"at {actor.TileX},{actor.TileY}";
+            var where = InHand(actor) ? "in hand" : $"at {actor.TileX},{actor.TileY}";
             bool lit = state.Info?.Sets == true ? radius > 0 : intensity > 0;
             var text = lit ? $"{(state.Info?.Sets == true ? "sets " : "")}{intensity} over {radius:0.##} tiles{(color != null ? $", {color}" : "")}" : "off";
             if (state.Info is { Effect: not ZoneEffect.None } info)
@@ -195,7 +195,15 @@ internal sealed class ActorLights(MapManager map, Doors doors, Lighting lighting
                 yield return body;
         if (WeaponSprite != null && MightLight(WeaponSprite))
             yield return WeaponSprite;
+        if (WeaponSprite?.Layers is { } layers)
+            foreach (var layer in layers.All)
+                if (MightLight(layer.Sprite))
+                    yield return layer.Sprite;
     }
+
+    // The weapon in hand, or one of its layers (Gameplay/WeaponLayers.cs)
+    bool InHand(Entities.Actors.Actor actor) =>
+        WeaponSprite is { } weapon && (ReferenceEquals(actor, weapon) || weapon.Layers?.Has(actor) == true);
 
     bool MightLight(Entities.Actors.Actor actor) =>
         LightStateOf(actor) is { } state && (state.Info != null || state.Override != null);
@@ -222,7 +230,7 @@ internal sealed class ActorLights(MapManager map, Doors doors, Lighting lighting
         {
             var (intensity, radius, color) = CurrentLight(actor);
             // the weapon in hand isn't placed in the world: it's where the player is
-            bool inhand = ReferenceEquals(actor, WeaponSprite);
+            bool inhand = InHand(actor);
             caster.CastLight(this, inhand ? session.Player.X : actor.X, inhand ? session.Player.Y : actor.Y, intensity, radius, ColorTints(color), SetsLight(actor));
         }
         HasLights = caster.LitTiles > 0;

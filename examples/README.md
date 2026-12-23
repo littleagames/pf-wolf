@@ -1410,8 +1410,12 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
     foot lands (Options → Game Options → Vehicle View Bob switches that off). Its
     `RideSee` state is its
     steps: `A_ActiveSound` for the footfall, and `A_Quake(7, 7, "own")`, which only its rider
-    feels. It's Wolf3D's Mecha Hitler, picture and footfall, so it's seen from the front only,
-    and needs the full game's data. `MechGuns` are in your hands, and `MechWreck` is what's left.
+    feels. It's Wolf3D's Mecha Hitler made over (`VDMC`: an armoured hood for a head, repainted),
+    so it's seen from the front only, and its footfall is his, from the full game's data.
+    `MechWreck` is what's left.
+  - `MechGuns`, in your hands while you walk it: the game's own chaingun twice, with no art of
+    their own. The left one is a **weapon layer** (`A_Overlay`), turned round and drawn off to the
+    left, and fires between the right one's shots.
   - `TankCannon`, the cannon (`weapon.mounted: true`, so it's never kept, and no ammo), firing
     `TankShell`: Midnight Assault's shell (`VDSH`, seen from its 8 sides, and its blast) with
     Wolf3D's own smoke trail, an `A_Quake` and an `A_Explode` burst.
@@ -1421,18 +1425,19 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
   forward or in reverse.
 - `game-info.yaml`: the sky, and messages over the view on.
 - `flats/`, `graphics/` (the sky and the cannon's status bar picture), `sprites/` (the jeep, the
-  tank, the cannon in your hands and its shell, the mech's guns) and `sounds/` (both engines, the cannon, the
+  tank, the cannon in your hands and its shell, the mech) and `sounds/` (both engines, the cannon, the
   shell's blast, the crunch and the door), named in `sounds/sound-seq.yaml`.
 - `maps/MAP01.wad`: the level.
 
 Everything but the YAML is made by `tools/make-vehicles-demo.ps1` (the layout is an ASCII drawing
 in it). The tank, its shell, the floors, ceiling and day sky, and the tank's engine, gun and
 blast are **Midnight Assault's**, copied out of its `midnight-assault.pk3`; it has no jeep or
-cannon seen from inside, so those and the other sounds are drawn and made. Edit it and run it
-again, giving it the pk3 if it isn't where the script looks:
+cannon seen from inside, so those and the other sounds are drawn and made. The mech is made over
+from the sprites in the full game's `VSWAP.WL6`. Edit it and run it again, giving it the pk3 and
+the VSWAP if they aren't where the script looks:
 
 ```
-powershell -ExecutionPolicy Bypass -File examples/tools/make-vehicles-demo.ps1 [-MidnightAssault <path to midnight-assault.pk3>]
+powershell -ExecutionPolicy Bypass -File examples/tools/make-vehicles-demo.ps1 [-MidnightAssault <path to midnight-assault.pk3>] [-Vswap <path to VSWAP.WL6>]
 ```
 
 ## Weather Demo (`mods/weather-demo`)

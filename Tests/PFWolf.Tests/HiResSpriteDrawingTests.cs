@@ -150,6 +150,22 @@ public class HiResSpriteDrawingTests
     }
 
     [Test]
+    public void The_Weapon_Turned_Round_Draws_As_Its_Mirror_Image()
+    {
+        // Arrange: a layer's "mirror" (A_OverlayFlags), an odd way across the view
+        var sprite = Sprite(offset: true);
+
+        // Act
+        var expected = Draw(sprite.Mirror(), scaler => scaler.SimpleScaleShape(Width / 3, "SPR", 121));
+        var actual = Draw(sprite, scaler => scaler.SimpleScaleShape(Width / 3, "SPR", 121, mirror: true));
+
+        // Assert
+        Assert.That(expected.Count(color => color != 0), Is.GreaterThan(0));
+        Assert.That(actual, Is.EqualTo(expected));
+        Assert.That(actual, Is.Not.EqualTo(Draw(sprite, scaler => scaler.SimpleScaleShape(Width / 3, "SPR", 121))));
+    }
+
+    [Test]
     public void A_Wall_Sprites_Column_At_Scale_N_Draws_As_The_Sprite_It_Was_Blown_Up_From()
     {
         // Arrange: as WallSpriteDrawing draws one column, at a half of 45 pixels

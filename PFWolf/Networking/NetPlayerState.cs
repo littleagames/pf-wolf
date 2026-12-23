@@ -68,13 +68,15 @@ internal static class NetPlayerState
         bw.Write(p.WeaponSprite != null);
         if (p.WeaponSprite != null)
             Entities.Actors.ActorSnapshot.Capture(p.WeaponSprite).Write(bw);
+        Gameplay.SavedWeaponLayers.Write(bw, p.WeaponSprite);
     }
 
     /// <param name="playerColor">The color as this machine has it: the translation, or null if there's no such one</param>
     /// <param name="lastAttacker">Who last hurt them, as a place among the level's saved actors (-1 for none)</param>
     /// <param name="weapon">The weapon in hand's state, if they had one</param>
+    /// <param name="layers">The weapon's layers (Gameplay/WeaponLayers.cs), if it had any</param>
     internal static void Read(BinaryReader br, Entities.PlayerState p, Func<string, string?> playerColor,
-        out int lastAttacker, out Entities.Actors.ActorSnapshot? weapon)
+        out int lastAttacker, out Entities.Actors.ActorSnapshot? weapon, out Gameplay.SavedWeaponLayers? layers)
     {
         string? NullIfEmpty(string s) => s.Length == 0 ? null : s;
 
@@ -129,5 +131,6 @@ internal static class NetPlayerState
         p.VehicleGun = NullIfEmpty(br.ReadString());
         p.VehicleFrom = NullIfEmpty(br.ReadString());
         weapon = br.ReadBoolean() ? Entities.Actors.ActorSnapshot.Read(br) : null;
+        layers = Gameplay.SavedWeaponLayers.Read(br);
     }
 }

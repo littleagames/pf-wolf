@@ -180,6 +180,59 @@ own if its sprites differ, or it goes down as its parent.
 The [Holster Demo](../../examples/mods/holster-demo) gives Wolf3D's weapons both states: the knife
 quick at 12 a tic, the gatling gun heavy at 4.
 
+## Layers
+
+A weapon can have more pictures than its own: a second gun in the other hand, a muzzle flash, a
+strap swinging behind it. Each is a **layer**, as ZDoom's overlays: a number, playing one of the
+weapon's own states at its own pace, beside whatever the weapon itself is doing.
+
+| Action | What it does |
+| --- | --- |
+| [`A_Overlay(2, "LeftShot")`](../reference/actions#a-overlay) | Layer 2 plays the state `LeftShot`, put on if it wasn't there. `"keep"` as a third argument leaves one that's already there alone. With no state, the layer's taken off. |
+| [`A_OverlayOffset(2, -20, 0)`](../reference/actions#a-overlayoffset) | Draws it 20 texels left of the usual place (the weapon is 64 high); `"add"` moves it from where it is. |
+| [`A_OverlayFlags(2, "mirror")`](../reference/actions#a-overlayflags) | Turns it left to right. `"nobob"` keeps it from bobbing, `"nolower"` from going down with the weapon; `"off"` after any of them undoes it. |
+| [`A_ClearOverlays()`](../reference/actions#a-clearoverlays) | Takes off every layer, or those numbered from one to another. |
+
+Layers are drawn lowest number first: those below 1 behind the weapon, those above 1 in front.
+Layer 1 is the weapon itself, so `A_OverlayOffset(1, 20)` moves that aside. A layer stays where
+it's put until it's moved, whatever state it plays.
+
+A pair of guns that fire in turn is one weapon with a layer. The weapon is the right gun; it
+starts the left one's shot halfway through its own:
+
+```yaml
+TwinGuns:
+  parent: WolfWeapon
+  states:
+    Ready:
+      - { frame: CHGG A 0, action: 'A_OverlayOffset(1, 20)' }
+      - { frame: CHGG A 0, action: 'A_Overlay(2, "LeftReady", "keep")' }
+      - { frame: CHGG A 0, action: 'A_OverlayOffset(2, -20)' }
+      - { frame: CHGG A 0, action: 'A_OverlayFlags(2, "mirror")' }
+      - { frame: CHGG A 1, action: A_WeaponReady, next-state: Ready }
+    Fire:
+      - { frame: CHGG C 6 bright, action: A_GunAttack }
+      - { frame: CHGG B 0, action: 'A_Overlay(2, "LeftShot")' }
+      - { frame: CHGG B 6 }
+      - { frame: CHGG B 0, action: A_ReFire, next-state: Ready }
+    LeftReady:
+      - CHGG A -1
+    LeftShot:
+      - { frame: CHGG C 6 bright, action: A_GunAttack }
+      - { frame: CHGG B 6, next-state: LeftReady }
+```
+
+The [Vehicles Demo](../../examples/mods/vehicles-demo)'s mech has this pair, with the barrels
+raised and turning.
+
+- **A layer's shots are the weapon's:** they take its ammo and make its `attacksound`. While the
+  weapon is being changed, or firing is off, they do nothing.
+- **`A_WeaponReady`, `A_Lower` and `A_Raise`** do nothing on a layer. The weapon's own states
+  listen for fire and put it away, and its layers go down with it.
+- **`A_ReFire("LeftShot")`** on a layer sends the layer back to that state while fire's held, for a
+  gun that keeps its own time.
+- **Another weapon in hand** has none of the last one's layers. A saved game keeps them.
+
 ## Bobbing
 
 While the player has **Weapon Bob** on in Game Options, the weapon in hand bobs as they walk.

@@ -84,7 +84,10 @@ internal static class SaveFile
     //     46 save has neither and still loads (released betas made them).
     // 48: the weapons the player picked to start with (game-info loadout, "A,B"), at the end of
     //     the body. 46 and 47 saves have none and still load.
-    internal const int SaveVersion = 48;
+    // 49: the weapon in hand's layers (A_Overlay: whether it has any, where the weapon's drawn and
+    //     each layer's number, place and actor), at the end of the body. Older saves have none and
+    //     still load.
+    internal const int SaveVersion = 49;
     internal const int OldestLoadableSaveVersion = 46;
 
     // Anything claiming more than this is garbage

@@ -193,11 +193,12 @@ internal sealed class SpriteScaler(
     = NO CLIPPING, height in pixels
     =
     = Draws a sprite's indexed bitmap at [height] pixels high, through shade
-    = (unshaded when left out), [dropy] pixels below the view's centre
+    = (unshaded when left out), [dropy] pixels below the view's centre,
+    = turned left to right about where it stands with [mirror]
     =
     ===================
     */
-    internal void SimpleScaleShape (int dispx, string shapenum, int dispheight, byte[]? shade = null, int dropy = 0)
+    internal void SimpleScaleShape (int dispx, string shapenum, int dispheight, byte[]? shade = null, int dropy = 0, bool mirror = false)
     {
         shade ??= Lighting.NoShade;
         int height, toppix;
@@ -217,6 +218,8 @@ internal sealed class SpriteScaler(
         // Its origin pixel on the view's bottom edge, in the middle (a Wolf3D sprite: the middle of
         // its bottom row); the weapon in hand doesn't move with the view's pitch
         var (originx, originy) = spriteAsset.Origin;
+        if (mirror)
+            originx = spriteAsset.Width - originx;
         xcenter = dispx - TexelsToPixels(originx, height, scale);
         toppix = render.BaseCenterY + height + dropy - TexelsToPixels(originy, height, scale);
 
@@ -236,7 +239,7 @@ internal sealed class SpriteScaler(
             x2 = (frac >> MathUtils.FracBits) + xcenter;
 
             for (x1 = Math.Max(x1, 0); x1 < Math.Min(x2, render.ViewWidth); x1++)
-                ScaleColumn((short)x1, (short)toppix, fracstep, spriteAsset, i, shade, 0);
+                ScaleColumn((short)x1, (short)toppix, fracstep, spriteAsset, mirror ? spriteAsset.Width - 1 - i : i, shade, 0);
         }
     }
 

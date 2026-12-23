@@ -1,19 +1,23 @@
 # Builds examples/mods/vehicles-demo: its floors and ceiling (flats/*.png), sky
-# (graphics/VDSKY.png), the jeep, the tank, the tank's cannon and its shell, the mech's guns
-# (sprites/*.png; the mech itself is Wolf3D's Mecha Hitler, out of the game's own data), its
-# sounds (sounds/*.wav) and its level (maps/MAP01.wad). Run it after changing any of them:
+# (graphics/VDSKY.png), the jeep, the tank, the tank's cannon and its shell, the mech
+# (sprites/*.png), its sounds (sounds/*.wav) and its level (maps/MAP01.wad). Run it after
+# changing any of them:
 #
-#   powershell -ExecutionPolicy Bypass -File examples/tools/make-vehicles-demo.ps1 [-MidnightAssault <midnight-assault.pk3>]
+#   powershell -ExecutionPolicy Bypass -File examples/tools/make-vehicles-demo.ps1 [-MidnightAssault <midnight-assault.pk3>] [-Vswap <VSWAP.WL6>]
 #
 # The floors, ceiling, sky, the tank, its shell and their sounds are Midnight Assault's, taken
 # out of its pk3 under this mod's own names; the jeep, the cannon in your hands and the rest of
-# the sounds, which it has none of, are made here.
+# the sounds, which it has none of, are made here. The mech is Wolf3D's Mecha Hitler made over:
+# its body out of the full game's VSWAP.WL6, with an armoured hood in place of his head, and
+# repainted. Its guns are the game's own chaingun, twice (actordefs/vehicles-demo.yaml).
 #
 # The level: a motor pool in the west with a jeep, a tank and a mech parked in it; a courtyard full of
 # guards and dogs behind its door; a bunker of SS and an officer past the courtyard; and the
 # exit beneath the bunker.
 
-param([string]$MidnightAssault = 'D:\projects\Wolf3D\Midnight Assault\midnight-assault.pk3')
+param(
+    [string]$MidnightAssault = 'D:\projects\Wolf3D\Midnight Assault\midnight-assault.pk3',
+    [string]$Vswap = (Join-Path $PSScriptRoot '..\..\PFWolf\bin\x64\Debug\net10.0\VSWAP.WL6'))
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'example-mod-tools.ps1')
@@ -90,27 +94,79 @@ Save-Drawing "$modDir\sprites\VDCNB0.png" 64 64 {
 # blue (the bar draws it over the last weapon's picture, so it mustn't be see-through)
 Save-MAIcon $ma 'TANKA0.bmp' "$modDir\graphics\VDICCN.png" -Background ([Drawing.Color]::FromArgb(255, 0, 0, 164))
 
-# The mech's guns, one either side of the view: A is still, B the left one firing, C the right
-function Add-MechGun($g, [bool]$Right) {
-    $x = { param([double[]]$xs) $out = @(); for ($i = 0; $i -lt $xs.Length; $i += 2) { $out += $(if ($Right) { 64 - $xs[$i] } else { $xs[$i] }); $out += $xs[$i + 1] }; , [double[]]$out }
-    Add-Poly $g @(56, 56, 60) (& $x @(0, 64, 0, 52, 10, 46, 17, 50, 15, 64))        # the arm
-    Add-Poly $g @(92, 92, 96) (& $x @(0, 54, 9, 47, 13, 49, 2, 60))                 # lit along its top
-    Add-Poly $g @(36, 36, 40) (& $x @(9, 48, 16, 51, 22, 43, 18, 40))               # the barrels
-    Add-Poly $g @(120, 120, 124) (& $x @(10, 48, 12, 49, 20, 41, 18, 40))
-}
-foreach ($frame in 'A', 'B', 'C') {
-    Save-Drawing "$modDir\sprites\VDMG${frame}0.png" 64 64 {
-        param($g)
-        if ($frame -ne 'A') {
-            $fx = if ($frame -eq 'B') { 21 } else { 43 }
-            Add-Ellipse $g @(255, 160, 40) ($fx - 6) 32 12 12
-            Add-Ellipse $g @(255, 230, 120) ($fx - 3) 35 6 6
+# The mech: Wolf3D's Mecha Hitler (VSWAP.WL6's sprites 334 to 337, walking, and 341, the scrap
+# he leaves) made over. His head, its glass bowl and its hoses come off, an armoured hood with a
+# lit visor goes on between two exhaust stacks, and the teal and red armor is repainted.
+if (!(Test-Path $Vswap)) { throw "Wolf3D's VSWAP.WL6 (the full game's) isn't at '$Vswap': pass -Vswap <path>" }
+$vswapBytes = [IO.File]::ReadAllBytes((Resolve-Path $Vswap).Path)
+$gamePal = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot '..\..\pfwolf-pk3\palettes\wolfpal.pal'))
+$palScale = if (($gamePal | Measure-Object -Maximum).Maximum -le 63) { 255 / 63 } else { 1 }
+
+# A sprite out of the VSWAP as a 64x64 bitmap
+function Read-VswapSprite([int]$Number) {
+    $b = $vswapBytes
+    $at = [BitConverter]::ToUInt32($b, 6 + 4 * ([BitConverter]::ToUInt16($b, 2) + $Number))
+    $bitmap = New-Object Drawing.Bitmap 64, 64
+    $left = [BitConverter]::ToUInt16($b, $at); $right = [BitConverter]::ToUInt16($b, $at + 2)
+    for ($x = $left; $x -le $right; $x++) {
+        $post = $at + [BitConverter]::ToUInt16($b, $at + 4 + 2 * ($x - $left))
+        while (($end = [BitConverter]::ToUInt16($b, $post)) -ne 0) {
+            $pixels = $at + [BitConverter]::ToInt16($b, $post + 2)
+            for ($y = [BitConverter]::ToUInt16($b, $post + 4) / 2; $y -lt $end / 2; $y++) {
+                $i = 3 * $b[$pixels + $y]
+                $bitmap.SetPixel($x, $y, (New-Color ($gamePal[$i] * $palScale) ($gamePal[$i + 1] * $palScale) ($gamePal[$i + 2] * $palScale)))
+            }
+            $post += 6
         }
-        Add-MechGun $g $false
-        Add-MechGun $g $true
     }
+    , $bitmap
 }
-# and their status bar picture: a pair of barrels, on the bar's blue
+
+# The repaint, by a pixel's hue: teal armor to olive, red trim to dark steel; greys stay
+function Get-MechPaint([Drawing.Color]$C) {
+    if ($C.A -eq 0) { return $C }
+    $most = [Math]::Max($C.R, [Math]::Max($C.G, $C.B)); $least = [Math]::Min($C.R, [Math]::Min($C.G, $C.B))
+    if ($most - $least -lt 24) { return $C }
+    if ($C.R -lt $C.G) { return New-Color ($most * 1.2) ($most * 1.2) 0 }
+    New-Color ($most * 0.42) ($most * 0.44) ($most * 0.5)
+}
+
+$i = 0
+foreach ($frame in 'A', 'B', 'C', 'D', 'K') {
+    $walking = $frame -ne 'K'
+    $bitmap = Read-VswapSprite $(if ($walking) { 334 + $i } else { 341 }); $i++
+    # The body bobs with the steps: its head starts on row 1 or 3
+    $top = 0
+    if ($walking) { while (@(0..63 | Where-Object { $bitmap.GetPixel($_, $top).A -gt 0 }).Count -eq 0) { $top++ } }
+    for ($y = 0; $y -lt 64; $y++) {
+        for ($x = 0; $x -lt 64; $x++) {
+            $c = $bitmap.GetPixel($x, $y)
+            # Off come the head and hoses: all that's above the shoulders between the arms
+            if ($walking -and $x -ge 16 -and $x -le 49 -and $y -lt $top + 14) { $c = [Drawing.Color]::Transparent }
+            $bitmap.SetPixel($x, $y, (Get-MechPaint $c))
+        }
+    }
+    if ($walking) {
+        $g = [Drawing.Graphics]::FromImage($bitmap)
+        $g.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::Half
+        foreach ($sx in 20, 42) {                                               # the exhaust stacks
+            Add-Rect $g @(56, 56, 56) $sx ($top + 4) 4 11
+            Add-Rect $g @(112, 112, 112) ($sx + 1) ($top + 4) 1 11
+            Add-Rect $g @(20, 20, 20) $sx ($top + 3) 4 1
+        }
+        Add-Poly $g @(112, 112, 0) @(28, ($top + 5), 38, ($top + 5), 42, ($top + 11), 42, ($top + 18), 24, ($top + 18), 24, ($top + 11))      # the hood
+        Add-Poly $g @(152, 152, 0) @(29, ($top + 5), 37, ($top + 5), 40, ($top + 9), 26, ($top + 9))     # lit along its top
+        Add-Rect $g @(20, 20, 20) 25 ($top + 10) 16 5                           # the visor's frame
+        Add-Rect $g @(168, 0, 0) 26 ($top + 11) 14 3                            # and its light
+        Add-Rect $g @(252, 84, 84) 28 ($top + 12) 7 1
+        Add-Rect $g @(56, 56, 56) 27 ($top + 16) 12 1                           # a grille beneath
+        $g.Dispose()
+    }
+    $file = "$modDir\sprites\VDMC${frame}0.png"
+    $bitmap.Save($file, [Drawing.Imaging.ImageFormat]::Png); $bitmap.Dispose()
+    "Wrote $file"
+}
+# Its guns' status bar picture: a pair of barrels, on the bar's blue
 Save-Drawing "$modDir\graphics\VDICMG.png" 48 24 {
     param($g)
     Add-Rect $g @(0, 0, 164) 0 0 48 24
