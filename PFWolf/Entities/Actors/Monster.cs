@@ -80,6 +80,7 @@ internal partial record Monster : Actor
     internal static void RegisterActions()
     {
         ActorActionRegistry.RegisterFor<Monster>("T_Stand", m => m.Stand());
+        ActorActionRegistry.RegisterFor<Monster>(SleepThink, m => m.Stand());      // but see IsAsleep
         ActorActionRegistry.RegisterFor<Monster>("T_Path", m => m.Patrol());
         // Running off to a marker (see RETREATING): Midnight Assault's Commander between phases
         ActorActionRegistry.RegisterFor<Monster>("A_RetreatTo", (m, args) => m.RetreatTo(args));
@@ -662,8 +663,14 @@ internal partial record Monster : Actor
                 break;
         }
 
-        return beside || CheckLine(this, other);
+        return beside || !IsAsleep && CheckLine(this, other);
     }
+
+    private const string SleepThink = "T_Sleep";
+
+    // Whether it's lying asleep (a state with the think T_Sleep): it hears as one standing does,
+    // but sees no farther than right beside it (Midnight Assault's dogs, its FL_BLIND)
+    private bool IsAsleep => string.Equals(CurrentState?.Think, SleepThink, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Whether facing a diagonal it only sees the half in front of it (Wolf4SDL's addition, left

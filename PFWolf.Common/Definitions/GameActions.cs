@@ -36,6 +36,7 @@ public static class GameActions
     [
         new("Enemies' thinks", [
         new("T_Stand", Actor, "T_Stand", "Stands guard, waiting to see or hear the player (Wolf3D's)", Monster),
+        new("T_Sleep", Actor, "T_Sleep", "Lies asleep: T_Stand that hears the player but only sees one right beside it (Midnight Assault's dogs)", Monster),
         new("T_Path", Actor, "T_Path", "Patrols, turning at the patrol points, until it sees or hears the player (Wolf3D's)", Monster),
         new("T_Chase", Actor, "T_Chase", "Goes after the player, attacking now and then while it has a clear shot (Wolf3D's)", Monster),
         new("T_DogChase", Actor, "T_DogChase", "Runs at the player to bite, going to its Melee state when beside them (Wolf3D's dogs)", Monster),

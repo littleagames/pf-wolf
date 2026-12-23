@@ -1008,6 +1008,9 @@ the keypad's note and code open its closet)
       `actor:canhear`; ScriptHookGameTests covers one guard behind a wall, in ambush or not): one
       asleep out of reach, a stealth-only level (the player's caught), `notarget`, an ally of the
       players, Blake Stone's enemies, and a netgame staying in step.
+- [ ] **(never tried)** An enemy asleep (`think: T_Sleep`; ScriptHookGameTests covers one in sight,
+      one hearing a shot and one right beside the player): knifed or shot asleep, on an ambush tile
+      (no noise wakes it), a disguised player, two sides fighting beside it.
 - [ ] **(never tried)** `actor:move(dx, dy)` in play (ScriptMoveGameTests covers the player against
       walls and a living guard's 3/8-tile limit): a dead body sliding (and staying on the tile it
       ends on), a walk-over trigger or floor code stepped onto by a move, `onenter` told of it, a

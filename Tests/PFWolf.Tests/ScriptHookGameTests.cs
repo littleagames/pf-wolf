@@ -38,7 +38,7 @@ public class ScriptHookGameTests
     }
 
     private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500,
-        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502;
+        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502, SleepingGuardFacingWest = 503, PlayerFacingWest = 22;
 
     // Prints each hook as it's called, and the player's health each second
     private const string HookScript = """
@@ -243,6 +243,21 @@ public class ScriptHookGameTests
         }));
     }
 
+    [TestCase(16, false, false)]    // in plain sight of it, and quiet
+    [TestCase(16, true, true)]      // heard
+    [TestCase(12, false, true)]     // right beside it
+    public void An_Enemy_Asleep_Hears_The_Player_But_Sees_Only_One_Beside_It(int x, bool shoots, bool wakes)
+    {
+        // Arrange: the player (facing away, so a shot only makes a noise) before a guard asleep facing them
+        var mod = WriteArena((11, PlayerFacingWest), (x, SleepingGuardFacingWest));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 100), new DemoStep(shoots ? Attack : (byte)0, 0, 0, 10), new DemoStep(0, 0, 0, 200));
+
+        // Assert
+        Assert.That(lines.Count(line => line.StartsWith("HOOK sight SleepingGuard")), Is.EqualTo(wakes ? 1 : 0));
+    }
+
     [Test]
     public void A_Blind_Enemy_Cannot_Be_Told_Of_The_Player()
     {
@@ -291,12 +306,17 @@ public class ScriptHookGameTests
                 health: 30000
             WaitingGuard: { parent: Guard, flags: [AMBUSH] }
             BlindGuard: { parent: Guard, flags: [BLIND] }
+            SleepingGuard:
+              parent: Guard
+              states:
+                Spawn: [{ sprite: GARD, frames: [A], tics-per-frame: -1, think: T_Sleep }]
             """);
         File.WriteAllText(Path.Combine(mod, "mapdefs", "arena.yaml"), $$"""
             things:
               {{ToughGuardFacingWest}}: { class: ToughGuard, angles: 180 }
               {{WaitingGuardFacingEast}}: { class: WaitingGuard, angles: 0 }
               {{BlindGuardFacingEast}}: { class: BlindGuard, angles: 0 }
+              {{SleepingGuardFacingWest}}: { class: SleepingGuard, angles: 180 }
             """);
         File.WriteAllText(Path.Combine(mod, "scripts", "hooks.lua"), script);
         return mod;
