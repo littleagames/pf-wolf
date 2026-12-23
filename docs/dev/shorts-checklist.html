@@ -1,5 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PFWolf Shorts Checklist</title>
+<meta name="claude:search" content="A checklist of YouTube Shorts ideas that show off PFWolf, a Wolfenstein 3D source port. Each idea has a hook, what to film, and the example mod or command to record from. Tick the ones already made, paste their links, and filter by new, ready to film, to make or made. A video idea backlog and tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+[hidden] { display: none !important; }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -140,6 +151,10 @@ li.item input[type="checkbox"]:disabled { cursor: default; opacity: .6; }
   color: var(--warn); background: var(--warn-soft); padding: 1px 7px; border-radius: 4px;
 }
 .check-note { font-size: 13px; color: var(--warn); }
+.badge.new { color: #1b1404; background: var(--gold-fill); }
+.badge.next { color: var(--ink); background: var(--line); }
+.seg { flex-wrap: wrap; }
+.tips { margin: 10px 0 0; padding: 0 0 0 18px; color: var(--muted); font-size: 14px; max-width: 66ch; display: grid; gap: 4px; }
 li.item.done .hook, li.item.done .show { color: var(--done-ink); }
 li.item.done .hook label { text-decoration: line-through; text-decoration-thickness: 1px; }
 .link-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
@@ -155,12 +170,20 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   .jump { display: none; }
 }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="intro">
     <div class="eyebrow">YouTube Shorts · 15–60 s · vertical</div>
     <h1>PFWolf Shorts</h1>
-    <p>One feature per Short. Tick the ones you've already made; ticks are saved with this page. "Check first" marks features that haven't been tried by hand yet, so test them before recording.</p>
+    <p>One feature per Short. Tick the ones you've already made; ticks are saved with this page. "Ready to film" leaves out everything with a warning on it.</p>
+    <ul class="tips">
+      <li><b>Check first:</b> not tried by hand yet, or something to know before you record.</li>
+      <li><b>After 0.9.5:</b> not in the 0.9.5 download. Post it once the next release is out.</li>
+      <li><b>shot 3.4:</b> already scripted for the trailer. Run <span class="chip cmd">docs\dev\trailer\shot.ps1 3.4</span> to start in place with a clean picture.</li>
+      <li>Keep swastika walls and banners out of frame and out of the thumbnail; they can limit where a video is shown.</li>
+    </ul>
   </header>
 
   <div class="bar">
@@ -172,6 +195,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
     <div class="controls">
       <div class="seg" role="group" aria-label="Show">
         <button type="button" id="f-all" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" id="f-new" data-filter="new" aria-pressed="false">New</button>
+        <button type="button" id="f-ready" data-filter="ready" aria-pressed="false">Ready to film</button>
         <button type="button" id="f-todo" data-filter="todo" aria-pressed="false">To make</button>
         <button type="button" id="f-done" data-filter="done" aria-pressed="false">Made</button>
       </div>
@@ -181,7 +206,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   </div>
 
   <main id="list"></main>
-  <footer>Sources: docs/dev/showcase.md, examples/README.md and the feature notes. Chips name the example mod (<span class="chip">mod</span>) or the menu / command (<span class="chip cmd">cmd</span>) to record from.</footer>
+  <footer>Sources: docs/dev/showcase.md, examples/README.md and the feature notes. Chips name the example mod (<span class="chip">mod</span>) or the menu / command (<span class="chip cmd">cmd</span>) to record from. <span class="chip">vehicle-arenas</span> is the separate map pack, not one of the example mods. New ideas added December 22, 2026.</footer>
 </div>
 
 <script>
@@ -195,10 +220,101 @@ const GROUPS = [
   ["games", "Games and presentation"],
   ["modding", "Modding and scripting"],
   ["editor", "The editor"],
+  ["series", "Challenges, comparisons and series"],
 ];
 
+// Ideas added since the first list. Same fields as FIRST below. Never change an id: ticks are saved by it.
+const ADDED = [
+  ["pits", "render", "A bridge over the clouds", "Cross the stone bridge, look down into the pit of cloud, then the grate walkway you can see through.", "pits-demo", "", "The bridge and walkway haven't been walked by hand."],
+  ["hires", "render", "Same wall, four times the detail", "Pan from the 64x64 emblem to the 256x256 one across the hall.", "hires-demo", "", ""],
+  ["hires-sprites", "render", "Sharper sprites, side by side", "The 64x64 vase and the 256x256 one, standing the same size.", "hires-demo", "", ""],
+
+  ["ambience", "level", "Every room has its own sound", "Hall, courtyard, sewer: the sound fades over as you walk between them.", "ambience-demo", "", "Not checked by ear."],
+  ["muffle", "level", "Shut the door on the noise", "Leave the generator room and let the door close: the drone goes dull and quiet.", "ambience-demo", "Muffle Thru Doors", "Not checked by ear."],
+  ["reverb", "level", "One gunshot, four echoes", "Fire the pistol in the hall, the sewer, the courtyard and the guard post.", "ambience-demo", "Options → Sound → Reverb", "Not checked by ear."],
+  ["radio", "level", "A radio you can change stations on", "Use it for the next station, again to switch it off.", "ambience-demo", "", "Not checked by ear."],
+  ["ice", "level", "An ice rink in Wolf3D", "Slide round the pillars, then shoot a running guard and watch him slide.", "movement-demo", "", "Not played by hand yet."],
+  ["boost", "level", "Boost pads", "Step on the red pads and fly down the ice runway to the crown.", "movement-demo", "", "Not played by hand yet."],
+  ["beltbody", "level", "The conveyor takes the body away", "Kill the guard on the belt and he rides it to the end.", "movement-demo", "", "Not played by hand yet."],
+  ["wind", "level", "Fight your way up a wind tunnel", "The wind pushes you back all the way to the exit.", "movement-demo", "", "Not played by hand yet."],
+  ["markers", "level", "Follow the marker", "Objective markers on the radios, then the documents, then the exit, and on the automap.", "mission-demo", "Game Options → Objective Markers", "Seen in screenshots; not played through."],
+
+  ["bazooka", "combat", "Bazooka into a crowd", "One rocket, one knot of guards.", "arsenal-demo", "", ""],
+  ["twoweapons", "combat", "You can only carry two guns", "Walk up to a third, press Use, swap. The old one waits on the floor with its rounds still in it.", "two-weapons-demo", "", "Not played through by hand."],
+  ["loadout", "combat", "Pick your two guns before you start", "The loadout menu, then straight into the level with them.", "two-weapons-demo", "", ""],
+  ["nighteyes", "combat", "Night vision in Wolf3D", "A dark room, then pick up Night Eyes.", "gimmicks-demo", "", ""],
+  ["focus", "combat", "Slow motion", "Pick up Focus: flames crawl while you move as normal.", "gimmicks-demo", "", ""],
+  ["tankback", "combat", "Shoot the tank on his back", "From the front he just dies. From behind he goes up and burns the room.", "gimmicks-demo", "", ""],
+  ["informant", "combat", "Stop him before he hits the alarm", "The informant runs for it. Once missed, once caught.", "gimmicks-demo", "", ""],
+  ["minecart", "combat", "Enemies on rails", "Guards in minecarts, shooting as they go round. Kill one and the cart rolls on.", "minecart-demo", "", "Not played through by hand."],
+  ["crouch", "combat", "Crouch up behind a guard", "Down, sneak up, knife. Then stand up too early and get caught.", "", "C, in a mod that allows it", "No example mod uses crouching; Midnight Assault does. Not tried by hand."],
+
+  ["mech", "mods", "Climb into a mech", "Up in the cockpit: heavy footsteps, twin guns, guards underfoot.", "vehicles-demo", "", "How it feels in motion hasn't been checked by hand."],
+
+  ["mpvehicles", "mp", "Jeeps and tanks in deathmatch", "Two walled bases with a vehicle yard each.", "vehicle-arenas", "VA01", "Not tried in a real network game."],
+  ["riverwar", "mp", "Gunboats in multiplayer", "Boats, docks and gun nests on River Crossing.", "vehicle-arenas", "VA02", "Not tried in a real network game."],
+  ["ruinedtown", "mp", "Knock the enemy's house down", "Two tank shells bring a wall down in the Ruined Town.", "vehicle-arenas", "VA03", "Firing at the houses by hand is untested."],
+  ["icectf", "mp", "Capture the flag on a frozen pond", "Drive the flag home across the ice at night.", "vehicle-arenas", "VA04", "Driving on the ice by hand is untested."],
+  ["laststand", "mp", "Last stand", "Everyone holds one compound against the waves, with jeeps and gun nests.", "vehicle-arenas", "VA05", "A whole match hasn't been played."],
+  ["goldrush", "mp", "Rob a bank by jeep", "Heist on Gold Rush: grab the gold and drive it home.", "vehicle-arenas", "VA06", "A whole match hasn't been played."],
+  ["killfeed", "mp", "Who just got you?", "The kill feed in a busy match.", "multiplayer.pk3", "DM01", ""],
+  ["mpmarkers", "mp", "Always know where the flag is", "Markers over flags, points and hills, and on the automap.", "arena-demo", "Game Options → Objective Markers", ""],
+
+  ["platforms", "games", "One game on Windows, Mac and Linux", "The same level on three machines.", "", "0.9.5 downloads", "The Mac and Linux builds haven't been run by hand."],
+  ["blakereleases", "games", "Three versions of Blake Stone", "Aliens of Gold v1.0, v2.1 and v3.0: spot the differences.", "", "--game blake-v1 · blake-v2 · blake", ""],
+  ["blakesync", "games", "Blake Stone's own demo, matched to DOS", "Demo 4 beside the DOS game: in step for all 464 frames.", "", "--game blake", "Haven't watched it to its end by eye."],
+  ["updates", "games", "It tells you when there's a new version", "The notice on the menu, and what's new.", "", "Options → About PFWolf", "Opening its page in the browser is untested."],
+
+  ["moddetails", "modding", "Read about a mod before you play it", "The Mods menu's descriptions and its full details page.", "", "Options → Mods · F1", ""],
+  ["halfsprites", "modding", "Draw five sides, get eight", "Name a sprite GARDA2A8.png and the other side comes free, mirrored.", "", "sprites/", ""],
+  ["oneline", "modding", "An enemy's animation in a few lines", "Doom-style one-line frames, then the enemy walking.", "", "actordefs/", ""],
+  ["typos", "modding", "It catches your typos", "Misspell a key on purpose and read the warning.", "", "game-info.yaml", "Not tried by hand."],
+  ["ownepisode", "modding", "Your own episode on the menu", "Follow the episode tutorial, sped up, and pick it from the menu.", "", "tutorials/your-own-episode", "The tutorial hasn't been followed start to finish."],
+
+  ["actors", "editor", "See an enemy's whole life", "Every state of a guard playing: stand, chase, shoot, die.", "", "Ctrl+Shift+A", ""],
+  ["actoredit", "editor", "Make a guard shoot faster by dragging", "Drag a frame's edge on the timeline, save, press Play.", "", "Ctrl+Shift+A", "Saving into a mod by hand is untested."],
+  ["songeditor", "editor", "A piano roll for AdLib music", "Open a Wolf3D song, change the tune, play it back.", "", "F8", "Not checked by ear."],
+  ["midi", "editor", "Turn a MIDI into Wolf3D music", "Import a tune, then hear it in the first level.", "", "F8 → Import MIDI…", "Not checked by ear."],
+  ["adlibsfx", "editor", "Make a 1992 sound effect", "Build an AdLib sound, then its PC speaker version.", "", "F8", "Not checked by ear."],
+  ["fonteditor", "editor", "Draw your own font", "Edit one letter and see it all over the menus.", "", "Ctrl+Shift+F", "Saving into a mod by hand is untested."],
+  ["menueditor", "editor", "Rearrange the menu with your mouse", "Drag the menu window about, then see it in the game.", "", "Ctrl+Shift+M", ""],
+  ["edit3d", "editor", "Paint walls in 3D", "Change a level from inside the 3D view.", "", "F3", ""],
+  ["light3d", "editor", "The editor's lighting is the game's", "The same dark room in the 3D view and in the game, side by side.", "moody-lights", "F3", ""],
+  ["playhere", "editor", "Play from right here", "Point at a tile, press Shift+F5, and you're standing on it.", "", "Shift+F5", ""],
+  ["goto", "editor", "Jump to anything", "Type a few letters and land on the definition.", "", "F11 · Ctrl+P", ""],
+
+  ["nowlookup", "series", "You know this game. Now look up.", "E1M1's first door in 4:3. It opens onto a three-story castle in widescreen.", "tall-walls-demo", "", ""],
+  ["thennow", "series", "1992 vs. now", "One walk through E1M1, split screen: 4:3 and 70 Hz beside widescreen, uncapped and lit.", "moody-lights", "vid_aspect · vid_uncapped", ""],
+  ["e1m1bars", "series", "E1M1, but every door is bars", "Start of an \"E1M1, but…\" series: one change per Short.", "grate-doors-demo", "", ""],
+  ["e1m1all", "series", "E1M1 with four mods at once", "Dark rooms, barred doors, new weapon switching and bobbing, all together.", "moody-lights + 3", "grate-doors · holster · bob", "These four haven't been tried together; holster and bob both change the weapons."],
+  ["swarmcount", "series", "150 was the limit. This is 20,000.", "1,000, then 5,000, then 20,000 enemies, with a counter.", "swarm-demo", "Floors 1-3", "Only the start has been played by hand."],
+  ["oneshot", "series", "One shot wakes 20,000 guards", "Open the fort door. Silence. Fire once.", "swarm-demo", "MAP03", "Test the frame rate first: 38 to 50 fps at 1080p. MAP02 is lighter."],
+  ["swarmfix", "series", "From 4 seconds a frame to 60 a second", "The dev story: what 20,000 enemies broke, and the fix.", "swarm-demo", "perf", ""],
+  ["tankarmy", "series", "One tank against 1,000 guards", "How far can you get?", "swarm-demo + vehicles-demo", "summon Tank", "The two mods haven't been tried together."],
+  ["whichbarrel", "series", "Which barrel is a player?", "Freeze on a storeroom and count down. Then one moves.", "multiplayer.pk3", "PH01", ""],
+  ["fiveways", "series", "Five new ways to die in Wolf3D", "Lava, a fireball trap, a boss's rockets, a grenade held too long, an electrified pool.", "hazards-demo + others", "", ""],
+  ["build60", "series", "A level in 60 seconds", "Empty map to playing it, with a timer on screen.", "", "editor · F5", ""],
+  ["allmods", "series", "Every level you just saw is a mod", "Fast cuts of the best demos, then the same arena open in the editor.", "boss-demo", "", ""],
+  ["chipsong", "series", "This song runs on one AdLib chip", "The trailer's tune in the song editor, playhead moving.", "", "PFTRAIL1.imf · F8", "Not checked by ear in the editor."],
+  ["youpick", "series", "You comment it, I build it", "Take one viewer's idea and make it in YAML. Ask for the next at the end.", "", "", ""],
+];
+
+// Trailer shots (docs/dev/trailer/shot.ps1) that start in the right place for an idea.
+const SHOTS = {
+  look: "1.3", arches: "3.1", diagonal: "3.2", flats: "3.2", skylight: "3.2", pits: "3.3", rooftops: "3.4",
+  rain: "3.5", fog: "3.5", snow: "3.6", dark: "3.7", muzzle: "3.7", particles: "3.8", hires: "3.9",
+  shotgun: "4.1", rifle: "4.2", bazooka: "4.3", tank: "4.4", destructible: "4.5", factions: "4.6",
+  medic: "4.7", puzzles: "4.8", boss: "4.9", editplay: "6.1", build60: "6.1", standalone: "6.7",
+  coop: "7.2", dm: "7.3", ctf: "7.4", horde: "7.5", prophunt: "7.6", whichbarrel: "7.6",
+  nowlookup: "1.1", allmods: "5.2", oneshot: "8.1",
+};
+
+// Not in the 0.9.5 download (built after it). Empty this set when the next release is out.
+const AFTER_095 = new Set(["hires", "hires-sprites", "twoweapons", "loadout", "nighteyes", "focus", "tankback",
+  "informant", "minecart", "crouch", "mech", "updates", "moddetails", "halfsprites", "oneline", "typos", "goto"]);
+
 // [id, group, hook, what to show, mod (or ""), menu/command (or ""), check-first note (or "")]
-const ITEMS = [
+const FIRST = [
   ["look", "render", "Wolf3D can look up and down", "Mouse look: tilt up at a tall wall, then down off a roof.", "", "any map · pitch 20", ""],
   ["widescreen", "render", "Widescreen Wolf3D, no stretching", "Hor+ widescreen against 4:3, then the UI Scale slider.", "", "Options → Video", "Fullscreen with Auto resolution hasn't been tried."],
   ["fps", "render", "Wolf3D at your monitor's refresh rate", "Uncapped frame rate next to the original 70 Hz, slowed down side by side.", "", "Options → Video", ""],
@@ -207,7 +323,7 @@ const ITEMS = [
   ["diagonal", "render", "45° walls", "The octagonal atrium, a walk along a diagonal, then the automap.", "architecture-demo", "", ""],
   ["flats", "render", "Textured floors and ceilings", "Flats where the flat colors used to be.", "architecture-demo", "", ""],
   ["skylight", "render", "A skylight in Wolf3D", "Look up through the atrium's skylight.", "architecture-demo", "", ""],
-  ["mirror", "render", "Mirrored wall textures", "Asymmetric textures that read the right way on both sides.", "architecture-demo", "", "Mirrored textures are untested in-game."],
+  ["mirror", "render", "Mirrored wall textures", "Arrows that point the same way from both sides of the wall.", "architecture-demo", "", ""],
   ["skies", "render", "Two skies on one level", "A day yard, under a roof, out into a night yard.", "skies-demo", "", ""],
   ["rooftops", "render", "Fighting on the rooftops", "Start on story 3, look down at the street, cross the bridge.", "rooftops-demo", "", ""],
   ["window", "render", "Climb in through a window", "Into the 5-story building through a window, out onto the terrace.", "rooftops-demo", "", ""],
@@ -234,7 +350,7 @@ const ITEMS = [
   ["alarm", "light", "Red alert", "The alarm switch strobing red across the hall.", "switch-demo", "station 7", ""],
   ["flicker", "light", "Flickering lamps", "An amber lamp flickering in the dark.", "switch-demo", "", ""],
   ["glow", "light", "Fireballs that glow", "Projectiles lighting the walls as they fly.", "fireball-demo", "", ""],
-  ["fog", "light", "Fog and night", "Distance fog, night shading, tinted light zones.", "", "game-info shading", "No demo level for fog yet."],
+  ["fog", "light", "Fog and night", "The Night Storm: a dark courtyard with the fog closing in.", "weather-demo", "Floor 1", ""],
   ["rain", "light", "It's raining in the castle", "Rain stopping under roofs, arches and doorways.", "weather-demo", "Floor 1", ""],
   ["snow", "light", "Snow that comes and goes", "Snowfall rising and easing off.", "weather-demo", "Floor 2", ""],
   ["ash", "light", "Falling ash", "Ash drifting over a ruined level.", "weather-demo", "Floor 3", ""],
@@ -244,7 +360,7 @@ const ITEMS = [
   ["keys", "level", "Doors that need two keys", "Red and blue keys; any-two and all-four doors.", "key-demo", "", ""],
   ["hub", "level", "Levels you can come back to", "Leave the hub and come back; it's how you left it.", "hub-demo", "", ""],
   ["secrets", "level", "Secret 2 of 5", "Pushwalls and the secret counter message.", "secrets-demo", "", ""],
-  ["multipush", "level", "Several pushwalls at once", "One switch sliding several walls.", "secrets-demo", "", "Multiple pushwalls are untested in-game."],
+  ["multipush", "level", "Several pushwalls at once", "The vault lever sliding four walls together.", "secrets-demo", "", "Seen working in a test, not played by hand."],
   ["ambush", "level", "Guards waiting in ambush", "Floor codes: an ambush, and an elevator to the secret level.", "secrets-demo", "", "Floor codes are untested in-game."],
   ["teleport", "level", "Teleporters in Wolf3D", "Paired pads, one-way warps and a ladder.", "teleport-demo", "", ""],
   ["vending", "level", "A vending machine for ammo", "Trade tokens for ammo.", "teleport-demo", "", ""],
@@ -285,9 +401,9 @@ const ITEMS = [
   ["horde", "mp", "Horde mode", "Survive the waves together.", "multiplayer.pk3", "", ""],
   ["prophunt", "mp", "Prop Hunt in Wolf3D", "Hide as a lamp or a barrel while the hunters search.", "multiplayer.pk3", "PH01", ""],
   ["dog", "mp", "Play as a dog", "Enemy player classes in the lobby.", "multiplayer.pk3", "", ""],
-  ["arena", "mp", "Twin Keeps", "A mod's own arena, marked for every mode.", "arena-demo", "", ""],
-  ["online", "mp", "Host an online game", "Port check, then friends joining over the internet.", "", "online play", "LAN play is untested."],
-  ["streamer", "mp", "Streamer Mode", "Hosting on stream without showing your IP.", "", "Options", ""],
+  ["arena", "mp", "Twin Keeps", "A mod's own arena, two keeps across an open field, for every mode but Heist.", "arena-demo", "", ""],
+  ["online", "mp", "Host an online game", "Port check, then friends joining over the internet.", "", "online play", "Two real PCs, on a LAN or the internet, are untested."],
+  ["streamer", "mp", "Streamer Mode", "Hosting on stream without showing your IP.", "", "Multiplayer menu", ""],
   ["spectate", "mp", "Watch the AI play", "The spectator camera following actors.", "", "spectate", ""],
 
   ["blake", "games", "Blake Stone in a Wolf3D port", "Aliens of Gold running in PFWolf.", "", "--game blake", ""],
@@ -301,11 +417,11 @@ const ITEMS = [
   ["eastereggs", "games", "The Spear I+D easter egg", "Leave View Scores holding I and D.", "", "--game spear", ""],
   ["startup", "games", "Starts in under a second", "Double-click to title screen, with the sign-on panel.", "", "", ""],
   ["saves", "games", "Saves with screenshots", "Thumbnails, quicksave and autosave.", "", "Save / Load menus", ""],
-  ["controls", "games", "Rebind anything, play on a controller", "Custom controls and a gamepad.", "", "Options → Controls", "Controller look is untested."],
+  ["controls", "games", "Rebind anything, play on a controller", "Custom controls and a gamepad.", "", "Options → Control", "A real controller is untested."],
   ["blakecontrols", "games", "Blake Stone's controls", "Quick turns, toggle keys and the heartbeat.", "", "--game blake", ""],
   ["highscores", "games", "High scores for each mod", "Separate tables per mod set.", "", "View Scores", ""],
 
-  ["dragdrop", "modding", "Install a mod by dropping it on the game", "Drag a pk3 onto the exe and play.", "", "drag-drop · --file", ""],
+  ["dragdrop", "modding", "Install a mod by dropping it on the game", "Drag a pk3 onto the exe and play.", "", "drag-drop · --file", "Dropping one on it in Explorer is untested."],
   ["modsmenu", "modding", "Mods menu", "Turn mods on and off in the game.", "", "Options → Mods", ""],
   ["classic", "modding", "Play classic Wolf3D mods", "Old data-file mods running as they are.", "", "--make-mod", "Parts of raw data mods are untested."],
   ["png", "modding", "Drop in a PNG, get a wall", "A picture in textures/ becomes a wall texture.", "", "textures/", ""],
@@ -329,9 +445,12 @@ const ITEMS = [
   ["find", "editor", "Find anything", "Search YAML and texts.", "", "Ctrl+F", ""],
   ["import", "editor", "Import a map", "Import planes from another map.", "", "Ctrl+I", ""],
   ["newmod", "editor", "New mod to a standalone game", "The New mod wizard to a game of your own.", "", "New mod…", ""],
-  ["demoviewer", "editor", "Watch demos in the editor", "Play a demo back in the editor's demo window.", "", "editor", ""],
+  ["demoviewer", "editor", "Watch a demo from above", "The path the player took, with every guard and door moving on the map.", "", "Ctrl+Shift+D", ""],
   ["blakeedit", "editor", "Edit Blake Stone maps", "The editor working on a Blake Stone map.", "", "editor", ""],
 ];
+
+const ITEMS = [...ADDED, ...FIRST];
+const IS_NEW = new Set(ADDED.map(it => it[0]));
 
 const groupName = Object.fromEntries(GROUPS);
 const state = new Map();   // id -> {done, url}
@@ -362,6 +481,9 @@ function rowFor(it) {
   const meta = document.createElement("div"); meta.className = "meta";
   if (mod) { const c = document.createElement("span"); c.className = "chip"; c.textContent = mod; meta.appendChild(c); }
   if (cmd) { const c = document.createElement("span"); c.className = "chip cmd"; c.textContent = cmd; meta.appendChild(c); }
+  if (SHOTS[id]) { const c = document.createElement("span"); c.className = "chip cmd"; c.textContent = "shot " + SHOTS[id]; meta.appendChild(c); }
+  if (IS_NEW.has(id) && !s.done) { const b = document.createElement("span"); b.className = "badge new"; b.textContent = "New"; meta.appendChild(b); }
+  if (AFTER_095.has(id) && !s.done) { const b = document.createElement("span"); b.className = "badge next"; b.textContent = "After 0.9.5"; meta.appendChild(b); }
   if (check && !s.done) { const b = document.createElement("span"); b.className = "badge"; b.textContent = "Check first"; b.title = check; meta.appendChild(b);
     const n = document.createElement("span"); n.className = "check-note"; n.textContent = check; meta.appendChild(n); }
   if (meta.childNodes.length) body.appendChild(meta);
@@ -387,6 +509,8 @@ function matches(it) {
   const s = state.get(it[0]) || {};
   if (filter === "todo" && s.done) return false;
   if (filter === "done" && !s.done) return false;
+  if (filter === "new" && !IS_NEW.has(it[0])) return false;
+  if (filter === "ready" && (s.done || it[6] || AFTER_095.has(it[0]))) return false;
   if (!query) return true;
   return (it[2] + " " + it[3] + " " + it[4] + " " + it[5] + " " + groupName[it[1]]).toLowerCase().includes(query);
 }
@@ -457,14 +581,26 @@ function save(id, data) {
   writes.set(id, next);
 }
 
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-  filter = b.dataset.filter;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.filter === f)));
   render();
-}));
+}
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => setFilter(b.dataset.filter)));
 $("search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); render(); });
 
 render();
+
+// Keep the filter and search when a new version of the page loads over this one.
+try {
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ filter, search: $("search").value }));
+  if (hot && hot.ready) hot.ready((d) => {
+    if (!d || !d.filter) return;
+    $("search").value = d.search || ""; query = $("search").value.trim().toLowerCase();
+    setFilter(d.filter);
+  });
+} catch (e) {}
 
 (async () => {
   try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
@@ -487,3 +623,5 @@ render();
   });
 })();
 </script>
+</body>
+</html>
