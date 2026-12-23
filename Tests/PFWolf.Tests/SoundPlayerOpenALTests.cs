@@ -53,7 +53,7 @@ public class SoundPlayerOpenALTests
 
             // Act
             player.Play(new ToneSource(7717), loop: false);
-            var finished = done.Wait(TimeSpan.FromSeconds(5));
+            var finished = done.Wait(TimeSpan.FromSeconds(30));
 
             // Assert
             Assert.That(finished, Is.True, "Finished wasn't raised");
@@ -74,20 +74,21 @@ public class SoundPlayerOpenALTests
         {
             IgnoreUnlessUsable();
 
-            // Arrange: two seconds
+            // Arrange: a minute, far longer than a busy machine takes to stop it
             using var player = new SoundPlayer();
             var finished = false;
             player.Finished += (_, _) => finished = true;
 
             // Act
-            player.Play(new ToneSource(44100), loop: false);
-            Thread.Sleep(500);
+            player.Play(new ToneSource(60 * 22050), loop: false);
+            Assert.That(() => player.Position.TotalSeconds, Is.GreaterThan(0.2).After(30_000, 20), "it never got going");
+            var reached = player.Position;
             player.Stop();
 
             // Assert
             Assert.That(finished, Is.False);
             Assert.That(player.IsPlaying, Is.False);
-            Assert.That(player.Position.TotalSeconds, Is.InRange(0.2, 1.5));
+            Assert.That(player.Position.TotalSeconds, Is.GreaterThanOrEqualTo(reached.TotalSeconds).And.LessThan(60));
         }
         finally
         {

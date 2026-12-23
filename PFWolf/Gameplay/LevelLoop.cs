@@ -321,7 +321,7 @@ internal sealed class LevelLoop(
     bool UncappedNow() =>
         video.Settings.Uncapped && frame.Interpolation != null
         && !session.DemoPlayback && !session.DemoRecord && !session.NetGame && !hooks.DemoTesting()
-        && session.SingleStep == 0 && session.ExtraVbls == 0;
+        && !session.SteadyTics && session.SingleStep == 0 && session.ExtraVbls == 0;
 
     // With no tic due yet, draws the view again, between tics; false once one's due (the loop runs it)
     bool DrawBetweenTics()

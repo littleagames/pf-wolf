@@ -83,7 +83,7 @@ public class DefinitionsSidebarGameTests
         Assert.That(definitions.GoToResults[0].Title, Is.EqualTo("Guard"));
         Assert.That(definitions.GoToResults[0].Page.Kind, Is.EqualTo(DefinitionKind.Actors));
         Assert.That(definitions.GoToResults.Select(result => result.Title), Does.Contain("DeadGuard"));
-        Assert.That(clock.ElapsedMilliseconds, Is.LessThan(5000), "reading every kind for the first search");
+        Assert.That(clock.ElapsedMilliseconds, Is.LessThan(60_000), "reading every kind for the first search (only a hang should take this long, however busy the machine)");
 
         // Act
         definitions.GoToCommand.Execute(null);

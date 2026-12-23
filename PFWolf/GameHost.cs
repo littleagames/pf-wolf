@@ -471,6 +471,7 @@ internal static partial class GameHost
         InitServices();
         GameEngineManager.Init(gameParams, modPaths);
         SetNetParams(gameParams);     // --host, --join, --port, --name (Networking/NetGames.cs)
+        Session.Random.Seed = gameParams.Seed;      // --seed (Gameplay/RandomTable.cs)
         warpRequest.SetParams(gameParams);  // --warp, --skill, --start (Gameplay/WarpRequest.cs)
 
         // The window opens now, as the saved settings have it, to show startup's progress while

@@ -277,10 +277,12 @@ public class StandaloneGameTests
             "--savedir", Path.Combine(_workFolder, "saves"),
             "--demodir", demos,
             "--exec", commands,
+            "--seed", HeadlessGame.Seed,
         })
             start.ArgumentList.Add(arg);
         start.Environment["SDL_VIDEODRIVER"] = "dummy";
         start.Environment["SDL_AUDIODRIVER"] = "dummy";
+        start.Environment["ALSOFT_DRIVERS"] = "null";      // OpenAL plays to nothing, sound card or not
 
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync();

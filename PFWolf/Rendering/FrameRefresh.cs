@@ -83,6 +83,13 @@ internal sealed class FrameRefresh(
 
     internal void CalcTics()
     {
+        if (session.SteadyTics)
+        {
+            session.Tics = 1;       // --seed: as fast as they go, however long the last one took
+            LastTimeCount = (int)GameEngineManager.GetTimeCount();
+            return;
+        }
+
         //
         // calculate tics since last refresh for adaptive timing
         //

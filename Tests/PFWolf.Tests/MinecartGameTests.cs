@@ -116,12 +116,13 @@ public class MinecartGameTests
     [Test]
     public void A_Dead_Cart_Is_In_The_Way_Where_It_Stops()
     {
-        // Act: the player kills the first cart on the north straight (any hit does), and gets off
+        // Act: the player kills the first cart on the north straight (any hit does, and from
+        // under 4 tiles off a shot never misses), and gets off
         // the track before it has run down; once it's stopped they walk into it from the east, then
         // go back to the start room, and the other cart comes round behind it
         var carts = Play("""
             game.ondamage(function(victim) return victim.isplayer and 0 or 999 end)
-            """, $"wait 2; tp {Left + 10} {Top + 2} 180; wait 20; press attack 10; wait 20; tp {Left + 8} {Top + 9}; wait 120; "
+            """, $"wait 2; tp {Left + 8} {Top + 2} 180; wait 40; press attack 10; wait 20; tp {Left + 8} {Top + 9}; wait 120; "
             + $"tp {Left + 10} {Top + 2} 180; lua for i = 1, 20 do game.players()[1]:move(-0.2, 0) end; wait 2; "
             + "lua print('ME ' .. game.players()[1].x); "
             + $"tp {Left + 14} {Top + 16}; wait 1700; quit", out var output);

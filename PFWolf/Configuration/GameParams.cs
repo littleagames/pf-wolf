@@ -24,6 +24,10 @@ internal class GameParams
     [Option("exec", Required = false, HelpText = "Console commands to run once the game has started, separated by ';'.")]
     public string Exec { get; set; } = "";
 
+    [Option("seed", Required = false, HelpText = "For scripted runs: start each level at this place (0-255) in the table of random numbers, not one picked from the clock, "
+        + "and play a tic a frame as fast as they go, so the same commands play out the same every time.")]
+    public int? Seed { get; set; }
+
     // GameTypes.KnownGamePackIds, which CommandLineOptionsTests holds this to
     [Option("game", Required = false, HelpText = "Game pack to run: wolf3d (default), wolf3d-apogee, wolf3d-shareware, spear, spear-demo, blake, blake-v1, blake-v2, blake-shareware, planetstrike,"
         + "or a game a mod on the command line adds. Without that game's data files here, the one whose files are.")]

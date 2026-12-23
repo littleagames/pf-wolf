@@ -523,8 +523,9 @@ public class RawDataModGeneratorTests
         // Act
         using var process = System.Diagnostics.Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync();
-        Assert.That(process.WaitForExit(TimeSpan.FromMinutes(2)), Is.True);
-        var output = stdout.Result + process.StandardError.ReadToEnd();
+        var stderr = process.StandardError.ReadToEndAsync();
+        Assert.That(process.WaitForExit(TimeSpan.FromMinutes(2)), Is.True, "didn't quit");
+        var output = stdout.Result + stderr.Result;
 
         // Assert
         Assert.That(process.ExitCode, Is.Zero, output);

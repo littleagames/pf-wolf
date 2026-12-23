@@ -20,14 +20,17 @@ public sealed class ExternalArtEdits : IDisposable
     private readonly Dictionary<string, (ExternalArt Art, FileSystemWatcher Watcher)> _watched = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTime> _lastWrites = new(StringComparer.OrdinalIgnoreCase);
     private readonly Action<Action> _onUiThread;
+    private readonly TimeProvider _time;
     private readonly object _lock = new();
-    private readonly Dictionary<string, Timer> _quiet = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ITimer> _quiet = new(StringComparer.OrdinalIgnoreCase);
 
     /// <param name="onUiThread">Runs an action on the UI thread (the watchers report on their own)</param>
-    public ExternalArtEdits(string folder, Action<Action> onUiThread)
+    /// <param name="time">What times the quiet after a save: the system's clock, unless a test runs it</param>
+    public ExternalArtEdits(string folder, Action<Action> onUiThread, TimeProvider? time = null)
     {
         Folder = folder;
         _onUiThread = onUiThread;
+        _time = time ?? TimeProvider.System;
     }
 
     /// <summary>How long a file has to be left alone before its save is reported</summary>
@@ -142,7 +145,7 @@ public sealed class ExternalArtEdits : IDisposable
         {
             if (_quiet.Remove(art.FilePath, out var old))
                 old.Dispose();
-            _quiet[art.FilePath] = new Timer(_ => _onUiThread(() => Quiet(art)), null, QuietTime, Timeout.InfiniteTimeSpan);
+            _quiet[art.FilePath] = _time.CreateTimer(_ => _onUiThread(() => Quiet(art)), null, QuietTime, Timeout.InfiniteTimeSpan);
         }
     }
 

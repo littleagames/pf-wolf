@@ -125,6 +125,9 @@ internal sealed class GameSession
     /// <summary>id's random numbers, which every machine and every demo has to step through alike</summary>
     internal readonly RandomTable Random = new();
 
+    /// <summary>A scripted run that plays out the same every time (--seed): a tic a frame, whatever the clock says</summary>
+    internal bool SteadyTics => Random.Seed != null;
+
     /// <summary>Which of the level's areas are connected, by open doors, to the players' (Gameplay/AreaConnections.cs)</summary>
     internal readonly AreaConnections Areas = new();
 

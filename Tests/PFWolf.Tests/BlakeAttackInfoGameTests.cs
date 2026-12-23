@@ -41,11 +41,16 @@ public class BlakeAttackInfoGameTests
             output[(kill + 1)..].Where(line => line.StartsWith("Message up:") || line == "No messages up").ToList());
     }
 
+    // A rent-a-cop three tiles off shoots the player six times: any one shot can miss
+    private const string CopShoots = "lua local n = 0 game.ontick(function(t) n = n + t if n >= 65 then n = 0 "
+        + "for _, a in ipairs(game.actors('RentACop')) do if a.health > 0 then a:jump('Attack') end end end end); "
+        + "summon RentACop 0 34 54; wait 400; msg_list; ";
+
     [Test]
     public void Killing_The_Attackers_Class_Ends_Its_Attack_Info()
     {
         // Act: a rent-a-cop three tiles off shoots the player for a while; then it's killed
-        var output = Play("summon RentACop 0 34 54; wait 300; msg_list; killall RentACop; wait 2; msg_list");
+        var output = Play(CopShoots + "killall RentACop; wait 2; msg_list");
 
         // Assert: "ATTACKING:" was up, and isn't two tics after the kill (bstone: the next tic)
         var (before, after) = AroundKill(output);
@@ -58,7 +63,7 @@ public class BlakeAttackInfoGameTests
     {
         // Act: the same, but a pro guard beyond the closed door at 50,22, out of sight, is killed
         // instead
-        var output = Play("summon ProGuard 0 50 21; summon RentACop 0 34 54; wait 300; msg_list; killall ProGuard; wait 2; msg_list");
+        var output = Play("summon ProGuard 0 50 21; " + CopShoots + "killall ProGuard; wait 2; msg_list");
 
         // Assert: the rent-a-cop's attack info is still up
         var (before, after) = AroundKill(output);

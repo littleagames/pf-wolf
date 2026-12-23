@@ -72,6 +72,13 @@ internal static class HeadlessGame
     }
 
     /// <summary>
+    /// Every run's --seed: the same random numbers and a tic a frame, so a test comes out the same
+    /// each time and however busy the machine is. PFWOLF_TEST_SEED (0-255) sets another, to find the
+    /// tests that only pass by the luck of this one.
+    /// </summary>
+    public static string Seed { get; } = Environment.GetEnvironmentVariable("PFWOLF_TEST_SEED") is { Length: > 0 } seed ? seed : "0";
+
+    /// <summary>
     /// The game run on <paramref name="commands"/> in the work folder, its settings, saves and
     /// demos kept there (so the player's own aren't touched or used), with the mods given
     /// </summary>
@@ -100,6 +107,7 @@ internal static class HeadlessGame
             "--savedir", Path.Combine(workFolder, "saves"),
             "--demodir", Path.Combine(workFolder, "demos"),
             "--exec", commands,
+            "--seed", Seed,
         };
         args.AddRange(extraArgs);
         foreach (var mod in mods)
@@ -108,6 +116,7 @@ internal static class HeadlessGame
             start.ArgumentList.Add(arg);
         start.Environment["SDL_VIDEODRIVER"] = "dummy";
         start.Environment["SDL_AUDIODRIVER"] = "dummy";
+        start.Environment["ALSOFT_DRIVERS"] = "null";      // OpenAL plays to nothing, sound card or not
 
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync();

@@ -20,11 +20,13 @@ public class BlakeDoorWalkGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            // Act: the cop sees the player, who then stands south of the door; its place each tic
+            // Act: the cop sees the player, who then stands south of the door, and never stops to
+            // shoot (it decides at random); its place each tic
             HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; killall; god; tp 50 21 90; summon RentACop 270 50 19; wait 40; tp 50 24 90; "
                 + "lua game.ontick(function(t) for _, a in ipairs(game.actors('RentACop')) do "
+                + "if a.state == 'Attack' then a:jump('Chase') end "
                 + "if a.health > 0 and math.abs(a.x - 50.5) < 1.5 and a.y > 17 and a.y < 26 then "
                 + "print('COP', a.x, a.y, a.tiley) end end end); wait 400; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--cheats"]);

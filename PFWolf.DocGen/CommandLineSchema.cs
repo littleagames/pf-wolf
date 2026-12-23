@@ -22,7 +22,7 @@ internal static class CommandLineSchema
     internal static IReadOnlyList<(string Title, string[] Options)> Groups { get; } =
     [
         ("The game and mods", ["--game", "--file", "mods"]),
-        ("Starting play", ["--warp", "--skill", "--start", "--nowait", "--exec", "--cheats"]),
+        ("Starting play", ["--warp", "--skill", "--start", "--nowait", "--exec", "--seed", "--cheats"]),
         ("Playing with others", ["--host", "--join", "--port", "--name"]),
         ("Video", ["--fullscreen", "--windowed", "--res", "--scale"]),
         ("Folders", ["--configdir", "--savedir", "--demodir"]),

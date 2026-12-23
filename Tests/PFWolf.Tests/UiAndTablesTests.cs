@@ -52,6 +52,20 @@ public class RandomTableTests
         // Assert
         Assert.That(random.RndIndex, Is.InRange(0, 255));
     }
+
+    [TestCase(12, 12)]
+    [TestCase(256 + 3, 3)]
+    public void A_Seed_Is_Where_Randomizing_Starts(int seed, int index)
+    {
+        // Arrange
+        var random = new RandomTable { Seed = seed };
+
+        // Act
+        random.InitRndT(randomize: true);
+
+        // Assert
+        Assert.That(random.RndIndex, Is.EqualTo(index));
+    }
 }
 
 public class HighScoreTests

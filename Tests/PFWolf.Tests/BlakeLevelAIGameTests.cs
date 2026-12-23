@@ -35,12 +35,13 @@ public class BlakeLevelAIGameTests
             Assert.That(exitCode, Is.Zero, log);
             Assert.That(waits, Has.Count.EqualTo(21), log);
             var (saved, later, loaded) = (waits[..7], waits[7..14], waits[14..]);
-            var played = saved[0] - later[0];       // 300, and a tic or so for the save
+            var played = saved.Zip(later, (s, l) => s - l).Max();       // 300, and a tic or so for the save
             Assert.That(played, Is.InRange(300, 310), log);
-            Assert.That(later.Zip(saved, (l, s) => s - l), Has.All.EqualTo(played), "every wait went down while played");
-            var gone = saved[0] - loaded[0];
+            // (a wait that ran out meanwhile has started again at random)
+            Assert.That(later.Zip(saved).Where(w => w.Second > played).Select(w => w.Second - w.First), Has.All.EqualTo(played), "every wait went down while played");
+            var gone = saved.Zip(loaded, (s, l) => s - l).Max();
             Assert.That(gone, Is.InRange(1, 30), log);
-            Assert.That(loaded.Zip(saved, (l, s) => s - l), Has.All.EqualTo(gone), log);
+            Assert.That(loaded.Zip(saved).Where(w => w.Second > gone).Select(w => w.Second - w.First), Has.All.EqualTo(gone), log);
         }
         finally
         {

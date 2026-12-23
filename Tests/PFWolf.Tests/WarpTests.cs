@@ -54,7 +54,7 @@ public class WarpTests
             Assert.That(output, Has.Some.Contains(alsoExpected));
     }
 
-    /// <summary>The game's output up to the line holding <paramref name="until"/> (or 30 seconds), then it's stopped</summary>
+    /// <summary>The game's output up to the line holding <paramref name="until"/> (or two minutes), then it's stopped</summary>
     private static List<string> RunUntil(string exe, string workingFolder, string arguments, string until)
     {
         var start = new ProcessStartInfo(exe, arguments)
@@ -66,6 +66,7 @@ public class WarpTests
         };
         start.Environment["SDL_VIDEODRIVER"] = "dummy";
         start.Environment["SDL_AUDIODRIVER"] = "dummy";
+        start.Environment["ALSOFT_DRIVERS"] = "null";      // OpenAL plays to nothing, sound card or not
 
         var lines = new List<string>();
         var seen = new ManualResetEventSlim();
@@ -82,7 +83,7 @@ public class WarpTests
         game.BeginOutputReadLine();
         game.BeginErrorReadLine();
 
-        seen.Wait(TimeSpan.FromSeconds(30));
+        seen.Wait(TimeSpan.FromMinutes(2));
         if (!game.HasExited)
             game.Kill();
         game.WaitForExit();

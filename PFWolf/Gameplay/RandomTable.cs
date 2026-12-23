@@ -11,6 +11,9 @@ internal sealed class RandomTable
 {
     internal int RndIndex;
 
+    /// <summary>Where a level starts in place of somewhere picked from the clock (--seed), or null</summary>
+    internal int? Seed { get; set; }
+
     static readonly byte[] rndtable = {
       0,   8, 109, 220, 222, 241, 149, 107,  75, 248, 254, 140,  16,  66,
      74,  21, 211,  47,  80, 242, 154,  27, 205, 128, 161,  89,  77,  36,
@@ -32,11 +35,11 @@ internal sealed class RandomTable
     197, 242,  98,  43,  39, 175, 254, 145, 190,  84, 118, 222, 187, 136,
     120, 163, 236, 249 };
 
-    /// <summary>Starts from the beginning (demos), or somewhere picked from the clock</summary>
+    /// <summary>Starts from the beginning (demos), or somewhere picked from the clock (--seed says where)</summary>
     internal void InitRndT(bool randomize)
     {
         if (randomize)
-            RndIndex = (int)((SDL.SDL_GetTicks() >> 4) & 0xff);
+            RndIndex = (Seed ?? (int)(SDL.SDL_GetTicks() >> 4)) & 0xff;
         else
             RndIndex = 0;
     }

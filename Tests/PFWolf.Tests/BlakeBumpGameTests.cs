@@ -19,11 +19,13 @@ public class BlakeBumpGameTests
         Directory.CreateDirectory(workFolder);
         try
         {
-            // Act: the cop sees the player and closes in; its place and facing each tic
+            // Act: the cop sees the player and closes in, never stopping to shoot (it decides at
+            // random); its place and facing each tic
             HeadlessGame.PrepareFolder(workFolder, "blake");
             var (exitCode, output) = HeadlessGame.Run(workFolder, "blake",
                 "wait 5; killall; god; tp 50 21 90; summon RentACop 270 50 19; "
                 + "lua game.ontick(function(t) for _, a in ipairs(game.actors('RentACop')) do "
+                + "if a.state == 'Attack' then a:jump('Chase') end "
                 + "if a.health > 0 and a.state == 'Chase' then "
                 + "print('COP', string.format('%.4f %.4f', a.x, a.y), a.angle) end end end); wait 600; quit",
                 TimeSpan.FromMinutes(2), extraArgs: ["--warp", "MAP02", "--cheats"]);
