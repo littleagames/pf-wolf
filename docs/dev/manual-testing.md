@@ -1197,18 +1197,20 @@ can reach), not played by hand.
       and boat with multiplayer.pk3's "Play as" classes). Seen headless (`addplayer GuardPlayer`
       etc., Lua `jump('Use')` boarding, `controlplayer 1` to look): a Guard and a Dog at the
       jeeps' wheels, a Mutant in a jeep and an SS up out of the tank on VA01, an Officer in the
-      boat on VA02. **(never tried)**: a real netgame lobby's "Play as" then boarding; B.J. and the
-      other classes in every vehicle; the driving and firing frames (RideSee/RideMissile) by
-      eye; how a single-view rider looks from behind and the side (the front picture, as the
-      vehicles have no other views).
-- [ ] Vehicles seen from 8 sides (2026-11-16; engine done, Vehicle Arenas' art not drawn yet).
-      Seen headless with numbered stand-in views (`VAJPA1`-`H8`, a scratch mod): VA01's parked
-      jeep shows 1/7/5/3 from the east/south/west/north (it faces east); boarding it from the
-      south turns you east; a rider seen from the side shows that side's view, not the front
-      rider. **(never tried)**: getting out (and a wreck) leaving the vehicle facing the way you
-      faced, then walking round it; a deathmatch respawn facing as the map has it; a decoration
-      with views (`A1`-`A8`) on a map turning; with the real art once drawn, every class's head
-      from every side (`rider-places.psd1`), and the jeep's tunic recolor on the side views.
+      boat on VA02; an Officer up out of the tank's new art (Midnight Assault's, 2026-12-23) on
+      VA06. **(never tried)**: a real netgame lobby's "Play as" then boarding; B.J. and the other
+      classes in every vehicle; the driving and firing frames (RideSee/RideMissile) with someone
+      really driving and firing; how a single-view rider looks from behind and the side (the
+      front picture: the tank and boat have no other views).
+- [ ] Vehicles seen from 8 sides (2026-11-16; Vehicle Arenas' jeep drawn from all 8 since
+      2026-12-23, its tank and boat from the front only). Seen headless on VA06: a parked jeep, one
+      with a Guard at the wheel, and a killed rider's wreck, each walked round in 8 steps; boarding
+      a parked jeep on VA01, VA05 and VA06 turning you its way, with open ground ahead.
+      **(never tried)**: a jeep driven past you in a real match (the views changing as it turns,
+      the tyres rolling, the rider's shot);
+      getting out leaving it facing the way you faced, then walking round it; a deathmatch
+      respawn facing as the map has it; every class's head from every side in the game (looked at
+      as pictures only); a jeep's 1.75-tile side view against walls, doorways and other jeeps.
 - [ ] Boats and gun nests in multiplayer (2026-11-16; Vehicle Arenas' VA02 River Crossing,
       `--warp VA02`). Seen headless: a boat rider drawn to the other player as the boat, its
       dock prompt by the island, the boat's wreck and another back at its mooring after 20 s,

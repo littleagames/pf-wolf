@@ -146,11 +146,21 @@ The user draws the 7 other views (decision 5); everything else is ready for them
 The pack's mapdefs also have the vehicles facing the other ways (2026-11-16): 980-982 the jeep,
 983-985 the tank, 986-988 the boat, each north, west, south (970, 971, 973 face east). Seen
 headless with a scratch VA01 whose jeeps were 980: the front from the north, 7 from the east, 5
-from the south, and boarding from the east turned the player north. No map uses them yet.
+from the south, and boarding from the east turned the player north. The maps use
+them since 2026-12-23 (below).
 
-Left: the art itself; then a `rider-places.psd1` entry per drawn view (check each with a contact
-sheet); the maps using the new facings where they want them; and the manual-testing entry's
-8-direction items.
+**The jeep's views (done 2026-12-23).** At the user's word the script draws them after all:
+`tools/JeepModel.cs` is a small 3D model measured from the front pictures, and
+`tools/jeep-views.ps1` draws its 84 pictures (7 views, 12 frames) into `art\sprites`, run by hand
+so touch-ups there survive a rebuild. They're 112x64, as the side is wider than the front, so
+each says where it stands in a `grAb` chunk (`tools/png-offset.ps1`), and so do the riders made
+from them. `rider-places.psd1` has the seven places, with a new `Front` key for the windshield
+seen in front of the rider. The dog's head from the side is cut from its back and tail. Each
+parked vehicle on the maps now faces its longest clear way out (`Set-VehiclesFacing`), since
+boarding a vehicle with side views turns the rider its way. The tank's front is now Midnight
+Assault's, with four firing frames.
+
+Left: the tank's and boat's other views, and the manual-testing entry's 8-direction items.
 
 ## Decisions (2026-11-16, the user's)
 
