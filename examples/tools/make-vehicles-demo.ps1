@@ -96,7 +96,9 @@ Save-MAIcon $ma 'TANKA0.bmp' "$modDir\graphics\VDICCN.png" -Background ([Drawing
 
 # The mech: Wolf3D's Mecha Hitler (VSWAP.WL6's sprites 334 to 337, walking, and 341, the scrap
 # he leaves) made over. His head, its glass bowl and its hoses come off, an armoured hood with a
-# lit visor goes on between two exhaust stacks, and the teal and red armor is repainted.
+# lit visor goes on between two exhaust stacks, and the teal and red armor is repainted. Firing,
+# his own muzzle flashes go on over it: standing (E, F, sprites 339 and 340) and in each of the
+# four steps (G-J, L-O: two a step, its left guns and its right).
 if (!(Test-Path $Vswap)) { throw "Wolf3D's VSWAP.WL6 (the full game's) isn't at '$Vswap': pass -Vswap <path>" }
 $vswapBytes = [IO.File]::ReadAllBytes((Resolve-Path $Vswap).Path)
 $gamePal = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot '..\..\pfwolf-pk3\palettes\wolfpal.pal'))
@@ -131,10 +133,28 @@ function Get-MechPaint([Drawing.Color]$C) {
     New-Color ($most * 0.42) ($most * 0.44) ($most * 0.5)
 }
 
-$i = 0
-foreach ($frame in 'A', 'B', 'C', 'D', 'K') {
+# The muzzle flashes in a shooting sprite: the reds and yellows that aren't in the same pose with
+# its guns quiet (338), as { x, y, color }
+function Get-MechFlash([int]$Number) {
+    $quiet = Read-VswapSprite 338; $firing = Read-VswapSprite $Number
+    $flash = foreach ($y in 0..63) {
+        foreach ($x in @(0..18) + @(45..63)) {
+            $c = $firing.GetPixel($x, $y)
+            if ($c.A -gt 0 -and $c.R - $c.B -gt 60 -and $c.ToArgb() -ne $quiet.GetPixel($x, $y).ToArgb()) { @{ X = $x; Y = $y; Color = $c } }
+        }
+    }
+    $quiet.Dispose(); $firing.Dispose()
+    , @($flash)
+}
+$flashes = @((Get-MechFlash 339), (Get-MechFlash 340))
+
+# Each frame: its body's sprite, and which flash goes on it (-1: none)
+$mechFrames = [ordered]@{ A = 334, -1; B = 335, -1; C = 336, -1; D = 337, -1; K = 341, -1; E = 338, 0; F = 338, 1
+    G = 334, 0; H = 334, 1; I = 335, 0; J = 335, 1; L = 336, 0; M = 336, 1; N = 337, 0; O = 337, 1 }
+foreach ($frame in $mechFrames.Keys) {
+    $sprite, $flash = $mechFrames[$frame]
     $walking = $frame -ne 'K'
-    $bitmap = Read-VswapSprite $(if ($walking) { 334 + $i } else { 341 }); $i++
+    $bitmap = Read-VswapSprite $sprite
     # The body bobs with the steps: its head starts on row 1 or 3
     $top = 0
     if ($walking) { while (@(0..63 | Where-Object { $bitmap.GetPixel($_, $top).A -gt 0 }).Count -eq 0) { $top++ } }
@@ -162,6 +182,8 @@ foreach ($frame in 'A', 'B', 'C', 'D', 'K') {
         Add-Rect $g @(56, 56, 56) 27 ($top + 16) 12 1                           # a grille beneath
         $g.Dispose()
     }
+    # The shooting pose's head starts on row 1: the flashes go down with the body
+    if ($flash -ge 0) { foreach ($p in $flashes[$flash]) { $bitmap.SetPixel($p.X, [Math]::Min(63, $p.Y + $top - 1), $p.Color) } }
     $file = "$modDir\sprites\VDMC${frame}0.png"
     $bitmap.Save($file, [Drawing.Imaging.ImageFormat]::Png); $bitmap.Dispose()
     "Wrote $file"

@@ -100,7 +100,8 @@ Mech:
         action: 'A_Board("vehicles/out", "Walk and strafe as on foot; run to trample. Fire: the guns. Use: open a door, or climb down.")'
         next-state: Spawn
     # How others see it, and its steps, which its rider feels as well ("own": no one else's view
-    # shakes). With no RideMissile state it goes on stepping while it fires.
+    # shakes). RideMissile is firing where it stands and RideSeeMissile on the move: the same
+    # steps in the same time, so it doesn't miss one as the guns start or stop.
     Ride:
       - VDMC A -1
     RideSee:
@@ -115,6 +116,24 @@ Mech:
         action: A_Quake(7, 7, "own")
       - frame: VDMC D 10
         next-state: RideSee
+    RideMissile:
+      - frame: VDMC EF 6 bright
+        next-state: RideMissile
+    RideSeeMissile:
+      - VDMC G 7 bright
+      - frame: VDMC H 7 bright
+        action: A_ActiveSound
+      - frame: VDMC H 0
+        action: A_Quake(7, 7, "own")
+      - VDMC IJ 5 bright
+      - VDMC L 7 bright
+      - frame: VDMC M 7 bright
+        action: A_ActiveSound
+      - frame: VDMC M 0
+        action: A_Quake(7, 7, "own")
+      - VDMC N 5 bright
+      - frame: VDMC O 5 bright
+        next-state: RideSeeMissile
 
 # It goes up in the tank shell's blast, and leaves its scrap
 MechWreck:

@@ -1410,8 +1410,10 @@ It replaces Floor 1 like the other level demos, so switch on only one of them at
     foot lands (Options → Game Options → Vehicle View Bob switches that off). Its
     `RideSee` state is its
     steps: `A_ActiveSound` for the footfall, and `A_Quake(7, 7, "own")`, which only its rider
-    feels. It's Wolf3D's Mecha Hitler made over (`VDMC`: an armoured hood for a head, repainted),
-    so it's seen from the front only, and its footfall is his, from the full game's data.
+    feels. In multiplayer, `RideMissile` is how the others see it fire standing still, and
+    `RideSeeMissile` firing as it walks. It's Wolf3D's Mecha Hitler made over (`VDMC`: an armoured
+    hood for a head, repainted), so it's seen from the front only, and its footfall is his, from
+    the full game's data.
     `MechWreck` is what's left.
   - `MechGuns`, in your hands while you walk it: the game's own chaingun twice, with no art of
     their own. The left one is a **weapon layer** (`A_Overlay`), turned round and drawn off to the
