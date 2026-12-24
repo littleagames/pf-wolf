@@ -285,7 +285,7 @@ public class MenuMetadata
                     if (!prop.CanWrite) continue;
                     foreach (var key in dict.Keys)
                     {
-                        var keyStr = key?.ToString();
+                        var keyStr = key.ToString();
                         if (string.Equals(keyStr, prop.Name, StringComparison.OrdinalIgnoreCase))
                         {
                             var raw = dict[key];
@@ -339,7 +339,7 @@ public class MenuMetadata
             float x = 0, y = 0;
             foreach (var k in dict.Keys)
             {
-                var key = k?.ToString();
+                var key = k.ToString();
                 if (string.Equals(key, "x", StringComparison.OrdinalIgnoreCase) || string.Equals(key, "X", StringComparison.OrdinalIgnoreCase))
                 {
                     var raw = dict[k];
@@ -581,7 +581,7 @@ public record Fill : MenuComponent
 
 public record Graphic : MenuComponent
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
     public int X { get; set; }
     public int Y { get; set; }
     public HorizontalOrientation HorizontalOrientation { get; set; } = HorizontalOrientation.Left;

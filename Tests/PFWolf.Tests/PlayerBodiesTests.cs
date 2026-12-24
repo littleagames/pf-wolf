@@ -110,7 +110,7 @@ public class PlayerBodiesTests
         {
             ViewAngle = 180, CenterX = 160, ProjectionWidth = 320, Scale = 160, HeightNumerator = 0x100000,
         };
-        var drawing = new SpriteDrawing(null!, null!, null!, null!, null!, null!, null!, null!, null!, _render, null!, _session,
+        var drawing = new SpriteDrawing(null!, null!, null!, null!, null!, null!, null!, null!, _render, null!, _session,
             new SpriteDrawingHooks(() => null, ob => _bodies.IsPlayerBody(ob), _ => null, ob => ob.CurrentState!.Sprite,
                 name => _bodies.SpriteExists(name), () => null, () => 1));
         _bodies = new PlayerBodies(new AssetManager(), _map, _inventory, drawing, _session);

@@ -5,11 +5,13 @@ namespace PFWolf.Loaders;
 
 public class Wolf3dVgaFileLoader
 {
+#pragma warning disable CS0649 // (never assigned by name: filled from the file's bytes, StructHelpers.BytesToStructArray)
     private struct PicTableEntry
     {
         public short Width;
         public short Height;
     }
+#pragma warning restore CS0649
 
     private struct HuffNode
     {
@@ -174,9 +176,7 @@ public class Wolf3dVgaFileLoader
     {
         int pos, compressed;
         byte[] bufferseg;
-        int[] source;
         int chunk, next;
-        int sourceIndex = 0;
 
         for (chunk = StructPic + 1; chunk < numChunks; chunk++)
         {
@@ -200,7 +200,6 @@ public class Wolf3dVgaFileLoader
 
             fs.Seek(pos, SeekOrigin.Begin);
             bufferseg = new byte[compressed];
-            //sourceIndex = buffersegIndex; // Or just set index = 0;
 
             for (int i = 0; i < bufferseg.Length; i++)
             {

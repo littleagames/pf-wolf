@@ -471,7 +471,7 @@ internal class AudioManager
         if (device == ALDevice.Null)
             return "OpenAL couldn't open an audio device (no sound output, or it's in use / disabled).";
 
-        context = ALC.CreateContext(device, (int[])null);
+        context = ALC.CreateContext(device, (int[])null!);
         if (context == ALContext.Null || !ALC.MakeContextCurrent(context))
         {
             var error = ALC.GetError(device);
@@ -906,9 +906,9 @@ internal class AudioManager
         float? volume = null, volumeVariance = null, pitch = null, pitchVariance = null, reverb = null;
         var soundSeq = _assetManager.Value.Find<SoundSequenceAsset>("sound-seq");
         // The running pack's own sounds (gamepacks/<pack>/sound-seq.yaml) win over the shared ones
-        var packSeq = _packSoundSeq ??= _assetManager.Value.Exists<SoundSequenceAsset>($"{_assetManager.Value.GamePackId}/sound-seq")
+        var packSeq = _packSoundSeq ??= (_assetManager.Value.Exists<SoundSequenceAsset>($"{_assetManager.Value.GamePackId}/sound-seq")
             ? _assetManager.Value.FindInGamePack<SoundSequenceAsset>("sound-seq")
-            : new SoundSequenceAsset();
+            : null) ?? new SoundSequenceAsset();
         if (soundSeq == null && packSeq.SoundInfo.Count == 0)
             // not found
             return null;

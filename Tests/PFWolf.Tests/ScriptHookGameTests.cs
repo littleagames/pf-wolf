@@ -74,7 +74,7 @@ public class ScriptHookGameTests
         // Assert: in the order they happened
         Assert.That(hooks[0], Is.EqualTo("HOOK spawn Player new"));
         Assert.That(hooks, Has.Some.EqualTo("HOOK sight Guard Player"));
-        Assert.That(hooks, Has.Some.Matches<string>(line => line.StartsWith("HOOK damage Guard ") && line.EndsWith(" Player")));
+        Assert.That(hooks, Has.Some.Matches<string>(line => line!.StartsWith("HOOK damage Guard ") && line.EndsWith(" Player")));
         Assert.That(hooks, Has.Some.EqualTo("HOOK kill Guard Player"));
         Assert.That(hooks.IndexOf("HOOK kill Guard Player"), Is.GreaterThan(hooks.FindIndex(line => line.StartsWith("HOOK damage Guard"))));
         Assert.That(hooks, Has.None.StartsWith("HOOK playerdeath"));
@@ -90,7 +90,7 @@ public class ScriptHookGameTests
         var lines = Play(mod, new DemoStep(0, 0, 0, 700));
 
         // Assert: shot at, and never hurt
-        Assert.That(lines, Has.Some.Matches<string>(line => line.StartsWith("HOOK damage Player ") && line.EndsWith(" ToughGuard")));
+        Assert.That(lines, Has.Some.Matches<string>(line => line!.StartsWith("HOOK damage Player ") && line.EndsWith(" ToughGuard")));
         Assert.That(lines.Where(line => line.StartsWith("HEALTH ")), Has.All.EqualTo("HEALTH 100"));
     }
 

@@ -50,7 +50,7 @@ internal sealed class DebugScreens(
     {
 
         int x, y;
-        int zoom, temp;
+        int zoom;
         int offx, offy;
         Actor? tile;
         string color = "Black";

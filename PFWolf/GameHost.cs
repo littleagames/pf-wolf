@@ -13,20 +13,21 @@ namespace PFWolf;
 
 internal static partial class GameHost
 {
-    private static VideoManager _videoManager;
-    internal static AudioManager AudioManager;
-    private static InputManager _inputManager;
-    internal static GameEngineManager GameEngineManager;
-    private static GraphicManager _graphicManager;
-    private static FontManager _fontManager;
-    internal static MapManager MapManager;
-    internal static AssetManager AssetManager;
-    internal static InventoryManager InventoryManager;
-    private static ConsoleManager _consoleManager;
-    private static AutomapManager _automapManager;
-    internal static HudMessageManager HudMessageManager;
-    internal static FactionManager FactionManager;
-    internal static TranslationManager TranslationManager;
+    // The managers, all made in InitServices
+    private static VideoManager _videoManager = null!;
+    internal static AudioManager AudioManager = null!;
+    private static InputManager _inputManager = null!;
+    internal static GameEngineManager GameEngineManager = null!;
+    private static GraphicManager _graphicManager = null!;
+    private static FontManager _fontManager = null!;
+    internal static MapManager MapManager = null!;
+    internal static AssetManager AssetManager = null!;
+    internal static InventoryManager InventoryManager = null!;
+    private static ConsoleManager _consoleManager = null!;
+    private static AutomapManager _automapManager = null!;
+    internal static HudMessageManager HudMessageManager = null!;
+    internal static FactionManager FactionManager = null!;
+    internal static TranslationManager TranslationManager = null!;
 
     // Who's playing, the acting player, tics, GameState and the camera (Gameplay/GameSession.cs)
     internal static readonly GameSession Session = new();
@@ -230,7 +231,7 @@ internal static partial class GameHost
         viewBob = new ViewBob(InventoryManager, Session, () => Settings.Options.VehicleViewBob);
         Session.Camera.StepDip = () => viewBob.Dip;
         playerView = MakePlayerView();
-        levelEditCommands = new LevelEditCommands(_consoleManager, AssetManager, MapManager, lighting, actorLights, weather, skyAndFlats, Render,
+        levelEditCommands = new LevelEditCommands(_consoleManager, AssetManager, MapManager, lighting, actorLights, weather, skyAndFlats,
             consoleTargets, Session, destructibleWalls);
         factionCommands = new FactionCommands(_consoleManager, AssetManager, MapManager, FactionManager, TranslationManager, consoleTargets, Session);
         frameRefresh = MakeFrameRefresh();
@@ -252,7 +253,7 @@ internal static partial class GameHost
             () => GameEngineManager.GetGameInfo().MinViewSize);
         consoleDrawing = new ConsoleDrawing(_videoManager, _graphicManager, _fontManager, _consoleManager, playScreen, statusBarDrawing, playArea);
         debugCommands = new DebugCommands(_consoleManager, GameEngineManager, _videoManager, MapManager, doors, frameRefresh, debugScreens,
-            playScreen, Render, consoleTargets, Session,
+            playScreen, consoleTargets, Session,
             Settings);
         playerStats = MakePlayerStats();
         playerActions = MakePlayerActions();

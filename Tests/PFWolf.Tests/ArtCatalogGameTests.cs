@@ -47,7 +47,7 @@ public class ArtCatalogGameTests
         // Assert
         TestContext.Out.WriteLine(string.Join(", ", movies.Select(movie => $"{movie.Name} {movie.Animation!.Frames.Count} frames, {movie.Animation.TotalTics} tics")));
         Assert.That(movies.Select(movie => movie.Name), Is.SupersetOf(new[] { "INTROMOVIE", "ENDMOVIE", "SHUTTLEMOVIE", "GOLDFIREMOVIE" }));
-        Assert.That(movies, Has.All.Matches<ArtEntry>(movie => movie.Animation is { Frames.Count: > 1, Loops: false } && movie.Width == 320 && movie.Height == 200));
+        Assert.That(movies, Has.All.Matches<ArtEntry>(movie => movie!.Animation is { Frames.Count: > 1, Loops: false } && movie.Width == 320 && movie.Height == 200));
         Assert.That(movies.Single(movie => movie.Name == "SHUTTLEMOVIE").Uses.Select(use => use.Label), Has.Some.Contains("end movie"));
         Assert.That(movies.Single(movie => movie.Name == "INTROMOVIE").Uses.Select(use => use.Label), Has.Some.Contains("intro"));
     }
@@ -161,7 +161,7 @@ public class ArtCatalogGameTests
         // Assert: the mod's own textures come from it, at their own size
         var fromMod = entries.Where(entry => entry.Name.StartsWith("TW")).ToList();
         TestContext.Out.WriteLine(string.Join(", ", fromMod.Select(entry => $"{entry.Kind} {entry.Name} {entry.Width}x{entry.Height} from {entry.Source}")));
-        Assert.That(fromMod.Where(entry => entry.Kind == ArtKind.Texture), Has.Some.Matches<ArtEntry>(entry => entry.Height > entry.Width));
+        Assert.That(fromMod.Where(entry => entry.Kind == ArtKind.Texture), Has.Some.Matches<ArtEntry>(entry => entry!.Height > entry.Width));
         Assert.That(fromMod.Single(entry => entry.Name == "TWSKY").Uses.Select(use => use.Label), Has.Some.EndsWith("'s sky"));
     }
 }

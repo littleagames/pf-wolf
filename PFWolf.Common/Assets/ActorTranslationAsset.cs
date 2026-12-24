@@ -112,7 +112,7 @@ public class ActorData
     public Dictionary<string, List<StateData>> States { get; internal set; } = [];
     public int Radius { get; internal set; }
     public HashSet<string> Flags { get; internal set; } = [];
-    public string Parent { get; internal set; }
+    public string? Parent { get; internal set; }
     public Dictionary<string, object> Properties { get; internal set; } = [];
 
     /// <summary>
@@ -157,7 +157,7 @@ public abstract class StateData
 
 public class ActorStatesData : StateData
 {
-    public string Sprite { get; internal set; }
+    public string? Sprite { get; internal set; }
     public List<string> Frames { get; internal set; } = [];
     public float TicsPerFrame { get; internal set; }
 
@@ -188,8 +188,8 @@ public class ActorStatesData : StateData
     /// </summary>
     public string? LoopSound { get; internal set; }
 
-    public string Action { get; internal set; }
-    public string Think { get; internal set; }
+    public string? Action { get; internal set; }
+    public string? Think { get; internal set; }
     public string? NextState { get; internal set; }
 }
 

@@ -139,7 +139,7 @@ public partial class ArtBrowserWindow : Window
             return;
 
         await using var stream = await file.OpenWriteAsync();
-        bitmap.Save(stream);
+        bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     }
 
     private async void PickImageEditor(object? sender, RoutedEventArgs e)

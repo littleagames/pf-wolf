@@ -526,7 +526,7 @@ public partial class MainWindow : Window, IEditorDialogs
 
     public async Task<RawDataModRequest?> AskRawDataMod(string modsFolder, DetectRawDataBase detect)
     {
-        var folder = new TextBox { Watermark = "The mod's VSWAP, VGAGRAPH… folder" };
+        var folder = new TextBox { PlaceholderText = "The mod's VSWAP, VGAGRAPH… folder" };
         var browse = new Button { Content = "Browse…" };
         var game = new ComboBox { MinWidth = 300, IsEnabled = false };
         var found = new TextBlock { TextWrapping = TextWrapping.Wrap, Opacity = 0.7 };
@@ -536,7 +536,7 @@ public partial class MainWindow : Window, IEditorDialogs
         string askedFor = "";
         var title = new TextBox();
         var target = new TextBox();
-        var palette = new TextBox { Watermark = "Optional: the mod's own palette (.pal, .act, .gpl)" };
+        var palette = new TextBox { PlaceholderText = "Optional: the mod's own palette (.pal, .act, .gpl)" };
         var browsePalette = new Button { Content = "Browse…" };
         const string noPalette = "Left empty, the game keeps the palette of the one it's built on (a classic mod's exe may have had its own).";
         var paletteNote = new TextBlock { Text = noPalette, TextWrapping = TextWrapping.Wrap, Opacity = 0.7 };

@@ -652,7 +652,7 @@ public class AssetManager
         var list = string.Join(", ", missing.Take(8)) + (missing.Count > 8 ? $" and {missing.Count - 8} more" : "");
         if (headerFile != null && !ownPair && pk3Pair == null)
             throw new PfWolfMapException("Cannot open file: {0}. File does not exist, and no pk3 has these levels: " + list,
-                File.Exists(headerFile) ? dataFile : headerFile);
+                dataFile != null && File.Exists(headerFile) ? dataFile : headerFile);
 
         ModWarnings.Add($"These levels are in game-info but nothing supplies them: {list}");
     }

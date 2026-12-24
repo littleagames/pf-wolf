@@ -14,7 +14,7 @@ public class PlayerActionsTests
         actions.ChangeMapAction(new Entities.Actors.Monster { Name = "Spear" }, []);
 
         // Assert
-        Assert.That<(PendingMapChange change, PlayState playstate)>((change, playstate:session.PlayState), Is.EqualTo<(PendingMapChange, PlayState StillPlaying)>(((PendingMapChange?)null, PlayState.StillPlaying)));
+        Assert.That((change, session.PlayState), Is.EqualTo(((PendingMapChange?)null, PlayState.StillPlaying)));
     }
 
     [TestCase(new string[0], false, "")]

@@ -201,6 +201,6 @@ public class ScriptApiTests
         var trigger = ScriptApi.Game.Single(function => function.Name == "trigger");
 
         // Assert: its help lists them by hand
-        Assert.That(ScriptApi.OwnTileActions, Has.All.Matches<string>(action => trigger.Summary.Contains(action, StringComparison.Ordinal)));
+        Assert.That(ScriptApi.OwnTileActions, Has.All.Matches<string>(action => trigger.Summary.Contains(action!, StringComparison.Ordinal)));
     }
 }

@@ -41,7 +41,7 @@ public class ActorStateResolverTests
         var frames = Walk(states["Spawn"]);
         Assert.That(frames.Select(f => f.FrameLetter), Is.EqualTo(new[] { "A", "B", "C" }));
         Assert.That(frames, Has.All.Matches<ActorStateFrame>(f =>
-            f.Sprite == "GARD" && f.TicTime == 10 && f.Think == "T_Stand" && f.Action == "A_Look" && f.Bright));
+            f!.Sprite == "GARD" && f.TicTime == 10 && f.Think == "T_Stand" && f.Action == "A_Look" && f.Bright));
     }
 
     [TestCase(5, 10, 10)]       // Blake Stone's vent drips: 5 to 14 tics

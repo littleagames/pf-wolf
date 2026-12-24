@@ -36,7 +36,7 @@ public class DetonatorDemoGameTests
             // TryBlastDoor leaves them, twice over
             Assert.That(exitCode, Is.Zero, log);
             Assert.That(output, Has.Some.EqualTo("WARNING: FISSION DETONATOR DROPPED!"), log);
-            Assert.That(output, Has.Some.Matches<string>(line => line.StartsWith("SecurityCube at 26,25  state Death")), log);
+            Assert.That(output, Has.Some.Matches<string>(line => line!.StartsWith("SecurityCube at 26,25  state Death")), log);
             Assert.That(doors, Has.Count.EqualTo(8), log);
             foreach (var readout in new[] { doors[..4], doors[4..] })
             {

@@ -64,7 +64,7 @@
         <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6" ColumnSpacing="8">
           <TextBlock Classes="label" Grid.Row="9" Text="Reverb" />
           <AutoCompleteBox Grid.Row="9" Grid.Column="1" Text="{Binding Reverb}" ItemsSource="{x:Static vm:MapPropertiesViewModel.ReverbChoices}" FilterMode="Contains"
-                           Watermark="{Binding ReverbDefault}"
+                           PlaceholderText="{Binding ReverbDefault}"
                            ToolTip.Tip="The reverb the level starts with, until the player steps into a zone with one of its own: one of Creative's presets (cave, sewer-pipe, hallway, stone-room...), or none for dry. Heard where OpenAL has EFX and the Reverb setting's on." />
           <TextBlock Classes="label" Grid.Row="10" Text="Reverb fade (tics)" />
           <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding ReverbFade}" PlaceholderText="{Binding ReverbFadeDefault}"
@@ -90,7 +90,7 @@
           <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding DefaultCeiling}" PlaceholderText="{Binding DefaultCeilingDefault}" />
           <TextBlock Classes="label" Grid.Row="6" Text="Weather" />
           <AutoCompleteBox Grid.Row="6" Grid.Column="1" Text="{Binding Weather}" ItemsSource="{Binding WeatherNames}" FilterMode="Contains"
-                           Watermark="{Binding WeatherDefault}"
+                           PlaceholderText="{Binding WeatherDefault}"
                            ToolTip.Tip="Rain or snow; none in place of the default map's. It doesn't fall under ceiling flats or arches. Kinds are game-info weather-types (Definitions window) and the built-in rain, heavy-rain, snow and blizzard." />
         </Grid>
 

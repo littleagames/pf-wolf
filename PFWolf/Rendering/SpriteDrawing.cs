@@ -29,7 +29,6 @@ internal sealed record SpriteDrawingHooks(
 /// them; then the weapon in hand over everything (DrawPlayerWeapon).
 /// </summary>
 internal sealed class SpriteDrawing(
-    AssetManager assets,
     MapManager map,
     TranslationManager translations,
     Lighting lighting,

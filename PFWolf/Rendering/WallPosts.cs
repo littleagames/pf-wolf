@@ -21,7 +21,6 @@ internal sealed class WallPosts(
     SkyAndFlats skyAndFlats,
     RenderState render,
     PointDrawing points,
-    GameSession session,
     WallTextureLookup wallTexture)
 {
     // The open tile the trace last came from (a TileIndex): walls and doors it hits are seen from

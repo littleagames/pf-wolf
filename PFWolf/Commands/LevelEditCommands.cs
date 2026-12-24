@@ -16,7 +16,6 @@ internal sealed class LevelEditCommands(
     ActorLights actorLights,
     Weather weather,
     SkyAndFlats skyAndFlats,
-    RenderState render,
     ConsoleTargets targets,
     GameSession session,
     DestructibleWalls? destructibleWalls = null)

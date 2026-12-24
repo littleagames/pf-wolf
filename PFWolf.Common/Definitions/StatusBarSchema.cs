@@ -5,7 +5,7 @@ namespace PFWolf.Definitions;
 /// <summary>
 /// A statusbar.yaml part's fields: StatusBarElement's, each with its doc comment, with the
 /// names that are pictures, fonts, colors and sounds marked so they're offered. Every part is
-/// read as the same type, so which fields one reads goes by its name (<see cref="AppliesTo"/>),
+/// read as the same type, so which fields one reads goes by its name (<see cref="AppliesTo(string, string)"/>),
 /// as the game draws it (Ui/StatusBarDrawing.cs, PlayScreen, Radar, PlayerWeapons).
 /// </summary>
 public static class StatusBarSchema

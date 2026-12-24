@@ -65,7 +65,7 @@ public class HubKeptWhileAwayGameTests
         // Assert
         var log = string.Join(Environment.NewLine, output.TakeLast(40));
         Assert.That(exitCode, Is.Zero, log);
-        Assert.That(output, Has.Some.Matches<string>(line => line.TrimEnd() == $"hub tag\tMAP01\t{hubTag}"), log);
-        Assert.That(output, Has.Some.Matches<string>(line => line.TrimEnd() == "mission tag\tHUB1\t0"), log);     // afresh each time
+        Assert.That(output, Has.Some.Matches<string>(line => line!.TrimEnd() == $"hub tag\tMAP01\t{hubTag}"), log);
+        Assert.That(output, Has.Some.Matches<string>(line => line!.TrimEnd() == "mission tag\tHUB1\t0"), log);     // afresh each time
     }
 }

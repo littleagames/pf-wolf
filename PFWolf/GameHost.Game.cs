@@ -83,7 +83,7 @@ internal static partial class GameHost
     // Setting up a level to play (Gameplay/LevelSetup.cs)
     static LevelSetup levelSetup = null!;       // made in InitServices
 
-    static LevelSetup MakeLevelSetup() => new(GameEngineManager, MapManager, Render, skyAndFlats, weather, lighting, doors, pushWalls,
+    static LevelSetup MakeLevelSetup() => new(GameEngineManager, MapManager, skyAndFlats, weather, lighting, doors, pushWalls,
         deathmatch, playersManager, playerClassRules, levelLoop, WeaponBob, LevelAI, Session,
         new LevelSetupHooks(() => CurrentSkill,
             loadout => MapLoadouts.Apply(loadout), () => Objectives.CountLevel(announce: !DemoPlayback && !DemoRecord, playerUse.ShowUnlockedSwitches(name => Unlocks.IsUnlocked(name)))));

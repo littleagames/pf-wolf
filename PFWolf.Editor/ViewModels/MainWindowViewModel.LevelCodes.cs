@@ -67,8 +67,10 @@ public sealed partial class MainWindowViewModel
             foreach (var code in Editing.LevelCodes.List(tiles))
                 LevelCodeList.Add(code);
         }
+#pragma warning disable MVVMTK0034 // (the field, not the property: picking it again would move the view to it)
         if (selected != null)
             _selectedLevelCode = LevelCodeList.FirstOrDefault(code => code.X == selected.X && code.Y == selected.Y);
+#pragma warning restore MVVMTK0034
         OnPropertyChanged(nameof(SelectedLevelCode));
     }
 

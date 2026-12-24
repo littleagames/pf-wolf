@@ -1,5 +1,5 @@
+using System.Buffers.Binary;
 using PFWolf.Assets;
-using System;
 
 namespace PFWolf.Loaders;
 
@@ -67,35 +67,30 @@ public class PngSpriteDataLoader
             opacityMask[i] = 1;
         }
 
-        // Try to extract grAb chunk (offset)
+        // The offset, from the grAb chunk if there is one
         Point offset = Point.Zero;
         bool hasOffset = false;
+        Span<byte> header = stackalloc byte[8];     // a chunk's length and type
+        Span<byte> grab = stackalloc byte[8];
         stream.Position = 8; // Skip PNG signature
-        while (stream.Position < stream.Length)
+        while (stream.Read(header) == 8)
         {
-            // Read chunk length and type
-            Span<byte> buf = stackalloc byte[8];
-            if (stream.Read(buf) != 8) break;
-            int chunkLen = (buf[0] << 24) | (buf[1] << 16) | (buf[2] << 8) | buf[3];
-            string chunkType = System.Text.Encoding.ASCII.GetString(buf.Slice(4, 4));
+            int chunkLen = BinaryPrimitives.ReadInt32BigEndian(header);
+            var chunkType = header[4..];
+            // Whatever comes after the end isn't the picture's
+            if (chunkLen < 0 || chunkType.SequenceEqual("IEND"u8))
+                break;
 
-            if (chunkType == "grAb" && chunkLen == 8)
+            if (chunkType.SequenceEqual("grAb"u8) && chunkLen == 8)
             {
-                Span<byte> grAbBuf = stackalloc byte[8];
-                if (stream.Read(grAbBuf) == 8)
+                if (stream.Read(grab) == 8)
                 {
-                    int x = (grAbBuf[0] << 24) | (grAbBuf[1] << 16) | (grAbBuf[2] << 8) | grAbBuf[3];
-                    int y = (grAbBuf[4] << 24) | (grAbBuf[5] << 16) | (grAbBuf[6] << 8) | grAbBuf[7];
-                    offset = new Point { X = x, Y = y };
+                    offset = new Point { X = BinaryPrimitives.ReadInt32BigEndian(grab), Y = BinaryPrimitives.ReadInt32BigEndian(grab[4..]) };
                     hasOffset = true;
                 }
-                stream.Position += 4; // Skip CRC
                 break;
             }
-            else
-            {
-                stream.Position += chunkLen + 4; // Skip chunk data + CRC
-            }
+            stream.Position += chunkLen + 4L; // Skip chunk data + CRC
         }
 
         return new SpriteAsset

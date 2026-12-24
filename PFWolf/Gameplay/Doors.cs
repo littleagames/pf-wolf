@@ -427,7 +427,7 @@ internal sealed class Doors(GameEngineManager engine, AudioManager audio, MapMan
 
         if (area >= 0 && session.Areas.AreaByPlayer[area] != 0 && DoorObjList[door].Xlat.CloseSound is { Length: > 0 } closeSound)
         {
-            hooks.PlaySoundAt(closeSound, DoorObjList[door].TileX, DoorObjList[door].TileY); // JAB
+            hooks?.PlaySoundAt(closeSound, DoorObjList[door].TileX, DoorObjList[door].TileY); // JAB
         }
 
         DoorObjList[door].Action = DoorAction.Closing;

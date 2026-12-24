@@ -249,7 +249,7 @@ public class PuzzleTests
         var noTick = host.Execute("game.puzzle('broken', {})");
 
         // Assert
-        Assert.That(Printed(), Has.Some.Matches<string>(line => line.StartsWith("late\tfalse") && line.Contains("made when a script loads")));
+        Assert.That(Printed(), Has.Some.Matches<string>(line => line!.StartsWith("late\tfalse") && line.Contains("made when a script loads")));
         Assert.That(noTick, Does.Contain("needs a tick function"));
         Assert.That(_scripts.FindPuzzle("late"), Is.Null);
     }

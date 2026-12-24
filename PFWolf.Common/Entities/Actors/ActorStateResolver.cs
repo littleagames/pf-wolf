@@ -36,7 +36,7 @@ public static class ActorStateResolver
                         var frame = new ActorStateFrame
                         {
                             StateName = groupName,
-                            Sprite = frameData.Sprite,
+                            Sprite = frameData.Sprite!,      // (null as it was for an entry with none)
                             FrameLetter = letter,
                             TicTime = ToTicTime(frameData.TicsPerFrame),
                             // only on a frame that counts down: 0 ends at once, -1 holds for good

@@ -1041,9 +1041,9 @@ public class PfWolfPk3Loader
                     var loadMethod = assetType.GetProperty("Load")?.GetValue(assetValue) as Delegate;
                     if (loadMethod != null)
                     {
-                        var loadedAsset = loadMethod.DynamicInvoke();
-                        _assets[asset.Key] = (Asset)loadedAsset; // Replace reference with loaded asset
-                        loadedAssets.Add(asset.Key, (Asset)loadedAsset);
+                        var loadedAsset = (Asset)loadMethod.DynamicInvoke()!;
+                        _assets[asset.Key] = loadedAsset; // Replace reference with loaded asset
+                        loadedAssets.Add(asset.Key, loadedAsset);
                     }
                 }
                 else

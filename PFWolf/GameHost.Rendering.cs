@@ -62,7 +62,7 @@ internal static partial class GameHost
     static WallPosts wallPosts = null!;     // made in InitServices
 
     static WallPosts MakeWallPosts() =>
-        new(_videoManager, MapManager, lighting, skyAndFlats, Render, pointDrawing, Session, WallTexture);
+        new(_videoManager, MapManager, lighting, skyAndFlats, Render, pointDrawing, WallTexture);
 
     static bool IsArch(int tilex, int tiley) => wallPosts.IsArch(tilex, tiley);
     static int FloorRow(int half) => wallPosts.FloorRow(half);
@@ -97,7 +97,7 @@ internal static partial class GameHost
     // The sprites and the weapon in hand (Rendering/SpriteDrawing.cs)
     static SpriteDrawing spriteDrawing = null!;     // made in InitServices
 
-    static SpriteDrawing MakeSpriteDrawing() => new(AssetManager, MapManager, TranslationManager, lighting, spriteScaler,
+    static SpriteDrawing MakeSpriteDrawing() => new(MapManager, TranslationManager, lighting, spriteScaler,
         wallSpriteDrawing, weather, particles, pointDrawing, Render, WeaponBob, Session,
         new SpriteDrawingHooks(WeaponShapeName, IsPlayerBody, VisiblePlayerBody, DrawnSprite, SpriteExists,
             () => DeathCamSprite, () => WeaponScale, DrawCrosshair));

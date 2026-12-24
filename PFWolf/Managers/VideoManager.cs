@@ -71,7 +71,7 @@ internal class VideoManager : ITextCanvas
     private int uiY;
     private UiAnchor uiAnchor;
 
-    internal uint[] YLookup;
+    internal uint[] YLookup = null!;     // made with the screen buffer
 
     public bool ScreenFaded { get; private set; }
 
@@ -79,8 +79,9 @@ internal class VideoManager : ITextCanvas
     internal SDL.SDL_Color[] Palette2 = new SDL.SDL_Color[256];
     internal SDL.SDL_Color[] CurPal = new SDL.SDL_Color[256];
 
-    [Obsolete("Will be 32-bit in the future, and this will only be used to map legacy data to 32bit. This will move to a graphic/asset manager")]
-    private SDL.SDL_Color[] GamePal { get; set; }
+    // The game's palette, set by Init. Will be 32-bit in the future, and this will only be used to
+    // map legacy data to 32bit. This will move to a graphic/asset manager
+    private SDL.SDL_Color[] GamePal { get; set; } = null!;
     /// <summary>
     /// Palette index for each color name seen so far: the theme's names, filled at Init,
     /// plus any #RRGGBB literals as they are first drawn. Drawing calls resolve colors

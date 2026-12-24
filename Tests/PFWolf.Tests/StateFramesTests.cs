@@ -218,7 +218,7 @@ public class StateFramesTests
         foreach (var file in files)
         {
             var tree = YamlText.ParseRoot(File.ReadAllText(file));
-            foreach (var (key, value) in tree.Children)
+            foreach (var (key, value) in tree!.Children)
             {
                 if (key is not YamlScalarNode { Value: { } className } || YamlNodes.Get(value, ["states"]) is not YamlMappingNode classStates)
                     continue;

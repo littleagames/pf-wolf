@@ -7,7 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="PFWolf Editor"
         Width="600" Height="340" CanResize="False"
-        SystemDecorations="None" ShowInTaskbar="False" Topmost="True"
+        WindowDecorations="None" ShowInTaskbar="False" Topmost="True"
         WindowStartupLocation="CenterScreen">
 
   <!-- The startup splash: who made the editor, and the game loading at the bottom.

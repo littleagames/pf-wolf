@@ -83,7 +83,7 @@ public class HubDemoGameTests
             "Tile: 40,29  Map: MAP01",      // entrance east: in the east elevator
             "Tile: 30,31  Map: HUB1",       // the Cellblock as it was left
         }), log);
-        Assert.That(output, Has.Some.Matches<string>(line => line.Contains("kept tag") && line.TrimEnd().EndsWith('7')), log);
+        Assert.That(output, Has.Some.Matches<string>(line => line!.Contains("kept tag") && line.TrimEnd().EndsWith('7')), log);
         Assert.That(output, Has.Some.Contains("at 32,33: Closed  locked (CellblockEmblem+ArmoryEmblem+ChapelEmblem)"), log);
         Assert.That(output, Has.None.Contains("Asset not found"), log);
     }

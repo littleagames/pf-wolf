@@ -508,7 +508,7 @@ internal sealed class MenuSuggestions(GameContent? content, Func<IEnumerable<str
     public override IReadOnlyList<string> For(FieldHint hint) => hint switch
     {
         FieldHint.Menu => [.. menus().Order(StringComparer.OrdinalIgnoreCase)],
-        FieldHint.Article => content == null ? [] : [.. content.Assets.AssetNames.Where(name => !name.Contains('/') && content.Assets.Exists<TextAsset>(name))
+        FieldHint.Article => _content == null ? [] : [.. _content.Assets.AssetNames.Where(name => !name.Contains('/') && _content.Assets.Exists<TextAsset>(name))
             .Select(name => name.ToUpperInvariant()).Order(StringComparer.Ordinal)],
         _ => base.For(hint),
     };

@@ -20,7 +20,6 @@ internal sealed record LevelSetupHooks(
 internal sealed class LevelSetup(
     GameEngineManager engine,
     MapManager map,
-    RenderState render,
     SkyAndFlats skyAndFlats,
     Weather weather,
     Lighting lighting,

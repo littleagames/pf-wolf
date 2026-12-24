@@ -43,9 +43,9 @@ internal class GameEngineManager
     /// <summary>
     /// Console parameters from commandline or shortcuts. Will be used to override config values
     /// </summary>
-    public GameParams GameParams { get; private set; }
+    public GameParams GameParams { get; private set; } = null!;     // set by Init
     
-    public ConfigDirectories ConfigDirectories { get; private set; }
+    public ConfigDirectories ConfigDirectories { get; private set; } = null!;     // set by Init
 
     /// <summary>The running game: one of PFWolf's own, or one a mod adds (a standalone game)</summary>
     public GameSelection Game { get; private set; } = GameSelection.Of(GameType.Wolf3D);

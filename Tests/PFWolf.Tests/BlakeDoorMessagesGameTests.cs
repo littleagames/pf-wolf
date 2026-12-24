@@ -39,7 +39,7 @@ public class BlakeDoorMessagesGameTests
         // door unlocked for good
         Assert.That(Count(output, Granted), Is.EqualTo(1));
         Assert.That(Count(output, Operating), Is.EqualTo(1));
-        Assert.That(output, Has.Some.Matches<string>(line => line.StartsWith("door 0 at 20,19:") && !line.Contains("locked")));
+        Assert.That(output, Has.Some.Matches<string>(line => line!.StartsWith("door 0 at 20,19:") && !line.Contains("locked")));
     }
 
     [Test]

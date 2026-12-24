@@ -258,9 +258,9 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
             deltafrac = Math.Abs(x2 - x1);
             delta = y2 - y1;
             ltemp = ((int)delta << 8) / deltafrac;
-            if (ltemp > 0x7fffl)
+            if (ltemp > 0x7fffL)
                 ystep = 0x7fff;
-            else if (ltemp < -0x7fffl)
+            else if (ltemp < -0x7fffL)
                 ystep = -0x7fff;
             else
                 ystep = ltemp;
@@ -312,9 +312,9 @@ internal sealed class LineOfSight(MapManager map, Doors doors, GameSession sessi
             deltafrac = Math.Abs(y2 - y1);
             delta = x2 - x1;
             ltemp = ((int)delta << 8) / deltafrac;
-            if (ltemp > 0x7fffl)
+            if (ltemp > 0x7fffL)
                 xstep = 0x7fff;
-            else if (ltemp < -0x7fffl)
+            else if (ltemp < -0x7fffL)
                 xstep = -0x7fff;
             else
                 xstep = ltemp;

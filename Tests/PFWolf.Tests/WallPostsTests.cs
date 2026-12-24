@@ -24,7 +24,7 @@ public class WallPostsTests
             ViewX = 10 * Tile + Tile / 2, ViewY = 10 * Tile + Tile / 2, ViewCos = 0x10000, ViewSin = 0,
             HeightNumerator = 0x100000, CenterY = 80, ViewEyeZ = 32,
         };
-        _posts = new WallPosts(null!, _map, null!, null!, _render, null!, new GameSession(),
+        _posts = new WallPosts(null!, _map, null!, null!, _render, null!,
             (int _, int _, string _, out bool mirrored) => { mirrored = false; return null; });
     }
 
@@ -478,7 +478,7 @@ public class WallPostsTests
         // Arrange: three doors side by side down (20, 9) to (20, 11), a wall at each end
         var wall = new TextureAsset();
         var asked = new List<(int, int, string)>();
-        var posts = new WallPosts(null!, _map, null!, null!, _render, null!, new GameSession(), (int x, int y, string face, out bool mirrored) =>
+        var posts = new WallPosts(null!, _map, null!, null!, _render, null!, (int x, int y, string face, out bool mirrored) =>
         {
             asked.Add((x, y, face));
             mirrored = false;

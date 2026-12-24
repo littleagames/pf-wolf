@@ -71,6 +71,34 @@ public class PngFileTests
         Assert.That((without.HasOffset, without.Origin), Is.EqualTo((false, (SpriteAsset.DefaultOriginX, SpriteAsset.DefaultOriginY))));
     }
 
+    // Junk after a PNG's end that reads as a chunk of a length below 0; at -12 the next chunk
+    // would be the same one again, forever
+    [TestCase(-1)]
+    [TestCase(-12)]
+    [TestCase(int.MinValue)]
+    [CancelAfter(20000)]
+    public void Junk_After_A_Pngs_End_Is_Ignored(int length)
+    {
+        // Arrange
+        var palette = new Palette { Colors = Palette() };
+        var picture = new IndexedPicture(2, 1, [7, 9], null);
+        var junk = new byte[8];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(junk, length);
+        "JUNK"u8.CopyTo(junk.AsSpan(4));
+        byte[] png = [.. PngFile.Write(picture, palette.Colors, (16, 50)), .. junk];
+        byte[] plain = [.. PngFile.Write(picture, palette.Colors), .. junk];
+
+        // Act
+        var with = PngSpriteDataLoader.Load(new MemoryStream(png), palette);
+        var without = PngSpriteDataLoader.Load(new MemoryStream(plain), palette);
+        var graphic = PngGraphicDataLoader.Load(new MemoryStream(plain), palette);
+
+        // Assert
+        Assert.That((with.HasOffset, with.Origin), Is.EqualTo((true, (16, 50))));
+        Assert.That(without.HasOffset, Is.False);
+        Assert.That((without.Width, graphic.Width), Is.EqualTo(((short)2, (short)2)));
+    }
+
     [Test]
     public void The_Offset_Is_Written_Read_And_Replaced()
     {

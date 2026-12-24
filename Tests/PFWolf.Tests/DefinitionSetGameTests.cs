@@ -139,7 +139,7 @@ public class DefinitionSetGameTests
         Assert.That(presenter.Shapes.Keys, Is.EquivalentTo(loadedPresenter.Shapes.Keys));
         Assert.That(presenter.MessageBox, Is.EqualTo(loadedPresenter.MessageBox));
         var noPics = new List<IntermissionPic>();
-        Assert.That(presenter.Briefing with { Pics = noPics }, Is.EqualTo(loadedPresenter.Briefing! with { Pics = noPics }));
+        Assert.That(presenter.Briefing! with { Pics = noPics }, Is.EqualTo(loadedPresenter.Briefing! with { Pics = noPics }));
         Assert.That(presenter.Briefing!.Pics.Count, Is.EqualTo(loadedPresenter.Briefing.Pics.Count));
     }
 

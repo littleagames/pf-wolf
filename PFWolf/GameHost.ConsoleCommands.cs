@@ -121,7 +121,7 @@ internal static partial class GameHost
     {
         if (_consoleManager is null)
             InitServices();
-        if (!_consoleManager.Commands.Any())
+        if (!_consoleManager!.Commands.Any())
             RegisterConsoleCommands();
         return [.. _consoleManager.Commands];
     }

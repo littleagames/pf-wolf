@@ -46,7 +46,7 @@ public class WallPostDrawingTests
         lighting.SetShading(null);
         var sky = new SkyAndFlats(null!, null!, video, map, lighting, new ActorLights(null!, null!, lighting, new GameSession()),
             _render, new GameSession(), _ => null);
-        _posts = new WallPosts(video, map, lighting, sky, _render, null!, new GameSession(),
+        _posts = new WallPosts(video, map, lighting, sky, _render, null!,
             (int _, int _, string _, out bool mirrored) => { mirrored = false; return null; });
     }
 

@@ -105,7 +105,7 @@ public class BlakeLevelAIGameTests
             // Assert: off while he morphs, before the save and after the load; on once he has
             Assert.That(exitCode, Is.Zero, log);
             Assert.That(fire, Is.EqualTo(new[] { "off", "on", "off", "on" }), log);
-            Assert.That(output, Has.Some.Matches<string>(line => line.StartsWith("GoldfireMorphed at ")), log);
+            Assert.That(output, Has.Some.Matches<string>(line => line!.StartsWith("GoldfireMorphed at ")), log);
         }
         finally
         {

@@ -9,7 +9,7 @@ internal class VisibleObject
     public byte TileX, TileY;
     public short ViewX;
     public short ViewHeight;
-    public string ShapeNum;
+    public string ShapeNum = null!;
     public ObjFlags Flags;
     public Entities.Actors.Actor? WallSprite;   // drawn as a panel (Rendering/WallSprites.cs), not a billboard
     public bool Bright;                         // drawn unshaded (Lighting.IsBright)
@@ -132,7 +132,7 @@ internal class GameState
 {
     // The skill: its place in game-info's skills, 0 for the first (easiest)
     public short Difficulty;
-    public string MapOn;
+    public string MapOn = null!;             // null until a level is picked
 
     // The player's own stats (score, lives, health, armor, weapons...) are on each player's
     // Entities.PlayerState now: GameSession.PlayerState for the acting player

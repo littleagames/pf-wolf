@@ -17,7 +17,6 @@ internal sealed class DebugCommands(
     FrameRefresh frame,
     DebugScreens debugScreens,
     PlayScreen playScreen,
-    RenderState render,
     ConsoleTargets targets,
     GameSession session,
     Configuration.GameSettings settings)

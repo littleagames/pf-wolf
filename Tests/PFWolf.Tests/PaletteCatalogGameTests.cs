@@ -68,7 +68,7 @@ public class PaletteCatalogGameTests
         Assert.That(entries, Does.ContainKey("TITLEPAL"));
         Assert.That(entries["TITLEPAL"].Uses.Select(use => use.Label), Has.Some.EqualTo("Title loop screen 1 (Title1)"));
         Assert.That(entries["TITLEPAL"].Uses.Select(use => use.Picture), Has.Some.Not.Null);
-        Assert.That(entries.Values.Where(entry => entry.Name.StartsWith("END")).SelectMany(entry => entry.Uses), Has.Some.Matches<PaletteUse>(use => use.Picture != null));
+        Assert.That(entries.Values.Where(entry => entry.Name.StartsWith("END")).SelectMany(entry => entry.Uses), Has.Some.Matches<PaletteUse>(use => use!.Picture != null));
     }
 
     [Test]

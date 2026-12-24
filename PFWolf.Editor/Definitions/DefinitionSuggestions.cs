@@ -8,7 +8,7 @@ namespace PFWolf.Editor.Definitions;
 /// <summary>The names a definition's fields can take, from the loaded game: its textures, pictures, classes, sounds...</summary>
 public class DefinitionSuggestions
 {
-    private readonly GameContent? _content;
+    protected readonly GameContent? _content;
     private readonly Dictionary<FieldHint, IReadOnlyList<string>> _lists = [];
 
     public DefinitionSuggestions(GameContent? content) => _content = content;

@@ -168,7 +168,7 @@ public class Pk3ContentTests
                     .Concat(data.States.Values.SelectMany(frames => frames.OfType<ActorStatesData>())
                         .SelectMany(frames => new[] { frames.Action, frames.Think })
                         .Where(call => !string.IsNullOrWhiteSpace(call))
-                        .SelectMany(call => Entities.Actors.ActorActionRegistry.Parse(call).Args.Select(arg => arg.Trim('"'))));
+                        .SelectMany(call => Entities.Actors.ActorActionRegistry.Parse(call!).Args.Select(arg => arg.Trim('"'))));
                 foreach (var other in named.Where(metadata.Actors.ContainsKey))
                     queue.Enqueue(other);
             }

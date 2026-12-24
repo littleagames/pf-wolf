@@ -307,7 +307,7 @@ internal sealed partial class SkyAndFlats(
         var destIndex = render.Vbuf;
         int y;
         bool sky = this.sky.Load(LevelSky, assets, worldTexture, session.GameState.TimeCount);
-        bool generated = !sky && HasGeneratedSky;     // a star or cloud sky (SkyAndFlats.Generated.cs)
+        bool generated = !sky && HasGeneratedSky;     // a star or cloud sky (SkyAndFlats.StarsAndClouds.cs)
         bool floorsky = LoadFloorSky();
         unsafe
         {

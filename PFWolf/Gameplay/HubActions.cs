@@ -64,7 +64,7 @@ internal sealed class HubActions(
         Entities.MapTriggerRegistry.Register("A_Teleport", TeleportAction);
         Entities.MapTriggerRegistry.Register("A_TeleportTag", TeleportTagAction);
         Entities.MapTriggerRegistry.Register("A_Warp", WarpAction);
-        if (mapManager?.World is { } world)
+        if (mapManager.World is { } world)
             world.TileArrived = WarpMonster;
 
         // A_ClearMonsterBlocks([monsters | bosses]): the blocktile markers of that kind (monsters

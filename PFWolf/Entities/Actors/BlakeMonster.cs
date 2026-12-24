@@ -19,7 +19,7 @@ internal partial record BlakeMonster : Monster
     private protected override bool ChecksDiagonalFacing => false;
 
     /// <summary>The thinks and actions only a BlakeMonster can run, by their actordefs names.</summary>
-    internal static void RegisterActions()
+    internal static new void RegisterActions()
     {
         // Its chase and shot are Monster's T_Chase and T_Shoot, overridden
         ActorActionRegistry.RegisterFor<BlakeMonster>("T_BlowBack", m => m.BlowBack());

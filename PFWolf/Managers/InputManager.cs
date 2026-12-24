@@ -221,7 +221,6 @@ internal class InputManager
     // configuration variables
     //
     private bool MousePresent;
-    private bool forcegrabmouse;
 
     private bool[] buttonstate = new bool[(int)ButtonType.Count];
     private bool[] buttonheld = new bool[(int)ButtonType.Count];
@@ -315,7 +314,7 @@ internal class InputManager
 
         SDL.SDL_EventState(SDL.SDL_EventType.SDL_MOUSEMOTION, SDL.SDL_IGNORE);
 
-        if (fullscreen || forcegrabmouse)
+        if (fullscreen)
         {
             GrabInput = true;
 
