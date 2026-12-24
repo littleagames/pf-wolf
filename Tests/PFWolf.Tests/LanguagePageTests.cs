@@ -69,12 +69,13 @@ public class LanguagePageTests
     [Test]
     public void The_Packs_String_Wins_Over_The_Shared_One_And_A_Mods_Over_Both()
     {
-        // Arrange
+        // Arrange: the mod's path in the system's own form (its group is the folder's name)
+        var mod = Path.Combine(Path.GetTempPath(), "mods", "mine");
         var set = new DefinitionSet(DefinitionKind.Language, "wolf3d",
         [
             new DefinitionFile(null, "language/en-us.yaml", DefinitionFile.SharedLayer, "$A: shared a\n$B: shared b\n$C: shared c\n"),
             new DefinitionFile(null, "gamepacks/wolf3d/language/en-us.yaml", "", "$B: wolf3d b\n"),
-            new DefinitionFile(@"C:\mods\mine", "language/en-us.yaml", "", "$C: mine c\n$D: mine d\n"),
+            new DefinitionFile(mod, "language/en-us.yaml", "", "$C: mine c\n$D: mine d\n"),
         ]);
 
         // Act
