@@ -1200,17 +1200,19 @@ can reach), not played by hand.
       boat on VA02; an Officer up out of the tank's new art (Midnight Assault's, 2026-12-23) on
       VA06. **(never tried)**: a real netgame lobby's "Play as" then boarding; B.J. and the other
       classes in every vehicle; the driving and firing frames (RideSee/RideMissile) with someone
-      really driving and firing; how a single-view rider looks from behind and the side (the
-      front picture: the tank and boat have no other views).
+      really driving and firing.
 - [ ] Vehicles seen from 8 sides (2026-11-16; Vehicle Arenas' jeep drawn from all 8 since
-      2026-12-23, its tank and boat from the front only). Seen headless on VA06: a parked jeep, one
+      2026-12-23, and its tank, boat and mech). Seen headless on VA06: a parked jeep, one
       with a Guard at the wheel, and a killed rider's wreck, each walked round in 8 steps; boarding
-      a parked jeep on VA01, VA05 and VA06 turning you its way, with open ground ahead.
+      a parked jeep on VA01, VA05 and VA06 turning you its way, with open ground ahead; a parked
+      tank (VA01) and mech (VA08) walked round, and a tank and a boat with B.J. in them.
       **(never tried)**: a jeep driven past you in a real match (the views changing as it turns,
       the tyres rolling, the rider's shot);
       getting out leaving it facing the way you faced, then walking round it; a deathmatch
       respawn facing as the map has it; every class's head from every side in the game (looked at
-      as pictures only); a jeep's 1.75-tile side view against walls, doorways and other jeeps.
+      as pictures only); a jeep's 1.75-tile side view and the
+      tank's 2-tile one against walls, doorways and other vehicles; the tank's, boat's and mech's
+      firing and wreck frames from the side (looked at as pictures only).
 - [ ] Boats and gun nests in multiplayer (2026-11-16; Vehicle Arenas' VA02 River Crossing,
       `--warp VA02`). Seen headless: a boat rider drawn to the other player as the boat, its
       dock prompt by the island, the boat's wreck and another back at its mooring after 20 s,
@@ -1269,6 +1271,16 @@ can reach), not played by hand.
       a netgame between two real computers; the hall's echo by ear; the
       frame rate full screen on a slower machine (its walls take up to 14 ms a frame at 1920x1200
       here, against Canyon Run's 10).
+- [ ] A harbor fought over by land and by boat (2026-12-23; Vehicle Arenas' VA09 Harbor Raid,
+      `--warp VA09`). Seen headless: domination's three points each taken, the hill held in the
+      crate yard, a flag taken and brought home. Seen over loopback, two machines with scripted
+      controls, every check matching: king of the hill, domination, capture the flag and team
+      deathmatch starting; a boat boarded, sailed round the barge and left on the islet's dock while
+      the other player walks to the yard. **(never tried)**: driving a jeep and the tank between the
+      crates and under the cranes; bringing a boat up to the ship's three doors by hand; whether the
+      islet is too easy to hold; a whole match; how dark the night and the rain are by eye; the
+      frame rate full screen on a slower machine (its walls take up to 13 ms a frame at 1920x1200
+      here).
 - [ ] **(never tried)** Weather Demo (`--file weather-demo`), Floors 1-3 by hand: no rain under
       the porch, the gallery, the arches, the doorways and the elevator room, and its splashes
       on the courtyard floor only; looking up and down in it; Floor 2's squalls thickening,
