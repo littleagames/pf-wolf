@@ -450,6 +450,11 @@ internal sealed class IntermissionScreen(GameEngineManager engine, AssetManager 
             : Entities.Color.FromHexRGBA(cluster.VictoryFadeColor);
 
     /// <summary>
+    /// How many steps the slow fade to that color takes (its victory-fade-steps), or Spear's 300
+    /// </summary>
+    internal static int VictoryFadeSteps(ClusterInfo cluster) => Math.Max(cluster.VictoryFadeSteps ?? 300, 1);
+
+    /// <summary>
     /// The tallies after the treasure ratio that show for this level, in the order intermission.yaml
     /// lists them: each objective.NAME (a count of nothing isn't shown), and stealth when the level
     /// was finished unseen with stealth kills, or with none killed of some there (Midnight

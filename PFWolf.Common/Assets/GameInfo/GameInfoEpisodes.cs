@@ -162,6 +162,12 @@ public record ClusterInfo
     public string? VictoryFadeColor { get; init; }
 
     /// <summary>
+    /// Steps the slow fade to victory-fade-color takes, about a screen refresh each (at 60 Hz,
+    /// 150 is 2.5 seconds); 300, as Spear's, when unset
+    /// </summary>
+    public int? VictoryFadeSteps { get; init; }
+
+    /// <summary>
     /// Music over the victory frames
     /// </summary>
     public string? VictoryMusic { get; init; }

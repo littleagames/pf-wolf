@@ -295,6 +295,14 @@ public class IntermissionTests
         Assert.That(IntermissionScreen.VictoryFadeColor(new ClusterInfo()).Alpha, Is.EqualTo(255));
         Assert.That(IntermissionScreen.VictoryFadeColor(new ClusterInfo { VictoryFadeColor = "#FF0000" }).Red, Is.EqualTo(255));
     }
+
+    [Test]
+    public void A_Won_Clusters_Fade_Takes_Its_Own_Steps_Or_Spears()
+    {
+        Assert.That(IntermissionScreen.VictoryFadeSteps(new ClusterInfo()), Is.EqualTo(300));
+        Assert.That(IntermissionScreen.VictoryFadeSteps(new ClusterInfo { VictoryFadeSteps = 150 }), Is.EqualTo(150));
+        Assert.That(IntermissionScreen.VictoryFadeSteps(new ClusterInfo { VictoryFadeSteps = 0 }), Is.EqualTo(1));
+    }
 }
 
 public class HighScoreRankingTests

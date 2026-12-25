@@ -410,7 +410,7 @@ internal sealed class MainGameLoop(
                     if (string.IsNullOrEmpty(wonCluster.VictoryFadeColor))
                         video.FadeOut();
                     else
-                        video.FadeOut(IntermissionScreen.VictoryFadeColor(wonCluster), 300);
+                        video.FadeOut(IntermissionScreen.VictoryFadeColor(wonCluster), IntermissionScreen.VictoryFadeSteps(wonCluster));
                     audio.StopAll();
 
                     intermission.Victory();
