@@ -68,7 +68,8 @@ internal sealed class SaveCommands(
             : gameSaves.NewSaveGamePath();
 
         if (!gameSaves.SaveTheGame(path, name, 0, 0))
-            throw new ArgumentException($"couldn't write {path}");
+            throw new ArgumentException(gameSaves.Refusal is not { } refusal ? $"couldn't write {path}"
+                : refusal.Length > 0 ? refusal.Replace('\n', ' ') : "the game can't be saved now");
 
         console.Print($"Saved \"{name}\" to {Path.GetFileName(path)}");
     }

@@ -108,6 +108,12 @@ internal sealed partial class GameScripts
         ended: "success", "fail", "cancel" or a result of its own, with the tile and tag it was
         started from (-1, -1 and 0 for none) (Scripting/GameScripts.Puzzles.cs).
 
+    game.onsave(function(player, kind) ... end): the game about to be saved (kind "save",
+        "quicksave" or "autosave"), before anything's written, so what it changes goes into the
+        save. Returning a text refuses it, the player told that; false refuses it with the usual
+        message (an autosave says nothing either way). A save that then can't be written gives back
+        the lives it took. Only alone: a game with others isn't saved.
+
     On this machine alone, for what it shows: these mustn't change the game (game.random,
     game.trigger, spawning, setting an actor's fields and the like are an error in them):
     game.onhud(function() ... end): each frame drawn, over the view: game.drawtext and
@@ -136,7 +142,7 @@ internal sealed partial class GameScripts
         "onplayerdeath", "onspawn", "onsight", "ondoor", "onpushwall", "onswitch", "onenter", "onexit", "onteleport",
         "onactorspawn", "onrevive", "onfactionchange", "onfire", "onweaponswitch", "ongive", "onpowerup",
         "onobjective", "onchain", "onstealthkill", "ontimeup", "onfrag", "onstreak", "onflag", "onmatchend", "onchasedir",
-        "onhud", "onmusic", "ontally", "onwallbreak", "onpuzzle",
+        "onhud", "onmusic", "ontally", "onwallbreak", "onpuzzle", "onsave",
     ];
 
     sealed class ScriptHook(LuaValue function, string name)
@@ -454,6 +460,20 @@ internal sealed partial class GameScripts
     /// <summary>The scripts' exit hooks, as an exit's about to end the level (PlayerUse.ExitAction): false if one keeps it going</summary>
     internal bool RunExitHooks(Entities.Actors.Actor player, string kind) =>
         Allowed("onexit", () => [LuaActor.Of(player), kind]);
+
+    /// <summary>
+    /// The scripts' save hooks, as the game's about to be saved (SaveGames/GameSaves.cs): null to
+    /// save it, else the first refusal's text ("" for one without)
+    /// </summary>
+    internal string? RunSaveHooks(Entities.Actors.Actor player, string kind)
+    {
+        if (Hooks("onsave").Count == 0)
+            return null;
+        string? refusal = null;
+        RunHooks(Hooks("onsave"), [LuaActor.Of(player), kind],
+            result => (refusal = TextOf(result) ?? (IsFalse(result) ? "" : null)) == null);
+        return refusal;
+    }
 
     /// <summary>The scripts' teleport hooks, as a teleporter has moved an actor (Gameplay/HubActions.cs)</summary>
     internal void RunTeleportHooks(Entities.Actors.Actor actor, int fromX, int fromY, int toX, int toY) =>

@@ -74,6 +74,37 @@ public class GameScriptsTests
     }
 
     [Test]
+    public void A_Save_Hook_Takes_A_Life_And_Refuses_With_None_Left()
+    {
+        // Arrange: a save costs a life, an autosave's refused without a word
+        var host = Host();
+        host.Load("""
+            game.onsave(function(player, kind)
+              if kind == "autosave" then return false end
+              if player.lives == 0 then return "No more saves" end
+              player.lives = player.lives - 1
+            end)
+            """, "test.lua");
+        var player = new Entities.Actors.PlayerPawn { State = _session.PlayerState };
+        _session.PlayerState.Lives = 1;
+
+        // Act / Assert
+        Assert.That(_scripts.RunSaveHooks(player, "autosave"), Is.EqualTo(""));
+        Assert.That(_session.PlayerState.Lives, Is.EqualTo(1));
+        Assert.That(_scripts.RunSaveHooks(player, "save"), Is.Null);
+        Assert.That(_session.PlayerState.Lives, Is.EqualTo(0));
+        Assert.That(_scripts.RunSaveHooks(player, "quicksave"), Is.EqualTo("No more saves"));
+        Assert.That(_session.PlayerState.Lives, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void With_No_Save_Hook_The_Game_Is_Saved()
+    {
+        // Act / Assert
+        Assert.That(_scripts.RunSaveHooks(new Entities.Actors.PlayerPawn { State = _session.PlayerState }, "save"), Is.Null);
+    }
+
+    [Test]
     public void A_Script_Can_Raise_An_Actor()
     {
         // Arrange

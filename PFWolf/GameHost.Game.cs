@@ -465,6 +465,7 @@ internal static partial class GameHost
         PuzzleSwitches = PuzzleSwitches,
         Puzzles = Puzzles,
         Loadouts = Loadouts,
+        AskScripts = kind => gameScripts.RunSaveHooks(Session.Player, kind),
     };
 
     static bool AutosavePending { get => gameSaves.AutosavePending; set => gameSaves.AutosavePending = value; }
@@ -601,6 +602,13 @@ internal static partial class GameHost
             {
                 using var _ = Session.ActAs(pawn.State);
                 return playerWeapons.TakeItem(item, amount);
+            },
+            LivesChanged = pawn =>
+            {
+                // A dying player's are drawn once the death has taken its own (Gameplay/PlayerDeath.cs)
+                using var _ = Session.ActAs(pawn.State);
+                if (pawn.State.Health > 0)
+                    statusBarDrawing.DrawLives();
             },
             DropWeapon = pawn =>
             {

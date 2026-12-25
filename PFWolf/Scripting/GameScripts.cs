@@ -106,6 +106,9 @@ internal sealed partial class GameScripts(
     /// <summary>player:dropweapon: a player puts the weapon in hand down (Pickups.DropWeapon); false if they can't</summary>
     internal Func<Entities.Actors.PlayerPawn, bool> DropWeapon { get; init; } = _ => false;
 
+    /// <summary>player.lives set: a player's lives have changed, to show on the status bar</summary>
+    internal Action<Entities.Actors.PlayerPawn> LivesChanged { get; init; } = _ => { };
+
     /// <summary>The farthest one actor:move goes, either way (4 tiles)</summary>
     internal const double MaxScriptMove = 4;
 
@@ -296,6 +299,7 @@ internal sealed partial class GameScripts(
                 "tiley" => c.Return(self.TileY),
                 "angle" => c.Return(ProjectileActions.FacingAngle(self)),
                 "health" => c.Return(self is Entities.Actors.PlayerPawn pawn ? pawn.State.Health : self.Hitpoints),
+                "lives" => c.Return(self is Entities.Actors.PlayerPawn living ? living.State.Lives : LuaValue.Nil),
                 "speed" => c.Return(self.Speed),
                 "z" => c.Return(self.Z),
                 "state" => c.Return(self.CurrentState?.StateName is { } state ? state : LuaValue.Nil),
@@ -359,6 +363,13 @@ internal sealed partial class GameScripts(
                     if (self is Entities.Actors.PlayerPawn holder && !TakeInHand(holder, taken))
                         throw new LuaRuntimeException(c.State, (LuaValue)$"the player hasn't got a {taken} to take in hand", 1);
                     break;
+                case "lives":
+                    if (self is Entities.Actors.PlayerPawn counted)
+                    {
+                        counted.State.Lives = Math.Max(ShortArg(c, 2), (short)0);
+                        LivesChanged(counted);
+                    }
+                    break;
                 case "angle":
                     self.Angle = (short)(((int)Math.Round(NumberArg(c, 2, 0)) % GameConstants.Angles + GameConstants.Angles) % GameConstants.Angles);
                     if (self is Entities.Actors.Monster turning)
@@ -367,7 +378,7 @@ internal sealed partial class GameScripts(
                         self.Dir = ObjDir.NoDir;       // its facing is its angle from now on
                     break;
                 default:
-                    throw new LuaRuntimeException(c.State, (LuaValue)$"an actor's {key} can't be set (temp1..temp3, angle, speed, z, translation, faction, follows and a player's weapon can)", 1);
+                    throw new LuaRuntimeException(c.State, (LuaValue)$"an actor's {key} can't be set (temp1..temp3, angle, speed, z, translation, faction, follows and a player's weapon and lives can)", 1);
             }
             return new(c.Return());
         });

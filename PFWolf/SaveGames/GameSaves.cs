@@ -141,16 +141,25 @@ internal sealed class GameSaves(
 
     /// <summary>
     /// Saves the game in progress. Written to a temporary file first, so a failed save
-    /// never destroys the one it was replacing. Returns false if it couldn't be written.
+    /// never destroys the one it was replacing. Returns false if it couldn't be written, or a
+    /// script refused it (game.onsave), whose text is then <see cref="Refusal"/>.
     /// </summary>
     internal bool SaveTheGame(string path, string name, int x, int y)
     {
+        Refusal = null;
+
         // A save holds one player (GameState's stats, one inventory, one pawn)
         if (session.Players.Count > 1)
         {
             Console.WriteLine($"Couldn't save the game to {path}: games with more than one player can't be saved yet.");
             return false;
         }
+
+        // Asked before anything's written, so what a script takes for the save (a life) is gone from it
+        short lives = session.PlayerState.Lives;
+        Refusal = AskScripts?.Invoke(KindName(path));
+        if (Refusal != null)
+            return false;
 
         try
         {
@@ -164,9 +173,27 @@ internal sealed class GameSaves(
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Console.WriteLine($"Couldn't save the game to {path}: {e.Message}");
+            session.PlayerState.Lives = lives;
             return false;
         }
     }
+
+    /// <summary>
+    /// Asks the scripts whether the game may be saved (game.onsave), by the kind of save: null if
+    /// it may, else the refusal's text ("" for one without)
+    /// </summary>
+    internal Func<string, string?>? AskScripts { get; init; }
+
+    /// <summary>What the script that refused the last save said ("" for nothing), null if none did</summary>
+    internal string? Refusal { get; private set; }
+
+    /// <summary>The kind of save a path is, as game.onsave hears it</summary>
+    internal static string KindName(string path) => new SaveInfo { Path = path }.Kind switch
+    {
+        SaveKind.Quick => "quicksave",
+        SaveKind.Auto => "autosave",
+        _ => "save",
+    };
 
     internal void WriteSaveBody(BinaryWriter bw, int x, int y)
     {
@@ -488,7 +515,7 @@ internal sealed class GameSaves(
         ShowProgress: playScreen.ShowProgressScreen);
     internal void ShowSaveFailed()
     {
-        draw.Message("The game couldn't\nbe saved.");
+        draw.Message(string.IsNullOrEmpty(Refusal) ? "The game couldn't\nbe saved." : Refusal.ToLanguageText(assets.GetText("en-us")));
         input.ClearKeysDown();
         input.Ack();
     }

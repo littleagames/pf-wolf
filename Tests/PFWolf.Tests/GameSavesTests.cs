@@ -36,6 +36,35 @@ public class GameSavesTests
         Assert.That(File.Exists("unused.dat"), Is.False);
     }
 
+    // A game whose scripts answer game.onsave this way; what they were asked goes in asked
+    private GameSaves WithScripts(string? answer, List<string> asked) =>
+        new(null!, new AssetManager(), null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
+            null!, null!, null!, null!, new Configuration.GameSettings { ViewSize = 15 }, _session,
+            new GameSavesHooks(_ => 1, () => { }))
+        {
+            AskScripts = kind => { asked.Add(kind); return answer; },
+        };
+
+    [TestCase("quicksave", "quicksave")]
+    [TestCase("autosave", "autosave")]
+    [TestCase("2026-12-25", "save")]
+    public void A_Save_The_Scripts_Refuse_Isnt_Written(string file, string kind)
+    {
+        // Arrange
+        var asked = new List<string>();
+        var saves = WithScripts("No more saves", asked);
+        var path = file + Path.GetExtension(SaveFile.QuickSaveFile);
+
+        // Act: no engine, so going on to write it would throw
+        bool saved = saves.SaveTheGame(path, "x", 0, 0);
+
+        // Assert
+        Assert.That(saved, Is.False);
+        Assert.That(saves.Refusal, Is.EqualTo("No more saves"));
+        Assert.That(asked, Is.EqualTo(new[] { kind }));
+        Assert.That(File.Exists(path), Is.False);
+    }
+
     [Test]
     public void With_Autosave_Off_A_New_Level_Isnt_Saved()
     {

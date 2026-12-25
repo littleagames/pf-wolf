@@ -83,9 +83,9 @@ public class ScriptApiTests
         var names = string.Join(", ", fields.Select(field => $"'{field.Name}'"));
 
         // Act
-        host.Execute($"for _, name in ipairs({{{names}}}) do print(name, a[name] ~= nil or name == 'weapon' or name == 'shooter' or name == 'state' or name == 'faction' or name == 'translation' or name == 'vehicle') end");
+        host.Execute($"for _, name in ipairs({{{names}}}) do print(name, a[name] ~= nil or name == 'weapon' or name == 'shooter' or name == 'state' or name == 'faction' or name == 'translation' or name == 'vehicle' or name == 'lives') end");
 
-        // Assert: weapon, shooter, state, faction, translation and vehicle are nil for an actor that has none, but don't error
+        // Assert: weapon, shooter, state, faction, translation, vehicle and lives are nil for an actor that has none, but don't error
         Assert.That(_printed, Is.EqualTo(fields.Select(field => $"{field.Name}\ttrue")));
     }
 
