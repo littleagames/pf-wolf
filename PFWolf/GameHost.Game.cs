@@ -603,6 +603,7 @@ internal static partial class GameHost
                 using var _ = Session.ActAs(pawn.State);
                 return playerWeapons.TakeItem(item, amount);
             },
+            HurtPlayer = TakeDamage,
             LivesChanged = pawn =>
             {
                 // A dying player's are drawn once the death has taken its own (Gameplay/PlayerDeath.cs)

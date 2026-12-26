@@ -112,12 +112,19 @@ internal sealed class Projectiles(
             {
                 if (!map.InMap(x, y))
                     return false;                   // the map's edge: as solid as a wall
+                if (LeavingItsWall(ob, x, y))
+                    continue;
                 if (TileStops(ob, x, y))
                     return false;
             }
 
         return true;
     }
+
+    // An OUTOFWALL projectile starts in the middle of the wall its shooter stands in, and that
+    // one tile never stops it
+    private static bool LeavingItsWall(Entities.Actors.Actor ob, int x, int y) =>
+        ob.Shooter is { } shooter && x == shooter.TileX && y == shooter.TileY && ob.HasFlag("OUTOFWALL");
 
     /// <summary>
     /// Whether what's on a tile (on the player's story) its box touches stops a projectile: a
@@ -161,6 +168,12 @@ internal sealed class Projectiles(
     // min..max damage (just min without a max), and with the HURTMONSTERS flag so does hitting
     // an enemy. The roll scales one US_RndT() across the range, so a 32-wide range is exactly
     // the legacy (US_RndT()>>3) + base.
+    //
+    // What a HURTMONSTERS one does to enemies can be its own: `projectile.monsterdamage` (a fixed
+    // amount, no roll) and `projectile.monsterrange` (tiles each way, whatever the enemy's
+    // radius; of several, the first in the order they were placed). A PIERCING one isn't used up
+    // by an enemy it hits: it flies on, hitting again each time it moves within range, until a
+    // wall or a player stops it or a script takes it away (game.ondamage, attacker:remove()).
     internal void Projectile(Entities.Actors.Actor ob, string[] args)
     {
         const long PROJECTILESIZE = GameConstants.ProjectileSize;
@@ -218,6 +231,9 @@ internal sealed class Projectiles(
         // player; its own side's it passes by (or bursts on, BURSTONSOLIDS above). A NOTSOLID one (Blake Stone's hanging turrets,
         // electro-spheres) it flies through, as bstone's stopped only on FL_SOLID actors.
         var monster = hit != null ? null
+            : MonsterRange(ob) is { } range
+                ? map.ShootableActorsWithin(ob.X, ob.Y, range).FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && map.StoryOf(a) == story
+                    && !a.HasFlag("NOTSOLID"))
             : ob.HasFlag("HURTMONSTERS")
                 ? map.ShootableActorsNear(ob.X, ob.Y, PROJECTILESIZE / 2).FirstOrDefault(a => !ReferenceEquals(a, ob.Shooter) && map.StoryOf(a) == story
                     && !a.HasFlag("NOTSOLID"))
@@ -227,12 +243,21 @@ internal sealed class Projectiles(
 
         if (hit != null || monster != null)
         {       // hit the player (or an enemy)
-            damage = Roll();
+            damage = hit == null ? ProjectileActions.PropertyInt(ob, "projectile.monsterdamage", -1) : -1;
+            if (damage < 0)
+                damage = Roll();
 
             if (hit != null)
                 hooks.HurtPlayer(hit, damage, ob);
             else if (damage > 0)
                 monster!.Damage((uint)damage, ob);
+
+            if (hit == null && ob.HasFlag("PIERCING"))
+            {
+                ob.TileX = (byte)(ob.X >> MapConstants.TileShift);
+                ob.TileY = (byte)(ob.Y >> MapConstants.TileShift);
+                return;
+            }
 
             // BURSTONPLAYER projectiles (Blake Stone's spit and shots) burst on the player (or
             // the enemy) as on a wall
@@ -246,6 +271,11 @@ internal sealed class Projectiles(
         ob.TileX = (byte)(ob.X >> MapConstants.TileShift);
         ob.TileY = (byte)(ob.Y >> MapConstants.TileShift);
     }
+
+    // A HURTMONSTERS projectile's `projectile.monsterrange`, in global units; null without one
+    private static long? MonsterRange(Entities.Actors.Actor ob) =>
+        ob.HasFlag("HURTMONSTERS") && ob.Properties.TryGetValue("projectile.monsterrange", out var tiles)
+            && ProjectileActions.TryParseTiles(Convert.ToString(tiles, System.Globalization.CultureInfo.InvariantCulture) ?? "", out var range) ? range : null;
 
     // A projectile against a wall (or a BURSTONSOLIDS one against a solid thing): one with a
     // Death state (rockets) blows up with its deathsound, like the legacy switch to s_boom1; the

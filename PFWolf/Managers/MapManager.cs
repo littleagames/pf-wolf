@@ -2804,6 +2804,14 @@ internal class MapManager
                 && Math.Abs((long)a.X - x) <= r && Math.Abs((long)a.Y - y) <= r)
             .OrderBy(a => Math.Max(Math.Abs((long)a.X - x), Math.Abs((long)a.Y - y)));
 
+    /// <summary>
+    /// The living (Shootable) actors nearer than <paramref name="range"/> (global units, each way)
+    /// to a point, whatever their radius, in the order they think
+    /// </summary>
+    internal IEnumerable<Entities.Actors.Monster> ShootableActorsWithin(int x, int y, long range) =>
+        _actors.OfType<Entities.Actors.Monster>().Where(a => !a.IsRemoved && a.RuntimeFlags.Has(ObjFlags.Shootable)
+            && Math.Abs((long)a.X - x) < range && Math.Abs((long)a.Y - y) < range);
+
     /// <summary>The dead (no longer Shootable) enemies within <paramref name="reach"/> (global units, each way) of a point, nearest first</summary>
     internal IEnumerable<Entities.Actors.Monster> CorpsesNear(int x, int y, long reach) =>
         _actors.OfType<Entities.Actors.Monster>().Where(a => !a.IsRemoved && !a.RuntimeFlags.Has(ObjFlags.Shootable)
@@ -3021,8 +3029,10 @@ internal class MapManager
             return;
 
         // As the original: an enemy that has never been on screen (nor patrols) does nothing
-        // while its area isn't connected to the player's (or seen from it through a see-through door)
+        // while its area isn't connected to the player's (or seen from it through a see-through door);
+        // with game-info rules.chasers-sleep off, one already after them goes on
         if (ob is Entities.Actors.Monster { SleepsOutOfReach: true } && ob.Active == ActiveType.No
+            && (session.ChasersSleep || !ob.RuntimeFlags.Has(ObjFlags.AttackMode))
             && ob.AreaNumber < Floors.NumAreas && session.Areas.AreaSeenByPlayer[ob.AreaNumber] == 0)
             return;
 

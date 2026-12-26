@@ -59,6 +59,44 @@ public class PlayerViewTests
         Assert.That((sin, cos), Is.EqualTo((0, 0x10000)));
     }
 
+    // Texels from the middle of the item's tile to the player (west and north less than 0), and the way they face
+    [TestCase(false, -40, 0, 0, true)]      // Wolf3D: from just outside its tile
+    [TestCase(false, 0, 0, 0, true)]        // stood on it
+    [TestCase(false, 20, 0, 0, true)]
+    [TestCase(true, -40, 0, 0, false)]      // stepped on: not till they're on its tile
+    [TestCase(true, -30, 0, 0, true)]       // the view point still off it
+    [TestCase(true, 0, 0, 0, false)]        // both on it: gone too far to be taken
+    [TestCase(true, 0, 0, 180, false)]      // nor by turning about there
+    [TestCase(true, 30, 0, 0, false)]
+    [TestCase(true, -30, 0, 180, false)]    // backing on, the view point's there first
+    [TestCase(true, 20, 0, 180, true)]      // ...and it's taken once that's out the other side
+    [TestCase(true, 0, 30, 90, true)]       // from the south, facing north
+    public void An_Item_Is_Taken_Near_It_Or_As_It_Is_Stepped_Onto(bool steppedOn, int east, int south, int angle, bool taken)
+    {
+        // Arrange: an item on (12, 10)
+        List<Inventory> got = [];
+        var view = new PlayerView(_map, null!, _session, new PlayerViewHooks(() => FocalLength, () => 320, (_, _, _, _, _) => { }, _ => false, got.Add));
+        var item = (Inventory)new InventoryManager(ActorDefs.Metadata("""
+            Inventory: {}
+            Food:
+              parent: Inventory
+              states:
+                Spawn: [{ sprite: FOOD, frames: [A], tics-per-frame: -1 }]
+            """)).CreateActor("Food")!;
+        item.SetPosition(12, 10);
+        _map.GetActors().AddLast(item);
+        var pawn = Player();
+        (pawn.X, pawn.Y, pawn.Angle) = (12 * Tile + Tile / 2 + east * 0x400, 10 * Tile + Tile / 2 + south * 0x400, (short)angle);
+        (pawn.TileX, pawn.TileY) = ((byte)(pawn.X >> MapConstants.TileShift), (byte)(pawn.Y >> MapConstants.TileShift));
+        _session.ItemsSteppedOn = steppedOn;
+
+        // Act
+        view.TouchItems();
+
+        // Assert
+        Assert.That(got, Has.Count.EqualTo(taken ? 1 : 0));
+    }
+
     [TestCase(15, 10, true)]        // straight ahead
     [TestCase(15, 12, true)]        // ahead, a little to the side
     [TestCase(5, 10, false)]        // behind

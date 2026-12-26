@@ -1416,10 +1416,12 @@ internal partial record Monster : Actor
 
     // How long (tics) an actor takes to react once it has noticed the player: its
     // `monster.reactiondelay: [base, divisor]`, base plus a random 0-255 over divisor (no divisor,
-    // or 0, for none). Without one, a fixed tic (as vanilla's bosses).
+    // or 0, for none). Without one, a fixed tic (as vanilla's bosses). A patroller (on its Path
+    // state) takes `monster.reactiondelay.patrol` instead, when it has one.
     private short GetReactionDelay()
     {
-        var delay = PropertyInts("monster.reactiondelay");
+        var delay = CurrentState?.StateName == "Path" && PropertyInts("monster.reactiondelay.patrol") is { Count: > 0 } patrol
+            ? patrol : PropertyInts("monster.reactiondelay");
         if (delay.Count == 0)
             return 1;
 

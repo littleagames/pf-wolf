@@ -52,6 +52,9 @@ internal sealed class LevelSetup(
         session.WeaponFramePerTic = engine.GetGameInfo().Rules.WeaponFramePerTic;
         session.ActorsDuringTurns = engine.GetGameInfo().Rules.ActorsDuringTurns;
         session.PointsFrom = engine.GetGameInfo().Rules.PointsFrom;
+        session.EnemySpace = engine.GetGameInfo().Rules.EnemySpace;
+        session.ChasersSleep = engine.GetGameInfo().Rules.ChasersSleep;
+        session.ItemsSteppedOn = engine.GetGameInfo().Rules.ItemsSteppedOn;
         session.TurningUnhurt = false;
         session.AlarmPending = false;               // nor an alarm (A_Alarm)
 

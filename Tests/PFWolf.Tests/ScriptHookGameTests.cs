@@ -38,7 +38,9 @@ public class ScriptHookGameTests
     }
 
     private const int PlayerFacingEast = 20, GuardFacingEast = 108, GuardFacingWest = 110, ToughGuardFacingWest = 500,
-        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502, SleepingGuardFacingWest = 503, PlayerFacingWest = 22, SpawnSpot = 504;
+        WaitingGuardFacingEast = 501, BlindGuardFacingEast = 502, SleepingGuardFacingWest = 503, PlayerFacingWest = 22, SpawnSpot = 504,
+        SlowPatrollerFacingWest = 505, SlowGuardFacingWest = 506, DummyFacingWest = 507, WallGunFacingWest = 508,
+        PatrollerFacingWest = 509, Ration = 510;
 
     // Prints each hook as it's called, and the player's health each second
     private const string HookScript = """
@@ -333,6 +335,173 @@ public class ScriptHookGameTests
         Assert.That(output, Has.Some.EqualTo("Killed 1 enemies"), log);
     }
 
+    // Hits the guard, then the player, then kills the guard and tries its body, two seconds in
+    private const string DamageScript = """
+        game.ondamage(function(victim, amount, attacker) print("HOOK damage " .. victim.name .. " " .. attacker.name) end)
+        game.onkill(function(victim, killer) print("HOOK kill " .. victim.name .. " " .. killer.name) end)
+        local done = false
+        game.ontick(function()
+          if done or game.time() < 140 then return end
+          done = true
+          local player, guard = game.players()[1], game.actors("Guard")[1]
+          local health, points = guard.health, player.health
+          print("HOOK alive " .. tostring(guard.shootable) .. " " .. tostring(player.shootable))
+          print("HOOK hit " .. tostring(guard:damage(3, player)) .. " " .. tostring(guard.health < health))
+          print("HOOK nothing " .. tostring(guard:damage(0, player)))
+          print("HOOK player " .. tostring(player:damage(8, guard)) .. " " .. tostring(player.health < points))
+          print("HOOK killed " .. tostring(guard:damage(1000)) .. " " .. tostring(guard.shootable))
+          print("HOOK body " .. tostring(guard:damage(1000)))
+        end)
+        """;
+
+    [Test]
+    public void A_Script_Can_Hit_An_Enemy_And_The_Player_But_Not_A_Body()
+    {
+        // Arrange: a wall right across the room between them, so nothing else hurts either
+        (int, int)[] wall = [(14, 30), (14, 31), (14, 32), (14, 33), (14, 34)];
+        var mod = WriteArena(DamageScript, wall, (11, PlayerFacingEast), (16, GuardFacingEast));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 250)).Where(line => line.StartsWith("HOOK "));
+
+        // Assert: each through the damage hook, the last dealt by itself
+        Assert.That(lines, Is.EqualTo(new[]
+        {
+            "HOOK alive true false", "HOOK damage Guard Player", "HOOK hit true true", "HOOK nothing false",
+            "HOOK damage Player Guard", "HOOK player true true",
+            "HOOK damage Guard Guard", "HOOK kill Guard Guard", "HOOK killed true false", "HOOK body false",
+        }));
+    }
+
+    // When the guard notices the player, in tics
+    private const string ReactionScript = """
+        game.ondamage(function(victim) if victim.isplayer then return 0 end end)
+        game.onsight(function(monster) print("HOOK sight " .. game.time()) end)
+        """;
+
+    [TestCase(SlowGuardFacingWest, 0, 60)]
+    [TestCase(SlowPatrollerFacingWest, 150, 220)]
+    public void A_Patroller_Can_Take_Its_Own_Time_To_React(int thing, int from, int to)
+    {
+        // Arrange: in plain sight of it from the start
+        var mod = WriteArena(ReactionScript, (11, PlayerFacingEast), (20, thing));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 300));
+
+        // Assert
+        Assert.That(int.Parse(lines.Single(line => line.StartsWith("HOOK sight "))["HOOK sight ".Length..]), Is.InRange(from, to));
+    }
+
+    // Hurts the patroller a little, or not, before it comes to the food, and says what it has once it's past
+    private const string RationScript = """
+        local health, done
+        game.ontick(function()
+          local guard = game.actors("ToughGuard")[1]
+          if not health then
+            if HURT > 0 then guard:damage(HURT) end
+            health = guard.health
+          end
+          if not done and guard.tilex <= 16 then
+            done = true
+            print("HOOK ate " .. (guard.health - health) .. " left " .. #game.actors("Ration"))
+          end
+        end)
+        """;
+
+    [TestCase(0, "HOOK ate 0 left 1")]
+    [TestCase(40, "HOOK ate 5 left 0")]
+    public void Food_For_The_Hurt_Is_Left_By_An_Enemy_In_Full_Health(int hurt, string expected)
+    {
+        // Arrange: a wall right across the room between the player and the patroller, the food on its way
+        (int, int)[] wall = [(13, 30), (13, 31), (13, 32), (13, 33), (13, 34)];
+        var mod = WriteArena(RationScript.Replace("HURT", hurt.ToString()), wall, (11, PlayerFacingEast), (18, Ration), (21, PatrollerFacingWest));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 900));
+
+        // Assert
+        Assert.That(lines, Is.EqualTo(new[] { expected }));
+    }
+
+    // Sets the guard off with a scratch a second in (guard:alert() would wake it for good), and says a few seconds on whether it has moved
+    private const string CutOffScript = """
+        local guard, x
+        game.ontick(function()
+          if not guard and game.time() >= 70 then
+            guard = game.actors("Guard")[1]
+            x = guard.x
+            guard:damage(1)
+          end
+          if x and game.time() >= 420 then
+            print("HOOK moved " .. tostring(guard.x ~= x) .. " " .. tostring(guard.alerted))
+            x = nil
+          end
+        end)
+        """;
+
+    [TestCase(null, "HOOK moved false true")]
+    [TestCase("false", "HOOK moved true true")]
+    public void An_Enemy_Shut_Off_From_The_Player_Comes_On_If_The_Game_Says(string? chasersSleep, string expected)
+    {
+        // Arrange: a wall right across, the guard's side an area of its own
+        (int, int)[] wall = [(14, 30), (14, 31), (14, 32), (14, 33), (14, 34)];
+        var mod = WriteArena(CutOffScript, wall, (11, PlayerFacingEast), (20, GuardFacingEast));
+        var file = Path.Combine(mod, "maps", "MAP01.wad");
+        var map = EcWolfMapLoader.Load(File.ReadAllBytes(file));
+        for (int y = 30; y <= 34; y++)
+            for (int x = 15; x <= 22; x++)
+                map.MapData[0][y * 64 + x] = 109;       // area 2
+        File.WriteAllBytes(file, EcWolfMapLoader.Save(map, "MAP01"));
+        if (chasersSleep != null)
+            File.WriteAllText(Path.Combine(mod, "game-info.yaml"), $"rules:\n  chasers-sleep: {chasersSleep}\n");
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 500));
+
+        // Assert
+        Assert.That(lines, Is.EqualTo(new[] { expected }));
+    }
+
+    // Fires a bolt out of the wall a second in, and prints where it is as it hits
+    private const string BoltScript = """
+        local fired = false
+        game.ondamage(function(victim, amount, attacker)
+          if attacker.name == "Bolt" then
+            local which = victim.isplayer and "player" or tostring(victim.tilex)
+            print("HOOK bolt " .. which .. " " .. amount .. " " .. string.format("%.2f", attacker.x - victim.x))
+          end
+          if victim.isplayer then return 0 end
+        end)
+        game.ontick(function()
+          if fired or game.time() < 70 then return end
+          fired = true
+          local bolt = game.actors("WallGun")[1]:spawnprojectile("Bolt", 0, "relative")
+          print("HOOK fired " .. bolt.x .. " " .. bolt.y)
+        end)
+        """;
+
+    [Test]
+    public void A_Piercing_Projectile_Flies_Out_Of_Its_Wall_And_Through_Enemies_To_The_Player()
+    {
+        // Arrange: a gun in a wall at x 20 facing west, two enemies in its way and the player past them
+        var mod = WriteArena(BoltScript, [(20, 32)], (11, PlayerFacingEast), (14, DummyFacingWest), (17, DummyFacingWest), (20, WallGunFacingWest));
+
+        // Act
+        var lines = Play(mod, new DemoStep(0, 0, 0, 300));
+
+        // Assert: from the middle of the wall; each enemy hit more than once, with no roll, from further off than usual; then the player
+        var hits = lines.Where(line => line.StartsWith("HOOK bolt ")).Select(line => line.Split(' ')).ToList();
+        var enemies = hits.Where(hit => hit[2] != "player").ToList();
+        Assert.That(lines, Has.Some.EqualTo("HOOK fired 20.5 32.5"));
+        Assert.That(enemies.Select(hit => hit[2]).Distinct(), Is.EqualTo(new[] { "17", "14" }));
+        Assert.That(enemies.Count(hit => hit[2] == "17"), Is.GreaterThan(1));
+        Assert.That(enemies.Select(hit => hit[3]).Distinct(), Is.EqualTo(new[] { "14", "7" }));      // the first hit on one that's unaware is doubled
+        var far = enemies.Max(hit => Math.Abs(double.Parse(hit[4], System.Globalization.CultureInfo.InvariantCulture)));
+        Assert.That(far, Is.GreaterThan(0.4).And.LessThan(1));
+        Assert.That(hits[^1][2], Is.EqualTo("player"));
+    }
+
     /// <summary>
     /// A mod in the work folder: MAP01 as one room (x 10-22, y 30-34) with the things given along
     /// its middle row (y 32), at their x, and the hook script
@@ -369,6 +538,20 @@ public class ScriptHookGameTests
             WaitingGuard: { parent: Guard, flags: [AMBUSH] }
             BlindGuard: { parent: Guard, flags: [BLIND] }
             SpawnSpot: { states: { Spawn: [TNT1 A -1] } }
+            SlowGuard:
+              parent: Guard
+              properties: { monster.reactiondelay: 1, monster.reactiondelay.patrol: 150 }
+            Dummy: { parent: Guard, flags: [BLIND], properties: { health: 30000 } }
+            WallGun: { states: { Spawn: [TNT1 A -1] } }
+            Ration:
+              parent: Inventory
+              states: { Spawn: [FOOD A -1] }
+              properties: { monster.pickup.heal: 5, monster.pickup.below: 100 }
+            Bolt:
+              flags: [PROJECTILE, HURTMONSTERS, PIERCING, OUTOFWALL]
+              properties: { speed: 8192, projectile.monsterdamage: 7, projectile.monsterrange: 1 }
+              states:
+                Spawn: [{ sprite: GARD, frames: [A], tics-per-frame: 3, think: "A_Projectile(30, 61)" }]
             SleepingGuard:
               parent: Guard
               states:
@@ -381,6 +564,12 @@ public class ScriptHookGameTests
               {{BlindGuardFacingEast}}: { class: BlindGuard, angles: 0 }
               {{SleepingGuardFacingWest}}: { class: SleepingGuard, angles: 180 }
               {{SpawnSpot}}: { class: SpawnSpot }
+              {{SlowPatrollerFacingWest}}: { class: SlowGuard, angles: 180, patrol: 1 }
+              {{SlowGuardFacingWest}}: { class: SlowGuard, angles: 180, patrol: 0 }
+              {{DummyFacingWest}}: { class: Dummy, angles: 180 }
+              {{WallGunFacingWest}}: { class: WallGun, angles: 180, in-wall: true }
+              {{PatrollerFacingWest}}: { class: ToughGuard, angles: 180, patrol: 1 }
+              {{Ration}}: { class: Ration }
             """);
         File.WriteAllText(Path.Combine(mod, "scripts", "hooks.lua"), script);
         return mod;

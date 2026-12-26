@@ -309,6 +309,26 @@ public class PlayerMovementTests
         Assert.That(_movement.TryMove(Player()), Is.True);
     }
 
+    [TestCase(64, 0, 0x10000, false)]    // Wolf3D's: a tile
+    [TestCase(64, 0, 0x10001, true)]
+    [TestCase(54, 0, 0xD800, false)]     // End of Destiny's, 54 texels
+    [TestCase(54, 0, 0xD801, true)]
+    [TestCase(54, 16, 0x9801, true)]     // a class's own radius still goes first
+    [TestCase(54, 16, 0x9800, false)]
+    public void Game_Info_Says_How_Near_An_Enemy_The_Player_Gets(int space, int radius, int apart, bool room)
+    {
+        // Arrange: a guard on the next tile east, its middle apart from the player's
+        _session.EnemySpace = space;
+        var guard = new Monster { Name = "Guard", Radius = radius, X = 11 * Tile + Tile / 2, Y = 10 * Tile + Tile / 2 };
+        guard.RuntimeFlags |= ObjFlags.Shootable;
+        _map.ActorAt[11, 10] = guard.Mark;
+        var pawn = Player();
+        pawn.X = guard.X - apart;
+
+        // Act / Assert
+        Assert.That(_movement.TryMove(pawn), Is.EqualTo(room));
+    }
+
     [TestCase(0, 0x10000, true)]         // no radius: the game's own box, a tile each way
     [TestCase(16, 0x10000, false)]       // a radius of 16 texels: only within it and the player's size (0x5800)
     [TestCase(16, 0x9900, false)]

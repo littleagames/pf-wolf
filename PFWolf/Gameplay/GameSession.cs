@@ -215,6 +215,15 @@ internal sealed class GameSession
     /// <summary>What has to kill an enemy for it to give its points, unless its class says (game-info rules.points-from): Monster.PaysPointsFor</summary>
     internal IReadOnlyList<string> PointsFrom = new Assets.RulesInfo().PointsFrom;
 
+    /// <summary>How near the player can walk to a living enemy without a radius, in texels (game-info rules.enemy-space): PlayerMovement.TryMove</summary>
+    internal int EnemySpace = new Assets.RulesInfo().EnemySpace;
+
+    /// <summary>An enemy never on screen stops when it's cut off from the players, even if it's after them (game-info rules.chasers-sleep): MapManager.DoActor</summary>
+    internal bool ChasersSleep = new Assets.RulesInfo().ChasersSleep;
+
+    /// <summary>An item is taken only as the player steps onto its tile (game-info rules.items-stepped-on): PlayerView.TouchItems</summary>
+    internal bool ItemsSteppedOn;
+
     /// <summary>The player can't be hurt: the view's turning by itself with the actors going on (bstone's godmode in RotateView)</summary>
     internal bool TurningUnhurt;
 

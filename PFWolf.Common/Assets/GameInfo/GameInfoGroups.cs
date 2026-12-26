@@ -340,4 +340,26 @@ public record RulesInfo
     /// this. It's the score alone: the kill and points ratios count an enemy however it died.
     /// </summary>
     public List<string> PointsFrom { get; init; } = ["player", "world", "self"];
+
+    /// <summary>
+    /// How near the player's middle can get to a living enemy's, east-west and north-south, in texels
+    /// (64 to a tile, the default: Wolf3D's MINACTORDIST). End of Destiny lets them within 54. Only
+    /// the player's own walk: an enemy still stops a tile short of them. A class with a `radius`
+    /// uses that instead.
+    /// </summary>
+    public int EnemySpace { get; init; } = 64;
+
+    /// <summary>
+    /// An enemy that has never been on screen does nothing while no open door joins its area to a
+    /// player's, even when it's already after them (Wolf3D's way, the default). Off, one that's
+    /// after them keeps coming when a door shuts between (End of Destiny).
+    /// </summary>
+    public bool ChasersSleep { get; init; } = true;
+
+    /// <summary>
+    /// An item is taken only as the player steps onto its tile: they're on it with the view point, a
+    /// third of a tile behind them, still off it (End of Destiny). Off (Wolf3D's way, the default),
+    /// it's taken from just outside its tile too, and by standing on it.
+    /// </summary>
+    public bool ItemsSteppedOn { get; init; }
 }

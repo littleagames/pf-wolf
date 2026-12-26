@@ -61,6 +61,9 @@ internal sealed class PlayerView(
                 hooks.GetBonus(item);
     }
 
+    // MINDIST: anything nearer the view point than this isn't drawn
+    const int TooNearToDraw = 0x5800;
+
     // How far from its tile's middle, east-west or north-south, a player steps before a weapon they
     // dropped is picked up as any other: past where they'd touch it, whichever way they turn
     const int DroppedReach = (int)(MapConstants.TileGlobal * 5 / 4);
@@ -101,6 +104,15 @@ internal sealed class PlayerView(
 
             bool grab = nx - 0x2000 < MapConstants.TileGlobal && ny > -MapConstants.TileGlobal / 2 && ny < MapConstants.TileGlobal / 2;
             bool seen = nx > 0 || (tx == player.TileX && ty == player.TileY);
+            // Stepped onto (game-info rules.items-stepped-on): End of Destiny takes one on the player's
+            // tile alone, and only once its view sees the tile, which it doesn't from inside it; one
+            // too near to draw counts whichever side it's on
+            if (touching && session.ItemsSteppedOn)
+            {
+                seen = tx == player.TileX && ty == player.TileY
+                    && (fromx >> MapConstants.TileShift != tx || fromy >> MapConstants.TileShift != ty);
+                grab |= nx - 0x2000 < TooNearToDraw;
+            }
             if (grab && seen)
             {
                 long dx = (tx << MapConstants.TileShift) + 0x8000 - player.X, dy = (ty << MapConstants.TileShift) + 0x8000 - player.Y;

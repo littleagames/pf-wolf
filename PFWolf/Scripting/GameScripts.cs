@@ -109,6 +109,12 @@ internal sealed partial class GameScripts(
     /// <summary>player.lives set: a player's lives have changed, to show on the status bar</summary>
     internal Action<Entities.Actors.PlayerPawn> LivesChanged { get; init; } = _ => { };
 
+    /// <summary>actor:damage for a player: hurts them as an enemy's hit does (PlayersManager.TakeDamage)</summary>
+    internal Action<Entities.Actors.PlayerPawn, int, Entities.Actors.Actor> HurtPlayer { get; init; } = (_, _, _) => { };
+
+    /// <summary>The most one actor:damage does: doubled on an enemy that's unaware, it's still a hit's worth</summary>
+    internal const int MaxScriptDamage = 10000;
+
     /// <summary>The farthest one actor:move goes, either way (4 tiles)</summary>
     internal const double MaxScriptMove = 4;
 
@@ -276,6 +282,25 @@ internal sealed partial class GameScripts(
                 ChangesTheGame(c, "actor:dropweapon");
                 return c.Return(self is Entities.Actors.PlayerPawn pawn && session.IsTargetable(pawn) && DropWeapon(pawn));
             }),
+            // actor:damage(amount[, attacker]): a hit on a living enemy or a player, dealt by the
+            // attacker (itself when left out); whether there was anything alive to hit
+            ["damage"] = Method("damage", (c, self) =>
+            {
+                ChangesTheGame(c, "actor:damage");
+                int amount = (int)Math.Clamp(NumberArg(c, 1, 0), 0, MaxScriptDamage);
+                var attacker = Arg(c, 2).Type == LuaValueType.Nil ? self : ActorArg(c, 2);
+                switch (self)
+                {
+                    case Entities.Actors.PlayerPawn pawn when amount > 0 && session.IsTargetable(pawn) && pawn.State.Health > 0:
+                        HurtPlayer(pawn, amount, attacker);
+                        return c.Return(true);
+                    case Entities.Actors.Monster monster when amount > 0 && IsShootable(monster):
+                        monster.Damage((uint)amount, attacker);
+                        return c.Return(true);
+                    default:
+                        return c.Return(false);
+                }
+            }),
             ["remove"] = Method("remove", (c, self) =>
             {
                 ChangesTheGame(c, "actor:remove");
@@ -306,6 +331,7 @@ internal sealed partial class GameScripts(
                 "tag" => c.Return(self.Tag),
                 "inwall" => c.Return(projectileActions.IsInWall(self)),
                 "removed" => c.Return(self.IsRemoved),
+                "shootable" => c.Return(IsShootable(self)),
                 "isplayer" => c.Return(self is Entities.Actors.PlayerPawn),
                 "alerted" => c.Return(self is Entities.Actors.Monster { IsAlerted: true }),
                 "vehicle" => c.Return(self is Entities.Actors.PlayerPawn { State.Vehicle: { } vehicle } ? vehicle : LuaValue.Nil),
@@ -388,6 +414,10 @@ internal sealed partial class GameScripts(
             return new(c.Return($"{self.Name} at {self.TileX},{self.TileY}"));
         });
         LuaActor.Meta = meta;
+
+        // Alive and to be hit: not a corpse, a decoration or anything gone from the level
+        static bool IsShootable(Entities.Actors.Actor actor) =>
+            !actor.IsRemoved && actor is Entities.Actors.Monster && actor.RuntimeFlags.Has(ObjFlags.Shootable);
 
         var game = new LuaTable();
         game["random"] = new LuaFunction("game.random", (c, _) =>

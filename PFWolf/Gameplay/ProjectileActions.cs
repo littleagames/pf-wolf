@@ -89,6 +89,10 @@ internal sealed class ProjectileActions(MapManager map, GameSession session, Lin
         if (extra > 0)
             speed += session.Random.RndT() * extra / 256;
 
+        // An OUTOFWALL one starts in the middle of its wall (Projectiles.ProjectileTryMove lets it out)
+        if (missile.HasFlag("OUTOFWALL") && IsInWall(ob))
+            (x, y) = ((ob.TileX << MapConstants.TileShift) + 0x8000, (ob.TileY << MapConstants.TileShift) + 0x8000);
+
         missile.X = x;
         missile.Y = y;
         missile.TileX = (byte)(x >> MapConstants.TileShift);

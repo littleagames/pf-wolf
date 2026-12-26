@@ -479,8 +479,8 @@ internal sealed class PlayerMovement(
 
         //
         // check for actors: a living actor marked on a tile near the player
-        // (MapManager.MarkActorTile), and within MinActorDist of it, blocks the move -- or, if
-        // its class gives a radius, within that and the player's own size
+        // (MapManager.MarkActorTile), and within MinActorDist of it (or game-info rules.enemy-space),
+        // blocks the move -- or, if its class gives a radius, within that and the player's own size
         //
         if (yl > 0)
             yl--;
@@ -499,7 +499,7 @@ internal sealed class PlayerMovement(
                     || actor.HasFlag("BLOCKSTILE"))      // checked with the walls above
                     continue;
 
-                long reach = actor.Reach(PLAYERSIZE, GameConstants.MinActorDist);
+                long reach = actor.Reach(PLAYERSIZE, session.EnemySpace * GameConstants.MinActorDist / GameConstants.TextureSize);
                 var deltax = ob.X - actor.X;
                 if (deltax < -reach || deltax > reach)
                     continue;

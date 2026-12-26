@@ -10,6 +10,7 @@ that reaches the middle of a tile takes what lies there, if the item's class say
 to an enemy:
 
   monster.pickup.heal: n       it gains n health (no cap: EoD's food, dog food and first aid)
+  monster.pickup.below: n      only one with less than n percent of its full health takes it (100: when hurt)
   monster.pickup.kill: true    it dies (a landmine, the death artifact)
   monster.pickup.uses: n       how many enemies it takes before it goes (1; the death artifact 4)
   monster.pickup.classes: [..] only these classes (and those derived from them) take it
@@ -49,6 +50,9 @@ internal partial record Monster
                 continue;
             if (item.Properties.TryGetValue("monster.pickup.classes", out var classes) && classes is IEnumerable<object> list
                 && World.Inventory.FindClass(Name, list.Select(c => c?.ToString() ?? "").ToArray()) == null)
+                continue;
+            if (PickupInt(item, "monster.pickup.below") is > 0 and var below
+                && Hitpoints * 100L >= (long)MapManager.GetScaledHealth(this) * below)
                 continue;
 
             if (PickupText(item, "monster.pickup.sound") is { } sound)

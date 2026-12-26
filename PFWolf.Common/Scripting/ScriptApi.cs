@@ -173,6 +173,7 @@ public static class ScriptApi
         Field("tag", "The tag on the tile it spawned on, 0 for none"),
         Field("inwall", "Whether it stands inside a wall (mapdefs in-wall: true)"),
         Field("removed", "Whether it's gone from the level"),
+        Field("shootable", "Whether it's an enemy (or anything else with health) that's alive to be hit; false for a corpse, a decoration and a player"),
         Field("isplayer", "Whether it's a player"),
         Field("alerted", "Whether it's a living enemy that's after someone (actor:alert sets one off)"),
         Field("vehicle", "For a player riding a vehicle (Gameplay/Vehicles.cs), the class of what they boarded; nil when they're on foot, and for anything else"),
@@ -211,6 +212,9 @@ public static class ScriptApi
             "Takes so many of an item from a player (all of them when left out), and returns how many it was. A weapon goes with the rounds loaded in it, and the best one left is taken up if it was in hand"),
         Method("dropweapon", "player:dropweapon()",
             "The player puts the weapon in hand down where they stand, as the drop weapon key does, with a weapon-limit or without; false if it can't be (the knife, their last weapon, one with no Spawn state, a match whose weapons stay on the map)"),
+        Method("damage", "actor:damage(amount[, attacker])",
+            "Hits an enemy or a player for so much (at most 10000), dealt by the attacker (itself when left out: no one gets the points a player's kill gives), whose damagetype property picks the death state. "
+            + "As any hit: an enemy not after anyone yet takes double, game.ondamage has its say, and killed, it runs game.onkill before this returns. False if there was nothing alive to hit"),
         Method("remove", "actor:remove()", "Takes it off the level (not a player: removing one does nothing)"),
         Method("particles", "actor:particles(name[, changes])",
             "Throws out a burst from a particles.yaml emitter (or of a particle type) where it is, at its height and turned by the way it faces, with changes as game.particles's; how many were thrown out"),
