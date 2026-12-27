@@ -84,6 +84,7 @@ public class PlayerStatsTests
         public readonly GameSession Session = new();
         public readonly InventoryManager Inventory = new(ActorDefs.Metadata(Yaml));
         public readonly PlayerStats Stats;
+        public readonly StatusBarDrawing Bar;
         public int GodMode { get => Session.GodMode; set => Session.GodMode = (byte)value; }
         public bool Demo { get => Session.DemoPlayback; set => Session.DemoPlayback = value; }
         public double Skill = 1;
@@ -106,6 +107,7 @@ public class PlayerStatsTests
 
             var bar = new StatusBarDrawing(null!, null, null!, null!, Inventory, null!, null!, null!, Session,
                 new Configuration.GameSettings(), new StatusBarHooks(map => map, (text, _, _) => [text]));
+            Bar = bar;
             var classes = new PlayerClassRules(null!, Inventory, Session);
             var weapons = new PlayerWeapons(Inventory, null!, bar, Session, new PlayerWeaponsHooks(_ => { }));
             Stats = new PlayerStats(null!, null!, null!, Inventory, bar, classes, weapons, Session,
@@ -419,6 +421,30 @@ public class PlayerStatsTests
         Assert.That(rig.Inventory.Has("GreenArmor"), Is.False);         // worn, not held
         Assert.That((rig.Player.Armor, rig.Player.ArmorPercent), Is.EqualTo(((short)100, (short)33)));
         Assert.That((rig.Player.Weapon, rig.Player.ChosenWeapon), Is.EqualTo(("Pistol", "Pistol")));
+    }
+
+    [TestCase(true, false, 1)]        // one roll, for which face
+    [TestCase(false, false, 0)]       // a game with no bored faces: its random numbers left alone
+    [TestCase(true, true, 0)]          // nor with others playing
+    public void Standing_Still_Past_The_Waiting_Tics_Rolls_For_A_Bored_Face(bool hasFaces, bool coop, int rolls)
+    {
+        // Arrange: exactly 30 seconds still
+        var rig = new Rig();
+        rig.Session.SetGameMode(coop ? GameMode.Coop : GameMode.Single);
+        rig.Bar.StatusBar = new Assets.StatusBarAsset(new() { ["face"] = new Assets.StatusBarElement { Waiting = hasFaces ? ["WAIT0", "WAIT1"] : [] } });
+        rig.Session.Tics = 1;
+        rig.Player.WaitingTics = 2099;
+        rig.Player.FaceCount = 50;
+        int before = rig.Session.Random.RndIndex;
+        rig.Stats.TickWaitingFace();
+        Assert.That(rig.Session.Random.RndIndex, Is.EqualTo(before));
+
+        // Act: a tic more
+        rig.Stats.TickWaitingFace();
+
+        // Assert: the bored face stays for a whole count
+        Assert.That(rig.Session.Random.RndIndex - before, Is.EqualTo(rolls));
+        Assert.That(rig.Player.FaceCount, Is.EqualTo(rolls == 1 ? 0 : 50));
     }
 
     [Test]

@@ -248,6 +248,10 @@ Work through it per game where a line says so: **W** = `wolf3d`, **A** = `wolf3d
 - [ ] **(never tried)** SD: plays to its last level and ends; map end-message; attract loop skips
       missing demos.
 - [ ] Moody Lights's RedLight in Spear is separate (mod is wolf3d-only: check it isn't offered).
+- [ ] God mode face (`god`, statusbar.yaml `god`) at every health, BJ's own back with it off; the
+      bored face after 30 seconds without walking (`waiting`; turning doesn't count as moving);
+      the "How tough are you?" picture over the skills. All three seen 2026-12-25 in scripted runs
+      of S at full health; **(never tried)** by hand, in SD, or god mode at low health.
 - [ ] I+D easter egg (game-info `menu-easter-eggs`): main menu → View Scores, leave it by
       pressing I and D together → the id guys picture in its own palette, held until I and D
       are let go and another key is pressed, then the main menu again. Pressed by hand on a real

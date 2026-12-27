@@ -90,6 +90,7 @@ internal sealed class PlayerState
     public Actors.Actor? LastAttacker;      // whoever last hurt them: the death turn and the dead face
     public string? GrinSound;               // the pickup sound the face grins through
     public int FaceCount, FaceTimes;
+    public int WaitingTics;                   // how long since they moved: the bored face (PlayerStats.TickWaitingFace)
     public Actors.Actor? WeaponSprite;      // the weapon in hand, run through its states
     public int WeaponLowered;               // how far the weapon in hand is put away, 0 (up) to WeaponInHand.LoweredFully; never saved
     public int WeaponCharge;                // tics until a weapon.chargetics weapon can fire again

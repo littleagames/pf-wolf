@@ -107,6 +107,29 @@ internal sealed class PlayerStats(
         }
     }
 
+    /// <summary>
+    /// Makes a funny face if BJ hasn't moved for a while (Spear of Destiny's; statusbar.yaml
+    /// waiting, waiting-tics), as its PlayLoop did each frame. Only playing alone: the roll and
+    /// the face's count restarting are part of the game that every machine plays alike.
+    /// </summary>
+    internal void TickWaitingFace()
+    {
+        if (session.GameMode != GameMode.Single || PlayerState.Health <= 0)
+            return;
+        PlayerState.WaitingTics += (int)session.Tics;
+        if (statusBar.StatusBar.Get("face") is not { } face || PlayerState.WaitingTics <= face.WaitingTics)
+            return;
+
+        PlayerState.WaitingTics = 0;
+        var pics = statusBar.WaitingPics();
+        if (pics.Count == 0)
+            return;             // no face, no roll: the other games' random numbers are left alone
+        var pic = pics[session.Random.RndT() % pics.Count];
+        if (!statusBar.StatusBarHidden)
+            statusBar.StatusDrawFace(pic);
+        PlayerState.FaceCount = 0;
+    }
+
     /*
     ===============
     =

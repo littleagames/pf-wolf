@@ -42,8 +42,8 @@ public static class StatusBarSchema
         (new("armor", "The armor"), Number),
         (new("ammo", "The ammo of the weapon in hand"), [.. Number, "only-with-ammo", "item"]),
         (new("clip", "The rounds in the weapon in hand's magazine (weapon.magazine)"), Number),
-        (new("face", "The player's face: by health, grinning, wincing, dead"),
-            [.. Placed, .. Box, "faces", "dead", "killed-by", "grin", "ouch", "ouch-damage"]),
+        (new("face", "The player's face: by health, grinning, wincing, in god mode, bored, dead"),
+            [.. Placed, .. Box, "faces", "dead", "killed-by", "grin", "ouch", "ouch-damage", "god", "waiting", "waiting-tics"]),
         (new("keys", "The keys: each key class's statusbarslot, as pictures or colored squares"),
             [.. Placed, "spacing", "spacing-x", "rows", "column-spacing", "size", "key-pics"]),
         (new("weapon", "The weapon in hand's picture (its inventory.icon)"), Placed),
@@ -144,6 +144,8 @@ public static class StatusBarSchema
             "box-fill" => Choice(field, ["bar"]),
             "dead" or "grin" or "ouch" or "ready" or "wait" or "lit" or "dim" or "heart-good" or "heart-bad" or "heart-off"
                 => FieldSchema.Value(field.Key, FieldType.Text, field.Description, hint: FieldHint.Picture),
+            "god" or "waiting"
+                => FieldSchema.List(field.Key, field.Description, FieldSchema.Value("", FieldType.Text, "A picture", hint: FieldHint.Picture)),
             "killed-by" => FieldSchema.Entries("killed-by", field.Description,
                 FieldSchema.Value("", FieldType.Text, "The face, for this class", hint: FieldHint.Picture)),
             "weapon-pics" => FieldSchema.Entries("weapon-pics", field.Description,

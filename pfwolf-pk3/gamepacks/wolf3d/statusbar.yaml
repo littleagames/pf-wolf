@@ -74,6 +74,12 @@ face:
   # Shown on a hit of more than ouch-damage, where the game has the picture (Spear of Destiny)
   ouch: STFOUCH0
   ouch-damage: 30
+  # At every health in god mode, where the game has the pictures (Spear of Destiny)
+  god: [STFGOD0, STFGOD1, STFGOD2]
+  # One of these, at random, after waiting-tics (30 seconds) without moving, where the game has
+  # the pictures (Spear of Destiny)
+  waiting: [STFWAIT0, STFWAIT1]
+  waiting-tics: 2100
 health:
   x: 168
   y: 16

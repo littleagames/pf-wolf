@@ -282,6 +282,9 @@ internal sealed class PlayerMovement(
         //
         // ZERO FUNNY COUNTER IF MOVED!
         //
+        if (speed != 0)
+            session.PlayerState.WaitingTics = 0;
+
         session.PlayerState.ThrustSpeed += speed;
         //
         // moving bounds speed

@@ -72,6 +72,29 @@ public class PlayerMovementTests
         Assert.That(_session.PlayerState.AngleFrac, Is.EqualTo(5));
     }
 
+    [TestCase(20, 0, 500)]      // turning isn't moving
+    [TestCase(0, -20, 0)]
+    public void Walking_Starts_The_Wait_For_The_Bored_Face_Again(int turn, int walk, int still)
+    {
+        // Arrange
+        var pawn = Player();
+        TrigTables.BuildTables();
+        typeof(MapManager).GetField("mapsegs", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(_map, Enumerable.Range(0, MapManager.LevelPlanes).Select(_ => new ushort[MapConstants.ClassicMapArea]).ToArray());
+        typeof(MapManager).GetField("_floors", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(_map, new FloorCodes(107, 45, 106, -1, 162));
+        typeof(MapManager).GetField("_levelMapData", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .SetValue(_map, new Assets.MapObjectTranslationAsset());       // no triggers to step onto
+        _session.PlayerState.WaitingTics = 500;
+        _session.PlayerInput.Begin(new TicCmd { ControlX = turn, ControlY = walk });
+
+        // Act
+        _movement.ControlMovement(pawn);
+
+        // Assert
+        Assert.That(_session.PlayerState.WaitingTics, Is.EqualTo(still));
+    }
+
     [Test]
     public void Turning_Wraps_Round()
     {

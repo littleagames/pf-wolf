@@ -21,6 +21,7 @@ namespace PFWolf.Gameplay;
 /// <param name="LevelBonuses">Bonuses for getting all of something on the level (Gameplay/LevelBonuses.cs)</param>
 /// <param name="TickScore">The score box's number climbing to the score (statusbar.yaml score count-up), the tics gone by</param>
 /// <param name="TimeScale256">The share of the time the world gets this frame, in 256ths: the slowest of every player's running powerup.timescale (Gameplay/Powerups.cs)</param>
+/// <param name="TickWaitingFace">The status bar's bored face, once the player's stood still long enough (Gameplay/PlayerStats.cs)</param>
 internal sealed record LevelLoopHooks(
     Func<bool> DemoTesting,
     Action<uint> TickPlayerBodies,
@@ -39,7 +40,8 @@ internal sealed record LevelLoopHooks(
     Action<uint>? TickPlacedSounds = null,
     LevelBonuses? LevelBonuses = null,
     Action<int>? TickScore = null,
-    Func<int>? TimeScale256 = null);
+    Func<int>? TimeScale256 = null,
+    Action? TickWaitingFace = null);
 
 /// <summary>
 /// Playing a level, a frame at a time until it ends (PlayLoop): the controls, everyone's
@@ -68,7 +70,6 @@ internal sealed class LevelLoop(
     GameSession session,
     LevelLoopHooks hooks)
 {
-    internal int FunnyTicCount;
 
     // A slowed world's part of a tic left over from the last frame, in 256ths (Powerups.WorldTics):
     // from 0 at each level start, so demos and games with others play it alike
@@ -96,7 +97,6 @@ internal sealed class LevelLoop(
         session.PlayState = PlayState.StillPlaying;
         frame.LastTimeCount = (int)GameEngineManager.GetTimeCount();
         frame.FrameOn = 0;
-        FunnyTicCount = 0;
         worldTicCarry = 0;
         input.InitButtonState();
         if (!netPlay.NetJoinResume)             // (just joined mid-level: kept as the host had them)
@@ -105,6 +105,7 @@ internal sealed class LevelLoop(
             {
                 p.AngleFrac = 0;
                 p.FaceCount = 0;
+                p.WaitingTics = 0;
                 p.Input.Reset();
             }
         }
@@ -241,6 +242,9 @@ internal sealed class LevelLoop(
 
             if (!worldPaused && !puzzlePaused)
             {
+                if (!leaving)
+                    hooks.TickWaitingFace?.Invoke();    // a funny face if BJ hasn't moved for a while
+
                 // the level's clock is the world's, slowed with it (a time-limit, animations)
                 session.GameState.TimeCount += (int)WorldTics;
                 session.GameState.PlayTime += (int)session.Tics;

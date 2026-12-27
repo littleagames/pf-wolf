@@ -334,6 +334,9 @@ internal sealed class StatusBarDrawing(
             return powerupFace;     // a power-up's own (End of Destiny's god mode face)
         if (player.Health != 0 && classFace != null)
             return classFace;
+        if (player.Health != 0 && session.GodMode != 0 && face.God.Count > 0
+            && face.God[player.FaceFrame % face.God.Count] is var god && HasPic(god))
+            return god;
         if (player.Health != 0)
         {
             int health = player.Health;
@@ -358,6 +361,17 @@ internal sealed class StatusBarDrawing(
             return ClassFace("player.faceouch");
         return StatusBar.Get("face")?.Ouch is { Length: > 0 } ouch ? ouch : null;
     }
+
+    // Spear of Destiny's faces are in Wolf3D's layout too, which hasn't got the pictures (a test's
+    // layout has no assets to look in)
+    bool HasPic(string pic) => assets?.Exists<GraphicAsset>(pic) ?? true;
+
+    /// <summary>
+    /// The bored faces (statusbar.yaml waiting) the game has the pictures for; none for a player
+    /// class with its own face
+    /// </summary>
+    internal IReadOnlyList<string> WaitingPics() =>
+        StatusBar.Get("face") is { Waiting.Count: > 0 } face && ClassFace("player.face") == null ? [.. face.Waiting.Where(HasPic)] : [];
 
     /// <summary>
     /// One of the player class's face properties (player.face and the rest), its part in the

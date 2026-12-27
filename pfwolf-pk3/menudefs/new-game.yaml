@@ -19,7 +19,7 @@ fit-items:
   min-rows: 3
   max-rows: 8
   grow: [ "window" ]
-  move: [ "title" ]
+  move: [ "title", "title-picture" ]
 components:
   -
     id: "background"
@@ -32,7 +32,14 @@ components:
   -
     id: "title"
     type: "Label"
+    game-packs: [ "*", "!spear" ]
     params: { text: "$STR_HOWTOUGH", x: 70, y: 68, color: "READHCOLOR" }
+  -
+    # Spear of Destiny's is a picture
+    id: "title-picture"
+    type: "Graphic"
+    game-packs: [ "spear" ]
+    params: { name: "c_howtough", x: 70, y: 68 }
   -
     id: "window"
     type: "Window"

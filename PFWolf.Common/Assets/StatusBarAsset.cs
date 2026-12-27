@@ -113,6 +113,22 @@ public class StatusBarElement
     /// <summary>face: how much one hit has to take (more than this) for <see cref="Ouch"/></summary>
     public int OuchDamage { get; set; } = 30;
 
+    /// <summary>
+    /// face: Spear of Destiny's god mode faces, looked around through at every health while god
+    /// mode is on; only when the game has the pictures
+    /// </summary>
+    public List<string> God { get; set; } = [];
+
+    /// <summary>
+    /// face: Spear of Destiny's bored faces, one of them picked at random once the player hasn't
+    /// moved for <see cref="WaitingTics"/> (playing alone), until the face next looks round; only
+    /// when the game has the pictures
+    /// </summary>
+    public List<string> Waiting { get; set; } = [];
+
+    /// <summary>face: how long without moving before a <see cref="Waiting"/> face, in tics (70 a second)</summary>
+    public int WaitingTics { get; set; } = 2100;
+
     /// <summary>Any part: placed on the top status bar (statusbar.yaml top) instead of the bottom one</summary>
     public bool Top { get; set; }
 

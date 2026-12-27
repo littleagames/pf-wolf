@@ -286,7 +286,7 @@ internal static partial class GameHost
             () => { ZoneAmbience.Tick(); ZoneReverb.Tick(); },
             () => demoTracer.AfterFrame(), () => LevelTimer.Tick(), () => playScreen.ShowQuickInstructions(), () => destructibleWalls.Tick(),
             particles.Tick, particles.Reset, Puzzles, TickPlacedSounds, LevelBonuses, tics => statusBarDrawing.TickScore(tics),
-            WorldTimeScale256));
+            WorldTimeScale256, () => playerStats.TickWaitingFace()));
 
     // The slowest of every player's running powerup.timescale, in 256ths (Gameplay/Powerups.cs)
     static int WorldTimeScale256()

@@ -260,9 +260,9 @@ public class StatusBarDrawingTests
             "player.face": DOGHEAD
         """;
 
-    private static (StatusBarDrawing Bar, Entities.PlayerState Player) FaceBar(string playerClass, int health = 100)
+    private static (StatusBarDrawing Bar, Entities.PlayerState Player) FaceBar(string playerClass, int health = 100, GameSession? session = null)
     {
-        var session = new GameSession();
+        session ??= new GameSession();
         var bar = new StatusBarDrawing(null!, null, null!, null!, new InventoryManager(ActorDefs.Metadata(ClassesYaml)), null!, null!, null!,
             session, new Configuration.GameSettings(), new StatusBarHooks(map => map, (text, _, _) => [text]));
         var face = new Assets.StatusBarElement
@@ -270,11 +270,36 @@ public class StatusBarDrawingTests
             Faces = [new() { Health = 50, Pics = ["FACE1A", "FACE1B", "FACE1C"] }, new() { Health = 1, Pics = ["FACE2A"] }],
             Dead = "FACE8A",
             Ouch = "OUCH",
+            God = ["GOD0", "GOD1", "GOD2"],
+            Waiting = ["WAIT0", "WAIT1"],
         };
         bar.StatusBar = new Assets.StatusBarAsset(new() { ["face"] = face });
         session.PlayerState.PlayerClass = playerClass;
         session.PlayerState.Health = (short)health;
         return (bar, session.PlayerState);
+    }
+
+    [TestCase(100, 0, "GOD0")]
+    [TestCase(5, 2, "GOD2")]        // the same at any health
+    [TestCase(0, 1, "FACE8A")]      // killed outright
+    public void God_Mode_Has_Its_Own_Faces(int health, int frame, string pic)
+    {
+        // Arrange
+        var session = new GameSession { GodMode = 1 };
+        var (bar, player) = FaceBar("Player", health, session);
+        player.FaceFrame = (short)frame;
+
+        // Act / Assert
+        Assert.That(bar.FacePic(), Is.EqualTo(pic));
+    }
+
+    [Test]
+    public void A_Class_Face_Stays_In_God_Mode_And_Doesnt_Get_Bored()
+    {
+        var (bar, _) = FaceBar("GuardPlayer", session: new GameSession { GodMode = 1 });
+        Assert.That(bar.FacePic(), Is.EqualTo("GUARDLEFT"));
+        Assert.That(bar.WaitingPics(), Is.Empty);
+        Assert.That(FaceBar("Player").Bar.WaitingPics(), Is.EqualTo(new[] { "WAIT0", "WAIT1" }));
     }
 
     [Test]
