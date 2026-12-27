@@ -7,9 +7,11 @@ namespace PFWolf.SaveGames;
 /// <summary>What saving and loading the game needs from the game</summary>
 /// <param name="RunLoadSaveScreen">The load or save screen (Ui/LoadSaveScreen.cs), saving or not; its menu result</param>
 /// <param name="MenuLoaded">A game was loaded from the menu: start it, and "Read This!" back to its normal color</param>
+/// <param name="LevelRestored">A quickload has put its level back with play going on: start it as a loaded one, as the game loop does the others</param>
 internal sealed record GameSavesHooks(
     Func<bool, int> RunLoadSaveScreen,
-    Action MenuLoaded);
+    Action MenuLoaded,
+    Action LevelRestored);
 
 /// <summary>
 /// Saving and loading the game in progress: the save's header, thumbnail and body (the game,
@@ -421,11 +423,8 @@ internal sealed class GameSaves(
         //
         if (quick != 0)
         {
-            session.LoadedGame = true;
             session.ShowQuickInstructions = false;    // a new game's, not a loaded one's
-            var loaded = LoadTheGame(QuickSavePath, 0, 0);
-            session.LoadedGame = false;
-            if (!loaded)
+            if (!LoadInPlace(() => LoadTheGame(QuickSavePath, 0, 0)))
                 return 0;
             session.QuickSaveUsed = true;
 
@@ -436,6 +435,21 @@ internal sealed class GameSaves(
         }
 
         return hooks.RunLoadSaveScreen(false);
+    }
+
+    /// <summary>
+    /// A load that play goes straight on from, without the game loop that starts every other
+    /// loaded level: the level's started here, or the scripts wouldn't hear of it (game.onlevel,
+    /// and game.onactorspawn from then on). Whether it loaded.
+    /// </summary>
+    internal bool LoadInPlace(Func<bool> load)
+    {
+        session.LoadedGame = true;
+        bool loaded = load();
+        if (loaded)
+            hooks.LevelRestored();
+        session.LoadedGame = false;
+        return loaded;
     }
 
     /// <summary>

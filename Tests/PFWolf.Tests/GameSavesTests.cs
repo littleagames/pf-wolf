@@ -13,7 +13,35 @@ public class GameSavesTests
         _screens.Clear();
         _saves = new GameSaves(null!, new AssetManager(), null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             null!, null!, null!, null!, new Configuration.GameSettings { ViewSize = 15 }, _session,
-            new GameSavesHooks(saving => { _screens.Add(saving); return 1; }, () => { }));
+            new GameSavesHooks(saving => { _screens.Add(saving); return 1; }, () => { }, () => _restored.Add(_session.LoadedGame)));
+        _restored.Clear();
+    }
+
+    // Whether the game was still a loaded one, each time a quickload's level was started
+    private readonly List<bool> _restored = [];
+
+    [Test]
+    public void A_Quickload_Starts_Its_Level_As_A_Loaded_One()
+    {
+        // Act
+        bool loaded = _saves.LoadInPlace(() => _session.LoadedGame);
+
+        // Assert
+        Assert.That(loaded, Is.True);
+        Assert.That(_restored, Is.EqualTo(new[] { true }));
+        Assert.That(_session.LoadedGame, Is.False);
+    }
+
+    [Test]
+    public void A_Quickload_That_Fails_Starts_No_Level()
+    {
+        // Act
+        bool loaded = _saves.LoadInPlace(() => false);
+
+        // Assert
+        Assert.That(loaded, Is.False);
+        Assert.That(_restored, Is.Empty);
+        Assert.That(_session.LoadedGame, Is.False);
     }
 
     [Test]
@@ -40,7 +68,7 @@ public class GameSavesTests
     private GameSaves WithScripts(string? answer, List<string> asked) =>
         new(null!, new AssetManager(), null!, null!, null!, null!, null!, null!, null!, null!, null!, null!, null!,
             null!, null!, null!, null!, new Configuration.GameSettings { ViewSize = 15 }, _session,
-            new GameSavesHooks(_ => 1, () => { }))
+            new GameSavesHooks(_ => 1, () => { }, () => { }))
         {
             AskScripts = kind => { asked.Add(kind); return answer; },
         };

@@ -459,7 +459,8 @@ internal static partial class GameHost
                 // CHANGE "READ THIS!" TO NORMAL COLOR
                 //
                 FindHelpItem(MainMenu)?.Active = 1;
-            }))
+            },
+            () => levelLoop.StartLevel("loaded")))
     {
         TimedSwitches = TimedSwitches,
         PuzzleSwitches = PuzzleSwitches,

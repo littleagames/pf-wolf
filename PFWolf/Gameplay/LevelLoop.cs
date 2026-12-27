@@ -78,7 +78,8 @@ internal sealed class LevelLoop(
     internal uint WorldTics { get; private set; }
 
     /// <summary>
-    /// A level's built and about to be played (GameLoop, PlayDemo, RecordDemo, before PlayLoop):
+    /// A level's built and about to be played (GameLoop, PlayDemo, RecordDemo, before PlayLoop; a
+    /// quickload, during it):
     /// nothing's left over the view from the last level, life or saved game, then the scripts'
     /// level hooks run, so what they show stays up as play starts
     /// </summary>
