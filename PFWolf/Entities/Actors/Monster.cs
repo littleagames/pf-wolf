@@ -1818,6 +1818,12 @@ internal partial record Monster : Actor
     /// </summary>
     internal string? BlowType;
 
+    /// <summary>
+    /// The blow being dealt now makes no noise, though the player's weapon isn't a silent one (a
+    /// silent A_FireBullet: Midnight Assault's scoped rifle); set around that one blow
+    /// </summary>
+    internal bool SilentBlow;
+
     /// <summary>The killing blow's damage type: see DEATH STATES; null for none</summary>
     internal string? KillingDamageType(Entities.Actors.Actor? attacker) =>
         BlowType is { Length: > 0 } blow ? blow : DamageTypeOf(InventoryManager, attacker);
@@ -2157,8 +2163,9 @@ internal partial record Monster : Actor
         if (source is Monster or PlayerPawn && !ReferenceEquals(source, this) && IsTargetable(source) && !IsAllyOf(source))
             _target = source;
 
-        // A silent weapon (weapon.silent, Blake Stone's auto-charge pistol) doesn't alert anyone
-        if (!(attacker is PlayerPawn && PlayerWeaponIsSilent()))
+        // A silent weapon (weapon.silent, Blake Stone's auto-charge pistol) or shot (A_FireBullet's
+        // "silent") doesn't alert anyone
+        if (!SilentBlow && !(attacker is PlayerPawn && PlayerWeaponIsSilent()))
             MadeNoise = true;
 
         if (!RuntimeFlags.Has(ObjFlags.AttackMode))

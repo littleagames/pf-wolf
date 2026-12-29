@@ -140,14 +140,25 @@ internal sealed class PlayerAttacks(
 
     /// <summary>
     /// A player's shot or blow lands on an enemy, or (deathmatch) another player; or on a decoy
-    /// (Prop Hunt: a decoration that wasn't a prop), which costs the shooter DecoyShare of it
+    /// (Prop Hunt: a decoration that wasn't a prop), which costs the shooter DecoyShare of it.
+    /// A silent shot's hit makes no noise either (a silent weapon's never does).
     /// </summary>
-    internal void HitShotTarget(Entities.Actors.Actor target, uint damage)
+    internal void HitShotTarget(Entities.Actors.Actor target, uint damage, bool silent = false)
     {
         if (target is Entities.Actors.PlayerPawn pawn)
             hooks.HurtPlayer(pawn, (int)damage, session.Player);
         else if (target is Entities.Actors.Monster monster)
-            monster.Damage(damage, session.Player);
+        {
+            monster.SilentBlow = silent;
+            try
+            {
+                monster.Damage(damage, session.Player);
+            }
+            finally
+            {
+                monster.SilentBlow = false;
+            }
+        }
         else if (hooks.IsDecoy?.Invoke(target) == true)
             hooks.HurtPlayer(session.Player, Math.Max(1, (int)damage / DecoyShare), target);
     }
@@ -465,7 +476,7 @@ internal sealed class PlayerAttacks(
     /// <summary>
     /// One shot that hits the closest target in its sights, with a clear line to it, for min..max
     /// whatever the distance, never missing (Midnight Assault's FireBullet, as its zoomed sniper
-    /// rifle's 400-499). Silent: no one hears it.
+    /// rifle's 400-499). Silent: no one hears it, or its hit.
     /// <para/>
     /// The weapon in hand can change what a hit does (End of Destiny's stealth rifle):
     /// `weapon.spares` names an actor flag (BOSS) whose holders it doesn't hurt at all, and with
@@ -494,12 +505,12 @@ internal sealed class PlayerAttacks(
             {
                 int dist = map.TileDistance(closest, session.Player);
                 if (dist <= killRange && closest is Entities.Actors.Monster victim)
-                    HitShotTarget(victim, (uint)Math.Max((int)victim.Hitpoints, 1));
+                    HitShotTarget(victim, (uint)Math.Max((int)victim.Hitpoints, 1), silent);
                 return;
             }
         }
 
-        HitShotTarget(closest, PlayerDamage(Roll()));
+        HitShotTarget(closest, PlayerDamage(Roll()), silent);
         HitPuff(closest);
     }
 
