@@ -1,4 +1,5 @@
 # Builds items.json for the work list page (index.html beside this) from the Markdown lists:
+# docs/dev/release-tests.md (the next release's short list),
 # docs/dev/todo.md, docs/dev/manual-testing.md put into docs/dev/test-plan.md's sessions, and each
 # -GameFolders folder's TO-DO.md and TEST-PLAN.md.
 #
@@ -74,6 +75,16 @@ function Add-Section($tab, $title, $hint, $kind, $items) {
 
 $tabs = @()
 
+# 0. The short list to do by hand before the next release
+if (Test-Path "$docs\release-tests.md") {
+    $lines = [IO.File]::ReadAllLines("$docs\release-tests.md", $utf8)
+    $tab = New-Tab 'release' ($lines[0] -replace '^# ', '' -replace ':.*$', '')
+    foreach ($s in (Read-List $lines)) {
+        Add-Section $tab $s.h2 $s.hint 'test' @($s.items | ForEach-Object { New-Item2 'r' $_ '' $false })
+    }
+    $tabs += $tab
+}
+
 # 1. The engine's to-do
 $tab = New-Tab 'engine' 'Engine to-do'
 foreach ($s in (Read-List ([IO.File]::ReadAllLines("$docs\todo.md", $utf8)))) {
@@ -112,7 +123,7 @@ foreach ($s in (Read-List ([IO.File]::ReadAllLines("$docs\manual-testing.md", $u
     foreach ($i in $s.items) {
         $isNew = -not $old[$i.text]
         $n = Get-Session $s $isNew
-        $group = @(($s.h2 -replace '^Part 3: ', ''), $s.h3, $i.group | Where-Object { $_ }) -join ' · '
+        $group = @(($s.h2 -replace '^Part 3: ', ''), $s.h3, $i.group | Where-Object { $_ }) -join " $([char]0xB7) "
         if (-not $sessions[$n]) { $sessions[$n] = New-Object Collections.ArrayList }
         [void]$sessions[$n].Add((New-Item2 't' $i $group $isNew))
     }
