@@ -4,14 +4,22 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using PFWolf.Editor.Data;
 using PFWolf.Editor.Editing;
+using PFWolf.Editor.Rendering;
 
 namespace PFWolf.Editor.ViewModels;
 
-/// <summary>A palette entry as listed, with its picture</summary>
-public sealed record PaletteItem(PaletteEntry Entry, Bitmap? Icon)
+/// <summary>A palette entry as listed, with its picture, or a floor code's color and number as the map shows them</summary>
+public sealed record PaletteItem(PaletteEntry Entry, Bitmap? Icon, FloorMark? Floor = null)
 {
+    public bool HasSwatch => Floor != null;
+    public IBrush? Swatch => Floor is { } mark ? FloorCodeBrushes.Swatch(mark) : null;
+    public string? SwatchLabel => Floor?.Label;
+
     public string Label => Entry.Label;
     public string Group => Entry.Group;
+
+    // What a screen reader calls it in the list
+    public override string ToString() => Label;
 }
 
 /// <summary>

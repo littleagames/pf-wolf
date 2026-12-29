@@ -52,6 +52,7 @@ public sealed class MapCanvas : Control
     public static readonly StyledProperty<bool> ShowTagsProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowTags));
     public static readonly StyledProperty<bool> ShowZonesProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowZones));
     public static readonly StyledProperty<bool> ShowStoriesProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowStories));
+    public static readonly StyledProperty<bool> ShowFloorCodesProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowFloorCodes));
     public static readonly StyledProperty<bool> ShowGridProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowGrid), true);
     public static readonly StyledProperty<Camera3D?> CameraProperty = AvaloniaProperty.Register<MapCanvas, Camera3D?>(nameof(Camera));
     public static readonly StyledProperty<bool> ShowCameraProperty = AvaloniaProperty.Register<MapCanvas, bool>(nameof(ShowCamera));
@@ -60,7 +61,7 @@ public sealed class MapCanvas : Control
     static MapCanvas()
     {
         AffectsRender<MapCanvas>(TilesProperty, ArtProperty, ShowWallsProperty, ShowThingsProperty, ShowFlatsProperty,
-            ShowHeightsProperty, ShowTagsProperty, ShowZonesProperty, ShowStoriesProperty, ShowGridProperty, ShowCameraProperty, OverlayProperty);
+            ShowHeightsProperty, ShowTagsProperty, ShowZonesProperty, ShowStoriesProperty, ShowFloorCodesProperty, ShowGridProperty, ShowCameraProperty, OverlayProperty);
         FocusableProperty.OverrideDefaultValue<MapCanvas>(true);
         ClipToBoundsProperty.OverrideDefaultValue<MapCanvas>(true);
     }
@@ -77,6 +78,9 @@ public sealed class MapCanvas : Control
 
     /// <summary>The thing-story plane (plane 6): each tile's set story, with its number</summary>
     public bool ShowStories { get => GetValue(ShowStoriesProperty); set => SetValue(ShowStoriesProperty, value); }
+
+    /// <summary>The floor codes (plane 0): each its own color and number, with a line where two areas meet without a door</summary>
+    public bool ShowFloorCodes { get => GetValue(ShowFloorCodesProperty); set => SetValue(ShowFloorCodesProperty, value); }
     public bool ShowGrid { get => GetValue(ShowGridProperty); set => SetValue(ShowGridProperty, value); }
 
     /// <summary>The 3D view's camera, drawn on the map while <see cref="ShowCamera"/> is set; V puts it on the tile under the pointer</summary>
@@ -116,7 +120,7 @@ public sealed class MapCanvas : Control
     private (int X, int Y) _hover = (-1, -1);
 
     private static readonly IBrush Backdrop = new SolidColorBrush(Color.FromRgb(24, 24, 28));
-    private static readonly IBrush FloorBrush = new SolidColorBrush(Color.FromRgb(56, 56, 60));
+    private static readonly IBrush FloorBrush = new SolidColorBrush(FloorCodeBrushes.FloorColor);
     private static readonly IBrush BuriedBrush = new SolidColorBrush(Color.FromArgb(170, 16, 16, 20));
     private static readonly IBrush UnknownBrush = new SolidColorBrush(Color.FromRgb(220, 40, 40));
     private static readonly IBrush MissingTextureBrush = new SolidColorBrush(Color.FromRgb(120, 120, 128));
@@ -269,6 +273,8 @@ public sealed class MapCanvas : Control
             DrawSwitchLinks(context, tiles);
         }
 
+        if (ShowFloorCodes) DrawFloorCodes(context, tiles, x0, y0, x1, y1);
+
         // Links object-plane values make: all of them with the tags, else those of the tile under the pointer
         if (ShowTags || ShowThings && _hover.X >= 0)
             DrawObjectLinks(context, tiles, all: ShowTags);
@@ -288,6 +294,9 @@ public sealed class MapCanvas : Control
             for (int y = y0; y <= y1 + 1; y++)
                 context.DrawLine(GridPen, new Point(_origin.X + x0 * _zoom, _origin.Y + y * _zoom), new Point(_origin.X + (x1 + 1) * _zoom, _origin.Y + y * _zoom));
         }
+
+        // Over the grid, so they aren't lost in it
+        if (ShowFloorCodes) DrawFloorCodeEdges(context, tiles, x0, y0, x1, y1);
 
         context.DrawRectangle(null, MapEdgePen, new Rect(_origin, new Size(tiles.Width * _zoom, tiles.Height * _zoom)));
         Overlay?.Render(context, ToScreen, _zoom);
@@ -395,6 +404,9 @@ public sealed class MapCanvas : Control
             context.FillRectangle(FloorBrush, rect);
             if (ShowFlats && kind == TileKind.Floor && tiles.FloorFlat(x, y) is { } flat && Art?.Flat(flat) is { } flatTexture)
                 context.DrawImage(flatTexture, new Rect(flatTexture.Size), rect);
+            // Its code's color, under the things so they stay clear
+            if (ShowFloorCodes && tiles.FloorMarkAt(x, y) is { } mark)
+                context.FillRectangle(FloorCodeBrushes.Tint(mark), rect);
         }
 
         if (ShowWalls)
@@ -501,8 +513,9 @@ public sealed class MapCanvas : Control
         else if (!tiles.ObjectKnown(x, y))
             DrawMarker(context, rect, "?", UnknownBrush, UnknownMarkerPen);
 
-        // An ambush floor: whoever stands on it waits deaf until they see the player
-        if (ShowWalls && _zoom >= 12 && tiles.IsAmbush(x, y))
+        // An ambush floor: whoever stands on it waits deaf until they see the player (the floor
+        // codes layer marks it its own way)
+        if (ShowWalls && !ShowFloorCodes && _zoom >= 12 && tiles.IsAmbush(x, y))
             DrawBadge(context, rect, "A", AmbushBadgeBrush, bottom: false);
     }
 
@@ -728,6 +741,96 @@ public sealed class MapCanvas : Control
             g.LineTo(point);
         g.EndFigure(true);
         return geometry;
+    }
+
+    private static readonly IPen HiddenAreaPen = new Pen(new SolidColorBrush(Color.FromArgb(110, 0, 0, 0)), 1);
+    private static readonly IBrush AreasMeetBrush = new SolidColorBrush(Color.FromRgb(255, 40, 220));
+    private static readonly IPen SameCodePen = new Pen(Brushes.White, 2);
+    private static readonly IPen SameCodeBackPen = new Pen(new SolidColorBrush(Color.FromArgb(160, 0, 0, 0)), 4);
+
+    /// <summary>
+    /// The floor codes over their colors (DrawTile puts those down): each area's number or special
+    /// code's letter when there's room, and a hatch on the areas hidden from the automap
+    /// </summary>
+    private void DrawFloorCodes(DrawingContext context, MapTiles tiles, int x0, int y0, int x1, int y1)
+    {
+        // Another plane's numbers go in the middle: the codes make way for them at the top
+        bool atTop = ShowFlats || ShowHeights || ShowStories || ShowTags;
+        var labels = new Dictionary<string, (FormattedText Text, FormattedText Shadow)>();
+        FormattedText Label(string label, IBrush brush) => new(label, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+            LabelFont, atTop ? Math.Clamp(_zoom * 0.28, 8, 13) : Math.Clamp(_zoom * 0.4, 8, 18), brush);
+        for (int y = y0; y <= y1; y++)
+        {
+            for (int x = x0; x <= x1; x++)
+            {
+                if (tiles.FloorMarkAt(x, y) is not { } mark)
+                    continue;
+
+                var rect = TileRect(x, y);
+                if (mark.Kind == FloorMarkKind.HiddenArea && _zoom >= 6)
+                {
+                    context.DrawLine(HiddenAreaPen, new Point(rect.X, rect.Center.Y), new Point(rect.Center.X, rect.Y));
+                    context.DrawLine(HiddenAreaPen, rect.BottomLeft, rect.TopRight);
+                    context.DrawLine(HiddenAreaPen, new Point(rect.Center.X, rect.Bottom), new Point(rect.Right, rect.Center.Y));
+                }
+                if (_zoom < (mark.IsArea ? 20 : 12))
+                    continue;
+
+                // A thing isn't written over: an area's color says enough, a special code goes in the corner
+                if (ShowThings && tiles.Thing(x, y) != null)
+                {
+                    if (!mark.IsArea)
+                        DrawBadge(context, rect, mark.Label, FloorCodeBrushes.Swatch(mark), bottom: false);
+                    continue;
+                }
+
+                if (!labels.TryGetValue(mark.Label, out var label))
+                    labels[mark.Label] = label = (Label(mark.Label, Brushes.White), Label(mark.Label, Brushes.Black));
+                var at = new Point(rect.Center.X - label.Text.Width / 2, atTop ? rect.Y + 1 : rect.Center.Y - label.Text.Height / 2);
+                context.DrawText(label.Shadow, at + new Point(1, 1));
+                context.DrawText(label.Text, at);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A bright line where two areas meet with no door between (usually a slip of the brush), and
+    /// an outline round every tile with the floor code of the one under the pointer
+    /// </summary>
+    private void DrawFloorCodeEdges(DrawingContext context, MapTiles tiles, int x0, int y0, int x1, int y1)
+    {
+        var meetPen = new Pen(AreasMeetBrush, Math.Clamp(_zoom * 0.2, 1, 4));
+        for (int y = y0; y <= y1; y++)
+        {
+            for (int x = x0; x <= x1; x++)
+            {
+                var rect = TileRect(x, y);
+                if (tiles.AreasMeet(x, y, x + 1, y)) context.DrawLine(meetPen, rect.TopRight, rect.BottomRight);
+                if (tiles.AreasMeet(x, y, x, y + 1)) context.DrawLine(meetPen, rect.BottomLeft, rect.BottomRight);
+            }
+        }
+
+        if (_hover.X < 0 || tiles.FloorMarkAt(_hover.X, _hover.Y) == null)
+            return;
+        int code = tiles[0, _hover.X, _hover.Y];
+        bool Same(int x, int y) => x >= 0 && y >= 0 && x < tiles.Width && y < tiles.Height && tiles[0, x, y] == code;
+        // The dark line under all of them first, so it doesn't cut into the light one at the corners
+        foreach (var pen in new[] { SameCodeBackPen, SameCodePen })
+        {
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    if (!Same(x, y))
+                        continue;
+                    var rect = TileRect(x, y);
+                    if (!Same(x, y - 1)) context.DrawLine(pen, rect.TopLeft, rect.TopRight);
+                    if (!Same(x, y + 1)) context.DrawLine(pen, rect.BottomLeft, rect.BottomRight);
+                    if (!Same(x - 1, y)) context.DrawLine(pen, rect.TopLeft, rect.BottomLeft);
+                    if (!Same(x + 1, y)) context.DrawLine(pen, rect.TopRight, rect.BottomRight);
+                }
+            }
+        }
     }
 
     /// <summary>A plane's non-zero values: each value its own color, with its number when there's room</summary>

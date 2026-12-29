@@ -402,7 +402,7 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
     public string? FloorCode(int tile)
     {
         if (Floors.AreaStart is { } start && Floors.AreaCount is { } count && tile >= start && tile < start + count)
-            return $"area {tile - start}";
+            return $"area {tile - start}" + (tile == Floors.SecretExit ? ", secret exit" : "");
         if (Floors.HiddenAreaStart is { } hidden and > 0 && Floors.AreaCount is { } hiddenCount && tile >= hidden && tile < hidden + hiddenCount)
             return $"area {tile - hidden} (hidden on the automap)";
         if (tile == Floors.Ambush)
@@ -414,6 +414,25 @@ public sealed partial class MapTiles(GameContent content, MapAsset map, Func<Map
         if (Floors.ActorCodes?.TryGetValue(tile, out var actorCode) == true)
             return $"enemy code: {ActorCodeText(actorCode)}";
         return null;
+    }
+
+    /// <summary>A tile's floor code as the floor codes layer shows it, or null when it isn't open floor</summary>
+    public FloorMark? FloorMarkAt(int x, int y)
+        => KindAt(x, y) == TileKind.Floor ? FloorMark.Of(Floors, this[0, x, y]) : null;
+
+    /// <summary>
+    /// Whether two tiles side by side are open floor in different areas, with no door between:
+    /// sound and alerts stop there. Not at a code with another use (a secret exit, an ambush), nor
+    /// an area whose tiles take a neighbour's (floors areas-from-neighbours), nor a solid floor block.
+    /// </summary>
+    public bool AreasMeet(int x, int y, int otherX, int otherY)
+    {
+        if (otherX < 0 || otherY < 0 || otherX >= Width || otherY >= Height)
+            return false;
+        return FloorMarkAt(x, y) is { IsArea: true, Area: { } area } && FloorMarkAt(otherX, otherY) is { IsArea: true, Area: { } other }
+            && area != other
+            && Floors.AreasFromNeighbours?.Contains(area) != true && Floors.AreasFromNeighbours?.Contains(other) != true
+            && !Solid(x, y) && !Solid(otherX, otherY);
     }
 
     /// <summary>What a floors actor-code does to the enemy on it ("drops RedCard, cloaked")</summary>

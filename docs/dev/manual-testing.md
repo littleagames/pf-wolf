@@ -1682,6 +1682,12 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
       picker, scrollers grid; saved to the mod's `game-info.yaml` as only the changed keys.
 - [ ] **(never tried)** Blake Floor number and Cluster fields.
 
+- [ ] Floor codes layer (Show → Floor codes, or picking a floor code): colors, numbers zoomed in,
+      A/X/T/E codes, the pink line between areas that meet, the outline of the hovered code, the
+      palette's swatches the same colors (Wolf3D MAP01, Blake floor 0's hatched hidden areas and
+      Planet Strike floor 1's enemy codes seen, 2026-12-29). **(never tried)** the layer with Flats or
+      Heights showing too, a 256x256 level staying smooth.
+
 ## 2.5 Checks, saving, new levels
 
 - [ ] F7 checks: problems listed, click goes to the tile; stock levels give no errors.

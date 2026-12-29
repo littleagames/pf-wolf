@@ -127,6 +127,8 @@
         <MenuItem Header="_Tags" ToggleType="CheckBox" IsChecked="{Binding ShowTags}" />
         <MenuItem Header="_Light zones" ToggleType="CheckBox" IsChecked="{Binding ShowZones}" />
         <MenuItem Header="Thing _stories" ToggleType="CheckBox" IsChecked="{Binding ShowStories}" />
+        <MenuItem Header="Floor c_odes" ToggleType="CheckBox" IsChecked="{Binding ShowFloorCodes}"
+                  ToolTip.Tip="Each floor code in its own color, and a pink line where two areas meet without a door. Also shown while a floor code is picked in the palette" />
         <MenuItem Header="_Grid" ToggleType="CheckBox" IsChecked="{Binding ShowGrid}" />
         <Separator />
         <MenuItem Header="_3D view" ToggleType="CheckBox" IsChecked="{Binding Show3D}" InputGesture="F3"
@@ -511,6 +513,9 @@
           <DataTemplate x:DataType="vm:PaletteItem">
             <Grid ColumnDefinitions="36,*" ColumnSpacing="8">
               <Image Grid.Column="0" Source="{Binding Icon}" Width="32" Height="32" RenderOptions.BitmapInterpolationMode="None" />
+              <Border Grid.Column="0" Background="{Binding Swatch}" Width="32" Height="32" CornerRadius="3" IsVisible="{Binding HasSwatch}">
+                <TextBlock Text="{Binding SwatchLabel}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Group}" FontSize="11" Opacity="0.6" />
@@ -531,6 +536,8 @@
           <CheckBox Content="Tags" IsChecked="{Binding ShowTags}" MinWidth="90" />
           <CheckBox Content="Zones" IsChecked="{Binding ShowZones}" MinWidth="90" ToolTip.Tip="Light zones" />
           <CheckBox Content="Stories" IsChecked="{Binding ShowStories}" MinWidth="90" ToolTip.Tip="Thing stories (plane 6)" />
+          <CheckBox Content="Floor codes" IsChecked="{Binding ShowFloorCodes}" MinWidth="90"
+                    ToolTip.Tip="Each floor code in its own color, and a pink line where two areas meet without a door. Also shown while a floor code is picked in the palette" />
         </WrapPanel>
       </StackPanel>
     </Grid>
@@ -562,7 +569,7 @@
                    ShowWalls="{Binding ShowWalls}" ShowThings="{Binding ShowThings}"
                    ShowFlats="{Binding ShowFlats}" ShowHeights="{Binding ShowHeights}"
                    ShowTags="{Binding ShowTags}" ShowZones="{Binding ShowZones}"
-                   ShowStories="{Binding ShowStories}" ShowGrid="{Binding ShowGrid}"
+                   ShowStories="{Binding ShowStories}" ShowFloorCodes="{Binding FloorCodesShown}" ShowGrid="{Binding ShowGrid}"
                    Camera="{Binding Camera}" ShowCamera="{Binding Show3D}"
                    TileHovered="OnTileHovered" ToolKeyPressed="OnToolKeyPressed"
                    TileContextRequested="OnTileContextRequested" />

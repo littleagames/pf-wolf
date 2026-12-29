@@ -44,10 +44,21 @@ The **Show** boxes under the palette (and the View menu) choose which planes the
 each other: walls and things as their pictures, the others as numbers. *View → Grid* turns the
 grid off.
 
+**Floor codes** gives each floor code on plane 0 its own color, with its area's number once there's
+room (not over a thing), so you can see where one area stops and the next starts. It also comes on by itself while a
+floor code is picked in the palette. On it:
+
+- the ambush code is a red **A**, the secret exit a green **X**, a trigger an orange **T**, and a
+  code that does something to the enemy on it a purple **E**;
+- an area hidden from the automap has its area's color, hatched;
+- a pink line shows where two areas meet with no door between them, which is usually a mistake:
+  enemies in one don't hear what goes on in the other;
+- pointing at a floor tile outlines every tile with the same code.
+
 ## The palette
 
 On planes 0 and 1 the palette lists what the mapdefs define, with its picture: walls, doors and
-floor codes, the patches, or the things. *Find in the palette* narrows it down. Picking a thing
+floor codes (in the colors the map shows them in), the patches, or the things. *Find in the palette* narrows it down. Picking a thing
 shows which way it **faces**, the **skill** it's on from, and whether it **patrols**: the palette
 puts down the code with those, or the nearest the mapdefs have. Right-clicking an entry opens its
 mapdefs entry, or a thing's actor class, in the [definitions window](./definitions).

@@ -54,17 +54,20 @@ public static class PaletteEntries
         if (floors.AreaStart is { } start && floors.AreaCount is { } count)
         {
             for (int area = 0; area < count; area++)
-                entries.Add(new PaletteEntry((ushort)(start + area), "Floor", $"Area {area}  ({start + area})"));
+                entries.Add(new PaletteEntry((ushort)(start + area), FloorGroup, $"Area {area}  ({start + area})"));
         }
         if (floors.Ambush is { } ambush and >= 0)
-            entries.Add(new PaletteEntry((ushort)ambush, "Floor", $"Ambush  ({ambush})"));
+            entries.Add(new PaletteEntry((ushort)ambush, FloorGroup, $"Ambush  ({ambush})"));
         if (floors.SecretExit is { } secret and >= 0)
-            entries.Add(new PaletteEntry((ushort)secret, "Floor", $"Secret exit  ({secret})"));
+            entries.Add(new PaletteEntry((ushort)secret, FloorGroup, $"Secret exit  ({secret})"));
         foreach (var (code, action) in floors.Triggers ?? [])
-            entries.Add(new PaletteEntry((ushort)code, "Floor", $"{action}  ({code})"));
+            entries.Add(new PaletteEntry((ushort)code, FloorGroup, $"{action}  ({code})"));
 
         return entries;
     }
+
+    /// <summary>The floor codes' group in plane 0's palette</summary>
+    public const string FloorGroup = "Floor";
 
     /// <summary>The patches palette's group (its "No patch" entry is in another)</summary>
     public const string PatchGroup = "Patches";

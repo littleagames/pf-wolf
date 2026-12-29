@@ -232,6 +232,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private bool _showTags;
     [ObservableProperty] private bool _showZones;
     [ObservableProperty] private bool _showStories;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FloorCodesShown))]
+    private bool _showFloorCodes;
+
+    // What's picked to put down is a floor code
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FloorCodesShown))]
+    private bool _floorCodePicked;
+
+    /// <summary>Whether the map shows the floor codes: when asked to, and while one is picked to put down</summary>
+    public bool FloorCodesShown => ShowFloorCodes || FloorCodePicked;
     [ObservableProperty] private bool _showGrid = true;
 
     // The 3D view beside the map, and what it shows
@@ -1554,6 +1566,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             case MapConstants.ZonePlane: ShowZones = true; break;
             case MapConstants.StoryPlane: ShowStories = true; break;
         }
+        FloorCodePicked = false;    // until the new plane's palette picks one
         BuildPalette();
         if (IsHeightsPlane)
             OnPlaneValueChanged(PlaneValue);    // the stories box shows the value
@@ -1567,6 +1580,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         Controller.Value = value.Entry.Value;
         Controller.PairValue = null;
+        FloorCodePicked = value.Entry.Group == PaletteEntries.FloorGroup;
         if (value.Entry.Group == PaletteEntries.LevelCodeGroup && SelectedPlane.Plane == 1)
         {
             HasThingOptions = false;
@@ -1713,7 +1727,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 _syncing = false;
             }
             _allPaletteItems = (SelectedPlane.Patches ? PaletteEntries.Patches(defs) : PaletteEntries.ForPlane(defs, plane))
-                .Select(entry => new PaletteItem(entry, PaletteIcon(entry)))
+                .Select(entry => new PaletteItem(entry, PaletteIcon(entry), entry.Group == PaletteEntries.FloorGroup ? FloorMark.Of(defs.Floors, entry.Value) : null))
                 .ToList();
         }
         else
