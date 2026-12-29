@@ -68,7 +68,7 @@ public static class WdcMapFile
             return Read(data);
 
         var planes = WadFile.Read(data).FirstOrDefault(lump => lump.Name.Equals(PlanesLump, StringComparison.OrdinalIgnoreCase))
-                     ?? throw new InvalidDataException("it's a WAD without a PLANES lump (a UWMF map isn't read yet)");
+                     ?? throw new InvalidDataException("it's a WAD without a PLANES or a TEXTMAP lump, so not a Wolfenstein map");
         return Read(planes.Data);
     }
 }

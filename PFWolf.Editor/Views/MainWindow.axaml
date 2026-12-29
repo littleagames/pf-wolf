@@ -62,7 +62,7 @@
         <Separator />
         <MenuItem Header="_New level…" Command="{Binding NewMapCommand}" InputGesture="Ctrl+N" />
         <MenuItem Header="_Import map…" Command="{Binding ImportMapCommand}" InputGesture="Ctrl+I"
-                  ToolTip.Tip="Planes from a WDC .map (or an ECWolf .wad) onto this level, or as a new level; pick which planes" />
+                  ToolTip.Tip="Planes from a WDC .map (or an ECWolf .wad or .uwmf) onto this level, or as a new level; pick which planes" />
         <Separator />
         <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S"
                   ToolTip.Tip="To maps/NAME.wad in the level's mod (a folder or a pk3)" />
@@ -415,7 +415,7 @@
       <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="6" LineSpacing="4" Margin="0,4,0,0">
         <Button Content="New level…" Command="{Binding NewMapCommand}" ToolTip.Tip="Ctrl+N" />
         <Button Content="Import map…" Command="{Binding ImportMapCommand}"
-                ToolTip.Tip="Ctrl+I: planes from a WDC .map (or an ECWolf .wad) onto this level, or as a new level; pick which planes" />
+                ToolTip.Tip="Ctrl+I: planes from a WDC .map (or an ECWolf .wad or .uwmf) onto this level, or as a new level; pick which planes" />
       </WrapPanel>
       <TextBlock Grid.Row="3" Text="Mods (loaded over pfwolf.pk3, later ones win)" FontWeight="SemiBold" Margin="0,12,0,4" TextWrapping="Wrap" />
       <ListBox Grid.Row="4" ItemsSource="{Binding Mods}" SelectedItem="{Binding SelectedMod}" Height="90">

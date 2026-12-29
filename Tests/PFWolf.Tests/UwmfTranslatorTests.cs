@@ -47,13 +47,13 @@ public class UwmfTranslatorTests
         return defs;
     }
 
-    private const string Stone = """tile { texturenorth = "GSTONEA1"; texturesouth = "GSTONEA1"; textureeast = "GSTONEA2"; texturewest = "GSTONEA2"; }""";
+    internal const string Stone = """tile { texturenorth = "GSTONEA1"; texturesouth = "GSTONEA1"; textureeast = "GSTONEA2"; texturewest = "GSTONEA2"; }""";
 
     /// <summary>
     /// A level from rows of characters: '#' tile 0 (stone), '.' open floor in zone 0, ',' zone 1,
     /// and whatever <paramref name="spots"/> says for the others ({tile, sector, zone[, tag]})
     /// </summary>
-    private static string Level(string[] rows, string blocks = "", Dictionary<char, string>? spots = null, string space = "Wolf3D", string tiles = Stone)
+    internal static string Level(string[] rows, string blocks = "", Dictionary<char, string>? spots = null, string space = "Wolf3D", string tiles = Stone)
     {
         var entries = rows.SelectMany(row => row.Select(c => c switch
         {

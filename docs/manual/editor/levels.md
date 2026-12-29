@@ -16,8 +16,11 @@ marked. Right-clicking a level has Play, its properties, a check, and saving.
 
 - **New level…** (Ctrl+N) asks for a name (saved as `maps/NAME.wad`) and a size, 3 to 256
   tiles each way (Wolfenstein 3D's are 64×64), and makes a square of open floor walled round.
-- **Import map…** (Ctrl+I) reads a WDC `.map` or an ECWolf `.wad` and puts the planes you pick
-  onto the level open (one undo step), or makes a new level of them.
+- **Import map…** (Ctrl+I) reads a WDC `.map` or an ECWolf map (a `.wad`, binary or UWMF, or a
+  `.uwmf`) and puts the planes you pick onto the level open (one undo step), or makes a new level
+  of them. A UWMF map's textures and things are matched to the game's mapdefs; walls, doors, flats
+  and triggers they don't have come along as the level's own, and what couldn't be read is listed
+  with the problems.
 
 A level saved into a mod is listed in the mod's `game-info.yaml` too, so the game knows it: warp
 to it with the [`map`](../../reference/console#map) command.

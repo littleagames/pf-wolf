@@ -1145,7 +1145,7 @@ public partial class MainWindow : Window, IEditorDialogs
             SuggestedStartLocation = await FolderOrNull(ViewModel.GameFolder),
             FileTypeFilter =
             [
-                new FilePickerFileType("Maps (WDC .map, ECWolf .wad)") { Patterns = ["*.map", "*.wad"] },
+                new FilePickerFileType("Maps (WDC .map, ECWolf .wad and .uwmf)") { Patterns = ["*.map", "*.wad", "*.uwmf"] },
                 new FilePickerFileType("All files") { Patterns = ["*"] },
             ],
         });

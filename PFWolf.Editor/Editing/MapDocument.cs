@@ -11,11 +11,15 @@ public sealed record MapResize(ushort OldWidth, ushort OldHeight, ushort[][] Old
 /// <summary>The level's extra things (MapAsset.ExtraThings) before and after a change to them</summary>
 public sealed record ExtraThingsChange(IReadOnlyList<MapThing> Before, IReadOnlyList<MapThing> After);
 
+/// <summary>The level's own definitions (MapAsset.LocalDefs) before and after an import adds to them</summary>
+public sealed record LocalDefsChange(MapObjectTranslationAsset? Before, MapObjectTranslationAsset? After);
+
 /// <summary>
 /// Changes made together, undone together: a paint stroke, a fill, a paste; a resize, which
-/// swaps the whole level's size and planes; or a change to its extra things
+/// swaps the whole level's size and planes; or a change to its extra things or own definitions
 /// </summary>
-public sealed record EditStep(string Description, IReadOnlyList<TileChange> Changes, MapResize? Resize = null, ExtraThingsChange? Extras = null);
+public sealed record EditStep(string Description, IReadOnlyList<TileChange> Changes, MapResize? Resize = null, ExtraThingsChange? Extras = null,
+    LocalDefsChange? Defs = null);
 
 /// <summary>
 /// A level being edited: its own copy of the planes, with undo and redo. Nothing changes the
@@ -129,7 +133,7 @@ public sealed class MapDocument
 
     internal void Commit(EditStep step)
     {
-        if (step.Changes.Count == 0 && step.Resize == null && step.Extras == null)
+        if (step.Changes.Count == 0 && step.Resize == null && step.Extras == null && step.Defs == null)
             return;
 
         // A step after undoing can never get back to a save made before the undo
@@ -200,6 +204,8 @@ public sealed class MapDocument
             SetSize(resize.OldWidth, resize.OldHeight, resize.OldPlanes);
         if (step.Extras is { } extras)
             Map.ExtraThings = [.. extras.Before];
+        if (step.Defs is { } defs)
+            Map.LocalDefs = defs.Before;
         _redo.Add(step);
         Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -215,6 +221,8 @@ public sealed class MapDocument
             SetSize(resize.NewWidth, resize.NewHeight, resize.NewPlanes);
         if (step.Extras is { } extras)
             Map.ExtraThings = [.. extras.After];
+        if (step.Defs is { } defs)
+            Map.LocalDefs = defs.After;
         foreach (var change in step.Changes)
             Map.MapData[change.Plane][change.Index] = change.After;
         _undo.Add(step);
@@ -284,17 +292,37 @@ public sealed class MapEdit : IDisposable
     public void Refresh() => _document.RaiseChanged();
 
     /// <summary>Makes the changes one undo step</summary>
-    public void Commit()
+    public void Commit() => Commit(null, null);
+
+    /// <summary>
+    /// Makes the changes one undo step, with the level's extra things and own definitions as they
+    /// are after it (null: as they were)
+    /// </summary>
+    public void Commit(IReadOnlyList<MapThing>? extras, MapObjectTranslationAsset? localDefs)
     {
         if (_done)
             return;
         _done = true;
 
+        var map = _document.Map;
+        ExtraThingsChange? extrasChange = null;
+        if (extras != null && !extras.SequenceEqual(map.ExtraThings))
+        {
+            extrasChange = new ExtraThingsChange([.. map.ExtraThings], [.. extras]);
+            map.ExtraThings = [.. extras];
+        }
+        LocalDefsChange? defsChange = null;
+        if (localDefs != null && !ReferenceEquals(localDefs, map.LocalDefs))
+        {
+            defsChange = new LocalDefsChange(map.LocalDefs, localDefs);
+            map.LocalDefs = localDefs;
+        }
+
         var changes = _order
             .Select(key => new TileChange(key.Plane, key.Index, _changes[key].Before, _changes[key].After))
             .Where(change => change.Before != change.After)
             .ToList();
-        _document.Commit(new EditStep(_description, changes));
+        _document.Commit(new EditStep(_description, changes, Extras: extrasChange, Defs: defsChange));
         if (changes.Count == 0)
             _document.RaiseChanged();
     }

@@ -1188,9 +1188,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Controller.Document = Document;
         var document = Document;
         Tiles = document != null && Content != null ? new MapTiles(Content, document.Map, () => document.Properties) : null;
-        if (document?.Map.LocalDefs != null || _paletteHadLevelDefs)
+        if (document?.Map.LocalDefs != null || _paletteLevelDefs != null)
             BuildPalette();     // its own walls, doors and flats in the palette (or no longer)
-        _paletteHadLevelDefs = document?.Map.LocalDefs != null;
+        _paletteLevelDefs = document?.Map.LocalDefs;
         OnPropertyChanged(nameof(SaveAsUwmf));
         PlaceCameraAtStart();
         HoverInfo = "";
@@ -1223,7 +1223,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Maps.FirstOrDefault(item => item.Name.Equals(document.AssetName, StringComparison.OrdinalIgnoreCase)) is { } item)
             item.IsDirty = document.IsDirty;
         if (ReferenceEquals(document, Document))
+        {
             Tiles?.ForgetCodeValues();
+            ShowLevelDefsInPalette();       // an import, or undoing one, changes them
+        }
         if (LevelCodesExpanded && ReferenceEquals(document, Document))
             RefreshLevelCodes();
         OnPropertyChanged(nameof(WindowTitle));
@@ -1823,8 +1826,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
         return null;
     }
 
-    // Whether the palette was last built with a level's own definitions in it
-    private bool _paletteHadLevelDefs;
+    // The level's own definitions the palette was last built with
+    private MapObjectTranslationAsset? _paletteLevelDefs;
+
+    // The level's own walls, doors and flats in the palette (or no longer)
+    private void ShowLevelDefsInPalette()
+    {
+        var defs = Document?.Map.LocalDefs;
+        if (ReferenceEquals(defs, _paletteLevelDefs))
+            return;
+        _paletteLevelDefs = defs;
+        BuildPalette();
+    }
 
     /// <summary>
     /// Whether the level saves as UWMF text (a TEXTMAP in maps/NAME.wad, or maps/NAME.uwmf when the
@@ -1918,8 +1931,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Planes from a WDC map file (.map) or an ECWolf binary map (.wad): picked ones onto the
-    /// level being edited (one undo step), or a new level made of them
+    /// Planes from a WDC map file (.map) or an ECWolf map (.wad, binary or UWMF, or .uwmf): picked
+    /// ones onto the level being edited (one undo step), or a new level made of them
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanMakeMap))]
     private async Task ImportMapAsync()
@@ -1927,10 +1940,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         if (Content is not { } content || Dialogs == null || await Dialogs.PickMapFile() is not { } path)
             return;
 
-        IReadOnlyList<PFWolf.Loaders.WdcMap> maps;
+        ImportFile file;
         try
         {
-            maps = MapImport.ReadFile(path);
+            file = MapImport.ReadFile(path, content.MapDefs);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -1940,19 +1953,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         Controller.CancelGesture();
-        var setup = new ImportSetup(Path.GetFileName(path), maps, Planes.Where(option => !option.Patches).ToList(), Document?.AssetName.ToUpperInvariant(),
+        var setup = new ImportSetup(Path.GetFileName(path), file.Maps, Planes.Where(option => !option.Patches).ToList(), Document?.AssetName.ToUpperInvariant(),
             NextFreeMapName(), CheckNewMapName);
         if (await Dialogs.AskImport(setup) is not { } request || request.Planes.Count == 0)
             return;
 
         var planes = string.Join(", ", request.Planes.Select(p => p.From == p.To ? $"{p.From}" : $"{p.From}→{p.To}"));
         var from = $"{Path.GetFileName(path)} ({MapImport.Label(request.Source)})";
+        void Warn(string warning) => Problems.Add($"Importing {Path.GetFileName(path)}: {warning}");
         if (request.NewLevelName is not { } name)
         {
             if (Document is not { } document)
                 return;
-            int changed = MapImport.Apply(document, request.Source, request.Planes,
-                $"Import of plane{(request.Planes.Count == 1 ? "" : "s")} {planes}");
+            var description = $"Import of plane{(request.Planes.Count == 1 ? "" : "s")} {planes}";
+            int changed = file.Uwmf != null
+                ? MapImport.Apply(document, file.Uwmf, request.Planes, description, content.MapDefs, Warn)
+                : MapImport.Apply(document, request.Source, request.Planes, description);
             Status = $"Imported plane{(request.Planes.Count == 1 ? "" : "s")} {planes} from {from}: {changed} tiles changed (Ctrl+Z undoes it)";
             return;
         }
@@ -1960,7 +1976,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         name = name.ToUpperInvariant();
         var title = string.IsNullOrWhiteSpace(request.Source.Name) ? name : request.Source.Name;
         var wall = (ushort)(content.MapDefs.Walls.Keys.Where(id => id is > 0 and <= MapConstants.MaxWallId).DefaultIfEmpty(1).Min());
-        var map = MapImport.NewLevel(title, request.Source, request.Planes, wall, PaletteEntries.EraseValue(content.MapDefs, 0));
+        var floor = PaletteEntries.EraseValue(content.MapDefs, 0);
+        var map = file.Uwmf != null
+            ? MapImport.NewLevel(title, file.Uwmf, request.Planes, wall, floor, content.MapDefs, Warn)
+            : MapImport.NewLevel(title, request.Source, request.Planes, wall, floor);
         AddNewDocument(name, map);
         Status = $"New level {name} from {from}, plane{(request.Planes.Count == 1 ? "" : "s")} {planes}: saving it into a mod lists it in the mod's game-info too";
     }

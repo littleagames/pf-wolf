@@ -1692,6 +1692,8 @@ Loopback first (`--host` / `--join 127.0.0.1`, several windows), then LAN, then 
 - [ ] Ctrl+N new level; resize a level (things move with it); UWMF as default save format.
 - [ ] Ctrl+I import WDC `.map` / `.wad` planes onto a level or as a new one;
       **(never tried)** a `.map` written by WDC itself.
+- [ ] **(never tried)** Ctrl+I import a UWMF `.wad` / `.uwmf` made for ECWolf, onto a level and as a
+      new one: its own walls show in the palette, Ctrl+Z takes them out again, save and play it.
 
 ## 2.6 3D view (F3)
 

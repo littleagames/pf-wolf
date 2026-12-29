@@ -89,7 +89,7 @@ public interface IEditorDialogs
     /// <summary>Asks whether to go ahead with something that can't be taken back; true for <paramref name="yes"/></summary>
     Task<bool> Confirm(string title, string message, string yes);
 
-    /// <summary>A map file to import (.map or .wad), or null when none is picked</summary>
+    /// <summary>A map file to import (.map, .wad or .uwmf), or null when none is picked</summary>
     Task<string?> PickMapFile();
 
     /// <summary>Asks which level of the file, which planes onto which, and where to; null when cancelled</summary>
