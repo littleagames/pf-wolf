@@ -163,6 +163,31 @@ public class RetreatTests
     }
 
     [Test]
+    public void Shootable_It_Runs_All_The_Way_Onto_The_Marker()
+    {
+        // Arrange: two tiles east, near enough for one out of reach to be put there
+        Point(12, 10, 1);
+        _commander.Hitpoints = 25;
+        _commander.RetreatTo(["RetreatPoint", "1", "2048", "shootable"]);
+        _session.Tics = 1;
+
+        // Act: run till it's there, noting its longest step
+        int longest = 0, thinks = 0;
+        while (_commander.CurrentState!.StateName == "Retreat" && thinks++ < 200)
+        {
+            int was = _commander.X;
+            _commander.Retreat();
+            longest = Math.Max(longest, Math.Abs(_commander.X - was));
+        }
+
+        // Assert: 2 tiles at 2048 a tic, never further than that at once
+        Assert.That(_commander.CurrentState!.StateName, Is.EqualTo("Retreated"));
+        Assert.That((_commander.TileX, _commander.TileY), Is.EqualTo(((byte)12, (byte)10)));
+        Assert.That(thinks, Is.EqualTo(64));
+        Assert.That(longest, Is.EqualTo(2048));
+    }
+
+    [Test]
     public void With_No_Way_There_It_Is_Put_There_At_Once()
     {
         // Arrange: boxed in

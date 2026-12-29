@@ -46,7 +46,7 @@ public static class GameActions
         new("T_Strafe", Actor, "T_Strafe", "Always dodges about the player, never closing in directly, and attacks at random (less often than T_DodgeChase) while it has a clear shot (vanilla's T_Fake)", Monster),
         new("T_Shoot", Actor, "T_Shoot", "A gun volley at the player; `monster.pointblankdamage` adds that much when right beside them (the Ubermutant's, vanilla's T_UShoot)", Monster),
         new("T_Scan", Actor, "T_Scan(\"AttackState\")", "A turret's watch: it goes to the state when the player is in its sights", Monster),
-        new("T_Retreat", Actor, "T_Retreat", "Runs to the marker A_RetreatTo picked, by the shortest open way (opening doors, waiting behind other enemies), and goes to its Chase state once there (Midnight Assault's Commander between phases)", Monster),
+        new("T_Retreat", Actor, "T_Retreat", "Runs to the marker A_RetreatTo picked, by the shortest open way (opening doors, waiting behind other enemies), and goes to its Retreated state once there (Midnight Assault's Commander between phases). It's put on the marker from 3 tiles away, but a \"shootable\" one runs all the way onto it", Monster),
         new("T_ReviveStand", Actor, "T_ReviveStand", "T_Stand that first looks for a corpse of its side to bring back (its Revive state)", Monster),
         new("T_ReviveChase", Actor, "T_ReviveChase", "T_Chase that first looks for a corpse of its side to bring back (its Revive state)", Monster),
         new("T_BlowBack", Actor, "T_BlowBack", "Knocked back by a hit, sliding away from the player (Blake Stone's)", BlakeMonster),

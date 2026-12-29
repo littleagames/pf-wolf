@@ -2426,8 +2426,9 @@ internal partial record Monster : Actor
     reaches them; another monster in the way it waits behind), and once it's within 3 tiles
     each way it's put on the spot and goes to its Retreated state (Midnight Assault's
     Commander, running off between phases to come back as the next: T_Retreat,
-    SelectRetreatDir). With no way there at all, or no goal (a game loaded mid-run), it's put
-    there at once.
+    SelectRetreatDir). A shootable one, there to be watched and stopped, runs all the way
+    onto the spot instead, waiting while someone else is on it. With no way there at all, or
+    no goal (a game loaded mid-run), it's put there at once.
 
     =============================================================================
     */
@@ -2463,14 +2464,19 @@ internal partial record Monster : Actor
         Dir = ObjDir.NoDir;
     }
 
-    bool NearRetreat => Math.Abs(RetreatX - TileX) <= 3 && Math.Abs(RetreatY - TileY) <= 3;
+    // Near enough its goal to be put on it: within 3 tiles each way, or for a shootable one, there
+    bool NearRetreat => RuntimeFlags.Has(ObjFlags.Shootable)
+        ? (TileX, TileY) == (RetreatX, RetreatY)
+        : Math.Abs(RetreatX - TileX) <= 3 && Math.Abs(RetreatY - TileY) <= 3;
 
     /// <summary>T_Retreat: see RETREATING</summary>
     internal void Retreat()
     {
         if (GameState.VictoryFlag)
             return;
-        if (RetreatX < 0 || NearRetreat)
+        // (A shootable one's tile is its goal from its last step's start: it finishes the step)
+        bool stepping = Dir != ObjDir.NoDir && RuntimeFlags.Has(ObjFlags.Shootable);
+        if (RetreatX < 0 || NearRetreat && !stepping)
         {
             ArriveFromRetreat();
             return;
