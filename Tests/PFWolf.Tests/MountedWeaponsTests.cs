@@ -116,6 +116,29 @@ public class MountedWeaponsTests
     }
 
     [Test]
+    public void A_Solid_Nests_Tile_Is_Open_While_Its_Manned_And_Blocks_Again_After()
+    {
+        // Arrange
+        _nest.Flags.Add("SOLID");
+        _map.MarkSolidThing(_nest, 11, 10);
+
+        // Act / Assert
+        _mounted.Mount(_nest, ["NestGun"]);
+        Assert.That(_map.ActorAt[11, 10], Is.Null);
+        _mounted.TryDismount();
+        Assert.That(_map.ActorAt[11, 10], Is.InstanceOf<BlockingActor>());
+        Assert.That((_pawn.TileX, _pawn.TileY), Is.EqualTo(((byte)10, (byte)10)));
+    }
+
+    [Test]
+    public void A_Nest_That_Isnt_Solid_Stays_Open()
+    {
+        _mounted.Mount(_nest, ["NestGun"]);
+        _mounted.TryDismount();
+        Assert.That(_map.ActorAt[11, 10], Is.Null);
+    }
+
+    [Test]
     public void Getting_Off_Tries_The_Sides_Then_The_Front_When_Behind_Is_Blocked()
     {
         // Arrange: a wall behind and on the north side, a solid-free south side

@@ -325,6 +325,13 @@ internal sealed class TileBlocker: BlockingActor
 {
 }
 
+// A SOLID.PROJECTILETHROUGH thing's tile (Midnight Assault's trees, tables and lanterns): solid to
+// everyone on foot, but projectiles fly over it. A save has it as any solid static's; loading one
+// finds it again by the thing standing there (MapManager.RestoreLevelState).
+internal sealed class FlownOverBlocker: BlockingActor
+{
+}
+
 // A wall sprite's tile (Rendering/WallSprites.cs): enemies keep out of all of it, as they do a
 // solid static's, while the player and projectiles are only stopped by the panel itself.
 internal class WallSpriteBlocker: BlockingActor

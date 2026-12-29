@@ -99,7 +99,7 @@ internal sealed class Projectiles(
                 return false;
             for (y = yl; y <= yh; y++)
                 for (x = xl; x <= xh; x++)
-                    if (!map.InMap(x, y) || map.ActorOn(x, y, story) is Wall or BlockingActor)
+                    if (!map.InMap(x, y) || map.ActorOn(x, y, story) is Wall or (BlockingActor and not FlownOverBlocker))
                         return false;
             return true;
         }
@@ -138,7 +138,7 @@ internal sealed class Projectiles(
         const int PROJSIZE = GameConstants.ProjSize;
         const long HALF = MapConstants.TileGlobal / 2;
         var check = map.ActorAt[x, y];
-        if (check is null or ActorMark)
+        if (check is null or ActorMark or FlownOverBlocker)     // the last: SOLID.PROJECTILETHROUGH
             return false;
 
         // a wall sprite only blocks along its panel, unless it lets projectiles through

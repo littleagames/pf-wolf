@@ -17,7 +17,8 @@ they're on it). There they can turn but not move or change weapons, and the gun'
 `weapon.mountdamage` is the share of a hit they take (the original's 50%). Use again (not while
 firing) steps them off: behind, then to the sides, then in front, to the first tile with nothing
 in it, facing the same way, with the weapon they had before back in hand; with nowhere to go,
-the gun's `weapon.mountnoroom` says so.
+the gun's `weapon.mountnoroom` says so. A SOLID thing's tile is open while they're on it, and
+blocked again once they've stepped off, as the original's was.
 
 =============================================================================
 */
@@ -55,6 +56,9 @@ internal sealed class MountedWeapons(MapManager map, InventoryManager inventory,
         playerstate.WeaponPower = 0;
         session.PlayerInput.SetHeld(ButtonType.Attack, true);   // no shot from a fire held as they got on
 
+        var grid = map.GridOf(mount);
+        if (grid[mount.TileX, mount.TileY] is BlockingActor and not WallSpriteBlocker)
+            grid[mount.TileX, mount.TileY] = null;
         player.SetPosition(mount.TileX, mount.TileY);
         player.Angle = (short)facing;
         hooks.Settle();
@@ -78,6 +82,10 @@ internal sealed class MountedWeapons(MapManager map, InventoryManager inventory,
         {
             if (!IsOpen(map, x, y))
                 continue;
+            // What they were on blocks its tile again (left where they are, as Tick does, it stays
+            // open: they're still standing there)
+            if (playerstate.Mount is { IsRemoved: false } mount && mount.HasFlag("SOLID") && map.GridOf(mount)[mount.TileX, mount.TileY] == null)
+                map.MarkSolidThing(mount, mount.TileX, mount.TileY);
             player.SetPosition(x, y);
             player.Angle = (short)FacingAngle(dir);
             hooks.Settle();

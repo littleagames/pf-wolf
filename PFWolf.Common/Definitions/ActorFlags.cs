@@ -53,6 +53,7 @@ public static class ActorFlags
         new("RANDOMTURN", "A PATROLTURNS patroller also turns now and then at random", BlakeMonster),
         new("SMART", "Runs for supplies or a door while out of ammo, at half health or less, or after turning mean when talked to (rent-a-cops, pro guards, scientists)", BlakeMonster),
         new("SOLID", "Its whole tile is blocked to the player, enemies and projectiles (barrels, pillars, tables), and the automap marks it"),
+        new("SOLID.PROJECTILETHROUGH", "A SOLID thing projectiles fly over: only the player and enemies are stopped (Midnight Assault's trees and lanterns)"),
         new("STATIONARY", "Never moves"),
         new("STEPBACK", "Walking into the player, it heads back to the tile it came from", BlakeMonster),
         new("TALKATIVE", "Can be talked to: use, facing it, close by (Blake Stone's scientists)"),

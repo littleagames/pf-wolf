@@ -3259,14 +3259,14 @@ internal class MapManager
     internal Actor? ActorOn(int x, int y, Entities.Actors.Actor who) => ActorOn(x, y, who.Story);
 
     // A solid thing's (or a blocking wall sprite's) mark on its tile, on its own story
-    private void MarkSolidThing(Entities.Actors.Actor thing, int tilex, int tiley)
+    internal void MarkSolidThing(Entities.Actors.Actor thing, int tilex, int tiley)
     {
         bool ours = OnPlayersStory(thing);
         var grid = ours ? ActorAt : StoryGrid(thing.Story);
         if (thing.Flags.Any(f => f.Equals("SOLID", StringComparison.OrdinalIgnoreCase)))
         {
             if (ours || !StorySolid(tilex, tiley, thing.Story))
-                grid[tilex, tiley] = new BlockingActor();
+                grid[tilex, tiley] = thing.HasFlag("SOLID.PROJECTILETHROUGH") ? new FlownOverBlocker() : new BlockingActor();
         }
         else if (WallSprites.IsWallSprite(thing) && !WallSprites.IsPassable(thing) && grid[tilex, tiley] == null
             && (ours || !StorySolid(tilex, tiley, thing.Story)))
@@ -3597,8 +3597,15 @@ internal class MapManager
         foreach (var monster in restored.OfType<Entities.Actors.Monster>())
             MarkActorTile(monster);
         foreach (var thing in restored)
-            if (thing is not Entities.Actors.Monster && !OnPlayersStory(thing) && InMap(thing.TileX, thing.TileY))
+        {
+            if (thing is Entities.Actors.Monster || !InMap(thing.TileX, thing.TileY))
+                continue;
+            // On the player's story only the ones projectiles fly over, whose tiles are saved as
+            // any solid static's (one that wasn't blocked as it was saved still isn't)
+            if (!OnPlayersStory(thing) || thing.HasFlag("SOLID.PROJECTILETHROUGH")
+                && ActorAt[thing.TileX, thing.TileY]?.GetType() == typeof(BlockingActor))
                 MarkSolidThing(thing, thing.TileX, thing.TileY);
+        }
 
         // The player has to think first, as it does after a normal level load (with several,
         // they're already first, in the order they think)

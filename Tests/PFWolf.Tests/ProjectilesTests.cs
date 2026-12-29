@@ -75,6 +75,21 @@ public class ProjectilesTests
     }
 
     [Test]
+    public void A_Solid_Thing_Stops_It_Unless_Projectiles_Fly_Over_It()
+    {
+        // Arrange: a barrel, and a tree shots pass over (SOLID.PROJECTILETHROUGH)
+        _map.MarkSolidThing(new Health { Name = "Barrel", Flags = ["SOLID"] }, 10, 10);
+        _map.MarkSolidThing(new Health { Name = "Tree", Flags = ["SOLID", "SOLID.PROJECTILETHROUGH"] }, 11, 10);
+
+        // Act / Assert: both are solid to anyone walking
+        Assert.That(_projectiles.ProjectileTryMove(Needle()), Is.False);
+        Assert.That(_projectiles.ProjectileTryMove(Needle(Tile)), Is.True);
+        Assert.That(_projectiles.TileStops(Needle(Tile), 11, 10, staticsByCentre: true), Is.False);
+        Assert.That(_map.ActorAt[10, 10], Is.InstanceOf<BlockingActor>());
+        Assert.That(_map.ActorAt[11, 10], Is.InstanceOf<BlockingActor>());
+    }
+
+    [Test]
     public void A_Projectile_Without_A_Death_State_Vanishes_Against_A_Wall()
     {
         // Arrange: flying east into a wall
