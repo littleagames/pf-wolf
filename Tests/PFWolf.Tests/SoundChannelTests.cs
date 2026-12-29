@@ -63,4 +63,24 @@ public class SoundChannelTests
         Assert.That(bossFire, Is.Not.Empty);
         Assert.That(bossFire.Where(s => s.Value.Channel != "boss").Select(s => s.Key), Is.Empty);
     }
+
+    // An item with no pickup sound of its own plays its native class's: one each game has
+    [Test]
+    public void The_Native_Pickup_Sounds_Are_In_The_Game([Values("wolf3d", "spear")] string pack,
+        [Values("misc/i_pkup", "misc/ammo_pkup", "misc/health_pkup", "misc/k_pkup", "misc/w_pkup")] string name)
+    {
+        // Arrange
+        var root = TestPaths.Pk3SourceFolder();
+        var sounds = new PfWolfPk3Loader([new DirectoryAssetSource(root)], pack, pack).Load<SoundSequenceAsset>("sound-seq").SoundInfo;
+        var gameNames = File.ReadAllLines(Path.Combine(root, "gamepacks", pack, "raw-data-map.yaml"))
+            .Select(line => line.Trim().TrimStart('-').Trim()).ToHashSet();
+
+        // Act
+        var sound = sounds[name];
+        while (!string.IsNullOrWhiteSpace(sound.Alias))
+            sound = sounds[sound.Alias];
+
+        // Assert
+        Assert.That(gameNames, Does.Contain(sound.AdLib).And.Contain(sound.PC));
+    }
 }

@@ -23,6 +23,9 @@ sound-info:
   misc/health_pkup: { digitized: DSFOODUP, adlib: ALFOODUP, pc: PCFOODUP }
   misc/medkit_pkup: { digitized: DSMEDIUP, adlib: ALMEDIUP, pc: PCMEDIUP }
   misc/k_pkup: { digitized: DSGETKEY, adlib: ALGETKEY, pc: PCGETKEY }
+  # What an item with no inventory.pickupsound of its own plays (native.yaml's Inventory). No game has
+  # a sound for it, so it's the first treasure's; DSITEMUP is for a mod's sounds/DSITEMUP file.
+  misc/i_pkup: { digitized: DSITEMUP, adlib: ALBONUS1, pc: PCBONUS1 }
   misc/end_bonus1: { digitized: DSENDBN1, adlib: ALENDBN1, pc: PCENDBN1 }
   misc/end_bonus2: { digitized: DSENDBN2, adlib: ALENDBN2, pc: PCENDBN2 }
   misc/no_bonus: { digitized: DSNOBNS, adlib: ALNOBNS, pc: PCNOBNS }
@@ -674,8 +677,6 @@ sound-info:
   machitler/death: { alias: macgeneric/death }
 
   # ------ Super 3D Noah's Ark ------
-
-  misc/i_pkup: { digitized: DSITEMUP, adlib: ALITEMUP, pc: PCITEMUP }
 
   world/pushwall_ark: { digitized: DSARKPSH, adlib: ALARKPSH, pc: PCARKPSHW }
 
