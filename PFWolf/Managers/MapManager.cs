@@ -2246,12 +2246,13 @@ internal class MapManager
             builtActor.ArmState(pathState);
             builtActor.Active = ActiveType.Yes;     // a patroller walks wherever the player is
 
-            if (builtActor is Entities.Actors.Monster { StepsBlindOffSpawn: false } looker)
+            if (builtActor is Entities.Actors.Monster looker && (!looker.StepsBlindOffSpawn || FacesDoor(builtActor)))
             {
                 // bstone's SpawnPatrol: distance 0 and a TryWalk, which a wall, a solid thing or
                 // the elevator floor refuses, leaving it on its own tile. That TryWalk waits for
                 // its first T_Path (SpawnWalkPending), since the tiles after this one in the
-                // scan aren't in place yet; refused, it then picks its way
+                // scan aren't in place yet; refused, it then picks its way. A Wolf3D one facing a
+                // door does too: it opens it (or stays put), rather than start inside it shut
                 looker.SpawnWalkPending = true;
                 builtActor.Distance = 0;
             }
@@ -2378,6 +2379,22 @@ internal class MapManager
         ActorsVersion++;
         ActorAdded?.Invoke(builtActor);
         return builtActor;
+    }
+
+    // Whether the tile an actor faces (one of the four straight ways) is a door's: by the map's own
+    // code as the level loads (its doors are spawned after its things), else by the tile map
+    private bool FacesDoor(Entities.Actors.Actor actor)
+    {
+        var (dx, dy) = actor.Dir switch
+        {
+            ObjDir.East => (1, 0),
+            ObjDir.North => (0, -1),
+            ObjDir.West => (-1, 0),
+            ObjDir.South => (0, 1),
+            _ => (0, 0),
+        };
+        int x = actor.TileX + dx, y = actor.TileY + dy;
+        return InMap(x, y) && ((TileMap[x, y] & GameConstants.BitDoor) != 0 || GetMapData().Doors.ContainsKey(MapSpot(x, y, 0)));
     }
 
     // A floor code that isn't an area (ambush, actor-codes) under an actor becomes a neighbouring
@@ -3120,7 +3137,13 @@ internal class MapManager
     it overwrote a door's entry there (so a door can't close on it) and a door opening all the
     way cleared it. Other enemies' moves (Monster.CheckSide, CheckDiag), the player's
     (TryMove), and doors closing all read it from there, which demos depend on.
+    A door that's shut keeps its entry, though, whoever is in it (one that drifts through doors, or
+    was put there): nothing gives it back until the door next closes, so everyone could walk through.
     */
+
+    // Whether a tile's entry is a door that's shut (not one opening, open or closing)
+    private bool IsShutDoor(Actor? entry) =>
+        entry is Door { DoorNumber: >= 0 and var door } && World?.Doors?.DoorObjList[door] is { Action: DoorAction.Closed };
 
     /// <summary>Puts a living or dead enemy in ActorAt[] where it stands, as DoActor did after its think</summary>
     internal void MarkActorTile(Entities.Actors.Monster ob)
@@ -3132,17 +3155,17 @@ internal class MapManager
         if (!ours && StorySolid(ob.TileX, ob.TileY, ob.Story))
             return;                 // inside a block on its story
         ref var spot = ref (ours ? ActorAt : StoryGrid(ob.Story))[ob.TileX, ob.TileY];
-        if (spot is Wall or BlockingActor)
-            return;                 // never on a wall or a solid thing (or a wall sprite's tile)
+        if (spot is Wall or BlockingActor || IsShutDoor(spot))
+            return;                 // never on a wall, a solid thing (or a wall sprite's tile) or a shut door
         if (ob.RuntimeFlags.Has(ObjFlags.NonMark) && spot != null)
             return;                 // a corpse only takes an empty tile
         spot = ob.Mark;
     }
 
-    /// <summary>Clears an enemy's (or a door's) entry from ActorAt[], as DoActor and KillActor did</summary>
+    /// <summary>Clears an enemy's (or a moving door's) entry from ActorAt[], as DoActor and KillActor did</summary>
     internal void UnmarkActorTile(int tilex, int tiley)
     {
-        if (ActorAt[tilex, tiley] is ActorMark or Door)
+        if (ActorAt[tilex, tiley] is ActorMark or Door && !IsShutDoor(ActorAt[tilex, tiley]))
             ActorAt[tilex, tiley] = null;
     }
 
