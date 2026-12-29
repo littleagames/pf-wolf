@@ -74,10 +74,13 @@ for ($j = 0; $j -lt 7; $j++) {
         $cx = $x0 + 1 + $random.Next($Side - 2) + 0.5; $cy = $y0 + 1 + $random.Next($Side - 3) + 0.5
         Add-Thing $cx $cy (@('Cross', 'Chalice', 'Food', 'Clip', 'FirstAidKit')[$random.Next(5)])
         if ($random.Next(3) -eq 0) { Add-Thing ($x0 + 4.5) ($y0 + 2.5) 'Guard' 270 }
-        # The house in the far north-east corner holds the way out
+        # The house in the far north-east corner holds the way out: the elevator switch at the end
+        # of its north wall, used from the west (its lever shows only on its east and west faces),
+        # with a wall south of it that hides its plain side
         if ($i -eq 9 -and $j -eq 0) {
-            $tile[($x0 + 4), $y0] = $Elevator
-            $triggers.Add("trigger`n{`n`tx = $($x0 + 4);`n`ty = $y0;`n`tz = 0;`n`taction = `"Exit_Normal`";`n`tplayeruse = true;`n`tactivatenorth = false;`n`tactivateeast = false;`n`tactivatewest = false;`n}")
+            $ex = $x0 + $Side - 2; $ey = $y0 + 1
+            $tile[$ex, $ey] = $Elevator; $tile[$ex, ($ey + 1)] = $wall
+            $triggers.Add("trigger`n{`n`tx = $ex;`n`ty = $ey;`n`tz = 0;`n`taction = `"Exit_Normal`";`n`tplayeruse = true;`n`tactivatenorth = false;`n`tactivateeast = false;`n`tactivatesouth = false;`n}")
         }
         $zones++
     }

@@ -372,11 +372,13 @@ $Runner = 53 + 51 * 256        # the runner, 128 coffers
 # 11 wide, the hall 7 wide in four bays from the start north: the sprites (64 | 128 or 256:
 # a vase, a chalice to pick up and a banner hanging across the hall), brick (64 | 128), the
 # emblem (64 | 256) and the tall windows (64 | 128), pillars between them. The door at the north
-# end (128) leads to the elevator.
+# end (128) leads to a passage that turns east into the elevator. Wall 21 is a switch only on its
+# east and west faces, its north and south ones are the elevator's plain sides, so the elevator
+# runs east-west and its switch is faced from the west.
 $Level = @(
-    '#####X#####'   # y=20 the elevator switch
-    '####bxb####'
-    '####bxb####'
+    '#####bbTT##'   # y=20 the elevator's north wall
+    '####bxVxxX#'   #      the passage, the elevator door, the elevator, its switch on its east wall
+    '####bxbTT##'   #      the elevator's south wall
     '##BBBDBBB##'   #      the door, in a wall of 128 brick
     '#wlll|rrrW#'   #      tall windows: 64x128 west, 128x256 east
     '#wlll|rrrW#'
@@ -402,7 +404,9 @@ $Level = @(
 $Tiles = [Collections.Hashtable]::new([StringComparer]::Ordinal)
 $Tiles['#'] = @{ Plane0 = 1 }                                       # grey stone (unseen)
 $Tiles['1'] = @{ Plane0 = 1 }                                       # a grey stone pillar
-$Tiles['X'] = @{ Plane0 = 21 }                                      # the elevator switch
+$Tiles['X'] = @{ Plane0 = 21 }                                      # the elevator switch, faced from the west
+$Tiles['T'] = @{ Plane0 = 21 }                                      # the elevator's sides (their plain faces)
+$Tiles['V'] = @{ Plane0 = 100; Flat = $East128 }                    # the elevator door (east-west)
 $Tiles['k'] = @{ Plane0 = 210 }                                     # brick, 64
 $Tiles['K'] = @{ Plane0 = 211 }                                     # brick, 128
 $Tiles['b'] = @{ Plane0 = 211 }
@@ -417,7 +421,7 @@ $Tiles['r'] = @{ Plane0 = 108; Flat = $East128 }                    # 128 marble
 $Tiles['R'] = @{ Plane0 = 108; Flat = $East256 }                    # 256 marble
 $Tiles['|'] = @{ Plane0 = 108; Flat = $Runner }                     # the runner
 $Tiles['P'] = @{ Plane0 = 108; Flat = $Runner; Plane1 = 19 }        # player start, facing north
-$Tiles['x'] = @{ Plane0 = 108; Flat = $East128 }                    # the elevator
+$Tiles['x'] = @{ Plane0 = 108; Flat = $East128 }                    # the passage and the elevator
 # the sprites (mapdefs/things.yaml 970-975)
 $Tiles['2'] = @{ Plane0 = 108; Flat = $West; Plane1 = 974 }         # banner, 64
 $Tiles['3'] = @{ Plane0 = 108; Flat = $East128; Plane1 = 975 }      # banner, 128

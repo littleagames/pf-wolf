@@ -77,8 +77,8 @@ Save-Picture "$modDir\flats\MVBOOST.png" 64 64 {
 # guard on it; past the hall, the wind tunnel blowing south and the exit at its top; south of
 # the start, the ice runway, boost pads to send you down it and a crown at its far end.
 $Layout = @(
-    '##############################X#####'   # y=0  the exit
-    '#iiiiiiiiiiiiiiiiiii#########xxx####'
+    '####################################'   # y=0
+    '#iiiiiiiiiiiiiiiiiii#########xxxX###'   #      the exit, its switch in the east wall
     '#iiiiiiiiiTiiiiiiiii#########vvv####'   #      the cross out on the ice
     '#iiiGiiiiiiiiiiiGiii#########vvv####'   #      guards, facing north
     '#iiiiiiiiiiiiiiiiiii#########vvv####'
@@ -108,7 +108,7 @@ $Tiles = [Collections.Hashtable]::new([StringComparer]::Ordinal)
 $Tiles['#'] = @{ Plane0 = 1 }
 $Tiles['.'] = @{ Plane0 = 108 }
 $Tiles['x'] = @{ Plane0 = 108 }
-$Tiles['X'] = @{ Plane0 = 21 }                                  # the elevator switch
+$Tiles['X'] = @{ Plane0 = 21 }                                  # the elevator switch (only on its east and west faces)
 $Tiles['P'] = @{ Plane0 = 108; Plane1 = 19 }                    # the player start, facing north
 $Tiles['i'] = $Ice
 $Tiles['T'] = $Ice + @{ Plane1 = 52 }                           # a cross

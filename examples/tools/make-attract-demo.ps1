@@ -32,10 +32,11 @@ Save-Drawing "$modDir\graphics\AMCARD.png" 320 200 {
 }
 
 # The showcase: a corridor north from where the demo starts, two guards in it with their backs
-# turned, a door at its end and a treasure room beyond, the elevator in its far wall
+# turned, a door at its end and a treasure room beyond, the elevator switch in its east wall (wall 21 is
+# a switch only on its east and west faces)
 $Layout = @(
     '###########'   # y=20
-    '###tXt#####'   #      the treasure room, its elevator
+    '###tttX####'   #      the treasure room, its elevator switch
     '###tct#####'
     '###tTt#####'
     '####D######'   #      the door
@@ -90,7 +91,8 @@ $Steps = @(
     ,@(2, $Use, 0, 0)          # open it
     ,@(16, 0, 0, 0)
     ,@(24, 0, 0, -50)          # into the treasure room, over the chest and the crown
-    ,@(20, 0, 0, 0)
+    ,@(5, 0, 90, 0)            # turn right, to the elevator switch
+    ,@(15, 0, 0, 0)
 )
 $data = New-Object System.Collections.Generic.List[byte]
 $data.Add(63)                # the map: MAP64 (0-based)

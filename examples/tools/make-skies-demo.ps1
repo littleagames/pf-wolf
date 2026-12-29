@@ -144,8 +144,9 @@ $KeepOut = 950
 # bridge north of the hall. The walls between the hall and the yards are pillars with two wide
 # openings each, so both skies show from the hall.
 $Level = @(
-    '###############X###################'   # y=24 the elevator switch
-    '###########ppppppppp###############'   #      the platform
+    '###################################'   # y=24
+    '###########pppppppppX##############'   #      the platform, the elevator switch at its east end
+                                            #      (wall 21 is a switch only on its east and west faces)
     '###########ccccbcccc###############'   #      the bridge over the clouds
     '###########ccccbcccc###############'
     '###########ccccbcccc###############'

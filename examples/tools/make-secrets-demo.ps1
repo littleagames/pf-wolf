@@ -16,12 +16,13 @@ $modDir = Get-ModDir 'secrets-demo'
 $Ambush = 106; $SecretExit = 107
 $Hall = 108; $Gallery = 109; $Vault = 110; $AmbushRoom = 111; $ExitRoom = 112
 
+# The elevator switches are in east walls: wall 21 is a switch only on its east and west faces
 $Floor1 = @(
-    '##########X#######################'   # y=22 the elevator switch
-    '#########eeee###############Y#####'   #      the exit room; the secret elevator switch
+    '##################################'   # y=22
+    '#########eeeeX####################'   #      the exit room, the elevator switch
     '#########eeee###########ssssssss##'   #      the secret elevator's room (floor code 107)
     '#########eeee###########ssssssss##'
-    '############e###########ssssssss##'
+    '############e###########ssssssssY#'   #      the secret elevator switch
     '############e###########ssssssss##'
     '############e###########ssssssss##'
     '############e#############s#######'
@@ -72,10 +73,10 @@ Save-MapWad "$modDir\maps\MAP01.wad" 'MAP01' 'Secrets Demo' $planes
 # Floor 10, the secret level: a treasure room, and an elevator on to Floor 2 (game-info's
 # MAP10 next)
 $Bonus = @(
-    '#######X########'   # y=26
+    '################'   # y=26
     '#bbbbbbbbbbbbbb#'
     '#bcbkb1bb2bkbcb#'
-    '#bbbbbbbbbbbbbb#'
+    '#bbbbbbbbbbbbbbX'   #      the elevator switch
     '#bbbbbbbbbbbbbb#'   # y=30
     '#bcbbbbhbbbbbcb#'   #      an extra life
     '#bbbbbbbbbbbbbb#'
