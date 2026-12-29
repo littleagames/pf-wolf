@@ -182,6 +182,27 @@ public class CrouchingTests
         Assert.That((_session.PlayerState.EyeZ, _session.PlayerState.VehicleRise), Is.EqualTo((32, 0)));
     }
 
+    [TestCase("Mech", 54)]
+    [TestCase("Boat", 32)]      // no height of its own
+    [TestCase(null, 32)]
+    public void A_Loaded_Game_Starts_At_The_Vehicles_Height(string? vehicle, int height)
+    {
+        // Arrange: as a load leaves them, standing, with the vehicle put back
+        var player = _session.PlayerState;
+        player.Vehicle = vehicle;
+
+        // Act / Assert: there at once, and it stays there
+        _classes.SettleEyes(player);
+        Assert.That(player.EyeZ, Is.EqualTo(height));
+        Hold(false);
+        Assert.That(player.EyeZ, Is.EqualTo(height));
+
+        // and getting out still comes back down to standing
+        player.Vehicle = null;
+        Hold(false, 30);
+        Assert.That((player.EyeZ, player.VehicleRise), Is.EqualTo((32, 0)));
+    }
+
     [Test]
     public void An_Eye_Height_Set_Otherwise_Is_Kept()
     {

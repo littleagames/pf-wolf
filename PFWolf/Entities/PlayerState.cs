@@ -156,7 +156,7 @@ internal sealed class PlayerState
     public int CrouchDrop;
 
     // How far EyeZ is up (or down, below 0) for the vehicle they're in (vehicle.eyeheight, texels).
-    // Not saved, as CrouchDrop: a loaded game eases up to it
+    // Not saved: a loaded game starts at the vehicle's height (PlayerClassRules.SettleEyes)
     public int VehicleRise;
 
     // What others see of them (Gameplay/PlayerBodies.cs): their class's sprites, drawn where they are

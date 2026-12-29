@@ -96,6 +96,14 @@ internal sealed class PlayerClassRules(GameEngineManager engine, InventoryManage
     internal void StandUp(Entities.PlayerState p) =>
         (p.EyeZ, p.CrouchDrop, p.VehicleRise, p.Crouching) = (StandingEyeZ(p), 0, 0, false);
 
+    /// <summary>At their full height at once, in what they're riding if they are: a loaded game, which shouldn't ease up to the seat</summary>
+    internal void SettleEyes(Entities.PlayerState p)
+    {
+        StandUp(p);
+        if (p.Health > 0 && VehicleEyeZ(p) is { } seat)
+            (p.EyeZ, p.VehicleRise) = (seat, seat - p.EyeZ);
+    }
+
     /// <summary>
     /// Whether the class may pick up a weapon or ammo: with a `player.weapons` list, only the
     /// weapons in it (or descended from them) and the ammo they use. Anything else, and every

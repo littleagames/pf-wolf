@@ -372,6 +372,7 @@ internal sealed class GameSaves(
         hubs.RestoreHubState(data.Hubs);
         hubs.RestoreSwitchedFromElsewhere(data.SwitchedFromElsewhere);
         data.Extras.ApplyTo(session.PlayerState, actors);
+        classes.SettleEyes(session.PlayerState);                        // already up in the vehicle they were riding
         TimedSwitches?.Restore(data.Extras.TimedSwitches);
         PuzzleSwitches?.Restore(data.Extras.PuzzleSwitches);
         Puzzles?.Read(session.PlayerState, data.Extras.OpenPuzzle);     // on the player just put back
