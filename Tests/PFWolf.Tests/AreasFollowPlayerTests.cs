@@ -149,6 +149,30 @@ public class AreasFollowPlayerTests
         Assert.That(_session.Areas.AreaByPlayer[6], Is.EqualTo(1));
     }
 
+    [TestCase(false)]       // the areas as the player left them
+    [TestCase(true)]        // Blake Stone's: the one left goes even so
+    public void A_Warp_Starts_The_Areas_From_Its_Exit(bool mark)
+    {
+        // Arrange: End of Destiny's rules, no follow. A pad on (3, 10) to (15, 10), an open door joining 6 and 7
+        _mark = mark;
+        _map.GetMapData().Triggers[100] = new MapTriggerTranslation { Action = "A_Warp(\"west\")", Activation = "walk", Repeat = true };
+        _map.SetMapSpot(3, 10, 1, 100);
+        _map.SetTag(3, 10, 9);
+        _map.SetTag(15, 10, 9);
+        _session.Areas.AreaConnect[6, 7] = _session.Areas.AreaConnect[7, 6] = 1;
+        var actions = new HubActions(null!, _map, null!, null!, null!, null!, null!, null!, null!, null!, null!, _movement, _session,
+            new HubActionsHooks(_ => { }, (_, _) => { }));
+
+        // Act
+        bool warped = actions.WarpAction(new Entities.TriggerActivation(3, 10, ControlDir.East, _session.Player, 9), ["west"]);
+
+        // Assert: the exit's area alone, as WarpPlayer's InitAreas; 7 comes in as a door opens or closes
+        Assert.That(warped, Is.True);
+        Assert.That((_session.Player.TileX, _session.Player.AreaNumber), Is.EqualTo(((byte)15, (byte)6)));
+        var byplayer = _session.Areas.AreaByPlayer;
+        Assert.That((byplayer[5], byplayer[6], byplayer[7]), Is.EqualTo(((byte)0, (byte)1, (byte)0)));
+    }
+
     [Test]
     public void An_Area_Already_Joined_By_An_Open_Door_Is_Left_As_It_Is()
     {

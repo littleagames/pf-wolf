@@ -11,7 +11,7 @@ it's open, joining the two areas it stands between; AreaByPlayer is worked out a
 the players' areas each time a door opens or closes, and (game-info rules.areas-follow-player, as
 Midnight Assault) when a player steps or teleports into an area it doesn't take in. With
 game-info rules.areas-mark-player (Blake Stone) such an area is just added to it instead, keeping
-the ones the player came from.
+the ones the player came from. A_Warp starts afresh from the area it leads to (StartFrom).
 
 A see-through door (Rendering/SeeThroughPosts.cs) joins its two areas for sight even while it's
 shut, and a shoot-through one for shots too: AreaSeenByPlayer and AreaShotByPlayer are
@@ -168,6 +168,17 @@ internal sealed class AreaConnections
                 AreaByPlayer[area] = 1; // true
         }
         SpreadSight();
+    }
+
+    /// <summary>
+    /// A player's put down in an area as if the level started there (A_Warp, End of Destiny's
+    /// WarpPlayer): theirs is that one only, not the ones they left nor those its open doors join,
+    /// which the next door to open or close takes in. The other players' stay joined up.
+    /// </summary>
+    internal void StartFrom(int area, IEnumerable<int> otherPlayerAreas, int numareas)
+    {
+        ConnectAreas(otherPlayerAreas, numareas);
+        MarkArea(area);
     }
 
     /// <summary>

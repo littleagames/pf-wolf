@@ -325,9 +325,11 @@ internal sealed class HubActions(
     /// <item>"monsters": an enemy walking onto the pad goes too (CheckEnemyTile), playing the
     /// sound where it was, unless the exit is taken</item>
     /// </list>
+    /// Enemies in the exit's area see and hear the player at once; the areas its open doors join
+    /// do from the next door to open or close, as at a level's start.
     /// Give the trigger `activation: walk` and `repeat: true`.
     /// </summary>
-    bool WarpAction(Entities.TriggerActivation trigger, string[] args)
+    internal bool WarpAction(Entities.TriggerActivation trigger, string[] args)
     {
         var warp = WarpArgs.Parse(args);
         if (WarpExit(trigger.TileX, trigger.TileY, trigger.Tag) is not { } to)
@@ -368,6 +370,10 @@ internal sealed class HubActions(
         if (warp.Angle is { } angle)
             session.Player.Angle = angle;
         movement.Thrust(0, 0);
+        // WarpPlayer spawns the player afresh (SpawnPlayer: InitAreas), so enemies there notice them at once
+        session.Areas.StartFrom(session.Player.AreaNumber,
+            mapManager.Players.Where(pawn => !ReferenceEquals(pawn, session.Player)).Select(pawn => (int)pawn.AreaNumber),
+            mapManager.Floors.NumAreas);
         if (warp.Fizzle)
             session.FizzleIn = true;
         hooks.Teleported?.Invoke(session.Player, fromX, fromY, to.X, to.Y);

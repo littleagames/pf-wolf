@@ -111,4 +111,17 @@ public class AreaConnectionsTests
         // Assert
         Assert.That(ByPlayer(areas), Is.EqualTo(new[] { 2 }));
     }
+
+    [Test]
+    public void Starting_From_An_Area_Takes_It_Alone_And_Keeps_The_Other_Players()
+    {
+        // Arrange: one player in 0, whose open door joins 1; the other about to come out in 2, joined to 3
+        var areas = WithDoorsOpen((0, 1), (2, 3));
+
+        // Act
+        areas.StartFrom(2, [0], Areas);
+
+        // Assert: 3 waits for a door to open or close
+        Assert.That(ByPlayer(areas), Is.EqualTo(new[] { 0, 1, 2 }));
+    }
 }
