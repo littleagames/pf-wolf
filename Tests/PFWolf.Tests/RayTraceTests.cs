@@ -97,4 +97,25 @@ public class RayTraceTests
 
         Assert.That(met, along is { } y ? Is.EqualTo(Fixed(y)).Within(1) : Is.Null);
     }
+
+    // A ray a twentieth of a degree off straight south, down x 43.5, meeting the side of a wall
+    // sliding west out of tile (43, 52): 1,146 tiles a step (End of Destiny's Flame Tunnel crashed)
+    [TestCase(37)]
+    [TestCase(64)]
+    [TestCase(5)]
+    public void A_Nearly_Straight_Ray_Meets_A_Sliding_Wall_On_Its_Own_Tile(int part)
+    {
+        int step = (int)(Tile / Math.Tan(0.05 * Math.PI / 180));
+        int face = 52 * Tile + Tile / 4;
+        int faredge = (int)(face + (long)step * part / 64);
+
+        Assert.That(RayTrace.OnFace(faredge, step, part, 52), Is.EqualTo(face).Within(1));
+    }
+
+    [Test]
+    public void A_Ray_That_Misses_The_Tile_By_A_Little_Is_Kept_On_It()
+    {
+        Assert.That(RayTrace.OnFace(53 * Tile + 300, 0, 0, 52), Is.EqualTo(53 * Tile - 1));
+        Assert.That(RayTrace.OnFace(52 * Tile - 300, 0, 0, 52), Is.EqualTo(52 * Tile));
+    }
 }

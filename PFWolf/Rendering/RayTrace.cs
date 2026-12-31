@@ -17,6 +17,23 @@ internal sealed class RayTrace(
     WallHits hits,
     RenderState render)
 {
+    /// <summary>
+    /// Part (of 64) of a tile's step. In 64 bits: a ray within a tenth of a degree of straight
+    /// north, south, east or west steps over a thousand tiles, too many for 32 with the 64ths.
+    /// </summary>
+    internal static int PartStep(int step, int part) => (int)(((long)step * part) >> 6);
+
+    /// <summary>
+    /// Where a ray meets the face of a pushwall sliding across the tile it's in: its intercept at
+    /// the tile's far edge, back by part (of 64) of a step. Kept on the tile, which a ray that
+    /// steep can miss by a little: the steps are rounded.
+    /// </summary>
+    internal static int OnFace(int intercept, int step, int part, int tile)
+    {
+        int start = tile << MapConstants.TileShift;
+        return Math.Clamp(intercept - PartStep(step, part), start, start + (int)MapConstants.TileGlobal - 1);
+    }
+
     internal void WallRefresh()
     {
         short angle;
@@ -111,7 +128,7 @@ internal sealed class RayTrace(
                 posts.SetHitSpan(pushWalls.PWall.Span(map.LevelWallStories));
                 if ((pushWalls.PWall.Dir == ControlDir.East && render.XTileStep == 1) || (pushWalls.PWall.Dir == ControlDir.West && render.XTileStep == -1))
                 {
-                    yinttemp = render.YIntercept - ((ystep * (64 - pushWalls.PWall.Pos)) >> 6);
+                    yinttemp = render.YIntercept - PartStep(ystep, 64 - pushWalls.PWall.Pos);
 
                     //
                     //  trace hit vertical pushwall back?
@@ -132,7 +149,7 @@ internal sealed class RayTrace(
                 }
                 else if ((pushWalls.PWall.Dir == ControlDir.South && render.YTileStep == 1) || (pushWalls.PWall.Dir == ControlDir.North && render.YTileStep == -1))
                 {
-                    xinttemp = render.XIntercept - ((xstep * (64 - pushWalls.PWall.Pos)) >> 6);
+                    xinttemp = render.XIntercept - PartStep(xstep, 64 - pushWalls.PWall.Pos);
 
                     //
                     // trace hit horizontal pushwall back?
@@ -341,7 +358,7 @@ internal sealed class RayTrace(
                     if ((pushWalls.PWall.Dir == ControlDir.East && render.XTile == pushWalls.PWall.X && render.YIntTile == pushWalls.PWall.Y)
                      || (pushWalls.PWall.Dir == ControlDir.West && !(render.XTile == pushWalls.PWall.X && render.YIntTile == pushWalls.PWall.Y)))
                     {
-                        yinttemp = render.YIntercept + ((ystep * pwallposnorm) >> 6);
+                        yinttemp = render.YIntercept + PartStep(ystep, pwallposnorm);
 
                         if (yinttemp >> MapConstants.TileShift != render.YIntTile)
                         {
@@ -358,7 +375,7 @@ internal sealed class RayTrace(
                     }
                     else
                     {
-                        yinttemp = render.YIntercept + ((ystep * pwallposinv) >> 6);
+                        yinttemp = render.YIntercept + PartStep(ystep, pwallposinv);
 
                         if (yinttemp >> MapConstants.TileShift != render.YIntTile)
                         {
@@ -402,7 +419,7 @@ internal sealed class RayTrace(
                             else
                                 render.YIntercept = (int)(((render.YIntTile << MapConstants.TileShift) - MapConstants.TileGlobal) + (pwallposi << 10));
 
-                            render.XIntercept -= (xstep * (64 - pushWalls.PWall.Pos)) >> 6;
+                            render.XIntercept = OnFace(render.XIntercept, xstep, 64 - pushWalls.PWall.Pos, hitx);
                             render.XIntTile = render.XIntercept >> MapConstants.TileShift;
                             render.TileHit = pushWalls.PWall.Tile;
 
@@ -445,7 +462,7 @@ internal sealed class RayTrace(
                             else
                                 render.YIntercept = (render.YIntTile << MapConstants.TileShift) + ((64 - pushWalls.PWall.Pos) << 10);
 
-                            render.XIntercept -= (xstep * pushWalls.PWall.Pos) >> 6;
+                            render.XIntercept = OnFace(render.XIntercept, xstep, pushWalls.PWall.Pos, hitx);
                             render.XIntTile = render.XIntercept >> MapConstants.TileShift;
                             render.TileHit = pushWalls.PWall.Tile;
 
@@ -619,7 +636,7 @@ internal sealed class RayTrace(
                     if ((pushWalls.PWall.Dir == ControlDir.South && render.XIntTile == pushWalls.PWall.X && render.YTile == pushWalls.PWall.Y)
                      || (pushWalls.PWall.Dir == ControlDir.North && !(render.XIntTile == pushWalls.PWall.X && render.YTile == pushWalls.PWall.Y)))
                     {
-                        xinttemp = render.XIntercept + ((xstep * pwallposnorm) >> 6);
+                        xinttemp = render.XIntercept + PartStep(xstep, pwallposnorm);
 
                         if (xinttemp >> MapConstants.TileShift != render.XIntTile)
                         {
@@ -636,7 +653,7 @@ internal sealed class RayTrace(
                     }
                     else
                     {
-                        xinttemp = render.XIntercept + ((xstep * pwallposinv) >> 6);
+                        xinttemp = render.XIntercept + PartStep(xstep, pwallposinv);
 
                         if (xinttemp >> MapConstants.TileShift != render.XIntTile)
                         {
@@ -677,7 +694,7 @@ internal sealed class RayTrace(
                             //
                             // set up a vertical intercept position
                             //
-                            render.YIntercept -= (ystep * (64 - pushWalls.PWall.Pos)) >> 6;
+                            render.YIntercept = OnFace(render.YIntercept, ystep, 64 - pushWalls.PWall.Pos, hity);
                             render.YIntTile = render.YIntercept >> MapConstants.TileShift;
 
                             if (pushWalls.PWall.Dir == ControlDir.East)
@@ -721,7 +738,7 @@ internal sealed class RayTrace(
                             //
                             // set up a vertical intercept position
                             //
-                            render.YIntercept -= (ystep * pushWalls.PWall.Pos) >> 6;
+                            render.YIntercept = OnFace(render.YIntercept, ystep, pushWalls.PWall.Pos, hity);
                             render.YIntTile = render.YIntercept >> MapConstants.TileShift;
 
                             if (pushWalls.PWall.Dir == ControlDir.East)
