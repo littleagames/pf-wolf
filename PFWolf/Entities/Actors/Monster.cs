@@ -413,6 +413,21 @@ internal partial record Monster : Actor
             Distance = 0;
     }
 
+    /// <summary>
+    /// Whether it's waiting at a door (which it keeps opening) that isn't open yet, for the walks
+    /// that id gave only to enemies that open none; once it's open, it goes on through
+    /// </summary>
+    private bool WaitsAtDoor()
+    {
+        if (Distance >= 0)
+            return false;
+        OpenDoor(-Distance - 1);
+        if (DoorObjects[-Distance - 1].Action != (byte)DoorAction.Open)
+            return true;
+        GoThroughOpenedDoor();
+        return false;
+    }
+
     internal bool TryWalk()
     {
         int doornumtile = -1;
@@ -2590,6 +2605,9 @@ internal partial record Monster : Actor
                 }
             }
 
+            if (WaitsAtDoor())
+                return;
+
             if (move < Distance)
             {
                 MoveObj(move);
@@ -2650,6 +2668,9 @@ internal partial record Monster : Actor
 
         while (move != 0)
         {
+            if (WaitsAtDoor())
+                return;
+
             if (move < Distance)
             {
                 MoveObj(move);
@@ -2748,6 +2769,9 @@ internal partial record Monster : Actor
 
         while (move != 0)
         {
+            if (WaitsAtDoor())
+                return;
+
             if (move < Distance)
             {
                 MoveObj(move);
