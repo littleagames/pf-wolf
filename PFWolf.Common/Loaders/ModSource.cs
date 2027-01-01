@@ -36,8 +36,8 @@ public record ModInfo
     public string? Pfwolf { get; init; }
 
     /// <summary>
-    /// The ids of other mods it needs: it isn't loaded unless they all are too. The load order
-    /// stays the player's, so a mod that changes what another adds goes after it.
+    /// The ids of other mods it needs: it isn't loaded unless they all are too, and it loads after
+    /// them, so it can change what they add. Otherwise the load order is the player's.
     /// </summary>
     public List<string>? Dependencies { get; init; }
 
@@ -138,6 +138,56 @@ public class ModSource
             warnings.Add($"Mod '{unmet.DisplayName}' needs {Needed(Missing(unmet))}, so it isn't loaded either");
             kept.Remove(unmet);
         }
+    }
+
+    /// <summary>
+    /// The mods in the order they load: as given, but each after the ones it depends on, and the
+    /// one the running game comes from (with what it depends on) before the rest, as they're laid
+    /// over it. Mods that need each other stay as given, with a warning.
+    /// </summary>
+    /// <param name="gameReleaseId">The running game, which one of the mods may add</param>
+    public static List<ModSource> InLoadOrder(IReadOnlyList<ModSource> mods, string gameReleaseId, List<string> warnings)
+    {
+        List<ModSource> Needs(ModSource mod)
+        {
+            var ids = (mod.Info.Dependencies ?? []).Select(id => id.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            return mods.Where(other => other != mod && ids.Contains(other.Id)).ToList();
+        }
+
+        // Everything each needs, and what that needs in turn
+        var allNeeds = mods.ToDictionary(mod => mod, mod =>
+        {
+            var found = new HashSet<ModSource>();
+            var next = new Stack<ModSource>(Needs(mod));
+            while (next.TryPop(out var need))
+                if (found.Add(need))
+                    foreach (var further in Needs(need))
+                        next.Push(further);
+            return found;
+        });
+        bool NeedEachOther(ModSource a, ModSource b) => allNeeds[a].Contains(b) && allNeeds[b].Contains(a);
+
+        var told = new HashSet<ModSource>();
+        foreach (var mod in mods.Where(mod => allNeeds[mod].Contains(mod) && !told.Contains(mod)))
+        {
+            var circle = mods.Where(other => other == mod || NeedEachOther(mod, other)).ToList();
+            told.UnionWith(circle);
+            warnings.Add($"Mods {Listed(circle.Select(one => $"'{one.DisplayName}'").ToList())} need each other, so they load in the order they're listed");
+        }
+
+        var ordered = new List<ModSource>();
+        void Add(ModSource mod)
+        {
+            if (ordered.Contains(mod))
+                return;
+            foreach (var need in mods.Where(other => allNeeds[mod].Contains(other) && !NeedEachOther(mod, other)))
+                Add(need);
+            ordered.Add(mod);
+        }
+
+        foreach (var mod in mods.OrderBy(mod => mod.Games?.GamePacks.ContainsKey(gameReleaseId) == true ? 0 : 1))
+            Add(mod);
+        return ordered;
     }
 
     // 'a', which isn't loaded; 'a' and 'b', which aren't loaded

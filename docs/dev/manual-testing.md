@@ -1067,6 +1067,8 @@ the keypad's note and code open its closet)
 - [ ] `--file` with a folder, a `.pk3`, several at once (later wins).
 - [ ] `mods/` folder next to the exe; Options → Mods: toggle, the list scrolls past 8 (6 in
       Blake) with arrows and "4 of 52", other-game mods greyed, restart prompt, `mods.cfg` written.
+- [ ] With a stand-alone game running, a mod for it switched on in Options → Mods loads over the game, not under it
+      (`mods` in the console lists them in load order).
 - [ ] The highlighted mod's description under the list follows the cursor, "..." when it's long; F1
       opens its details page (whole name, version, author, needs, all of the description): arrows,
       PgUp/PgDn/Home/End scroll it, Enter switches the mod on and off, Esc goes back to the list.

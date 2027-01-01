@@ -38,7 +38,8 @@ New to it? [Your first level](../tutorials/first-level) draws a small level from
    data files are (or the stand-alone game a mod adds).
 3. **Mods** (on the left): the mods loaded over pfwolf.pk3, later ones winning, as `--file` loads
    them. *Add pk3…* and *Add folder…* add one, *Remove* takes it out, and right-clicking the list
-   has the same. pfwolf.pk3 itself can't be added: it's under every mod already.
+   has the same. pfwolf.pk3 itself can't be added: it's under every mod already. A mod loads after
+   the ones its `dependencies` name, and a stand-alone game before the rest, wherever they're listed.
 4. **Load**. The levels appear in the list on the left, and the first one opens.
 
 The editor remembers all of this for next time, and loads it as it starts. Changing the mods

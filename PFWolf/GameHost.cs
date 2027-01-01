@@ -480,7 +480,8 @@ internal static partial class GameHost
         _videoManager.OpenWindow(GameEngineManager.ReadVideoConfig());
         loadingScreen.Open(_videoManager.WindowHandle);
 
-        // The Mods menu's choices (mods.cfg, per game), then the command line's
+        // The Mods menu's choices (mods.cfg, per game), then the command line's (a standalone game's
+        // own is there; it still loads first: ModSource.InLoadOrder)
         var configMods = ModsConfig.Read(GameEngineManager.GetConfigFilePath(ModsConfig.FileName));
         try
         {

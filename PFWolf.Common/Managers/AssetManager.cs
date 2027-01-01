@@ -53,7 +53,8 @@ public class AssetManager
 
     /// <param name="gamePackId">The running game pack ("wolf3d", "spear"), whose gamepacks/ assets override the shared ones</param>
     /// <param name="gameReleaseId">The running release's key in gamepacks/gamepack-info.yaml ("wolf3d-apogee")</param>
-    /// <param name="modPaths">Mods to load over pfwolf.pk3, in load order: paths, or names in the mods folder</param>
+    /// <param name="modPaths">Mods to load over pfwolf.pk3: paths, or names in the mods folder. They
+    /// load in this order, but after the ones they depend on and the one the game comes from</param>
     /// <param name="progress">Told each step as it starts ("Reading the levels"), for a loading screen; on this thread</param>
     /// <param name="definitionsOnly">Only pfwolf.pk3's and the mods' files (raw-data-map, mapdefs,
     /// gamepack-info...), none of the data files, which needn't be there: for reading a pack's
@@ -702,6 +703,7 @@ public class AssetManager
                 if (mod.EngineVersionWarning(EngineVersion) is { } warning)
                     ModWarnings.Add(warning);
         mods = ModSource.WithDependenciesMet(mods, ModWarnings, LeaveOutUnmetDependencies);
+        mods = ModSource.InLoadOrder(mods, _gameReleaseId, ModWarnings);
 
         foreach (var warning in ModWarnings)
             WarningLog.Write(warning);

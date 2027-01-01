@@ -106,7 +106,7 @@ public class ModInfoTests
     [Test]
     public void A_Mod_Whose_Dependencies_Are_Loaded_Loads_In_Its_Place()
     {
-        // Arrange: the dependency after the mod: the order is the player's
+        // Arrange: the dependency after the mod (InLoadOrder puts them in order)
         var addon = Mod("addon", "dependencies: [base-mod]\n");
         var baseMod = Mod("base", "id: Base-Mod\n");
         var warnings = new List<string>();
@@ -169,5 +169,74 @@ public class ModInfoTests
             "Mod 'First' needs 'nowhere' and 'nor-here', which aren't loaded, so it isn't loaded either",
             "Mod 'Second' needs 'first', which isn't loaded, so it isn't loaded either",
         }));
+    }
+
+    // A mod folder with this modinfo.yaml that adds a stand-alone game
+    private ModSource GameMod(string id, string modinfo)
+    {
+        var mod = Mod(id, modinfo);
+        File.WriteAllText(Path.Combine(_folder, id, "gamepack-info.yaml"), $"{id}:\n  name: \"{id}\"\n  base-pack: standalone\n");
+        return ModSource.TryOpen(mod.FullPath, [])!;
+    }
+
+    // The mods' folder names, in the order they load
+    private static string[] Order(List<string> warnings, string game, params ModSource[] mods)
+        => ModSource.InLoadOrder(mods, game, warnings).Select(mod => Path.GetFileName(mod.FullPath)).ToArray();
+
+    [Test]
+    public void A_Mod_Loads_After_What_It_Depends_On()
+    {
+        // Arrange: each listed before the one it needs
+        var top = Mod("top", "dependencies: [ Middle ]\n");
+        var middle = Mod("middle", "dependencies: [base]\n");
+        var baseMod = Mod("base", "name: Base\n");
+        var warnings = new List<string>();
+
+        // Act / Assert
+        Assert.That(Order(warnings, "wolf3d", top, middle, baseMod), Is.EqualTo(new[] { "base", "middle", "top" }));
+        Assert.That(warnings, Is.Empty);
+    }
+
+    [Test]
+    public void Mods_That_Need_Nothing_Keep_The_Players_Order()
+    {
+        // Arrange: in no order of name, one with its dependency before it already
+        var c = Mod("c", "name: C\n");
+        var a = Mod("a", "name: A\n");
+        var b = Mod("b", "dependencies: [c, b]\n");     // (needing itself means nothing)
+
+        // Act / Assert
+        var warnings = new List<string>();
+        Assert.That(Order(warnings, "wolf3d", c, a, b), Is.EqualTo(new[] { "c", "a", "b" }));
+    }
+
+    [Test]
+    public void The_Running_Games_Mod_Loads_First_After_What_It_Depends_On()
+    {
+        // Arrange: as the Mods menu's restart gives them: its mods, then the game's own
+        var addon = Mod("addon", "name: Addon\n");
+        var library = Mod("library", "name: Library\n");
+        var other = GameMod("other-game", "name: Other\n");
+        var game = GameMod("my-game", "dependencies: [library]\n");
+        var warnings = new List<string>();
+
+        // Act / Assert: another game's mod stays where it was
+        Assert.That(Order(warnings, "my-game", addon, other, library, game), Is.EqualTo(new[] { "library", "my-game", "addon", "other-game" }));
+        Assert.That(Order(warnings, "wolf3d", addon, other, library, game), Is.EqualTo(new[] { "addon", "other-game", "library", "my-game" }));
+        Assert.That(warnings, Is.Empty);
+    }
+
+    [Test]
+    public void Mods_That_Need_Each_Other_Stay_As_Listed_With_A_Warning()
+    {
+        // Arrange: two in a circle, and one that needs them both, listed first
+        var addon = Mod("addon", "dependencies: [one]\n");
+        var two = Mod("two", "name: Two\ndependencies: [one]\n");
+        var one = Mod("one", "name: One\ndependencies: [two]\n");
+        var warnings = new List<string>();
+
+        // Act / Assert
+        Assert.That(Order(warnings, "wolf3d", addon, two, one), Is.EqualTo(new[] { "two", "one", "addon" }));
+        Assert.That(warnings, Is.EqualTo(new[] { "Mods 'Two' and 'One' need each other, so they load in the order they're listed" }));
     }
 }
