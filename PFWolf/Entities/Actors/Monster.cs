@@ -291,6 +291,11 @@ internal partial record Monster : Actor
             Dir = (ObjDir)((angle * 2 + 45) / 90 % 8);
     }
 
+    // At speed 0 (Midnight Assault's MG nest gunners and snipers) it never leaves its tile, so it
+    // doesn't pick a way: TryWalk would put it down as on the next tile while it stands on this one.
+    // One with no facing keeps none, and goes on seeing all round.
+    private bool CannotMove => Speed == 0;
+
     /// <summary>
     /// The scripts' say in its next way (game.onchasedir), choosing it in a mode ("chase",
     /// "dodge", "run", "follow"): true when the way a script gave is taken (or it's told to
@@ -1572,7 +1577,7 @@ internal partial record Monster : Actor
 
     internal void SelectDodgeDir()
     {
-        if (ScriptChoosesDir("dodge"))
+        if (CannotMove || ScriptChoosesDir("dodge"))
             return;
         int deltax, deltay, i;
         uint absdx, absdy;
@@ -1651,7 +1656,7 @@ internal partial record Monster : Actor
 
     internal void SelectChaseDir()
     {
-        if (ScriptChoosesDir(_walkGoal != null ? "follow" : "chase"))
+        if (CannotMove || ScriptChoosesDir(_walkGoal != null ? "follow" : "chase"))
             return;
         int deltax, deltay;
         var d = new ObjDir[3];
@@ -1738,7 +1743,7 @@ internal partial record Monster : Actor
 
     internal void SelectRunDir()
     {
-        if (ScriptChoosesDir("run"))
+        if (CannotMove || ScriptChoosesDir("run"))
             return;
         int deltax, deltay;
         var d = new ObjDir[3];
