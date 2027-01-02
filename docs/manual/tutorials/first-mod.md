@@ -34,7 +34,7 @@ version: "1.0"
 author: Your name
 description: Darker levels, lit by their own lamps.
 game-packs: [wolf3d]
-pfwolf: ">=0.9.5"
+pfwolf: ">=0.9.6"
 ```
 
 `game-packs` says which games it's for, so it's only loaded in Wolfenstein 3D.

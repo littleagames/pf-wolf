@@ -21,7 +21,7 @@ version: "1.0"
 author: Your name
 description: A short episode of my own.
 game-packs: [wolf3d]
-pfwolf: ">=0.9.5"
+pfwolf: ">=0.9.6"
 ```
 
 Start the editor. Set **Game folder** to the folder `PFWolf.exe` is in and the game to

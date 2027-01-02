@@ -12,17 +12,14 @@ Gathered and checked against the code on 2026-12-23. Lifts, ramps, falling and p
 
 In this order. The steps in full are in [releasing.md](releasing.md).
 
-- [ ] Do the hands-on tests in [release-tests.md](release-tests.md) and fix what they find.
-- [ ] Write the release notes: 107 commits since `v0.9.5-beta`, and any mod format changes (the renamed YAML
-      keys still load under their old names).
-- [ ] Raise the `pfwolf:` range in each example mod that uses something new since 0.9.5 (vehicles, gimmicks,
-      hi-res, minecart, two weapons and others: check every mod changed since the tag).
-- [ ] Bump the version. Saves are at 49 (46 and later load) and the network version is 25; check both are
-      higher than 0.9.5's.
-- [ ] Push `main` (2 commits ahead of GitHub on 2026-12-29).
-- [ ] Do a dry run of the Package workflow, then publish.
-- [ ] Try the Linux and macOS downloads (test session 17).
+0.9.6 is bumped, its notes are in [release-notes/v0.9.6-beta.md](release-notes/v0.9.6-beta.md).
+
+- [ ] Push `main`, and do a dry run of the Package workflow.
+- [ ] Tag `v0.9.6-beta` and push the tag. Paste the notes into the draft release, try its downloads, and publish.
 - [ ] Rebuild the website's docs and downloads.
+- [ ] Raise `-Since` in worklist/build-worklist.ps1 to `v0.9.6-beta` (and the page's "New since 0.9.5").
+- [ ] Before 1.0.0: finish the hands-on tests in [release-tests.md](release-tests.md) and fix what they find.
+- [ ] Before 1.0.0: try the Linux and macOS downloads (test session 17).
 
 ### Example mods as downloads
 

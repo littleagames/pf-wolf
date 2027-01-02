@@ -74,7 +74,7 @@ asks whether to save them first.
   MAP01, with Wolfenstein 3D's palette. Its **game id** is what `--game` calls it.
 - **A mod of** one of PFWolf's games starts with just its `modinfo.yaml`.
 
-Either way its `modinfo.yaml` says which PFWolf it was made with (`pfwolf: ">=0.9.5"`), so an older
+Either way its `modinfo.yaml` says which PFWolf it was made with (`pfwolf: ">=0.9.6"`), so an older
 one says it's too old for the mod instead of leaving players to guess. Lower it if you've tried
 the mod in an older version. **Problems loading** lists a mod that asks for another version than
 the editor's own.
