@@ -1,7 +1,7 @@
 # Engine test plan
 
 The order to work through [manual-testing.md](manual-testing.md), which has the tests themselves.
-Sessions 1 to 3 are what's new since 0.9.5, so they come before the next release. The rest are grouped
+Sessions 1 to 3 are what's new since 0.9.5, so they come first, before 1.0.0. The rest are grouped
 by what has to be set up, so each can be done in one sitting or several. In every session, do the tests
 marked **never tried** first: the others have been seen working at least once.
 
@@ -15,7 +15,7 @@ Once, before anything else. Back up your settings: several tests change them.
 
 ## 1. New since 0.9.5: the game
 
-Tests added or changed since 0.9.5, in Wolf3D unless they say otherwise. Do these before the release.
+Tests added or changed since 0.9.5, in Wolf3D unless they say otherwise. Do these before 1.0.0.
 
 ## 2. New since 0.9.5: mods
 

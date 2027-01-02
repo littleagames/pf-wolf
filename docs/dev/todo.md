@@ -8,18 +8,15 @@ finished Blake Stone work that used to fill this file is in
 Gathered and checked against the code on 2026-12-23. Lifts, ramps, falling and per-player stories (the unmerged
 `feature/story-change` branch) are left out on purpose: that branch isn't going in.
 
-## Next release
+## Before 1.0.0
 
-In this order. The steps in full are in [releasing.md](releasing.md).
+0.9.6 came out on 2027-01-01. Its [notes](release-notes/v0.9.6-beta.md) say what's in it; the steps for the next one are in
+[releasing.md](releasing.md).
 
-0.9.6 is bumped, its notes are in [release-notes/v0.9.6-beta.md](release-notes/v0.9.6-beta.md).
-
-- [ ] Push `main`, and do a dry run of the Package workflow.
-- [ ] Tag `v0.9.6-beta` and push the tag. Paste the notes into the draft release, try its downloads, and publish.
-- [ ] Rebuild the website's docs and downloads.
-- [ ] Raise `-Since` in worklist/build-worklist.ps1 to `v0.9.6-beta` (and the page's "New since 0.9.5").
-- [ ] Before 1.0.0: finish the hands-on tests in [release-tests.md](release-tests.md) and fix what they find.
-- [ ] Before 1.0.0: try the Linux and macOS downloads (test session 17).
+- [ ] Finish the hands-on tests in [release-tests.md](release-tests.md) and fix what they find.
+- [ ] Try the published downloads, Linux and macOS above all (test session 17).
+- [ ] Once the tests new in 0.9.6 are done, or another beta starts: raise `-Since` in worklist/build-worklist.ps1 to
+      `v0.9.6-beta`, with the page's "New since 0.9.5" and sessions 1 to 3 of [test-plan.md](test-plan.md).
 
 ### Example mods as downloads
 
